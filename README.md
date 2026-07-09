@@ -1,9 +1,38 @@
-# Python Timelapse Maker GUI v0.4.2
+# Timelapse Maker
 
-Small application to turn a high-resolution sequence of images into a video file in an easy and practical way using FFmpeg and Python.
+Timelapse Maker is a Python GTK 4/libadwaita desktop app for turning numbered image sequences into videos with FFmpeg.
 
-To anyone that may come across this application:
+Version: `0.5.0`  
+Flatpak ID: `io.github.reelmesh.PyTimelapseMaker`
 
-I'm an artist, not a programmer, this was entirely made using Gemini AI, it is basic and serves my purpose just fine.
+## Features
 
-Please feel free to use it in anyway you wish.
+- Scan a folder and its direct child folders for numeric image sequences.
+- Split gaps into separate sequences.
+- Select the sequences to render.
+- Render through FFmpeg with H.264, H.265, VP9, ProRes, or DNxHR presets.
+- Control input/output FPS, CRF, scaling, and output naming.
+- Show progress, logs, cancellation, and basic system monitoring.
+- Save JSON presets in the user config directory and import old repo-local presets.
+
+## Run From Source
+
+```bash
+python -m timelapse_maker.app
+```
+
+Dependencies are GTK 4, libadwaita, PyGObject, FFmpeg, and optionally `psutil` for CPU/memory monitoring.
+
+## Test
+
+```bash
+python -m compileall timelapse_maker
+pytest
+```
+
+## Package
+
+See `docs/PACKAGING.md` for Flatpak build and release commands.
+
+The old PyQt files are kept temporarily as migration reference during the v0.5.0 port.
+

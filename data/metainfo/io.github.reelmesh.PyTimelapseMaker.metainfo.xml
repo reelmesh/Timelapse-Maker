@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.reelmesh.PyTimelapseMaker</id>
+  <name>Timelapse Maker</name>
+  <summary>Render image sequences into timelapse videos</summary>
+  <developer id="io.github.reelmesh">
+    <name>reelmesh</name>
+  </developer>
+  <url type="homepage">https://github.com/reelmesh/Py-Timelapse-Maker</url>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <description>
+    <p>Timelapse Maker scans numbered image sequences and renders selected batches to video through FFmpeg.</p>
+  </description>
+  <launchable type="desktop-id">io.github.reelmesh.PyTimelapseMaker.desktop</launchable>
+  <releases>
+    <release version="0.5.0" date="2026-07-09">
+      <description>
+        <p>Ported the app to GTK 4/libadwaita, split the rendering engine, and added Flatpak packaging metadata.</p>
+      </description>
+    </release>
+  </releases>
+  <content_rating type="oars-1.1" />
+</component>
