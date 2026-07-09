@@ -42,6 +42,11 @@ class RenderSettings:
     custom_width: int | None = None
     custom_height: int | None = None
     output_basename: str = ""
+    crop_enabled: bool = False
+    crop_x: int = 0
+    crop_y: int = 0
+    crop_width: int | None = None
+    crop_height: int | None = None
 
 
 @dataclass(frozen=True)
@@ -137,16 +142,41 @@ def scale_filter(settings: RenderSettings) -> str:
     if settings.scale == "custom":
         width = settings.custom_width
         height = settings.custom_height
+        if width is None and height is None:
+            return ""
         if not width or not height or width < 2 or height < 2:
             raise ValueError("Custom scale requires width and height of at least 2 pixels.")
         return f"scale={width}:{height}:flags=lanczos"
     raise ValueError(f"Unknown scale option: {settings.scale}")
 
 
+def crop_filter(settings: RenderSettings) -> str:
+    if not settings.crop_enabled:
+        return ""
+    width = settings.crop_width
+    height = settings.crop_height
+    if not width or not height or width < 2 or height < 2:
+        raise ValueError("Crop requires width and height of at least 2 pixels.")
+    return f"crop={width}:{height}:{max(settings.crop_x, 0)}:{max(settings.crop_y, 0)}"
+
+
+def video_filters(settings: RenderSettings, pix_fmt: str) -> list[str]:
+    filters = []
+    cf = crop_filter(settings)
+    if cf:
+        filters.append(cf)
+    sf = scale_filter(settings)
+    if sf:
+        filters.append(sf)
+    if pix_fmt:
+        filters.append(f"format={pix_fmt}")
+    return filters
+
+
 def output_path(sequence: Sequence, output_dir: Path | str, settings: RenderSettings) -> Path:
     codec = CODECS.get(settings.codec_id, CODECS["h264_mp4"])
     base = _safe_slug(settings.output_basename or sequence.directory.name)
-    scale_tag = settings.scale if settings.scale != "custom" else f"{settings.custom_width}x{settings.custom_height}"
+    scale_tag = settings.scale if settings.scale != "custom" or not settings.custom_width or not settings.custom_height else f"{settings.custom_width}x{settings.custom_height}"
     name = f"{base}_seq{sequence.first_number:0{sequence.digits}d}_{codec.id}_{settings.input_fps:g}in-{settings.output_fps:g}out_{scale_tag}"
     return Path(output_dir) / f"{name}{codec.extension}"
 
@@ -167,12 +197,7 @@ def ffmpeg_command(sequence: Sequence, output_dir: Path | str, settings: RenderS
         str(sequence.frame_count),
     ]
 
-    filters = []
-    sf = scale_filter(settings)
-    if sf:
-        filters.append(sf)
-    if codec.pix_fmt:
-        filters.append(f"format={codec.pix_fmt}")
+    filters = video_filters(settings, codec.pix_fmt)
     if filters:
         command.extend(["-vf", ",".join(filters)])
 
@@ -192,4 +217,3 @@ def ffmpeg_command(sequence: Sequence, output_dir: Path | str, settings: RenderS
 def _safe_slug(value: str) -> str:
     slug = re.sub(r"[^A-Za-z0-9._-]+", "_", value.strip()).strip("._")
     return slug or "timelapse"
-

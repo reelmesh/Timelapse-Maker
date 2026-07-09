@@ -8,6 +8,8 @@ Timelapse Maker is split into a small pure-Python rendering core and a GTK 4/lib
 - `timelapse_maker.runner`: subprocess execution for FFmpeg. It inserts `-progress pipe:1`, parses progress lines, reports stderr, and supports cancellation.
 - `timelapse_maker.monitoring`: optional CPU, memory, and NVIDIA GPU readings. The module returns `None` when platform tools are unavailable.
 - `timelapse_maker.presets`: JSON-compatible preset import/save/load using the user config directory.
+- `timelapse_maker.project`: `.tlmaker` project save/load, sequence references, missing-path detection, relinking, and undo/redo history.
+- `timelapse_maker.proxy`: FFmpeg proxy-preview command planning, cache paths, freshness metadata, and proxy build execution.
 - `timelapse_maker.app`: GTK 4/libadwaita UI.
 
 ## Data Model
@@ -28,14 +30,30 @@ Timelapse Maker is split into a small pure-Python rendering core and a GTK 4/lib
 - CRF and preset
 - scale choice and custom dimensions
 - optional output base name
+- optional crop rectangle
+
+`Project` represents document state:
+
+- input and output folder references
+- render settings
+- selected sequence references
+- retime toggle and curve points
 
 ## FFmpeg Flow
 
 1. The UI scans a folder using `scan_tree`.
 2. The user selects detected `Sequence` rows.
-3. `RenderSettings` captures codec, FPS, quality, scale, and naming choices.
+3. `RenderSettings` captures codec, FPS, quality, scale, crop, and naming choices.
 4. `ffmpeg_command` returns an argv list and destination path for each selected sequence.
 5. `FFmpegRunner.run` executes each command, emits progress from `frame=`, and can terminate the process on cancellation.
+
+Crop filters run before scale and format filters. Blank custom dimensions produce no scale filter, preserving the input resolution.
+
+## Preview And Retime
+
+The GTK shell can preview scanned source frames directly from the selected sequence. For smoother playback and scrubbing, the user can build a proxy preview video. Proxy files are written under the user cache directory and paired with JSON metadata derived from the source frame paths, sizes, modification times, FPS, and proxy width. Preview data is temporary UI/cache state and is not written into `.tlmaker` files.
+
+Retime state is saved in the project file as a toggle plus curve points. FFmpeg retime filter planning is intentionally deferred until the curve model is stable.
 
 ## Settings And Presets
 

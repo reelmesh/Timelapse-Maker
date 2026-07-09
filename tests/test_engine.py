@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from timelapse_maker.engine import RenderSettings, ffmpeg_command, find_sequences, output_path, scale_filter
+from timelapse_maker.engine import RenderSettings, crop_filter, ffmpeg_command, find_sequences, output_path, scale_filter, video_filters
 
 
 def touch(path: Path) -> None:
@@ -54,8 +54,22 @@ def test_output_filename_generation(tmp_path: Path, codec_id: str, suffix: str) 
 
 def test_scaling_filter_custom_validation() -> None:
     assert scale_filter(RenderSettings(scale="1080p")) == "scale=1920:-2:flags=lanczos"
+    assert scale_filter(RenderSettings(scale="custom")) == ""
     with pytest.raises(ValueError):
         scale_filter(RenderSettings(scale="custom", custom_width=1, custom_height=1080))
+
+
+def test_crop_filter_is_default_off_and_validated() -> None:
+    assert crop_filter(RenderSettings()) == ""
+    assert crop_filter(RenderSettings(crop_enabled=True, crop_x=10, crop_y=20, crop_width=100, crop_height=200)) == "crop=100:200:10:20"
+    with pytest.raises(ValueError):
+        crop_filter(RenderSettings(crop_enabled=True, crop_width=1, crop_height=200))
+
+
+def test_video_filters_order_crop_before_scale_and_format() -> None:
+    settings = RenderSettings(crop_enabled=True, crop_width=100, crop_height=200, scale="1080p")
+
+    assert video_filters(settings, "yuv420p") == ["crop=100:200:0:0", "scale=1920:-2:flags=lanczos", "format=yuv420p"]
 
 
 def test_ffmpeg_command_uses_pattern_and_frame_count(tmp_path: Path) -> None:
@@ -71,4 +85,3 @@ def test_ffmpeg_command_uses_pattern_and_frame_count(tmp_path: Path) -> None:
     assert "2" in command
     assert str(tmp_path / "P%04d.JPG") in command
     assert destination.suffix == ".mp4"
-

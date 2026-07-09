@@ -9,6 +9,13 @@
       <default>''</default>
       <summary>Last output folder</summary>
     </key>
+    <key name="restore-last-folders" type="b">
+      <default>true</default>
+      <summary>Restore last folders on startup</summary>
+    </key>
+    <key name="show-hardware-meters" type="b">
+      <default>true</default>
+      <summary>Show hardware resource meters</summary>
+    </key>
   </schema>
 </schemalist>
-

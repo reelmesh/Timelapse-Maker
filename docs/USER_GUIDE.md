@@ -36,14 +36,31 @@ Each folder is scanned on its own. The app also scans direct child folders of th
 ## Rendering
 
 1. Open Timelapse Maker.
-2. Choose the input folder.
-3. Choose the output folder.
-4. Click `Scan`.
-5. Check the sequences you want to render.
-6. Pick render settings.
-7. Click `Render Selected`.
+2. Start with the empty project, or open an existing `.tlmaker` project.
+3. Choose the input folder.
+4. Choose the output folder.
+5. Click `Scan`.
+6. Check the sequences you want to render.
+7. Pick render settings.
+8. Click `Render Selected`.
 
 The log panel shows the current output name and FFmpeg messages. The progress bar follows FFmpeg frame progress when available.
+
+## Projects
+
+Project files use the `.tlmaker` extension. They store folder references, render settings, selected sequence references, and future workflow state such as retime points. They do not store image or video files.
+
+Use the header buttons to create, open, save, undo, and redo project changes. The window subtitle adds `*` when the project has unsaved changes. If a loaded project points to folders that no longer exist, the app warns you and can relink the first missing folder.
+
+## Preview, Crop, And Retime
+
+After scanning, the preview area shows frames from the first selected sequence. Use the transport buttons or scrubber to move through the sequence. Preview frames are loaded from the original images and are not stored in the project file.
+
+Use `Build Preview` to create a smaller proxy video for smoother playback and scrubbing. Proxy previews are stored in the user cache folder, not inside the project file, and are rebuilt when the source sequence metadata changes.
+
+Crop is off by default. Enable `Crop`, then set X, Y, width, and height. Crop is applied before scale during render. Leaving crop off preserves the full input frame.
+
+Retime is off by default. The current graph stores a simple midpoint speed curve in the project file so the workflow can be edited and saved. Render-time retime filtering is still deferred until the curve model is settled.
 
 ## Render Settings
 
@@ -77,7 +94,7 @@ Useful starting points:
 
 - Original: keep source size. This is the best choice when you want room for later crop, zoom, pan, or reframing work.
 - 6K, 4K, 1080p, 720p: scale width and keep height proportional.
-- Custom: set exact width and height.
+- Custom: set exact width and height. Blank width or height means no custom output size is applied.
 
 Custom dimensions must be at least 2 pixels wide and 2 pixels high.
 
@@ -96,3 +113,7 @@ The app imports legacy presets from `timelapse_presets/` when that folder exists
 ## Cancellation
 
 `Cancel` asks the active FFmpeg process to terminate. If FFmpeg does not stop promptly, the runner kills it.
+
+## Preferences
+
+Use the preferences button in the header to manage app-level behavior. Current preferences cover restoring the last input/output folders and showing hardware meters. Project-specific choices stay in the project file.

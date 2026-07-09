@@ -4,6 +4,8 @@
 
 Ship Timelapse Maker 0.5.0 as a GTK 4/libadwaita Python desktop app with feature parity for scanning image sequences, rendering through FFmpeg, managing presets, showing progress/logs, and producing Flatpak release artifacts.
 
+For the next workflow shift, see `docs/WORKFLOW_ROADMAP.md`. That roadmap covers project files, undo/redo, preview/crop, retime graphs, resource metering, default-off transforms, and preferences.
+
 ## Phases
 
 1. Split core logic from the UI.

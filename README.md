@@ -35,6 +35,7 @@ Use the current package for new work.
 - Show basic CPU, memory, and NVIDIA GPU monitoring when platform tools are available.
 - Save JSON presets under the user config directory.
 - Import old repo-local JSON presets from `timelapse_presets/` when found.
+- Build a smaller proxy preview video for smoother scrubbing and playback.
 - Package as a Flatpak bundle.
 
 ## Why Full Resolution Matters
@@ -109,8 +110,9 @@ On Fedora-like systems the dependencies are usually packages such as `python3-go
 3. Click `Scan`.
 4. Leave the sequences you want checked.
 5. Pick codec, FPS, quality, scaling, and optional output base name.
-6. Click `Render Selected`.
-7. Watch progress and logs. Use `Cancel` to stop the current FFmpeg process.
+6. Optionally click `Build Preview` to generate a smaller proxy video for smoother preview playback.
+7. Click `Render Selected`.
+8. Watch progress and logs. Use `Cancel` to stop the current FFmpeg process.
 
 H.264 MP4 is the default safe output path. For maximum editing flexibility, render at original size or use ProRes/DNxHR as an intermediate, then crop, zoom, or export delivery versions in your video editor. Hardware encoders are intentionally not assumed, because FFmpeg builds and GPU access differ across systems.
 
