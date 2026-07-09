@@ -56,7 +56,7 @@ Use the header buttons to create, open, save, undo, and redo project changes. Th
 
 After scanning, the preview area shows frames from the first selected sequence. Use the transport buttons or scrubber to move through the sequence. Preview frames are loaded from the original images and are not stored in the project file.
 
-Use `Build Preview` to create a smaller proxy video for smoother playback and scrubbing. Proxy previews are stored in the user cache folder, not inside the project file, and are rebuilt when the source sequence metadata changes.
+Use `Build Preview` to create a proxy video for smoother playback and scrubbing. Proxy previews are stored in the user cache folder, not inside the project file, and are rebuilt when the source sequence metadata changes.
 
 Crop is off by default. Enable `Crop`, then set X, Y, width, and height. Crop is applied before scale during render. Leaving crop off preserves the full input frame.
 

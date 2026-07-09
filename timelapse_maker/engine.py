@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 import re
@@ -37,7 +38,6 @@ class RenderSettings:
     codec_id: str = "h264_mp4"
     crf: int = 23
     preset: str = "medium"
-    hwaccel: str = "none"
     scale: str = "original"
     custom_width: int | None = None
     custom_height: int | None = None
@@ -47,6 +47,15 @@ class RenderSettings:
     crop_y: int = 0
     crop_width: int | None = None
     crop_height: int | None = None
+    retime_enabled: bool = False
+    retime_speed: float = 1.0
+    retime_preset: str = "linear"
+
+
+def render_settings_from_dict(data: dict) -> RenderSettings:
+    """Build RenderSettings, dropping unknown keys for forward-compat."""
+    allowed = RenderSettings.__dataclass_fields__.keys()
+    return RenderSettings(**{key: value for key, value in data.items() if key in allowed})
 
 
 @dataclass(frozen=True)
@@ -160,8 +169,62 @@ def crop_filter(settings: RenderSettings) -> str:
     return f"crop={width}:{height}:{max(settings.crop_x, 0)}:{max(settings.crop_y, 0)}"
 
 
-def video_filters(settings: RenderSettings, pix_fmt: str) -> list[str]:
+# Retime curve presets: id -> (label, viewer map g(output_pos in [0,1]) -> source position in [0,1]).
+# The slider scrubs the OUTPUT timeline; g picks which source frame to show.
+# Math from the canonical easing functions (easings.net); "bullet_time" is a mid-freeze.
+# ponytail: audio atempo skipped; image-sequence timelapses have no audio track.
+RETIME_PRESETS: dict[str, tuple[str, Callable[[float], float]]] = {
+    "linear": ("Constant", lambda x: x),
+    "ease_in": ("Ease In", lambda x: x * x),
+    "ease_out": ("Ease Out", lambda x: 1 - (1 - x) ** 2),
+    "ease_in_out": ("Ease In/Out", lambda x: 4 * x ** 3 if x < 0.5 else 1 - (-2 * x + 2) ** 3 / 2),
+    "bullet_time": ("Bullet Time", lambda x: 0.5 + 0.5 * (2 * x - 1) ** 3),
+}
+
+_RETIME_SAMPLES = 16
+
+
+def retime_filter(settings: RenderSettings, frame_count: int, input_fps: float) -> str:
+    if not settings.retime_enabled:
+        return ""
+    speed = settings.retime_speed
+    if settings.retime_preset == "linear":
+        return "" if speed == 1.0 else f"setpts=PTS/{speed:g}"
+    return "setpts=" + _retime_setpts(settings.retime_preset, frame_count, input_fps, speed)
+
+
+def _retime_setpts(preset_id: str, frame_count: int, input_fps: float, speed: float) -> str:
+    # presets are the viewer map g (output->source); build its inverse f (source->output)
+    # for setpts by sampling g at uniform output positions and swapping axes.
+    g = RETIME_PRESETS.get(preset_id, RETIME_PRESETS["linear"])[1]
+    din = max(frame_count, 1) / input_fps
+    pts = [(g(i / _RETIME_SAMPLES), i / _RETIME_SAMPLES) for i in range(_RETIME_SAMPLES + 1)]
+    p = f"T/{din:g}"
+    expr = _retime_seg(pts[-2], pts[-1], p)
+    for i in range(len(pts) - 3, -1, -1):
+        expr = f"if(lt({p},{pts[i + 1][0]:g}),{_retime_seg(pts[i], pts[i + 1], p)},{expr})"
+    graph = f"({expr}*{din:g})/({speed:g}*TB)"
+    return graph.replace(",", "\\,")
+
+
+def _retime_seg(a: tuple[float, float], b: tuple[float, float], p: str) -> str:
+    (p0, q0), (p1, q1) = a, b
+    slope = (q1 - q0) / (p1 - p0)
+    return f"({q0:g}+{slope:g}*({p}-{p0:g}))"
+
+
+def retime_source_position(preset_id: str, output_pos: float) -> float:
+    """Viewer map: output (scrub) position [0,1] -> source frame position [0,1]."""
+    if preset_id == "linear":
+        return output_pos
+    g = RETIME_PRESETS.get(preset_id, RETIME_PRESETS["linear"])[1]
+    return g(max(0.0, min(1.0, output_pos)))
+
+
+def video_filters(settings: RenderSettings, pix_fmt: str, retime: str = "") -> list[str]:
     filters = []
+    if retime:
+        filters.append(retime)
     cf = crop_filter(settings)
     if cf:
         filters.append(cf)
@@ -178,6 +241,9 @@ def output_path(sequence: Sequence, output_dir: Path | str, settings: RenderSett
     base = _safe_slug(settings.output_basename or sequence.directory.name)
     scale_tag = settings.scale if settings.scale != "custom" or not settings.custom_width or not settings.custom_height else f"{settings.custom_width}x{settings.custom_height}"
     name = f"{base}_seq{sequence.first_number:0{sequence.digits}d}_{codec.id}_{settings.input_fps:g}in-{settings.output_fps:g}out_{scale_tag}"
+    if settings.retime_enabled and (settings.retime_preset != "linear" or settings.retime_speed != 1.0):
+        tag = settings.retime_preset if settings.retime_preset != "linear" else f"{settings.retime_speed:g}"
+        name += f"_rt{tag}"
     return Path(output_dir) / f"{name}{codec.extension}"
 
 
@@ -197,7 +263,7 @@ def ffmpeg_command(sequence: Sequence, output_dir: Path | str, settings: RenderS
         str(sequence.frame_count),
     ]
 
-    filters = video_filters(settings, codec.pix_fmt)
+    filters = video_filters(settings, codec.pix_fmt, retime_filter(settings, sequence.frame_count, settings.input_fps))
     if filters:
         command.extend(["-vf", ",".join(filters)])
 

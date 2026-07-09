@@ -1,4 +1,7 @@
+import json
 from pathlib import Path
+
+import pytest
 
 from timelapse_maker.engine import RenderSettings
 from timelapse_maker.project import Project, ProjectHistory, SequenceRef, load_project, relink_path, save_project
@@ -8,10 +11,10 @@ def test_project_round_trip_keeps_settings_and_refs(tmp_path: Path) -> None:
     project = Project(
         input_folder=str(tmp_path / "input"),
         output_folder=str(tmp_path / "output"),
-        settings=RenderSettings(input_fps=12, output_fps=24, codec_id="prores_mov", scale="original"),
+        settings=RenderSettings(
+            input_fps=12, output_fps=24, codec_id="prores_mov", scale="original", retime_enabled=True, retime_speed=0.25
+        ),
         selected_sequences=(SequenceRef(str(tmp_path / "input"), "IMG_", ".jpg", 1, 4),),
-        retime_enabled=True,
-        retime_points=((0.0, 1.0), (0.5, 0.25), (1.0, 1.0)),
     )
     path = tmp_path / "shot.tlmaker"
 
@@ -19,6 +22,25 @@ def test_project_round_trip_keeps_settings_and_refs(tmp_path: Path) -> None:
 
     assert load_project(path) == project
     assert "IMG_0001.jpg" not in path.read_text(encoding="utf-8")
+
+
+def test_v1_project_migrates_retime_into_settings(tmp_path: Path) -> None:
+    payload = {
+        "version": 1,
+        "input_folder": str(tmp_path),
+        "output_folder": "",
+        "settings": {"codec_id": "h264_mp4"},
+        "selected_sequences": [],
+        "retime_enabled": True,
+        "retime_points": [[0.0, 1.0], [0.5, 2.0], [1.0, 1.0]],
+    }
+    path = tmp_path / "v1.tlmaker"
+    path.write_text(json.dumps(payload), encoding="utf-8")
+
+    project = load_project(path)
+
+    assert project.settings.retime_enabled is True
+    assert project.settings.retime_speed == 2.0  # midpoint of the v1 ramp
 
 
 def test_missing_paths_reports_stale_references(tmp_path: Path) -> None:
@@ -52,3 +74,25 @@ def test_relink_path_updates_project_refs() -> None:
     assert updated.input_folder == "/new"
     assert updated.output_folder == "/out"
     assert [ref.directory for ref in updated.selected_sequences] == ["/new", "/other"]
+
+
+def test_load_project_rejects_newer_version(tmp_path: Path) -> None:
+    path = tmp_path / "future.tlmaker"
+    path.write_text(json.dumps({"version": 99, "settings": {}}), encoding="utf-8")
+
+    with pytest.raises(ValueError):
+        load_project(path)
+
+
+def test_load_project_drops_unknown_settings_keys(tmp_path: Path) -> None:
+    payload = {
+        "version": 1,
+        "input_folder": str(tmp_path),
+        "settings": {"codec_id": "h265_mp4", "future_knob": 7},
+    }
+    path = tmp_path / "future.tlmaker"
+    path.write_text(json.dumps(payload), encoding="utf-8")
+
+    project = load_project(path)
+
+    assert project.settings.codec_id == "h265_mp4"

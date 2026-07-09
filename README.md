@@ -35,7 +35,7 @@ Use the current package for new work.
 - Show basic CPU, memory, and NVIDIA GPU monitoring when platform tools are available.
 - Save JSON presets under the user config directory.
 - Import old repo-local JSON presets from `timelapse_presets/` when found.
-- Build a smaller proxy preview video for smoother scrubbing and playback.
+- Build a proxy preview video for smoother scrubbing and playback.
 - Package as a Flatpak bundle.
 
 ## Why Full Resolution Matters
@@ -110,7 +110,7 @@ On Fedora-like systems the dependencies are usually packages such as `python3-go
 3. Click `Scan`.
 4. Leave the sequences you want checked.
 5. Pick codec, FPS, quality, scaling, and optional output base name.
-6. Optionally click `Build Preview` to generate a smaller proxy video for smoother preview playback.
+6. Optionally click `Build Preview` to generate a proxy video for smoother preview playback.
 7. Click `Render Selected`.
 8. Watch progress and logs. Use `Cancel` to stop the current FFmpeg process.
 
@@ -140,6 +140,7 @@ Useful docs:
 - `docs/PACKAGING.md`: Flatpak build and release process.
 - `docs/TROUBLESHOOTING.md`: common install, scan, and render problems.
 - `docs/IMPLEMENTATION_PLAN.md`: v0.5.0 migration plan.
+- `docs/LLM_SUMMARY.md`: compact project handoff for another LLM.
 
 ## Build A Flatpak
 

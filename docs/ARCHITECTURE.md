@@ -51,7 +51,7 @@ Crop filters run before scale and format filters. Blank custom dimensions produc
 
 ## Preview And Retime
 
-The GTK shell can preview scanned source frames directly from the selected sequence. For smoother playback and scrubbing, the user can build a proxy preview video. Proxy files are written under the user cache directory and paired with JSON metadata derived from the source frame paths, sizes, modification times, FPS, and proxy width. Preview data is temporary UI/cache state and is not written into `.tlmaker` files.
+The GTK shell can preview scanned source frames directly from the selected sequence. For smoother playback and scrubbing, the user can build a proxy preview video. Proxy files are written under the user cache directory and paired with JSON metadata derived from the source frame paths, sizes, modification times, FPS, crop state, and retime state. Preview data is temporary UI/cache state and is not written into `.tlmaker` files.
 
 Retime state is saved in the project file as a toggle plus curve points. FFmpeg retime filter planning is intentionally deferred until the curve model is stable.
 
@@ -59,7 +59,7 @@ Retime state is saved in the project file as a toggle plus curve points. FFmpeg 
 
 Preset files remain JSON so old settings can be imported. New presets are written under the platform user config directory, usually `~/.config/timelapse-maker/presets`.
 
-GSettings is reserved for small UI preferences such as theme and last folders. Render presets stay as explicit JSON files because users already have that format.
+GSettings is reserved for small UI preferences such as last folders and hardware-meter visibility. Render presets stay as explicit JSON files because users already have that format.
 
 ## Packaging Data
 

@@ -37,7 +37,7 @@ This roadmap updates Timelapse Maker from a one-shot render form into a project-
    - Presets and projects should preserve blank/default states instead of writing fake dimensions.
 
 6. Preferences are separate from project settings.
-   - Preferences manage app behavior: theme, last folders, hardware-meter preference, preview cache size, FFmpeg path override.
+   - Preferences manage app behavior: last folders, hardware-meter preference, and other app-level toggles.
    - Projects manage creative/job choices: inputs, outputs, selected sequences, codec, crop, retime, render settings.
 
 ## Open Questions
@@ -128,7 +128,7 @@ Status: minimal slice implemented.
 - Add preferences window.
 - Store UI preferences in GSettings.
 - Keep project defaults and app defaults separate.
-- Add FFmpeg path override only if bundled FFmpeg cannot cover developer workflows.
+- Expand only the preferences that stay useful after real-world testing.
 
 ## Acceptance Criteria
 

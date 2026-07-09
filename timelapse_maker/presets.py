@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from .engine import RenderSettings
+from .engine import RenderSettings, render_settings_from_dict
 
 
 def preset_dir() -> Path:
@@ -37,8 +37,12 @@ def save_preset(name: str, settings: RenderSettings) -> Path:
 
 def load_preset(path: Path | str) -> RenderSettings:
     data = json.loads(Path(path).read_text(encoding="utf-8"))
-    allowed = RenderSettings.__dataclass_fields__.keys()
-    return RenderSettings(**{key: value for key, value in data.items() if key in allowed})
+    return render_settings_from_dict(data)
+
+
+def find_preset(name: str) -> Path | None:
+    path = preset_dir() / f"{_safe_name(name)}.json"
+    return path if path.is_file() else None
 
 
 def list_presets() -> list[Path]:

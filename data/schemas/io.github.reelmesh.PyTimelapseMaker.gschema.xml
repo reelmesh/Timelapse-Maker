@@ -17,5 +17,9 @@
       <default>true</default>
       <summary>Show hardware resource meters</summary>
     </key>
+    <key name="show-canvas-overlay" type="b">
+      <default>true</default>
+      <summary>Show FPS and resolution overlay on the preview canvas</summary>
+    </key>
   </schema>
 </schemalist>

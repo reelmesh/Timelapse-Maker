@@ -1,87 +1,97 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 import hashlib
 import json
 from pathlib import Path
 import subprocess
 
-from .engine import Sequence
+from .engine import RenderSettings, Sequence, crop_filter, retime_filter
+
+
+PREVIEW_WIDTH = 1280
+PREVIEW_SCALER = "fast_bilinear"
 
 
 @dataclass(frozen=True)
-class ProxySpec:
-    video_path: Path
+class PreviewSpec:
+    directory: Path
     meta_path: Path
     command: list[str]
+    frame_glob: str
 
 
-def proxy_spec(sequence: Sequence, cache_root: Path | str, fps: float, width: int = 1280) -> ProxySpec:
+def preview_spec(sequence: Sequence, settings: RenderSettings, cache_root: Path | str) -> PreviewSpec:
     cache_root = Path(cache_root)
-    key = _sequence_key(sequence, fps, width)
+    key = _key(sequence, settings)
     directory = cache_root / key[:2]
-    video_path = directory / f"{key}.mp4"
+    pattern = directory / f"{key}_%05d.png"
     meta_path = directory / f"{key}.json"
+    frame_glob = f"{key}_*.png"
+
+    filters = []
+    rf = retime_filter(settings, sequence.frame_count, settings.input_fps)
+    if rf:
+        filters.append(rf)
+    cf = crop_filter(settings)
+    if cf:
+        filters.append(cf)
+    filters.append(f"scale='min({PREVIEW_WIDTH},iw)':-2:flags={PREVIEW_SCALER}")
+    filters.append("format=rgb24")
+
     command = [
         "ffmpeg",
         "-y",
         "-framerate",
-        str(fps),
+        str(settings.input_fps),
         "-start_number",
         sequence.start_number,
         "-i",
         str(sequence.pattern),
-        "-vframes",
-        str(sequence.frame_count),
-        "-vf",
-        f"scale='min({width},iw)':-2:flags=fast_bilinear,format=yuv420p",
-        "-c:v",
-        "libx264",
-        "-preset",
-        "veryfast",
-        "-crf",
-        "28",
-        "-g",
-        "1",
-        "-keyint_min",
-        "1",
-        "-sc_threshold",
-        "0",
-        "-movflags",
-        "+faststart",
-        str(video_path),
     ]
-    return ProxySpec(video_path, meta_path, command)
+    if filters:
+        command += ["-vf", ",".join(filters)]
+    command += ["-r", str(settings.output_fps), str(pattern)]
+    return PreviewSpec(directory, meta_path, command, frame_glob)
 
 
-def proxy_ready(spec: ProxySpec, sequence: Sequence, fps: float, width: int = 1280) -> bool:
-    if not spec.video_path.is_file() or not spec.meta_path.is_file():
+def preview_frames(spec: PreviewSpec) -> list[Path]:
+    return sorted(spec.directory.glob(spec.frame_glob))
+
+
+def preview_ready(spec: PreviewSpec, sequence: Sequence, settings: RenderSettings) -> bool:
+    if not preview_frames(spec) or not spec.meta_path.is_file():
         return False
     try:
-        return json.loads(spec.meta_path.read_text(encoding="utf-8")) == _metadata(sequence, fps, width)
+        return json.loads(spec.meta_path.read_text(encoding="utf-8")) == _meta(spec, sequence, settings)
     except (OSError, json.JSONDecodeError):
         return False
 
 
-def build_proxy(spec: ProxySpec, sequence: Sequence, fps: float, width: int = 1280) -> None:
-    spec.video_path.parent.mkdir(parents=True, exist_ok=True)
+def build_preview(spec: PreviewSpec, sequence: Sequence, settings: RenderSettings) -> None:
+    spec.directory.mkdir(parents=True, exist_ok=True)
+    for stale in spec.directory.glob(spec.frame_glob):
+        stale.unlink()
     subprocess.run(spec.command, check=True, capture_output=True, text=True)
-    spec.meta_path.write_text(json.dumps(_metadata(sequence, fps, width), indent=2), encoding="utf-8")
+    spec.meta_path.write_text(json.dumps(_meta(spec, sequence, settings)), encoding="utf-8")
 
 
-def _sequence_key(sequence: Sequence, fps: float, width: int) -> str:
-    digest = hashlib.sha256(json.dumps(_metadata(sequence, fps, width), sort_keys=True).encode("utf-8")).hexdigest()
+def _key(sequence: Sequence, settings: RenderSettings) -> str:
+    digest = hashlib.sha256(json.dumps(_meta_for(sequence, settings), sort_keys=True).encode("utf-8")).hexdigest()
     return digest[:24]
 
 
-def _metadata(sequence: Sequence, fps: float, width: int) -> dict[str, object]:
+def _meta(spec: PreviewSpec, sequence: Sequence, settings: RenderSettings) -> dict[str, object]:
+    return _meta_for(sequence, settings)
+
+
+def _meta_for(sequence: Sequence, settings: RenderSettings) -> dict[str, object]:
     return {
         "directory": str(sequence.directory),
         "pattern": str(sequence.pattern),
         "first_number": sequence.first_number,
         "digits": sequence.digits,
         "frame_count": sequence.frame_count,
-        "fps": fps,
-        "width": width,
+        "settings": asdict(settings),
         "frames": [[str(path), path.stat().st_mtime_ns, path.stat().st_size] for path in sequence.frames],
     }

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections import deque
 from pathlib import Path
 import subprocess
 import threading
@@ -12,11 +13,11 @@ gi.require_version("GdkPixbuf", "2.0")
 from gi.repository import Adw, Gdk, GdkPixbuf, Gio, GLib, Gtk
 
 from . import APP_ID, APP_NAME, VERSION
-from .engine import CODECS, RenderSettings, Sequence, ffmpeg_command, scan_tree
+from .engine import CODECS, RETIME_PRESETS, RenderSettings, Sequence, ffmpeg_command, retime_source_position, scan_tree
 from .monitoring import get_cpu_usage, get_gpu_usage, get_memory_usage
-from .presets import import_legacy_presets, list_presets, load_preset, save_preset
+from .presets import find_preset, import_legacy_presets, load_preset, save_preset
 from .project import Project, ProjectHistory, SequenceRef, load_project, relink_path, save_project
-from .proxy import build_proxy, proxy_ready, proxy_spec
+from .proxy import build_preview, preview_frames, preview_ready, preview_spec
 from .runner import FFmpegRunner
 
 
@@ -48,7 +49,11 @@ class MainWindow(Adw.ApplicationWindow):
         self.preview_pixbuf: GdkPixbuf.Pixbuf | None = None
         self._playing = False
         self._rendering = False
-        self._building_proxy = False
+        self._building_preview = False
+        self._preview_is_transcoded = False
+        self._preview_sig: tuple | None = None
+        self._preview_frames: list = []
+        self._draw_times: deque[float] = deque()
         self._peak_cpu: float | None = None
         self._peak_mem: float | None = None
         self._peak_gpu: float | None = None
@@ -133,7 +138,7 @@ class MainWindow(Adw.ApplicationWindow):
         scan.add_css_class("suggested-action")
         scan.connect("clicked", lambda *_: self._scan())
         build_preview = Gtk.Button(label="Build Preview")
-        build_preview.connect("clicked", lambda *_: self._build_proxy_preview())
+        build_preview.connect("clicked", lambda *_: self._build_preview())
 
         for widget in (self.input_entry, browse_input, self.output_entry, browse_output, scan, build_preview):
             left.append(widget)
@@ -164,16 +169,27 @@ class MainWindow(Adw.ApplicationWindow):
         self.retime_enabled = Gtk.CheckButton(label="Retime")
         self.retime_speed = Gtk.SpinButton.new_with_range(0.1, 8, 0.1)
         self.retime_speed.set_value(1)
+        self.retime_preset = Gtk.ComboBoxText()
+        for pid, (label, _f) in RETIME_PRESETS.items():
+            self.retime_preset.append(pid, label)
+        self.retime_preset.set_active_id("linear")
         for widget in (self.input_entry, self.output_entry, self.custom_width, self.custom_height, self.basename_entry):
             widget.connect("changed", lambda *_: self._commit_project_from_ui())
         for widget in (self.crop_width, self.crop_height):
             widget.connect("changed", lambda *_: self._commit_project_from_ui())
-        for widget in (self.codec_combo, self.scale_combo):
+        for widget in (self.codec_combo, self.scale_combo, self.retime_preset):
             widget.connect("changed", lambda *_: self._commit_project_from_ui())
         for widget in (self.input_fps, self.output_fps, self.crf, self.crop_x, self.crop_y, self.retime_speed):
             widget.connect("value-changed", lambda *_: self._commit_project_from_ui())
         for widget in (self.crop_enabled, self.retime_enabled):
             widget.connect("toggled", lambda *_: self._commit_project_from_ui())
+        # live preview: retime curve and crop toggle refresh the scrubbed frame immediately
+        for widget, signal in (
+            (self.retime_preset, "changed"),
+            (self.retime_enabled, "toggled"),
+            (self.crop_enabled, "toggled"),
+        ):
+            widget.connect(signal, lambda *_: self._update_preview())
 
         grid = Gtk.Grid(row_spacing=8, column_spacing=8)
         for row, (label, widget) in enumerate(
@@ -191,6 +207,7 @@ class MainWindow(Adw.ApplicationWindow):
                 ("Crop W", self.crop_width),
                 ("Crop H", self.crop_height),
                 ("Retime Speed", self.retime_speed),
+                ("Retime Curve", self.retime_preset),
             ]
         ):
             grid.attach(Gtk.Label(label=label, xalign=0), 0, row, 1, 1)
@@ -204,7 +221,7 @@ class MainWindow(Adw.ApplicationWindow):
         save = Gtk.Button(label="Save Preset")
         save.connect("clicked", lambda *_: self._save_preset())
         load = Gtk.Button(label="Load Preset")
-        load.connect("clicked", lambda *_: self._load_first_preset())
+        load.connect("clicked", lambda *_: self._load_preset())
         preset_box.append(self.preset_entry)
         preset_box.append(save)
         preset_box.append(load)
@@ -226,13 +243,6 @@ class MainWindow(Adw.ApplicationWindow):
         self.preview_area = Gtk.DrawingArea(hexpand=True, vexpand=True)
         self.preview_area.set_size_request(480, 270)
         self.preview_area.set_draw_func(self._draw_preview)
-        self.preview_video = Gtk.Video(hexpand=True, vexpand=True)
-        self.preview_video.set_size_request(480, 270)
-        self.preview_video.set_loop(True)
-        self.preview_stack = Gtk.Stack(hexpand=True, vexpand=True)
-        self.preview_stack.add_named(self.preview_area, "frames")
-        self.preview_stack.add_named(self.preview_video, "proxy")
-        self.preview_stack.set_visible_child_name("frames")
         self.preview_label = Gtk.Label(label="Preview appears after scan", xalign=0)
         self.preview_slider = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 0, 1, 1)
         self.preview_slider.set_draw_value(False)
@@ -248,7 +258,7 @@ class MainWindow(Adw.ApplicationWindow):
             preview_controls.append(widget)
         self.retime_graph = Gtk.DrawingArea(height_request=80)
         self.retime_graph.set_draw_func(self._draw_retime_graph)
-        right.append(self.preview_stack)
+        right.append(self.preview_area)
         right.append(self.preview_label)
         right.append(self.preview_slider)
         right.append(preview_controls)
@@ -279,6 +289,9 @@ class MainWindow(Adw.ApplicationWindow):
             crop_y=self.crop_y.get_value_as_int(),
             crop_width=_optional_int(self.crop_width.get_text()),
             crop_height=_optional_int(self.crop_height.get_text()),
+            retime_enabled=self.retime_enabled.get_active(),
+            retime_speed=self.retime_speed.get_value(),
+            retime_preset=self.retime_preset.get_active_id() or "linear",
         )
 
     def _project_from_ui(self) -> Project:
@@ -292,8 +305,6 @@ class MainWindow(Adw.ApplicationWindow):
             output_folder=self.output_entry.get_text(),
             settings=self._settings(),
             selected_sequences=selected,
-            retime_enabled=self.retime_enabled.get_active(),
-            retime_points=((0.0, 1.0), (0.5, self.retime_speed.get_value()), (1.0, 1.0)),
         )
 
     def _commit_project_from_ui(self) -> None:
@@ -321,8 +332,9 @@ class MainWindow(Adw.ApplicationWindow):
         self.crop_y.set_value(project.settings.crop_y)
         self.crop_width.set_text("" if project.settings.crop_width is None else str(project.settings.crop_width))
         self.crop_height.set_text("" if project.settings.crop_height is None else str(project.settings.crop_height))
-        self.retime_enabled.set_active(project.retime_enabled)
-        self.retime_speed.set_value(project.retime_points[1][1] if len(project.retime_points) > 2 else 1)
+        self.retime_enabled.set_active(project.settings.retime_enabled)
+        self.retime_speed.set_value(project.settings.retime_speed)
+        self.retime_preset.set_active_id(project.settings.retime_preset)
         self._sync_sequence_selection(project)
         self._applying_project = False
         self._refresh_control_sensitivity()
@@ -333,8 +345,6 @@ class MainWindow(Adw.ApplicationWindow):
         self.sequences.clear()
         self.checks.clear()
         self._preview_index = 0
-        self.preview_video.set_file(None)
-        self.preview_stack.set_visible_child_name("frames")
         while child := self.sequence_list.get_first_child():
             self.sequence_list.remove(child)
         self._update_preview()
@@ -397,19 +407,20 @@ class MainWindow(Adw.ApplicationWindow):
         path = save_preset(self.preset_entry.get_text() or "Default", self._settings())
         self._toast(f"Saved {path.name}.")
 
-    def _load_first_preset(self) -> None:
-        presets = list_presets()
-        if not presets:
-            self._toast("No presets found.")
+    def _load_preset(self) -> None:
+        name = self.preset_entry.get_text().strip() or "Default"
+        path = find_preset(name)
+        if path is None:
+            self._toast(f"No preset named {name!r}.")
             return
-        settings = load_preset(presets[0])
+        settings = load_preset(path)
         self.codec_combo.set_active_id(settings.codec_id)
         self.scale_combo.set_active_id(settings.scale)
         self.input_fps.set_value(settings.input_fps)
         self.output_fps.set_value(settings.output_fps)
         self.crf.set_value(settings.crf)
         self.basename_entry.set_text(settings.output_basename)
-        self._toast(f"Loaded {presets[0].name}.")
+        self._toast(f"Loaded {path.name}.")
 
     def _new_project(self, *_: object) -> None:
         self.project_path = None
@@ -527,14 +538,13 @@ class MainWindow(Adw.ApplicationWindow):
         for widget in (self.crop_x, self.crop_y, self.crop_width, self.crop_height):
             widget.set_sensitive(self.crop_enabled.get_active())
         self.retime_speed.set_sensitive(self.retime_enabled.get_active())
+        self.retime_preset.set_sensitive(self.retime_enabled.get_active())
         if hasattr(self, "retime_graph"):
             self.retime_graph.set_sensitive(self.retime_enabled.get_active())
 
     def _sequence_toggled(self) -> None:
         self._commit_project_from_ui()
         self._preview_index = 0
-        self.preview_video.set_file(None)
-        self.preview_stack.set_visible_child_name("frames")
         self._update_preview()
 
     def _preview_sequence(self) -> Sequence | None:
@@ -548,68 +558,106 @@ class MainWindow(Adw.ApplicationWindow):
         if not sequence:
             self.preview_label.set_label("Preview appears after scan")
             self.preview_pixbuf = None
+            self._preview_is_transcoded = False
+            self._preview_sig = None
+            self._preview_frames = []
             self.preview_area.queue_draw()
             self.preview_slider.set_range(0, 1)
             self.preview_slider.set_value(0)
             return
-        self._preview_index = max(0, min(self._preview_index, sequence.frame_count - 1))
-        frame = sequence.frames[self._preview_index]
+        settings = self._settings()
+        self._resolve_preview(sequence, settings)
+        frames = self._preview_frames
+        count = len(frames)
+        self._preview_index = max(0, min(self._preview_index, count - 1))
+        if self._preview_is_transcoded:
+            index = self._preview_index
+            self.preview_label.set_label(f"Transcoded preview: frame {index + 1} of {count}")
+        else:
+            # slider is the OUTPUT timeline; map back through the retime curve to a source frame
+            preset = settings.retime_preset if settings.retime_enabled else "linear"
+            out_pos = self._preview_index / max(count - 1, 1)
+            index = round(retime_source_position(preset, out_pos) * (count - 1))
+            index = max(0, min(index, count - 1))
+            mode = "retimed" if (settings.retime_enabled and settings.retime_preset != "linear") else "source"
+            self.preview_label.set_label(f"{sequence.directory.name}: {mode} frame {index + 1} of {count}")
         try:
-            self.preview_pixbuf = GdkPixbuf.Pixbuf.new_from_file(str(frame))
-        except GLib.Error:
+            self.preview_pixbuf = GdkPixbuf.Pixbuf.new_from_file(str(frames[index]))
+        except (GLib.Error, IndexError):
             self.preview_pixbuf = None
-        self.preview_label.set_label(f"{sequence.directory.name}: frame {self._preview_index + 1} of {sequence.frame_count}")
         self.preview_area.queue_draw()
-        self.preview_slider.set_range(0, max(sequence.frame_count - 1, 0))
+        self.preview_slider.set_range(0, max(count - 1, 0))
         if int(self.preview_slider.get_value()) != self._preview_index:
             self.preview_slider.set_value(self._preview_index)
 
-    def _proxy_cache_root(self) -> Path:
-        return Path(GLib.get_user_cache_dir()) / "timelapse-maker" / "proxies"
+    def _resolve_preview(self, sequence: Sequence, settings: RenderSettings) -> None:
+        # cheap signature so scrubbing/playback skip the O(frames) freshness check each tick
+        sig = (
+            str(sequence.directory), sequence.first_number, sequence.digits, sequence.frame_count,
+            settings.input_fps, settings.output_fps, settings.retime_enabled, settings.retime_speed, settings.retime_preset,
+            settings.crop_enabled, settings.crop_x, settings.crop_y, settings.crop_width, settings.crop_height,
+        )
+        if self._preview_sig == sig:
+            return
+        self._preview_sig = sig
+        spec = preview_spec(sequence, settings, self._preview_cache_root())
+        if preview_ready(spec, sequence, settings) and not self._building_preview:
+            self._preview_frames = preview_frames(spec)
+            self._preview_is_transcoded = True
+        else:
+            self._preview_frames = list(sequence.frames)
+            self._preview_is_transcoded = False
 
-    def _build_proxy_preview(self) -> None:
+    def _preview_cache_root(self) -> Path:
+        return Path(GLib.get_user_cache_dir()) / "timelapse-maker" / "previews"
+
+    def _build_preview(self) -> None:
         sequence = self._preview_sequence()
         if not sequence:
             self._toast("No sequence to preview.")
             return
-        if self._building_proxy:
+        if self._building_preview:
             self._toast("Preview is already building.")
             return
-        fps = self.input_fps.get_value()
-        spec = proxy_spec(sequence, self._proxy_cache_root(), fps)
-        if proxy_ready(spec, sequence, fps):
-            self._show_proxy(spec.video_path)
+        settings = self._settings()
+        spec = preview_spec(sequence, settings, self._preview_cache_root())
+        if preview_ready(spec, sequence, settings):
+            self._preview_index = 0
+            self._update_preview()
+            self._toast("Transcoded preview already built.")
             return
-        self._building_proxy = True
-        self.preview_label.set_label("Building proxy preview...")
-        threading.Thread(target=self._build_proxy_worker, args=(sequence, fps), daemon=True).start()
+        self._building_preview = True
+        self.preview_label.set_label("Building transcoded preview...")
+        threading.Thread(target=self._build_preview_worker, args=(sequence, settings), daemon=True).start()
 
-    def _build_proxy_worker(self, sequence: Sequence, fps: float) -> None:
-        spec = proxy_spec(sequence, self._proxy_cache_root(), fps)
+    def _build_preview_worker(self, sequence: Sequence, settings: RenderSettings) -> None:
+        spec = preview_spec(sequence, settings, self._preview_cache_root())
         try:
-            build_proxy(spec, sequence, fps)
+            build_preview(spec, sequence, settings)
         except (OSError, subprocess.CalledProcessError) as error:
-            GLib.idle_add(self._proxy_failed, str(error))
+            GLib.idle_add(self._preview_failed, str(error))
             return
-        GLib.idle_add(self._proxy_ready, str(spec.video_path))
+        GLib.idle_add(self._preview_ready)
 
-    def _proxy_ready(self, path: str) -> bool:
-        self._building_proxy = False
-        self._show_proxy(Path(path))
+    def _preview_ready(self) -> bool:
+        self._building_preview = False
+        self._preview_index = 0
+        self._preview_sig = None
+        self._update_preview()
+        self._toast("Transcoded preview ready.")
         return False
 
-    def _proxy_failed(self, message: str) -> bool:
-        self._building_proxy = False
+    def _preview_failed(self, message: str) -> bool:
+        self._building_preview = False
         self._toast(f"Preview build failed: {message}")
         self._update_preview()
         return False
 
-    def _show_proxy(self, path: Path) -> None:
-        self.preview_video.set_file(Gio.File.new_for_path(str(path)))
-        self.preview_stack.set_visible_child_name("proxy")
-        self.preview_label.set_label(f"Proxy preview: {path.name}")
-
     def _draw_preview(self, _area: Gtk.DrawingArea, ctx: object, width: int, height: int) -> None:
+        now = GLib.get_monotonic_time()
+        self._draw_times.append(now)
+        while self._draw_times and self._draw_times[0] < now - 1_000_000:
+            self._draw_times.popleft()
         ctx.set_source_rgb(0.08, 0.08, 0.08)
         ctx.paint()
         pixbuf = self.preview_pixbuf
@@ -619,16 +667,47 @@ class MainWindow(Adw.ApplicationWindow):
         image_height = pixbuf.get_height()
         if image_width <= 0 or image_height <= 0:
             return
-        scale = min(width / image_width, height / image_height)
-        draw_width = image_width * scale
-        draw_height = image_height * scale
+        # visible region: full frame, or the crop rectangle when crop is enabled
+        # (raw mode only; the transcoded preview already has crop baked in)
+        ox = oy = 0
+        region_w, region_h = image_width, image_height
+        if not self._preview_is_transcoded:
+            settings = self._settings()
+            if settings.crop_enabled and settings.crop_width and settings.crop_height:
+                cx, cy = max(settings.crop_x, 0), max(settings.crop_y, 0)
+                cw = max(2, min(settings.crop_width, image_width - cx))
+                ch = max(2, min(settings.crop_height, image_height - cy))
+                if cx + cw <= image_width and cy + ch <= image_height:
+                    ox, oy, region_w, region_h = cx, cy, cw, ch
+        scale = min(width / region_w, height / region_h)
+        draw_width = region_w * scale
+        draw_height = region_h * scale
         ctx.save()
         ctx.translate((width - draw_width) / 2, (height - draw_height) / 2)
         ctx.scale(scale, scale)
-        Gdk.cairo_set_source_pixbuf(ctx, pixbuf, 0, 0)
-        ctx.rectangle(0, 0, image_width, image_height)
+        Gdk.cairo_set_source_pixbuf(ctx, pixbuf, -ox, -oy)
+        ctx.rectangle(0, 0, region_w, region_h)
         ctx.fill()
         ctx.restore()
+        if _settings_get_bool(self.settings_store, "show-canvas-overlay", True):
+            self._draw_overlay(ctx, width, image_width, image_height, len(self._draw_times))
+
+    def _draw_overlay(self, ctx: object, canvas_width: int, pixbuf_w: int, pixbuf_h: int, fps: int) -> None:
+        text = f"{fps} fps  |  {pixbuf_w}x{pixbuf_h}"
+        ctx.select_font_face("monospace")
+        ctx.set_font_size(13)
+        extents = ctx.text_extents(text)
+        pad = 6
+        box_w = extents.width + pad * 2
+        box_h = extents.height + pad * 2
+        x = canvas_width - box_w - 8
+        y = 8
+        ctx.set_source_rgba(0, 0, 0, 0.6)
+        ctx.rectangle(x, y, box_w, box_h)
+        ctx.fill()
+        ctx.set_source_rgb(1, 1, 1)
+        ctx.move_to(x + pad - extents.x_bearing, y + pad - extents.y_bearing)
+        ctx.show_text(text)
 
     def _preview_scrubbed(self) -> None:
         value = int(self.preview_slider.get_value())
@@ -637,17 +716,18 @@ class MainWindow(Adw.ApplicationWindow):
             self._update_preview()
 
     def _step_preview(self, direction: int) -> None:
-        sequence = self._preview_sequence()
-        if not sequence:
+        count = len(self._preview_frames)
+        if not count:
             return
-        self._preview_index = (self._preview_index + direction) % sequence.frame_count
+        self._preview_index = (self._preview_index + direction) % count
         self._update_preview()
 
     def _toggle_preview_playback(self) -> None:
         self._playing = self.play_button.get_active()
         self.play_button.set_icon_name("media-playback-pause-symbolic" if self._playing else "media-playback-start-symbolic")
         if self._playing:
-            GLib.timeout_add(200, self._play_preview_tick)
+            interval = max(1, round(1000 / max(self.output_fps.get_value(), 1)))
+            GLib.timeout_add(interval, self._play_preview_tick)
 
     def _play_preview_tick(self) -> bool:
         if not self._playing:
@@ -661,13 +741,20 @@ class MainWindow(Adw.ApplicationWindow):
         ctx.set_source_rgb(0.7, 0.7, 0.7)
         ctx.rectangle(0.5, 0.5, width - 1, height - 1)
         ctx.stroke()
-        speed = self.retime_speed.get_value() if hasattr(self, "retime_speed") else 1
-        mid_y = height - min(speed / 4, 1) * height
+        # faint reference diagonal = constant speed
+        ctx.set_source_rgb(0.3, 0.3, 0.3)
+        ctx.move_to(0, height)
+        ctx.line_to(width, 0)
+        ctx.stroke()
+        # selected preset: input position (x-axis) -> output position (y-axis)
+        preset_id = self.retime_preset.get_active_id() if hasattr(self, "retime_preset") else "linear"
+        curve = RETIME_PRESETS.get(preset_id, RETIME_PRESETS["linear"])[1]
         ctx.set_source_rgb(0.2, 0.6, 0.9)
         ctx.set_line_width(2)
-        ctx.move_to(0, height / 2)
-        ctx.line_to(width / 2, mid_y)
-        ctx.line_to(width, height / 2)
+        for i in range(width + 1):
+            x = i / width
+            py = height - curve(x) * height
+            (ctx.move_to if i == 0 else ctx.line_to)(x * width, py)
         ctx.stroke()
 
     def _render_finished(self) -> bool:
@@ -675,17 +762,24 @@ class MainWindow(Adw.ApplicationWindow):
         return False
 
     def _show_preferences(self, *_: object) -> None:
-        window = Gtk.Window(title="Preferences", transient_for=self, modal=True, default_width=360)
-        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_top=12, margin_bottom=12, margin_start=12, margin_end=12)
-        window.set_child(box)
+        window = Gtk.Window(title="Preferences", transient_for=self, modal=True, default_width=440)
+        notebook = Gtk.Notebook()
+        window.set_child(notebook)
+
+        general = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin_top=12, margin_bottom=12, margin_start=12, margin_end=12)
         restore = Gtk.CheckButton(label="Restore last folders on startup")
         restore.set_active(_settings_get_bool(self.settings_store, "restore-last-folders", True))
         restore.connect("toggled", lambda button: _settings_set_bool(self.settings_store, "restore-last-folders", button.get_active()))
         hardware = Gtk.CheckButton(label="Show hardware meters")
         hardware.set_active(_settings_get_bool(self.settings_store, "show-hardware-meters", True))
         hardware.connect("toggled", lambda button: _settings_set_bool(self.settings_store, "show-hardware-meters", button.get_active()))
-        for widget in (restore, hardware):
-            box.append(widget)
+        overlay = Gtk.CheckButton(label="Show canvas overlay (FPS + resolution)")
+        overlay.set_active(_settings_get_bool(self.settings_store, "show-canvas-overlay", True))
+        overlay.connect("toggled", lambda button: (_settings_set_bool(self.settings_store, "show-canvas-overlay", button.get_active()), self.preview_area.queue_draw()))
+        for widget in (restore, hardware, overlay):
+            general.append(widget)
+        notebook.append_page(general, Gtk.Label(label="General"))
+
         window.present()
 
     def _choose_folder(self, entry: Gtk.Entry) -> None:

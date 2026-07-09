@@ -3,12 +3,11 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass, field
 import json
 from pathlib import Path
-from typing import Any
 
-from .engine import RenderSettings
+from .engine import RenderSettings, render_settings_from_dict
 
 
-PROJECT_VERSION = 1
+PROJECT_VERSION = 2
 
 
 @dataclass(frozen=True)
@@ -26,8 +25,6 @@ class Project:
     output_folder: str = ""
     settings: RenderSettings = field(default_factory=RenderSettings)
     selected_sequences: tuple[SequenceRef, ...] = ()
-    retime_enabled: bool = False
-    retime_points: tuple[tuple[float, float], ...] = ((0.0, 1.0), (1.0, 1.0))
 
     def missing_paths(self) -> list[str]:
         paths = [self.input_folder, self.output_folder]
@@ -76,37 +73,29 @@ def save_project(project: Project, path: Path | str) -> None:
         "output_folder": project.output_folder,
         "settings": asdict(project.settings),
         "selected_sequences": [asdict(ref) for ref in project.selected_sequences],
-        "retime_enabled": project.retime_enabled,
-        "retime_points": project.retime_points,
     }
     Path(path).write_text(json.dumps(payload, indent=2), encoding="utf-8")
 
 
 def load_project(path: Path | str) -> Project:
     payload = json.loads(Path(path).read_text(encoding="utf-8"))
-    settings = RenderSettings(**payload.get("settings", {}))
-    refs = tuple(SequenceRef(**item) for item in payload.get("selected_sequences", []))
-    points = tuple(tuple(point) for point in payload.get("retime_points", ((0.0, 1.0), (1.0, 1.0))))
-    return Project(
-        input_folder=payload.get("input_folder", ""),
-        output_folder=payload.get("output_folder", ""),
-        settings=settings,
-        selected_sequences=refs,
-        retime_enabled=bool(payload.get("retime_enabled", False)),
-        retime_points=_valid_points(points),
-    )
-
-
-def project_from_dict(payload: dict[str, Any]) -> Project:
-    settings = RenderSettings(**payload.get("settings", {}))
+    version = payload.get("version", PROJECT_VERSION)
+    if version > PROJECT_VERSION:
+        raise ValueError(f"Project file version {version} is newer than supported ({PROJECT_VERSION}).")
+    settings_data = dict(payload.get("settings", {}))
+    if version < 2 and "retime_enabled" not in settings_data:
+        # v1 stored retime at the top level; fold it into settings as a constant speed.
+        settings_data["retime_enabled"] = payload.get("retime_enabled", False)
+        points = payload.get("retime_points") or ()
+        speeds = [float(p[1]) for p in points if isinstance(p, (list, tuple)) and len(p) >= 2]
+        settings_data["retime_speed"] = speeds[len(speeds) // 2] if speeds else 1.0
+    settings = render_settings_from_dict(settings_data)
     refs = tuple(SequenceRef(**item) for item in payload.get("selected_sequences", []))
     return Project(
         input_folder=payload.get("input_folder", ""),
         output_folder=payload.get("output_folder", ""),
         settings=settings,
         selected_sequences=refs,
-        retime_enabled=bool(payload.get("retime_enabled", False)),
-        retime_points=_valid_points(tuple(tuple(point) for point in payload.get("retime_points", ()))),
     )
 
 
@@ -120,10 +109,4 @@ def relink_path(project: Project, old_path: str, new_path: str) -> Project:
         output_folder=new_path if project.output_folder == old_path else project.output_folder,
         settings=project.settings,
         selected_sequences=refs,
-        retime_enabled=project.retime_enabled,
-        retime_points=project.retime_points,
     )
-
-
-def _valid_points(points: tuple[tuple[float, float], ...]) -> tuple[tuple[float, float], ...]:
-    return points if len(points) >= 2 else ((0.0, 1.0), (1.0, 1.0))
