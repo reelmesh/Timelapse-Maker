@@ -1,38 +1,148 @@
 # Timelapse Maker
 
-Timelapse Maker is a Python GTK 4/libadwaita desktop app for turning numbered image sequences into videos with FFmpeg.
+<p align="center">
+  <img src="icon.png" alt="Timelapse Maker icon" width="180">
+</p>
+
+Timelapse Maker is a Python GTK 4/libadwaita desktop app for turning numbered image sequences into video files with FFmpeg.
+
+It is built for artists, photographers, animators, and anyone who needs a practical way to scan folders of still images, select the detected sequences, and render them into common video formats without writing FFmpeg commands by hand.
 
 Version: `0.5.0`  
 Flatpak ID: `io.github.reelmesh.PyTimelapseMaker`
 
+## Status
+
+The repo has two generations of code:
+
+- Current app: `timelapse_maker/`, the GTK 4/libadwaita v0.5.0 port.
+- Legacy reference: `main_gui.py`, `timelapse_engine.py`, `monitoring_engine.py`, and `dark_theme.qss`, kept temporarily while the port reaches full parity.
+
+Use the current package for new work.
+
 ## Features
 
 - Scan a folder and its direct child folders for numeric image sequences.
+- Detect common image suffixes: JPG, JPEG, PNG, TIFF, and WebP.
 - Split gaps into separate sequences.
-- Select the sequences to render.
-- Render through FFmpeg with H.264, H.265, VP9, ProRes, or DNxHR presets.
-- Control input/output FPS, CRF, scaling, and output naming.
-- Show progress, logs, cancellation, and basic system monitoring.
-- Save JSON presets in the user config directory and import old repo-local presets.
+- Select or deselect sequences before rendering.
+- Render through FFmpeg with H.264, H.265, VP9, ProRes, and DNxHR presets.
+- Control input FPS, output FPS, CRF quality, scale, and output base name.
+- Scale to original, 6K, 4K, 1080p, 720p, or custom dimensions.
+- Show render progress, log output, and cancellation.
+- Show basic CPU, memory, and NVIDIA GPU monitoring when platform tools are available.
+- Save JSON presets under the user config directory.
+- Import old repo-local JSON presets from `timelapse_presets/` when found.
+- Package as a Flatpak bundle.
+
+## Expected Image Naming
+
+Timelapse Maker looks for a text prefix, a numeric counter, and an image suffix.
+
+Examples:
+
+```text
+P0001.JPG
+P0002.JPG
+P0003.JPG
+
+shot_0100.png
+shot_0101.png
+shot_0102.png
+```
+
+Gaps split a directory into multiple sequences. For example, `P0001.JPG`, `P0002.JPG`, and `P0005.JPG` become two sequences.
+
+## Install The Flatpak Bundle
+
+The v0.5.0 release artifact is included in this repo:
+
+```bash
+flatpak install --user TimelapseMaker-0.5.0.flatpak
+flatpak run io.github.reelmesh.PyTimelapseMaker
+```
+
+The app targets GNOME Platform 50. Flatpak may ask to install or update that runtime.
 
 ## Run From Source
+
+Install system dependencies from your distro:
+
+- Python 3.11 or newer
+- GTK 4
+- libadwaita
+- PyGObject
+- FFmpeg
+- `psutil`, optional, for CPU and memory monitoring
+- `nvidia-smi`, optional, for NVIDIA GPU monitoring
+
+Then run:
 
 ```bash
 python -m timelapse_maker.app
 ```
 
-Dependencies are GTK 4, libadwaita, PyGObject, FFmpeg, and optionally `psutil` for CPU/memory monitoring.
+On Fedora-like systems the dependencies are usually packages such as `python3-gobject`, `gtk4`, `libadwaita`, `ffmpeg`, and `python3-psutil`. Package names vary by distro.
 
-## Test
+## Basic Workflow
+
+1. Choose an input folder that contains image sequences, or direct child folders containing sequences.
+2. Choose an output folder.
+3. Click `Scan`.
+4. Leave the sequences you want checked.
+5. Pick codec, FPS, quality, scaling, and optional output base name.
+6. Click `Render Selected`.
+7. Watch progress and logs. Use `Cancel` to stop the current FFmpeg process.
+
+H.264 MP4 is the default safe output path. Hardware encoders are intentionally not assumed, because FFmpeg builds and GPU access differ across systems.
+
+## Presets
+
+New presets are JSON files saved under:
+
+```text
+~/.config/timelapse-maker/presets/
+```
+
+Old presets in a repo-local `timelapse_presets/` folder are imported if they exist. The JSON format remains intentionally simple so settings can be inspected or copied by hand.
+
+## Development
 
 ```bash
 python -m compileall timelapse_maker
 pytest
 ```
 
-## Package
+Useful docs:
 
-See `docs/PACKAGING.md` for Flatpak build and release commands.
+- `docs/USER_GUIDE.md`: app usage and render settings.
+- `docs/ARCHITECTURE.md`: module layout and data flow.
+- `docs/PACKAGING.md`: Flatpak build and release process.
+- `docs/TROUBLESHOOTING.md`: common install, scan, and render problems.
+- `docs/IMPLEMENTATION_PLAN.md`: v0.5.0 migration plan.
 
-The old PyQt files are kept temporarily as migration reference during the v0.5.0 port.
+## Build A Flatpak
+
+```bash
+flatpak-builder --disable-rofiles-fuse --force-clean build-dir io.github.reelmesh.PyTimelapseMaker.yml
+flatpak build-export /tmp/timelapse-maker-repo build-dir
+flatpak build-bundle /tmp/timelapse-maker-repo TimelapseMaker-0.5.0.flatpak io.github.reelmesh.PyTimelapseMaker
+```
+
+See `docs/PACKAGING.md` for a fuller checklist.
+
+## Project Layout
+
+```text
+timelapse_maker/             Current GTK/libadwaita app package
+tests/                       Engine and runner tests
+data/                        Desktop, AppStream, GSettings, and icon metadata
+docs/                        User, developer, packaging, and release docs
+packaging/timelapse-maker    Installed launcher script
+icon.png                     Original project icon used by the README
+```
+
+## License
+
+MIT. See `LICENSE`.
 

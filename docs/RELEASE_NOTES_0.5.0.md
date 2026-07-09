@@ -1,0 +1,35 @@
+# Timelapse Maker 0.5.0 Release Notes
+
+Timelapse Maker 0.5.0 modernizes the project as a GTK 4/libadwaita desktop app and prepares it for Flatpak distribution.
+
+## Highlights
+
+- New app name and identity: Timelapse Maker.
+- Flatpak ID: `io.github.reelmesh.PyTimelapseMaker`.
+- GTK 4/libadwaita application shell.
+- Split Python package for engine, runner, monitoring, presets, and UI.
+- H.264 MP4 remains the default safe render path.
+- FFmpeg remains the rendering backend.
+- JSON preset compatibility preserved.
+- Flatpak bundle included as `TimelapseMaker-0.5.0.flatpak`.
+
+## Verification
+
+The release bundle was built and smoke-tested with:
+
+```bash
+python -m compileall timelapse_maker
+pytest
+desktop-file-validate data/io.github.reelmesh.PyTimelapseMaker.desktop
+appstreamcli validate --no-net data/metainfo/io.github.reelmesh.PyTimelapseMaker.metainfo.xml
+flatpak-builder --disable-rofiles-fuse --force-clean build-dir io.github.reelmesh.PyTimelapseMaker.yml
+flatpak install --user -y TimelapseMaker-0.5.0.flatpak
+flatpak run --command=python3 io.github.reelmesh.PyTimelapseMaker -c 'import timelapse_maker; print(timelapse_maker.APP_NAME, timelapse_maker.VERSION)'
+```
+
+## Known Limits
+
+- The legacy PyQt files remain in the repo while parity is verified.
+- FFmpeg availability inside the Flatpak should be checked on each target release environment.
+- Hardware encoder support is best-effort because it depends on FFmpeg build options, drivers, and sandbox permissions.
+

@@ -34,3 +34,23 @@ Ship Timelapse Maker 0.5.0 as a GTK 4/libadwaita Python desktop app with feature
 - A render can be cancelled without leaving FFmpeg running.
 - Presets save to the user config area and legacy JSON presets are imported once.
 - Launcher, generated 256px install icon from the existing logo, About dialog, README, AppStream metadata, and packaging docs identify the app as Timelapse Maker 0.5.0.
+
+## Current State
+
+Implemented:
+
+- Package split under `timelapse_maker/`.
+- Engine and runner tests.
+- GTK 4/libadwaita application shell.
+- Meson build files.
+- Desktop, AppStream, GSettings, and icon metadata.
+- Flatpak manifest.
+- `TimelapseMaker-0.5.0.flatpak` release bundle.
+
+Still worth doing before removing the legacy PyQt files:
+
+- Manual render test with real photo sequences.
+- Manual cancellation test during a long render.
+- Confirm FFmpeg availability inside the installed Flatpak on target systems.
+- Add screenshots after the GTK UI is visually accepted.
+- Decide whether hardware encoder controls belong in v0.5.x or should wait for a later release.
