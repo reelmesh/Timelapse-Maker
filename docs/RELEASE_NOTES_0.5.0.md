@@ -2,6 +2,8 @@
 
 Timelapse Maker 0.5.0 modernizes the project as a GTK 4/libadwaita desktop app and prepares it for Flatpak distribution.
 
+The project is designed around a practical photography workflow: render from full-resolution stills so the resulting timelapse keeps room for later crop, zoom, pan, and reframing work instead of being limited too early to a common delivery resolution.
+
 ## Highlights
 
 - New app name and identity: Timelapse Maker.
@@ -10,6 +12,7 @@ Timelapse Maker 0.5.0 modernizes the project as a GTK 4/libadwaita desktop app a
 - Split Python package for engine, runner, monitoring, presets, and UI.
 - H.264 MP4 remains the default safe render path.
 - FFmpeg remains the rendering backend.
+- Original-resolution rendering remains central to the workflow for later crop and zoom flexibility.
 - JSON preset compatibility preserved.
 - Flatpak bundle included as `TimelapseMaker-0.5.0.flatpak`.
 
@@ -32,4 +35,3 @@ flatpak run --command=python3 io.github.reelmesh.PyTimelapseMaker -c 'import tim
 - The legacy PyQt files remain in the repo while parity is verified.
 - FFmpeg availability inside the Flatpak should be checked on each target release environment.
 - Hardware encoder support is best-effort because it depends on FFmpeg build options, drivers, and sandbox permissions.
-

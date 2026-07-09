@@ -4,9 +4,9 @@
   <img src="icon.png" alt="Timelapse Maker icon" width="180">
 </p>
 
-Timelapse Maker is a Python GTK 4/libadwaita desktop app for turning numbered image sequences into video files with FFmpeg.
+Timelapse Maker is a Python GTK 4/libadwaita desktop app for turning full-resolution photo sequences into timelapse video files with FFmpeg.
 
-It is built for artists, photographers, animators, and anyone who needs a practical way to scan folders of still images, select the detected sequences, and render them into common video formats without writing FFmpeg commands by hand.
+It is built for artists, photographers, animators, and anyone who wants to keep the creative freedom of the original photographs. Instead of immediately shrinking a sequence to a standard video size, you can render from high-resolution stills, choose the timelapse speed, and preserve room for later crops, pans, zooms, and reframing in an editor.
 
 Version: `0.5.0`  
 Flatpak ID: `io.github.reelmesh.PyTimelapseMaker`
@@ -26,6 +26,8 @@ Use the current package for new work.
 - Detect common image suffixes: JPG, JPEG, PNG, TIFF, and WebP.
 - Split gaps into separate sequences.
 - Select or deselect sequences before rendering.
+- Use the full resolution of the source photographs when desired.
+- Keep extra image detail for later crop, zoom, pan, and reframing work.
 - Render through FFmpeg with H.264, H.265, VP9, ProRes, and DNxHR presets.
 - Control input FPS, output FPS, CRF quality, scale, and output base name.
 - Scale to original, 6K, 4K, 1080p, 720p, or custom dimensions.
@@ -34,6 +36,22 @@ Use the current package for new work.
 - Save JSON presets under the user config directory.
 - Import old repo-local JSON presets from `timelapse_presets/` when found.
 - Package as a Flatpak bundle.
+
+## Why Full Resolution Matters
+
+The original reason for this app is creative control.
+
+Many timelapse tools push you straight into common video sizes such as 1080p or 4K. That is convenient, but it also throws away the extra resolution captured by modern cameras. If the final video is already baked at a standard size, later crops and zooms quickly lose detail.
+
+Timelapse Maker starts from the numbered photographs themselves. You can keep the original resolution, export an editing-friendly intermediate, or scale only when you actually want to. That gives you room to:
+
+- crop into a specific area of the frame after rendering
+- add slow zooms or pans in a video editor
+- reframe a shot without going back to the image sequence
+- create multiple versions from the same render
+- decide the timelapse speed by changing how many source frames become each second of video
+
+The practical limit is still your machine, FFmpeg, codec choice, and final delivery format. The point is that those limits become choices you make, not defaults imposed too early.
 
 ## Expected Image Naming
 
@@ -94,7 +112,7 @@ On Fedora-like systems the dependencies are usually packages such as `python3-go
 6. Click `Render Selected`.
 7. Watch progress and logs. Use `Cancel` to stop the current FFmpeg process.
 
-H.264 MP4 is the default safe output path. Hardware encoders are intentionally not assumed, because FFmpeg builds and GPU access differ across systems.
+H.264 MP4 is the default safe output path. For maximum editing flexibility, render at original size or use ProRes/DNxHR as an intermediate, then crop, zoom, or export delivery versions in your video editor. Hardware encoders are intentionally not assumed, because FFmpeg builds and GPU access differ across systems.
 
 ## Presets
 
@@ -145,4 +163,3 @@ icon.png                     Original project icon used by the README
 ## License
 
 MIT. See `LICENSE`.
-

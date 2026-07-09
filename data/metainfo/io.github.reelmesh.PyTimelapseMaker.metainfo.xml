@@ -2,7 +2,7 @@
 <component type="desktop-application">
   <id>io.github.reelmesh.PyTimelapseMaker</id>
   <name>Timelapse Maker</name>
-  <summary>Render image sequences into timelapse videos</summary>
+  <summary>Render full-resolution photo sequences into flexible timelapse videos</summary>
   <developer id="io.github.reelmesh">
     <name>reelmesh</name>
   </developer>
@@ -10,7 +10,8 @@
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>MIT</project_license>
   <description>
-    <p>Timelapse Maker scans numbered image sequences and renders selected batches to video through FFmpeg.</p>
+    <p>Timelapse Maker scans numbered photo sequences and renders selected batches to video through FFmpeg.</p>
+    <p>It is designed to preserve the resolution of source photographs when desired, so artists and photographers can crop, zoom, pan, reframe, and control timelapse speed later in the editing process.</p>
   </description>
   <launchable type="desktop-id">io.github.reelmesh.PyTimelapseMaker.desktop</launchable>
   <releases>

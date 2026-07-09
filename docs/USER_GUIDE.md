@@ -2,7 +2,9 @@
 
 ## What The App Does
 
-Timelapse Maker turns numbered still images into video files. It scans folders, finds contiguous numeric sequences, lets you choose which ones to render, and runs FFmpeg with the selected settings.
+Timelapse Maker turns numbered still images into video files while preserving the creative value of the original photographs. It scans folders, finds contiguous numeric sequences, lets you choose which ones to render, and runs FFmpeg with the selected settings.
+
+The app exists because high-resolution photographs give you more room than a standard video frame. Keeping that resolution lets you crop, pan, zoom, or reframe later instead of committing too early to 1080p, 4K, or another delivery size.
 
 ## Preparing Images
 
@@ -55,9 +57,11 @@ The log panel shows the current output name and FFmpeg messages. The progress ba
 
 ### FPS
 
-`Input FPS` controls how quickly the still frames are read. `Output FPS` controls the final video frame rate.
+`Input FPS` controls how quickly the still frames are read. `Output FPS` controls the final video frame rate. Together, they determine the perceived speed of the timelapse within the limits of your image count and target format.
 
 For a simple 24 FPS timelapse, set both to `24`.
+
+Lower input FPS makes the timelapse play more slowly because fewer source images are consumed per second. Higher input FPS makes it move faster. Output FPS should usually match your editing or delivery timeline.
 
 ### CRF
 
@@ -71,11 +75,13 @@ Useful starting points:
 
 ### Scaling
 
-- Original: keep source size.
+- Original: keep source size. This is the best choice when you want room for later crop, zoom, pan, or reframing work.
 - 6K, 4K, 1080p, 720p: scale width and keep height proportional.
 - Custom: set exact width and height.
 
 Custom dimensions must be at least 2 pixels wide and 2 pixels high.
+
+For a final upload, scaling directly to the delivery size is fine. For editing, original resolution or a high-resolution intermediate keeps more visual detail available.
 
 ## Presets
 
@@ -90,4 +96,3 @@ The app imports legacy presets from `timelapse_presets/` when that folder exists
 ## Cancellation
 
 `Cancel` asks the active FFmpeg process to terminate. If FFmpeg does not stop promptly, the runner kills it.
-
