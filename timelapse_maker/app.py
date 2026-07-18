@@ -4,6 +4,7 @@ from collections import deque
 from pathlib import Path
 import subprocess
 import threading
+import sys
 
 import gi
 
@@ -139,8 +140,12 @@ class MainWindow(Adw.ApplicationWindow):
         scan.connect("clicked", lambda *_: self._scan())
         build_preview = Gtk.Button(label="Build Preview")
         build_preview.connect("clicked", lambda *_: self._build_preview())
+        self.preview_build_progress = Gtk.ProgressBar()
+        self.preview_build_progress.set_show_text(False)
+        self.preview_build_progress.set_size_request(-1, 5)
+        self.preview_build_progress.set_fraction(0)
 
-        for widget in (self.input_entry, browse_input, self.output_entry, browse_output, scan, build_preview):
+        for widget in (self.input_entry, browse_input, self.output_entry, browse_output, scan, build_preview, self.preview_build_progress):
             left.append(widget)
 
         self.codec_combo = Gtk.ComboBoxText()
@@ -248,20 +253,30 @@ class MainWindow(Adw.ApplicationWindow):
         self.preview_slider.set_draw_value(False)
         self.preview_slider.connect("value-changed", lambda *_: self._preview_scrubbed())
         preview_controls = Gtk.Box(spacing=6)
+        start_button = Gtk.Button(icon_name="go-first-symbolic", tooltip_text="Go to start")
+        start_button.connect("clicked", lambda *_: self._preview_to_start())
         previous = Gtk.Button(icon_name="go-previous-symbolic", tooltip_text="Previous frame")
         previous.connect("clicked", lambda *_: self._step_preview(-1))
         self.play_button = Gtk.ToggleButton(icon_name="media-playback-start-symbolic", tooltip_text="Play preview")
         self.play_button.connect("toggled", lambda *_: self._toggle_preview_playback())
         next_button = Gtk.Button(icon_name="go-next-symbolic", tooltip_text="Next frame")
         next_button.connect("clicked", lambda *_: self._step_preview(1))
-        for widget in (previous, self.play_button, next_button):
+        for widget in (start_button, previous, self.play_button, next_button):
             preview_controls.append(widget)
+        controls_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=0)
+        left_spacer = Gtk.Box()
+        left_spacer.set_hexpand(True)
+        right_spacer = Gtk.Box()
+        right_spacer.set_hexpand(True)
+        controls_row.append(left_spacer)
+        controls_row.append(preview_controls)
+        controls_row.append(right_spacer)
         self.retime_graph = Gtk.DrawingArea(height_request=80)
         self.retime_graph.set_draw_func(self._draw_retime_graph)
         right.append(self.preview_area)
         right.append(self.preview_label)
         right.append(self.preview_slider)
-        right.append(preview_controls)
+        right.append(controls_row)
         right.append(self.retime_graph)
         self._refresh_control_sensitivity()
         self.sequence_list = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
@@ -561,6 +576,7 @@ class MainWindow(Adw.ApplicationWindow):
             self._preview_is_transcoded = False
             self._preview_sig = None
             self._preview_frames = []
+            self.preview_build_progress.set_fraction(0)
             self.preview_area.queue_draw()
             self.preview_slider.set_range(0, 1)
             self.preview_slider.set_value(0)
@@ -604,9 +620,12 @@ class MainWindow(Adw.ApplicationWindow):
         if preview_ready(spec, sequence, settings) and not self._building_preview:
             self._preview_frames = preview_frames(spec)
             self._preview_is_transcoded = True
+            self.preview_build_progress.set_fraction(1)
         else:
             self._preview_frames = list(sequence.frames)
             self._preview_is_transcoded = False
+            if not self._building_preview:
+                self.preview_build_progress.set_fraction(0)
 
     def _preview_cache_root(self) -> Path:
         return Path(GLib.get_user_cache_dir()) / "timelapse-maker" / "previews"
@@ -622,18 +641,20 @@ class MainWindow(Adw.ApplicationWindow):
         settings = self._settings()
         spec = preview_spec(sequence, settings, self._preview_cache_root())
         if preview_ready(spec, sequence, settings):
+            self.preview_build_progress.set_fraction(1)
             self._preview_index = 0
             self._update_preview()
             self._toast("Transcoded preview already built.")
             return
         self._building_preview = True
+        self.preview_build_progress.set_fraction(0)
         self.preview_label.set_label("Building transcoded preview...")
         threading.Thread(target=self._build_preview_worker, args=(sequence, settings), daemon=True).start()
 
     def _build_preview_worker(self, sequence: Sequence, settings: RenderSettings) -> None:
         spec = preview_spec(sequence, settings, self._preview_cache_root())
         try:
-            build_preview(spec, sequence, settings)
+            build_preview(spec, sequence, settings, lambda value, total: GLib.idle_add(self._preview_build_progress, value, total))
         except (OSError, subprocess.CalledProcessError) as error:
             GLib.idle_add(self._preview_failed, str(error))
             return
@@ -641,6 +662,7 @@ class MainWindow(Adw.ApplicationWindow):
 
     def _preview_ready(self) -> bool:
         self._building_preview = False
+        self.preview_build_progress.set_fraction(1)
         self._preview_index = 0
         self._preview_sig = None
         self._update_preview()
@@ -649,9 +671,22 @@ class MainWindow(Adw.ApplicationWindow):
 
     def _preview_failed(self, message: str) -> bool:
         self._building_preview = False
+        self.preview_build_progress.set_fraction(0)
         self._toast(f"Preview build failed: {message}")
         self._update_preview()
         return False
+
+    def _preview_build_progress(self, value: int, total: int | None) -> bool:
+        if total:
+            self.preview_build_progress.set_fraction(min(value / total, 1.0))
+        return False
+
+    def _preview_to_start(self) -> None:
+        count = len(self._preview_frames)
+        if not count:
+            return
+        self._preview_index = 0
+        self._update_preview()
 
     def _draw_preview(self, _area: Gtk.DrawingArea, ctx: object, width: int, height: int) -> None:
         now = GLib.get_monotonic_time()
@@ -882,7 +917,7 @@ def _settings_get_string(settings: Gio.Settings | None, key: str) -> str:
 
 def main() -> int:
     app = TimelapseMaker()
-    return app.run()
+    return app.run(sys.argv)
 
 
 if __name__ == "__main__":

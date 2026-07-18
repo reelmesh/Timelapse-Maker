@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import asdict, dataclass
 import hashlib
 import json
@@ -7,6 +8,7 @@ from pathlib import Path
 import subprocess
 
 from .engine import RenderSettings, Sequence, crop_filter, retime_filter
+from .runner import FFmpegRunner
 
 
 PREVIEW_WIDTH = 1280
@@ -68,11 +70,20 @@ def preview_ready(spec: PreviewSpec, sequence: Sequence, settings: RenderSetting
         return False
 
 
-def build_preview(spec: PreviewSpec, sequence: Sequence, settings: RenderSettings) -> None:
+def build_preview(
+    spec: PreviewSpec,
+    sequence: Sequence,
+    settings: RenderSettings,
+    on_progress: Callable[[int, int | None], None] | None = None,
+    on_log: Callable[[str], None] | None = None,
+) -> None:
     spec.directory.mkdir(parents=True, exist_ok=True)
     for stale in spec.directory.glob(spec.frame_glob):
         stale.unlink()
-    subprocess.run(spec.command, check=True, capture_output=True, text=True)
+    runner = FFmpegRunner()
+    return_code = runner.run(spec.command, sequence.frame_count, on_progress=on_progress, on_log=on_log)
+    if return_code != 0:
+        raise subprocess.CalledProcessError(return_code, spec.command)
     spec.meta_path.write_text(json.dumps(_meta(spec, sequence, settings)), encoding="utf-8")
 
 
