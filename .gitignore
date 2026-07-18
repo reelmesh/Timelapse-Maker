@@ -4,3 +4,4 @@ __pycache__/
 .flatpak-builder/
 build-dir/
 repo/
+TimelapseMaker-0.5.0-test.flatpak
