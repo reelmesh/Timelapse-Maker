@@ -4,7 +4,7 @@
 
 - App name: `Timelapse Maker`
 - App ID: `io.github.reelmesh.PyTimelapseMaker`
-- Version: `0.5.0`
+- Version: `0.5.1`
 - Runtime target: `org.gnome.Platform//50`
 - SDK target: `org.gnome.Sdk//50`
 
@@ -51,13 +51,13 @@ Use a temporary repo on a filesystem with enough free space:
 ```bash
 mkdir -p /tmp/timelapse-maker-repo
 flatpak build-export /tmp/timelapse-maker-repo build-dir
-flatpak build-bundle /tmp/timelapse-maker-repo TimelapseMaker-0.5.0.flatpak io.github.reelmesh.PyTimelapseMaker
+flatpak build-bundle /tmp/timelapse-maker-repo TimelapseMaker-0.5.1.flatpak io.github.reelmesh.PyTimelapseMaker
 ```
 
 ## Install Bundle
 
 ```bash
-flatpak install --user -y TimelapseMaker-0.5.0.flatpak
+flatpak install --user -y TimelapseMaker-0.5.1.flatpak
 flatpak run io.github.reelmesh.PyTimelapseMaker
 ```
 
@@ -70,12 +70,12 @@ flatpak run --command=python3 io.github.reelmesh.PyTimelapseMaker -c 'import tim
 Expected output:
 
 ```text
-Timelapse Maker 0.5.0
+Timelapse Maker 0.5.1
 ```
 
 ## FFmpeg Strategy
 
-FFmpeg remains the render backend for v0.5.0. The app invokes `ffmpeg` directly from the runtime environment.
+FFmpeg remains the render backend for v0.5.1. The app invokes `ffmpeg` directly from the runtime environment.
 
 Before publishing a release bundle, verify that FFmpeg is available inside the Flatpak:
 
@@ -93,8 +93,8 @@ If FFmpeg is not present in the target runtime, add FFmpeg as a dedicated Flatpa
 - `appstreamcli validate --no-net data/metainfo/io.github.reelmesh.PyTimelapseMaker.metainfo.xml`
 - `flatpak-builder --disable-rofiles-fuse --force-clean build-dir io.github.reelmesh.PyTimelapseMaker.yml`
 - `flatpak build-export /tmp/timelapse-maker-repo build-dir`
-- `flatpak build-bundle /tmp/timelapse-maker-repo TimelapseMaker-0.5.0.flatpak io.github.reelmesh.PyTimelapseMaker`
-- `flatpak install --user -y TimelapseMaker-0.5.0.flatpak`
+- `flatpak build-bundle /tmp/timelapse-maker-repo TimelapseMaker-0.5.1.flatpak io.github.reelmesh.PyTimelapseMaker`
+- `flatpak install --user -y TimelapseMaker-0.5.1.flatpak`
 - `flatpak run --command=python3 io.github.reelmesh.PyTimelapseMaker -c 'import timelapse_maker; print(timelapse_maker.APP_NAME, timelapse_maker.VERSION)'`
 - Manually render one short H.264 MP4.
 - Upload the bundle, source archive, and release notes to GitHub.

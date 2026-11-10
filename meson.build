@@ -1,4 +1,4 @@
-project('timelapse-maker', version: '0.5.0', meson_version: '>=0.62.0')
+project('timelapse-maker', version: '0.5.1', meson_version: '>=0.62.0')
 
 python = import('python').find_installation('python3')
 gnome = import('gnome')

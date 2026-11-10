@@ -1,0 +1,21 @@
+# Timelapse Maker 0.5.1 Release Notes
+
+Timelapse Maker 0.5.1 is a reliability release for the GTK 4/libadwaita application.
+
+## Highlights
+
+- Unique output names prevent selected sequences from overwriting each other.
+- Constant and curved retiming preserve the requested duration and output frame count.
+- Cancellation escalates safely when FFmpeg does not stop, including when the window closes.
+- Project and preset saves use atomic replacement and reject data they cannot reload.
+- Preview builds roll back cleanly after failures and prune old cache entries.
+- Presets restore every render setting and migrate portable settings from the retired PyQt format.
+- The retired PyQt source was removed after current-source acceptance.
+
+## Verification
+
+Before publishing the bundle, run the source test suite, validate the desktop metadata, install the new Flatpak, and smoke all five advertised codecs inside it.
+
+## Known Limit
+
+The 5 GiB preview-cache target preserves the active preview, so one exceptionally large preview can exceed the target until a video-proxy format replaces frame sequences.

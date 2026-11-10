@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.1
+
+- Prevented selected sequences from overwriting each other's output files.
+- Fixed constant and curved retiming so slow renders keep the requested duration and frame count.
+- Hardened render cancellation, worker failures, preset/project validation, and atomic JSON saves.
+- Bounded FFmpeg logs and preview-cache growth, with rollback-safe preview replacement.
+- Restored complete preset state and migrated portable settings from legacy PyQt presets.
+- Removed the retired PyQt implementation after GTK source acceptance.
+
 ## 0.5.0
 
 - Ported the app toward GTK 4/libadwaita.
@@ -9,8 +18,6 @@
 - Added Meson, desktop metadata, AppStream metadata, GSettings schema, install icon, and Flatpak manifest.
 - Added `TimelapseMaker-0.5.0.flatpak` bundle.
 - Updated README and project docs for source, Flatpak, packaging, and troubleshooting workflows.
-- Removed the retired PyQt implementation after current GTK source acceptance.
-- The tracked `TimelapseMaker-0.5.0.flatpak` predates the latest source fixes and must be rebuilt for an updated release.
 
 ## 0.4.x
 

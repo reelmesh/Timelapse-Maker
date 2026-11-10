@@ -8,14 +8,14 @@ Timelapse Maker is a Python GTK 4/libadwaita desktop app for turning full-resolu
 
 It is built for artists, photographers, animators, and anyone who wants to keep the creative freedom of the original photographs. Instead of immediately shrinking a sequence to a standard video size, you can render from high-resolution stills, choose the timelapse speed, and preserve room for later crops, pans, zooms, and reframing in an editor.
 
-Version: `0.5.0`  
+Version: `0.5.1`
 Flatpak ID: `io.github.reelmesh.PyTimelapseMaker`
 
 ## Status
 
 The maintained app lives in `timelapse_maker/`. The retired PyQt implementation was removed after the current GTK 4/libadwaita source passed its acceptance checks.
 
-The tracked `TimelapseMaker-0.5.0.flatpak` predates the latest source fixes. Run from source to use them; rebuild the Flatpak before publishing it as an updated release artifact.
+The tracked `TimelapseMaker-0.5.0.flatpak` predates the 0.5.1 source fixes. Do not publish it as the current release artifact.
 
 ## Features
 
@@ -71,10 +71,10 @@ Gaps split a directory into multiple sequences. For example, `P0001.JPG`, `P0002
 
 ## Install The Flatpak Bundle
 
-The original v0.5.0 release artifact is included in this repo. It predates the latest source fixes:
+After building the current release artifact, install it with:
 
 ```bash
-flatpak install --user TimelapseMaker-0.5.0.flatpak
+flatpak install --user TimelapseMaker-0.5.1.flatpak
 flatpak run io.github.reelmesh.PyTimelapseMaker
 ```
 
@@ -144,7 +144,7 @@ Useful docs:
 ```bash
 flatpak-builder --disable-rofiles-fuse --force-clean build-dir io.github.reelmesh.PyTimelapseMaker.yml
 flatpak build-export /tmp/timelapse-maker-repo build-dir
-flatpak build-bundle /tmp/timelapse-maker-repo TimelapseMaker-0.5.0.flatpak io.github.reelmesh.PyTimelapseMaker
+flatpak build-bundle /tmp/timelapse-maker-repo TimelapseMaker-0.5.1.flatpak io.github.reelmesh.PyTimelapseMaker
 ```
 
 See `docs/PACKAGING.md` for a fuller checklist.

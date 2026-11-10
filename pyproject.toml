@@ -1,6 +1,6 @@
 [project]
 name = "timelapse-maker"
-version = "0.5.0"
+version = "0.5.1"
 description = "GTK desktop app for rendering image sequences into timelapse videos."
 requires-python = ">=3.11"
 
