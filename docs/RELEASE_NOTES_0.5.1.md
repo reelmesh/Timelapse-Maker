@@ -22,6 +22,12 @@ The release passed:
 - two-frame H.264, H.265, VP9, ProRes, and DNxHR renders inside the Flatpak
 - in-sandbox cancellation and a visible GTK launch smoke test
 
+The checked-in `TimelapseMaker-0.5.1.flatpak` has this SHA-256 checksum:
+
+```text
+e877d6d929236c42a5c1254e6a718d8cc29d17048f123d1c8c702794ac0b9c60
+```
+
 ## Known Limit
 
 The 5 GiB preview-cache target preserves the active preview, so one exceptionally large preview can exceed the target until a video-proxy format replaces frame sequences.

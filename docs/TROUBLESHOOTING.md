@@ -19,7 +19,7 @@ flatpak run io.github.reelmesh.PyTimelapseMaker
 For a non-GUI import smoke test:
 
 ```bash
-flatpak run --command=python3 io.github.reelmesh.PyTimelapseMaker -c 'import timelapse_maker; print(timelapse_maker.VERSION)'
+flatpak run --cwd=/tmp --command=python3 io.github.reelmesh.PyTimelapseMaker -c 'import timelapse_maker; print(timelapse_maker.VERSION, timelapse_maker.__file__)'
 ```
 
 ## No Sequences Found
@@ -92,6 +92,10 @@ OSTree refuses to write repos on nearly full filesystems. Export to `/tmp` or an
 mkdir -p /tmp/timelapse-maker-repo
 flatpak build-export /tmp/timelapse-maker-repo build-dir
 ```
+
+## Flatpak Builder Cannot Find AppStream Compose
+
+If `appstreamcli compose --version` reports a missing helper, install AppStream Compose. On Nobara the package is `appstream-compose`. See [packaging prerequisites](PACKAGING.md#prerequisites).
 
 ## Icon Validation Fails
 

@@ -20,10 +20,16 @@
 
 ## Prerequisites
 
-Install Flatpak tooling and the GNOME runtime/SDK:
+Install Flatpak, Flatpak Builder, AppStream Compose, and desktop-file-utils. On Nobara, this installs the packaging tools and host test dependencies:
 
 ```bash
-flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+sudo dnf install meson flatpak-builder appstream-compose desktop-file-utils python3-pytest
+```
+
+Install the GNOME runtime and SDK:
+
+```bash
+flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
 flatpak install --user -y flathub org.gnome.Platform//50 org.gnome.Sdk//50
 ```
 
@@ -61,26 +67,28 @@ flatpak install --user -y TimelapseMaker-0.5.1.flatpak
 flatpak run io.github.reelmesh.PyTimelapseMaker
 ```
 
-Headless smoke test:
+Headless smoke test. Set the working directory to `/tmp` so the import resolves to the installed package even when you run from the checkout:
 
 ```bash
-flatpak run --command=python3 io.github.reelmesh.PyTimelapseMaker -c 'import timelapse_maker; print(timelapse_maker.APP_NAME, timelapse_maker.VERSION)'
+flatpak run --cwd=/tmp --command=python3 io.github.reelmesh.PyTimelapseMaker -c 'import timelapse_maker; print(timelapse_maker.APP_NAME, timelapse_maker.VERSION); print(timelapse_maker.__file__)'
 ```
 
 Expected output:
 
 ```text
 Timelapse Maker 0.5.1
+/app/lib/python3.13/site-packages/timelapse_maker/__init__.py
 ```
 
 ## FFmpeg Strategy
 
 FFmpeg remains the render backend for v0.5.1. The app invokes `ffmpeg` directly from the runtime environment.
 
-Before publishing a release bundle, verify that FFmpeg is available inside the Flatpak:
+Before publishing a release bundle, verify FFmpeg inside the Flatpak. Check for `libx264`, `libx265`, `libvpx-vp9`, `prores_ks`, and `dnxhd`:
 
 ```bash
 flatpak run --command=sh io.github.reelmesh.PyTimelapseMaker -c 'command -v ffmpeg && ffmpeg -version | head -n 1'
+flatpak run --command=ffmpeg io.github.reelmesh.PyTimelapseMaker -hide_banner -encoders
 ```
 
 If FFmpeg is not present in the target runtime, add FFmpeg as a dedicated Flatpak module or runtime extension before release.
@@ -95,7 +103,7 @@ If FFmpeg is not present in the target runtime, add FFmpeg as a dedicated Flatpa
 - `flatpak build-export /tmp/timelapse-maker-repo build-dir`
 - `flatpak build-bundle /tmp/timelapse-maker-repo TimelapseMaker-0.5.1.flatpak io.github.reelmesh.PyTimelapseMaker`
 - `flatpak install --user -y TimelapseMaker-0.5.1.flatpak`
-- `flatpak run --command=python3 io.github.reelmesh.PyTimelapseMaker -c 'import timelapse_maker; print(timelapse_maker.APP_NAME, timelapse_maker.VERSION)'`
-- Manually render one short H.264 MP4.
-- Upload the bundle, source archive, and release notes to GitHub.
+- Verify the installed version and package path using the smoke test above.
+- Render a short sequence with each advertised codec inside the Flatpak. Verify cancellation and run a desktop walkthrough with a real photo sequence.
+- After review and merge, tag the release commit and publish the bundle, its SHA-256 checksum, and release notes to GitHub.
 

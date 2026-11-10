@@ -71,7 +71,7 @@ Gaps split a directory into multiple sequences. For example, `P0001.JPG`, `P0002
 
 ## Install The Flatpak Bundle
 
-After building the current release artifact, install it with:
+From the repository root, install the checked-in 0.5.1 bundle:
 
 ```bash
 flatpak install --user TimelapseMaker-0.5.1.flatpak
@@ -132,12 +132,14 @@ pytest
 
 Useful docs:
 
-- `docs/USER_GUIDE.md`: app usage and render settings.
-- `docs/ARCHITECTURE.md`: module layout and data flow.
-- `docs/PACKAGING.md`: Flatpak build and release process.
-- `docs/TROUBLESHOOTING.md`: common install, scan, and render problems.
-- `docs/IMPLEMENTATION_PLAN.md`: v0.5.0 migration plan.
-- `docs/LLM_SUMMARY.md`: compact project handoff for another LLM.
+- [User guide](docs/USER_GUIDE.md) and [troubleshooting](docs/TROUBLESHOOTING.md)
+- [Architecture](docs/ARCHITECTURE.md), [contributing](CONTRIBUTING.md), and [packaging](docs/PACKAGING.md)
+- [0.5.1 release notes](docs/RELEASE_NOTES_0.5.1.md) and [changelog](CHANGELOG.md)
+- [Workflow roadmap](docs/WORKFLOW_ROADMAP.md), [v0.5.0 migration plan](docs/IMPLEMENTATION_PLAN.md), and [project handoff](docs/LLM_SUMMARY.md)
+
+## Roadmap
+
+The next planned work is input/output preview switching and zoom-to-fit, followed by a visual crop editor with custom and social-format presets. Automation starts with a headless CLI, then adds end-to-end agent control through MCP. See the [workflow roadmap](docs/WORKFLOW_ROADMAP.md) for scope and acceptance criteria.
 
 ## Build A Flatpak
 
@@ -147,13 +149,13 @@ flatpak build-export /tmp/timelapse-maker-repo build-dir
 flatpak build-bundle /tmp/timelapse-maker-repo TimelapseMaker-0.5.1.flatpak io.github.reelmesh.PyTimelapseMaker
 ```
 
-See `docs/PACKAGING.md` for a fuller checklist.
+See [packaging](docs/PACKAGING.md) for prerequisites and the release checklist.
 
 ## Project Layout
 
 ```text
 timelapse_maker/             Current GTK/libadwaita app package
-tests/                       Engine and runner tests
+tests/                       Engine, runner, storage, and UI tests
 data/                        Desktop, AppStream, GSettings, and icon metadata
 docs/                        User, developer, packaging, and release docs
 packaging/timelapse-maker    Installed launcher script

@@ -67,20 +67,13 @@ Not stored:
 - Basic resource monitoring
 - Packaging docs and Flatpak bundle
 
-### In Progress
+### Planned
 
-- Making the UI easier to discover and operate
-- Refining proxy-preview behavior
-- Keeping docs aligned with shipped behavior
+- Input/output preview switching and zoom-to-fit
+- Visual crop editor with custom and social-format presets
+- Headless CLI, followed by end-to-end MCP automation
 
-### Still Left
-
-- Automatic proxy building, if desired
-- A better proxy status indicator in the UI
-- A richer preview/playback experience
-- A more explicit crop overlay editor
-- Broader hardware metering beyond current CPU/memory/NVIDIA fallback behavior
-- Preferences expansion only where real app-level toggles remain useful
+See the [workflow roadmap](WORKFLOW_ROADMAP.md) for scope and acceptance criteria.
 
 ## Current Design Direction
 

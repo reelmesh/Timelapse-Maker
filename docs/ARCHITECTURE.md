@@ -5,7 +5,8 @@ Timelapse Maker is split into a small pure-Python rendering core and a GTK 4/lib
 ## Package Layout
 
 - `timelapse_maker.engine`: pure filesystem and command-planning code. It knows how to detect numbered image sequences, split gaps, generate output filenames, build scale filters, and plan FFmpeg commands.
-- `timelapse_maker.runner`: subprocess execution for FFmpeg. It inserts `-progress pipe:1`, parses progress lines, reports stderr, and supports cancellation.
+- `timelapse_maker.runner`: subprocess execution for FFmpeg. It inserts `-progress pipe:1`, parses progress lines, keeps a bounded stderr tail, and supports cancellation.
+- `timelapse_maker._storage`: atomic text replacement for project and preset saves.
 - `timelapse_maker.monitoring`: optional CPU, memory, and NVIDIA GPU readings. The module returns `None` when platform tools are unavailable.
 - `timelapse_maker.presets`: JSON-compatible preset import/save/load using the user config directory.
 - `timelapse_maker.project`: `.tlmaker` project save/load, sequence references, missing-path detection, relinking, and undo/redo history.
@@ -53,6 +54,8 @@ Crop filters run before scale and format filters. Blank custom dimensions produc
 
 The GTK shell can preview scanned source frames directly from the selected sequence. For smoother playback and scrubbing, the user can build a scaled proxy frame sequence. Proxy frames are written under the user cache directory and paired with JSON metadata derived from the source frame paths, sizes, modification times, FPS, crop state, and retime state. Preview data is temporary UI/cache state and is not written into `.tlmaker` files.
 
+Successful preview builds prune old cache entries toward a 5 GiB target. The active preview is kept even if it exceeds that target.
+
 Retime state is saved in the project file as a toggle, speed, and curve preset. FFmpeg applies the selected time map before converting to the requested output FPS.
 
 ## Settings And Presets
@@ -60,6 +63,10 @@ Retime state is saved in the project file as a toggle, speed, and curve preset. 
 Preset files remain JSON so old settings can be imported. New presets are written under the platform user config directory, usually `~/.config/timelapse-maker/presets`.
 
 GSettings is reserved for small UI preferences such as last folders and hardware-meter visibility. Render presets stay as explicit JSON files because users already have that format.
+
+## Planned Automation
+
+The headless CLI and MCP server are planned as entry points to the existing project, preview, and render logic. See the [workflow roadmap](WORKFLOW_ROADMAP.md#phase-8-cli-and-mcp-automation) for planned capabilities.
 
 ## Packaging Data
 

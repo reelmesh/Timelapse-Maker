@@ -2,6 +2,13 @@
 
 This roadmap updates Timelapse Maker from a one-shot render form into a project-based desktop editor.
 
+## Planned Order
+
+1. **Preview workspace.** Add input/output switching and zoom-to-fit.
+2. **Visual crop editing.** Build on the preview canvas with an editable crop box, saved custom presets, and social-format presets.
+3. **Headless CLI.** Make the project-to-render workflow usable from a terminal and scripts.
+4. **MCP automation.** Give agents end-to-end control through the same project and render operations.
+
 ## Product Goals
 
 1. Projects are the main unit of work.
@@ -45,7 +52,7 @@ This roadmap updates Timelapse Maker from a one-shot render form into a project-
 1. Should a project file reference one input root with many detected sequences, or allow multiple independent input roots?
 2. Should missing paths be relinked one at a time, or should choosing a new root auto-repair all matching sequence folders underneath it?
 3. For preview playback, is a generated proxy acceptable, or must the app decode the full-resolution image sequence directly?
-4. Should crop be destructive to the render output only, or also affect generated preview proxies?
+4. Which social destinations should get named crop presets first?
 5. Should retime export as variable frame timing, frame blending, frame dropping/duplication, or a simpler speed-ramp approximation first?
 6. Which GPU vendors matter for metering beyond the current NVIDIA path: AMD, Intel, or Flatpak portal-only?
 
@@ -85,23 +92,19 @@ Status: minimal slice implemented.
 
 ### Phase 3: Preview Canvas
 
-Status: minimal slice implemented.
+Status: source-frame playback and generated proxy previews are implemented.
 
-- Add a preview service that can extract representative frames through FFmpeg.
-- Show input preview first.
-- Add output preview after a render exists.
-- Add playback controls only after still-frame preview is reliable.
+- Add a source/output switch once a render exists.
+- Add zoom and fit controls that preserve framing during playback and scrubbing.
 - Keep generated preview assets outside the project file.
 
 ### Phase 4: Crop And Visual Operations
 
-Status: minimal slice implemented.
+Status: numeric crop controls are implemented. The visual editor and presets are planned after canvas zoom and fit.
 
-- Add crop toggle.
-- Draw crop rectangle on the preview.
-- Store crop rectangle in project settings.
-- Add FFmpeg crop filter before scale/format filters.
-- Preserve input resolution by default; cropping changes content bounds only when enabled.
+- Add a dedicated Crop area. Draw a crop box on the preview, drag it to reframe, and resize it using edge and corner handles. Keep numeric fields for precise adjustments.
+- Support freeform and locked aspect ratios. Offer social-ready starting presets such as 9:16 vertical, 1:1 square, 4:5 portrait, and 16:9 landscape. Let users reposition the box after applying a preset and save their own presets.
+- Keep the crop rectangle in source-image coordinates so zoom and fit never change the saved crop. Apply the same crop to the preview and final render. Crop stays off by default, and export resolution remains a separate choice.
 
 ### Phase 5: Retime Graph
 
@@ -130,6 +133,23 @@ Status: minimal slice implemented.
 - Keep project defaults and app defaults separate.
 - Expand only the preferences that stay useful after real-world testing.
 
+### Phase 8: CLI And MCP Automation
+
+Status: planned. Start with a headless command-line interface (CLI), then expose the same project and render operations through MCP.
+
+#### CLI
+
+- Scan folders and list sequences, inspect `.tlmaker` projects, and render a saved project or an image sequence directly. Allow overrides for output folder, preset, codec, FPS, crop, and retime.
+- Support terminal use and scripting with readable progress, optional JSON results, meaningful exit codes, and Ctrl+C cancellation. Report output paths and require explicit permission to overwrite existing files.
+- Keep the existing desktop launch behavior. Make CLI commands usable without a display.
+
+#### MCP
+
+- Let agents create, open, inspect, edit, and save projects, scan and select sequences, and manage render and crop presets.
+- Let agents set output paths, codecs, quality, scaling, crop, and retime, then build previews and start or cancel batch renders.
+- Expose job status, progress, logs, errors, and output paths so an agent can verify results and handle failures.
+- Use the same project, validation, preview, and render logic as the desktop app. Start with local operation and scope file access to approved folders. Require explicit authorization for overwriting outputs.
+
 ## Acceptance Criteria
 
 - A user can save a project, close the app, reopen it, and recover paths/settings/selected sequences.
@@ -138,3 +158,6 @@ Status: minimal slice implemented.
 - Undo/redo changes project settings before rendering.
 - Blank resolution fields render at input resolution.
 - Preview, crop, retime, meters, and preferences have clear toggles or default-off states where appropriate.
+- A user can draw and resize a custom crop, apply a social preset, and reopen the project with the same framing. The preview and export use the same crop.
+- A script can scan a folder and render a saved project without a display, read the resulting output paths as JSON, and distinguish success, failure, and cancellation by exit status.
+- An MCP client can scan a sequence, apply crop and render settings, save the project, run a render, and retrieve its output path without GUI interaction. It can also cancel a running job and observe the result.

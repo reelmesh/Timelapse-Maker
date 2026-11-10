@@ -35,6 +35,5 @@ flatpak run --command=python3 io.github.reelmesh.PyTimelapseMaker -c 'import tim
 ## Known Limits
 
 - The retired PyQt files were removed from the current source after source acceptance; legacy JSON preset import remains.
-- The tracked Flatpak predates the latest source fixes.
 - FFmpeg availability and the advertised encoders should still be checked on each target release environment.
 - Hardware encoder support is best-effort because it depends on FFmpeg build options, drivers, and sandbox permissions.

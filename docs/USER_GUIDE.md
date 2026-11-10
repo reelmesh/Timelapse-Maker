@@ -46,6 +46,8 @@ Each folder is scanned on its own. The app also scans direct child folders of th
 
 The log panel shows the current output name and FFmpeg messages. The progress bar follows FFmpeg frame progress when available.
 
+Different sequences get distinct output names. Rendering again to an existing output path replaces that file, so choose a different base name or output folder to keep both versions.
+
 ## Projects
 
 Project files use the `.tlmaker` extension. They store folder references, render settings, selected sequence references, and the retime toggle, speed, and curve preset. They do not store image or video files.
@@ -94,7 +96,7 @@ Useful starting points:
 
 - Original: keep source size. This is the best choice when you want room for later crop, zoom, pan, or reframing work.
 - 6K, 4K, 1080p, 720p: scale width and keep height proportional.
-- Custom: set exact width and height. Blank width or height means no custom output size is applied.
+- Custom: set exact width and height. Leave both fields blank to skip scaling.
 
 Custom dimensions must be at least 2 pixels wide and 2 pixels high.
 
@@ -108,7 +110,7 @@ Use `Save Preset` to write the current settings as JSON. Presets are saved in:
 ~/.config/timelapse-maker/presets/
 ```
 
-The app imports legacy presets from `timelapse_presets/` when that folder exists.
+The app imports legacy presets from `timelapse_presets/` when that folder exists. Portable settings such as FPS, codec family, and supported scaling options carry over.
 
 ## Cancellation
 

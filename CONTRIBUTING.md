@@ -29,7 +29,7 @@ pytest
 
 ## Docs Guidelines
 
-Update README and docs when user-visible behavior changes. Packaging changes should update `docs/PACKAGING.md`.
+Update the [user guide](docs/USER_GUIDE.md) when user-visible behavior changes and the [packaging guide](docs/PACKAGING.md) when build or release steps change. Track proposed features in the [workflow roadmap](docs/WORKFLOW_ROADMAP.md).
 
 ## Pull Request Checklist
 
