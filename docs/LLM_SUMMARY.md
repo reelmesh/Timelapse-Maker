@@ -11,7 +11,8 @@ Timelapse Maker is a Python GTK 4/libadwaita desktop app that scans numbered ima
 - Version target: `0.5.0`
 - Packaging target: Flatpak on GNOME Platform 50
 - Main code path: `timelapse_maker/`
-- Legacy reference code still present for comparison: `main_gui.py`, `timelapse_engine.py`, `monitoring_engine.py`, `dark_theme.qss`
+- Retired PyQt source removed; legacy JSON preset import retained
+- Tracked 0.5.0 Flatpak predates the latest accepted source fixes and needs rebuilding for release
 
 ## What Is Implemented
 
@@ -34,7 +35,7 @@ Timelapse Maker is a Python GTK 4/libadwaita desktop app that scans numbered ima
 1. Choose input and output folders.
 2. Click `Scan`.
 3. Use the sequence checklist to select what to render.
-4. Use `Build Preview` to generate a proxy video when smoother scrubbing is needed.
+4. Use `Build Preview` to generate scaled proxy frames when smoother scrubbing is needed.
 5. Adjust codec, FPS, scaling, crop, and retime settings.
 6. Click `Render Selected`.
 
@@ -47,7 +48,7 @@ Stored:
 - selected sequence references
 - render settings
 - crop state
-- retime toggle and points
+- retime toggle, speed, and curve preset
 
 Not stored:
 - image files
@@ -77,7 +78,6 @@ Not stored:
 - Automatic proxy building, if desired
 - A better proxy status indicator in the UI
 - A richer preview/playback experience
-- More complete retime filtering in FFmpeg
 - A more explicit crop overlay editor
 - Broader hardware metering beyond current CPU/memory/NVIDIA fallback behavior
 - Preferences expansion only where real app-level toggles remain useful

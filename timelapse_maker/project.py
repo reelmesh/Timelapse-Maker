@@ -4,6 +4,7 @@ from dataclasses import asdict, dataclass, field
 import json
 from pathlib import Path
 
+from ._storage import atomic_write_text
 from .engine import RenderSettings, render_settings_from_dict
 
 
@@ -67,22 +68,34 @@ class ProjectHistory:
 
 
 def save_project(project: Project, path: Path | str) -> None:
+    settings = asdict(project.settings)
+    render_settings_from_dict(settings)
     payload = {
         "version": PROJECT_VERSION,
         "input_folder": project.input_folder,
         "output_folder": project.output_folder,
-        "settings": asdict(project.settings),
+        "settings": settings,
         "selected_sequences": [asdict(ref) for ref in project.selected_sequences],
     }
-    Path(path).write_text(json.dumps(payload, indent=2), encoding="utf-8")
+    atomic_write_text(path, json.dumps(payload, indent=2))
 
 
 def load_project(path: Path | str) -> Project:
     payload = json.loads(Path(path).read_text(encoding="utf-8"))
+    if not isinstance(payload, dict):
+        raise ValueError("Project must contain a JSON object.")
     version = payload.get("version", PROJECT_VERSION)
+    if not isinstance(version, int) or isinstance(version, bool) or version < 1:
+        raise ValueError("Project version must be a positive integer.")
     if version > PROJECT_VERSION:
         raise ValueError(f"Project file version {version} is newer than supported ({PROJECT_VERSION}).")
-    settings_data = dict(payload.get("settings", {}))
+    for key in ("input_folder", "output_folder"):
+        if not isinstance(payload.get(key, ""), str):
+            raise ValueError(f"{key} must be text.")
+    settings_data = payload.get("settings", {})
+    if not isinstance(settings_data, dict):
+        raise ValueError("Project settings must be a JSON object.")
+    settings_data = dict(settings_data)
     if version < 2 and "retime_enabled" not in settings_data:
         # v1 stored retime at the top level; fold it into settings as a constant speed.
         settings_data["retime_enabled"] = payload.get("retime_enabled", False)
@@ -90,13 +103,30 @@ def load_project(path: Path | str) -> Project:
         speeds = [float(p[1]) for p in points if isinstance(p, (list, tuple)) and len(p) >= 2]
         settings_data["retime_speed"] = speeds[len(speeds) // 2] if speeds else 1.0
     settings = render_settings_from_dict(settings_data)
-    refs = tuple(SequenceRef(**item) for item in payload.get("selected_sequences", []))
+    ref_data = payload.get("selected_sequences", [])
+    if not isinstance(ref_data, list):
+        raise ValueError("Selected sequences must be a JSON array.")
+    refs = tuple(_sequence_ref_from_dict(item) for item in ref_data)
     return Project(
         input_folder=payload.get("input_folder", ""),
         output_folder=payload.get("output_folder", ""),
         settings=settings,
         selected_sequences=refs,
     )
+
+
+def _sequence_ref_from_dict(item: object) -> SequenceRef:
+    if not isinstance(item, dict):
+        raise ValueError("Each selected sequence must be a JSON object.")
+    try:
+        ref = SequenceRef(**item)
+    except TypeError as error:
+        raise ValueError(f"Invalid selected sequence: {error}") from error
+    if not all(isinstance(value, str) for value in (ref.directory, ref.prefix, ref.suffix)):
+        raise ValueError("Sequence directory, prefix, and suffix must be text.")
+    if any(not isinstance(value, int) or isinstance(value, bool) for value in (ref.first_number, ref.digits)) or ref.digits < 1:
+        raise ValueError("Sequence numbers must be integers and digits must be positive.")
+    return ref
 
 
 def relink_path(project: Project, old_path: str, new_path: str) -> Project:

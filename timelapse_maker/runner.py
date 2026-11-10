@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections import deque
 from collections.abc import Callable
 import os
 import subprocess
@@ -8,6 +9,7 @@ import threading
 
 ProgressCallback = Callable[[int, int | None], None]
 LogCallback = Callable[[str], None]
+STDERR_TAIL_LINES = 200
 
 
 def parse_progress_line(line: str) -> tuple[str, str] | None:
@@ -21,11 +23,24 @@ class FFmpegRunner:
     def __init__(self) -> None:
         self.process: subprocess.Popen[str] | None = None
         self._cancelled = threading.Event()
+        self._watchdog_process: subprocess.Popen[str] | None = None
+        self._watchdog_lock = threading.Lock()
 
     def cancel(self) -> None:
         self._cancelled.set()
-        if self.process and self.process.poll() is None:
-            self.process.terminate()
+        process = self.process
+        if process is None:
+            return
+        with self._watchdog_lock:
+            if process.poll() is not None or self._watchdog_process is process:
+                return
+            self._watchdog_process = process
+        process.terminate()
+        try:
+            threading.Thread(target=_kill_after_timeout, args=(process,), daemon=False).start()
+        except RuntimeError:
+            if process.poll() is None:
+                process.kill()
 
     def run(
         self,
@@ -34,7 +49,8 @@ class FFmpegRunner:
         on_progress: ProgressCallback | None = None,
         on_log: LogCallback | None = None,
     ) -> int:
-        self._cancelled.clear()
+        if self._cancelled.is_set():
+            return -15
         command = _with_progress(command)
         creation_flags = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
         self.process = subprocess.Popen(
@@ -45,9 +61,11 @@ class FFmpegRunner:
             bufsize=1,
             creationflags=creation_flags,
         )
+        if self._cancelled.is_set():
+            self.cancel()
 
         assert self.process.stdout is not None
-        stderr_lines: list[str] = []
+        stderr_lines: deque[str] = deque(maxlen=STDERR_TAIL_LINES)
         stderr_thread = threading.Thread(target=_drain, args=(self.process.stderr, stderr_lines), daemon=True)
         stderr_thread.start()
 
@@ -86,8 +104,15 @@ def _with_progress(command: list[str]) -> list[str]:
     return [*command[:index], "-progress", "pipe:1", *command[index:]]
 
 
-def _drain(stream: object, lines: list[str]) -> None:
+def _drain(stream: object, lines: deque[str]) -> None:
     if stream is None:
         return
     for line in stream:
         lines.append(line)
+
+
+def _kill_after_timeout(process: subprocess.Popen[str]) -> None:
+    try:
+        process.wait(timeout=2)
+    except subprocess.TimeoutExpired:
+        process.kill()

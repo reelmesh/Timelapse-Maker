@@ -27,7 +27,7 @@ Timelapse Maker is split into a small pure-Python rendering core and a GTK 4/lib
 
 - input and output FPS
 - codec
-- CRF and preset
+- CRF; encoder speed uses the codec's safe default
 - scale choice and custom dimensions
 - optional output base name
 - optional crop rectangle
@@ -37,7 +37,7 @@ Timelapse Maker is split into a small pure-Python rendering core and a GTK 4/lib
 - input and output folder references
 - render settings
 - selected sequence references
-- retime toggle and curve points
+- retime toggle, speed, and curve preset
 
 ## FFmpeg Flow
 
@@ -51,9 +51,9 @@ Crop filters run before scale and format filters. Blank custom dimensions produc
 
 ## Preview And Retime
 
-The GTK shell can preview scanned source frames directly from the selected sequence. For smoother playback and scrubbing, the user can build a proxy preview video. Proxy files are written under the user cache directory and paired with JSON metadata derived from the source frame paths, sizes, modification times, FPS, crop state, and retime state. Preview data is temporary UI/cache state and is not written into `.tlmaker` files.
+The GTK shell can preview scanned source frames directly from the selected sequence. For smoother playback and scrubbing, the user can build a scaled proxy frame sequence. Proxy frames are written under the user cache directory and paired with JSON metadata derived from the source frame paths, sizes, modification times, FPS, crop state, and retime state. Preview data is temporary UI/cache state and is not written into `.tlmaker` files.
 
-Retime state is saved in the project file as a toggle plus curve points. FFmpeg retime filter planning is intentionally deferred until the curve model is stable.
+Retime state is saved in the project file as a toggle, speed, and curve preset. FFmpeg applies the selected time map before converting to the requested output FPS.
 
 ## Settings And Presets
 
@@ -72,8 +72,6 @@ Flatpak and desktop integration files live under `data/`:
 
 The README uses the original `icon.png`. The install metadata uses a generated 256px copy because hicolor icon directories must match valid icon sizes.
 
-## Legacy Code
+## Legacy Compatibility
 
-The old PyQt files are still in the repository for reference during the v0.5.0 migration. New development should target the `timelapse_maker/` package.
-
-The old files can be removed once the GTK app has been manually accepted for all parity workflows.
+The retired PyQt source is no longer shipped. Import of its repo-local JSON presets remains so existing user settings are not lost.

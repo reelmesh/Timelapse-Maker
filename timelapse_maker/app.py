@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from collections import deque
 from pathlib import Path
-import subprocess
 import threading
 import sys
 
@@ -50,6 +49,7 @@ class MainWindow(Adw.ApplicationWindow):
         self.preview_pixbuf: GdkPixbuf.Pixbuf | None = None
         self._playing = False
         self._rendering = False
+        self._cancel_requested = False
         self._building_preview = False
         self._preview_is_transcoded = False
         self._preview_sig: tuple | None = None
@@ -58,6 +58,9 @@ class MainWindow(Adw.ApplicationWindow):
         self._peak_cpu: float | None = None
         self._peak_mem: float | None = None
         self._peak_gpu: float | None = None
+        self._gpu_name: str | None = None
+        self._gpu_value: float | None = None
+        self._gpu_probe_active = False
         self.settings_store = _settings_store()
         self._build_actions()
         self._build_ui()
@@ -65,6 +68,7 @@ class MainWindow(Adw.ApplicationWindow):
         self.history = ProjectHistory(initial_project)
         self.saved_project = initial_project
         self._refresh_document_state()
+        self.connect("close-request", self._close_requested)
         GLib.timeout_add_seconds(1, self._update_monitoring)
 
     def _build_actions(self) -> None:
@@ -232,12 +236,12 @@ class MainWindow(Adw.ApplicationWindow):
         preset_box.append(load)
         left.append(preset_box)
 
-        start = Gtk.Button(label="Render Selected")
-        start.add_css_class("suggested-action")
-        start.connect("clicked", lambda *_: self._render_selected())
+        self.render_button = Gtk.Button(label="Render Selected")
+        self.render_button.add_css_class("suggested-action")
+        self.render_button.connect("clicked", lambda *_: self._render_selected())
         cancel = Gtk.Button(label="Cancel")
         cancel.set_action_name("win.cancel")
-        left.append(start)
+        left.append(self.render_button)
         left.append(cancel)
 
         self.monitor_label = Gtk.Label(label="CPU -, Memory -, GPU -", xalign=0)
@@ -332,29 +336,34 @@ class MainWindow(Adw.ApplicationWindow):
 
     def _apply_project(self, project: Project) -> None:
         self._applying_project = True
-        self.input_entry.set_text(project.input_folder)
-        self.output_entry.set_text(project.output_folder)
-        self.codec_combo.set_active_id(project.settings.codec_id)
-        self.scale_combo.set_active_id(project.settings.scale)
-        self.input_fps.set_value(project.settings.input_fps)
-        self.output_fps.set_value(project.settings.output_fps)
-        self.crf.set_value(project.settings.crf)
-        self.custom_width.set_text("" if project.settings.custom_width is None else str(project.settings.custom_width))
-        self.custom_height.set_text("" if project.settings.custom_height is None else str(project.settings.custom_height))
-        self.basename_entry.set_text(project.settings.output_basename)
-        self.crop_enabled.set_active(project.settings.crop_enabled)
-        self.crop_x.set_value(project.settings.crop_x)
-        self.crop_y.set_value(project.settings.crop_y)
-        self.crop_width.set_text("" if project.settings.crop_width is None else str(project.settings.crop_width))
-        self.crop_height.set_text("" if project.settings.crop_height is None else str(project.settings.crop_height))
-        self.retime_enabled.set_active(project.settings.retime_enabled)
-        self.retime_speed.set_value(project.settings.retime_speed)
-        self.retime_preset.set_active_id(project.settings.retime_preset)
-        self._sync_sequence_selection(project)
-        self._applying_project = False
+        try:
+            self.input_entry.set_text(project.input_folder)
+            self.output_entry.set_text(project.output_folder)
+            self._apply_render_settings(project.settings)
+            self._sync_sequence_selection(project)
+        finally:
+            self._applying_project = False
         self._refresh_control_sensitivity()
         self.retime_graph.queue_draw()
         self._refresh_document_state()
+
+    def _apply_render_settings(self, settings: RenderSettings) -> None:
+        self.codec_combo.set_active_id(settings.codec_id)
+        self.scale_combo.set_active_id(settings.scale)
+        self.input_fps.set_value(settings.input_fps)
+        self.output_fps.set_value(settings.output_fps)
+        self.crf.set_value(settings.crf)
+        self.custom_width.set_text("" if settings.custom_width is None else str(settings.custom_width))
+        self.custom_height.set_text("" if settings.custom_height is None else str(settings.custom_height))
+        self.basename_entry.set_text(settings.output_basename)
+        self.crop_enabled.set_active(settings.crop_enabled)
+        self.crop_x.set_value(settings.crop_x)
+        self.crop_y.set_value(settings.crop_y)
+        self.crop_width.set_text("" if settings.crop_width is None else str(settings.crop_width))
+        self.crop_height.set_text("" if settings.crop_height is None else str(settings.crop_height))
+        self.retime_enabled.set_active(settings.retime_enabled)
+        self.retime_speed.set_value(settings.retime_speed)
+        self.retime_preset.set_active_id(settings.retime_preset)
 
     def _clear_sequences(self) -> None:
         self.sequences.clear()
@@ -389,53 +398,87 @@ class MainWindow(Adw.ApplicationWindow):
         self._toast(f"Found {len(self.sequences)} sequence(s).")
 
     def _render_selected(self) -> None:
+        if self._rendering:
+            self._toast("A render is already running.")
+            return
         selected = [sequence for sequence, check in zip(self.sequences, self.checks) if check.get_active()]
-        output_dir = Path(self.output_entry.get_text()).expanduser()
-        output_dir.mkdir(parents=True, exist_ok=True)
         if not selected:
             self._toast("No sequences selected.")
             return
+        output_text = self.output_entry.get_text()
+        if not output_text.strip():
+            self._toast("Choose an output folder.")
+            return
+        try:
+            output_dir = Path(output_text).expanduser()
+            settings = self._settings()
+            ffmpeg_command(selected[0], output_dir, settings)
+            output_dir.mkdir(parents=True, exist_ok=True)
+        except (OSError, RuntimeError, ValueError) as error:
+            self._toast(f"Cannot start render: {error}")
+            return
         self._rendering = True
+        self._cancel_requested = False
         self._peak_cpu = self._peak_mem = self._peak_gpu = None
-        threading.Thread(target=self._render_worker, args=(selected, output_dir, self._settings()), daemon=True).start()
+        self.runner = FFmpegRunner()
+        self.render_button.set_sensitive(False)
+        try:
+            threading.Thread(target=self._render_worker, args=(selected, output_dir, settings), daemon=True).start()
+        except RuntimeError as error:
+            self._render_finished(f"Cannot start render: {error}")
 
     def _render_worker(self, selected: list[Sequence], output_dir: Path, settings: RenderSettings) -> None:
-        self.runner = FFmpegRunner()
-        for index, sequence in enumerate(selected, start=1):
-            command, destination = ffmpeg_command(sequence, output_dir, settings)
-            GLib.idle_add(self._append_log, f"Rendering {destination.name}")
-            code = self.runner.run(command, sequence.frame_count, lambda frame, total: GLib.idle_add(self._progress, frame, total), lambda msg: GLib.idle_add(self._append_log, msg))
-            if code != 0:
-                GLib.idle_add(self._toast, f"FFmpeg failed for {destination.name}.")
-                break
-            GLib.idle_add(self._progress, index, len(selected))
-        GLib.idle_add(self._render_finished)
-        GLib.idle_add(self._toast, "Render queue finished.")
+        message = "Render queue finished."
+        try:
+            for index, sequence in enumerate(selected, start=1):
+                if self._cancel_requested:
+                    message = "Render cancelled."
+                    break
+                command, destination = ffmpeg_command(sequence, output_dir, settings)
+                GLib.idle_add(self._append_log, f"Rendering {destination.name}")
+                assert self.runner is not None
+                code = self.runner.run(command, sequence.frame_count, lambda frame, total: GLib.idle_add(self._progress, frame, total), lambda msg: GLib.idle_add(self._append_log, msg))
+                if code != 0:
+                    message = "Render cancelled." if self._cancel_requested else f"FFmpeg failed for {destination.name}."
+                    break
+                GLib.idle_add(self._progress, index, len(selected))
+        except Exception as error:
+            message = f"Render failed: {error}"
+        finally:
+            GLib.idle_add(self._render_finished, message)
 
     def _cancel(self) -> None:
-        if self.runner:
+        if self._rendering and self.runner:
+            self._cancel_requested = True
             self.runner.cancel()
-            self._rendering = False
             self._toast("Cancellation requested.")
 
+    def _close_requested(self, *_: object) -> bool:
+        self._cancel()
+        return False
+
     def _save_preset(self) -> None:
-        path = save_preset(self.preset_entry.get_text() or "Default", self._settings())
-        self._toast(f"Saved {path.name}.")
+        try:
+            path = save_preset(self.preset_entry.get_text() or "Default", self._settings())
+            self._toast(f"Saved {path.name}.")
+        except (OSError, ValueError) as error:
+            self._toast(f"Could not save preset: {error}")
 
     def _load_preset(self) -> None:
         name = self.preset_entry.get_text().strip() or "Default"
-        path = find_preset(name)
-        if path is None:
-            self._toast(f"No preset named {name!r}.")
-            return
-        settings = load_preset(path)
-        self.codec_combo.set_active_id(settings.codec_id)
-        self.scale_combo.set_active_id(settings.scale)
-        self.input_fps.set_value(settings.input_fps)
-        self.output_fps.set_value(settings.output_fps)
-        self.crf.set_value(settings.crf)
-        self.basename_entry.set_text(settings.output_basename)
-        self._toast(f"Loaded {path.name}.")
+        try:
+            path = find_preset(name)
+            if path is None:
+                self._toast(f"No preset named {name!r}.")
+                return
+            settings = load_preset(path)
+            current = self._project_from_ui()
+            project = Project(current.input_folder, current.output_folder, settings, current.selected_sequences)
+            self.history.commit(project)
+            self._apply_project(project)
+            self._toast(f"Loaded {path.name}.")
+        except (OSError, ValueError, TypeError) as error:
+            self._toast(f"Could not load preset: {error}")
 
     def _new_project(self, *_: object) -> None:
         self.project_path = None
@@ -454,8 +497,9 @@ class MainWindow(Adw.ApplicationWindow):
             file = dialog.open_finish(result)
             if not file or not file.get_path():
                 return
-            self.project_path = Path(file.get_path())
-            project = load_project(self.project_path)
+            project_path = Path(file.get_path())
+            project = load_project(project_path)
+            self.project_path = project_path
             self.history = ProjectHistory(project)
             self.saved_project = project
             self._clear_sequences()
@@ -465,7 +509,7 @@ class MainWindow(Adw.ApplicationWindow):
                 self._show_missing_paths(missing)
             else:
                 self._toast(f"Opened {self.project_path.name}.")
-        except (GLib.Error, OSError, ValueError) as error:
+        except (GLib.Error, OSError, ValueError, TypeError, KeyError) as error:
             self._toast(f"Could not open project: {error}")
 
     def _show_missing_paths(self, paths: list[str]) -> None:
@@ -502,10 +546,13 @@ class MainWindow(Adw.ApplicationWindow):
     def _save_project_file(self, *_: object) -> None:
         project = self._project_from_ui()
         if self.project_path:
-            save_project(project, self.project_path)
-            self.saved_project = project
-            self._refresh_document_state()
-            self._toast(f"Saved {self.project_path.name}.")
+            try:
+                save_project(project, self.project_path)
+                self.saved_project = project
+                self._refresh_document_state()
+                self._toast(f"Saved {self.project_path.name}.")
+            except (OSError, ValueError) as error:
+                self._toast(f"Could not save project: {error}")
             return
         dialog = Gtk.FileDialog(title="Save project")
         dialog.set_initial_name("timelapse.tlmaker")
@@ -515,13 +562,14 @@ class MainWindow(Adw.ApplicationWindow):
         try:
             file = dialog.save_finish(result)
             if file and file.get_path():
-                self.project_path = Path(file.get_path())
+                project_path = Path(file.get_path())
                 project = self._project_from_ui()
-                save_project(project, self.project_path)
+                save_project(project, project_path)
+                self.project_path = project_path
                 self.saved_project = project
                 self._refresh_document_state()
                 self._toast(f"Saved {self.project_path.name}.")
-        except (GLib.Error, OSError) as error:
+        except (GLib.Error, OSError, ValueError) as error:
             self._toast(f"Could not save project: {error}")
 
     def _undo_project(self, *_: object) -> None:
@@ -638,8 +686,12 @@ class MainWindow(Adw.ApplicationWindow):
         if self._building_preview:
             self._toast("Preview is already building.")
             return
-        settings = self._settings()
-        spec = preview_spec(sequence, settings, self._preview_cache_root())
+        try:
+            settings = self._settings()
+            spec = preview_spec(sequence, settings, self._preview_cache_root())
+        except (OSError, ValueError) as error:
+            self._toast(f"Cannot build preview: {error}")
+            return
         if preview_ready(spec, sequence, settings):
             self.preview_build_progress.set_fraction(1)
             self._preview_index = 0
@@ -649,13 +701,16 @@ class MainWindow(Adw.ApplicationWindow):
         self._building_preview = True
         self.preview_build_progress.set_fraction(0)
         self.preview_label.set_label("Building transcoded preview...")
-        threading.Thread(target=self._build_preview_worker, args=(sequence, settings), daemon=True).start()
+        try:
+            threading.Thread(target=self._build_preview_worker, args=(sequence, settings), daemon=True).start()
+        except RuntimeError as error:
+            self._preview_failed(str(error))
 
     def _build_preview_worker(self, sequence: Sequence, settings: RenderSettings) -> None:
-        spec = preview_spec(sequence, settings, self._preview_cache_root())
         try:
+            spec = preview_spec(sequence, settings, self._preview_cache_root())
             build_preview(spec, sequence, settings, lambda value, total: GLib.idle_add(self._preview_build_progress, value, total))
-        except (OSError, subprocess.CalledProcessError) as error:
+        except Exception as error:
             GLib.idle_add(self._preview_failed, str(error))
             return
         GLib.idle_add(self._preview_ready)
@@ -792,8 +847,12 @@ class MainWindow(Adw.ApplicationWindow):
             (ctx.move_to if i == 0 else ctx.line_to)(x * width, py)
         ctx.stroke()
 
-    def _render_finished(self) -> bool:
+    def _render_finished(self, message: str = "Render queue finished.") -> bool:
         self._rendering = False
+        self._cancel_requested = False
+        self.runner = None
+        self.render_button.set_sensitive(True)
+        self._toast(message)
         return False
 
     def _show_preferences(self, *_: object) -> None:
@@ -838,7 +897,14 @@ class MainWindow(Adw.ApplicationWindow):
 
     def _update_monitoring(self) -> bool:
         mem_value = get_memory_usage()
-        gpu_name, gpu_value = get_gpu_usage() if _settings_get_bool(self.settings_store, "show-hardware-meters", True) else (None, None)
+        show_hardware = _settings_get_bool(self.settings_store, "show-hardware-meters", True)
+        if show_hardware and not self._gpu_probe_active:
+            self._gpu_probe_active = True
+            try:
+                threading.Thread(target=self._probe_gpu, daemon=True).start()
+            except RuntimeError:
+                self._gpu_probe_active = False
+        gpu_name, gpu_value = (self._gpu_name, self._gpu_value) if show_hardware else (None, None)
         cpu_value = get_cpu_usage()
         self._peak_cpu = _peak(self._peak_cpu, cpu_value)
         self._peak_mem = _peak(self._peak_mem, mem_value)
@@ -846,6 +912,16 @@ class MainWindow(Adw.ApplicationWindow):
         peak = f" peaks CPU {_fmt(self._peak_cpu)}, Memory {_fmt(self._peak_mem)}, GPU {_fmt(self._peak_gpu)}" if self._rendering else ""
         self.monitor_label.set_label(f"CPU {_fmt(cpu_value)}, Memory {_fmt(mem_value)}, GPU {gpu_name or '-'} {_fmt(gpu_value)}{peak}")
         return True
+
+    def _probe_gpu(self) -> None:
+        name, value = get_gpu_usage()
+        GLib.idle_add(self._gpu_probe_finished, name, value)
+
+    def _gpu_probe_finished(self, name: str | None, value: float | None) -> bool:
+        self._gpu_name = name
+        self._gpu_value = value
+        self._gpu_probe_active = False
+        return False
 
     def _progress(self, value: int, total: int | None) -> bool:
         if total:

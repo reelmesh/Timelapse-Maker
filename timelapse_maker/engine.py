@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass, field
+import hashlib
+import math
 from pathlib import Path
 import re
 
@@ -37,7 +39,6 @@ class RenderSettings:
     output_fps: float = 24.0
     codec_id: str = "h264_mp4"
     crf: int = 23
-    preset: str = "medium"
     scale: str = "original"
     custom_width: int | None = None
     custom_height: int | None = None
@@ -55,7 +56,36 @@ class RenderSettings:
 def render_settings_from_dict(data: dict) -> RenderSettings:
     """Build RenderSettings, dropping unknown keys for forward-compat."""
     allowed = RenderSettings.__dataclass_fields__.keys()
-    return RenderSettings(**{key: value for key, value in data.items() if key in allowed})
+    settings = RenderSettings(**{key: value for key, value in data.items() if key in allowed})
+    if not _positive_number(settings.input_fps) or not _positive_number(settings.output_fps):
+        raise ValueError("FPS values must be positive numbers.")
+    if not isinstance(settings.crf, int) or isinstance(settings.crf, bool) or not 0 <= settings.crf <= 63:
+        raise ValueError("CRF must be an integer from 0 to 63.")
+    if not isinstance(settings.codec_id, str) or settings.codec_id not in CODECS:
+        raise ValueError(f"Unknown codec: {settings.codec_id}")
+    if not isinstance(settings.output_basename, str):
+        raise ValueError("Output base name must be text.")
+    for name in ("custom_width", "custom_height", "crop_width", "crop_height"):
+        value = getattr(settings, name)
+        if value is not None and (not isinstance(value, int) or isinstance(value, bool) or value < 2):
+            raise ValueError(f"{name} must be null or an integer of at least 2.")
+    for name in ("crop_x", "crop_y"):
+        value = getattr(settings, name)
+        if not isinstance(value, int) or isinstance(value, bool) or value < 0:
+            raise ValueError(f"{name} must be a non-negative integer.")
+    if not isinstance(settings.crop_enabled, bool) or not isinstance(settings.retime_enabled, bool):
+        raise ValueError("Crop and retime flags must be true or false.")
+    if not _positive_number(settings.retime_speed):
+        raise ValueError("Retime speed must be a positive number.")
+    if not isinstance(settings.retime_preset, str) or settings.retime_preset not in RETIME_PRESETS:
+        raise ValueError(f"Unknown retime preset: {settings.retime_preset}")
+    scale_filter(settings)
+    crop_filter(settings)
+    return settings
+
+
+def _positive_number(value: object) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value) and value > 0
 
 
 @dataclass(frozen=True)
@@ -190,27 +220,34 @@ def retime_filter(settings: RenderSettings, frame_count: int, input_fps: float) 
     speed = settings.retime_speed
     if settings.retime_preset == "linear":
         return "" if speed == 1.0 else f"setpts=PTS/{speed:g}"
-    return "setpts=" + _retime_setpts(settings.retime_preset, frame_count, input_fps, speed)
+    output_frames = max(1, math.floor(frame_count * settings.output_fps / input_fps / speed + 0.5))
+    last_output_time = (output_frames - 1) / settings.output_fps
+    output_duration = output_frames / settings.output_fps
+    setpts = _retime_setpts(settings.retime_preset, frame_count, last_output_time)
+    return (
+        f"settb=AVTB,setpts={setpts},"
+        f"tpad=stop_mode=clone:stop_duration={output_duration:.15g},"
+        f"fps={settings.output_fps:g},trim=end_frame={output_frames}"
+    )
 
 
-def _retime_setpts(preset_id: str, frame_count: int, input_fps: float, speed: float) -> str:
+def _retime_setpts(preset_id: str, frame_count: int, last_output_time: float) -> str:
     # presets are the viewer map g (output->source); build its inverse f (source->output)
     # for setpts by sampling g at uniform output positions and swapping axes.
     g = RETIME_PRESETS.get(preset_id, RETIME_PRESETS["linear"])[1]
-    din = max(frame_count, 1) / input_fps
     pts = [(g(i / _RETIME_SAMPLES), i / _RETIME_SAMPLES) for i in range(_RETIME_SAMPLES + 1)]
-    p = f"T/{din:g}"
+    p = f"N/{max(frame_count - 1, 1)}"
     expr = _retime_seg(pts[-2], pts[-1], p)
     for i in range(len(pts) - 3, -1, -1):
-        expr = f"if(lt({p},{pts[i + 1][0]:g}),{_retime_seg(pts[i], pts[i + 1], p)},{expr})"
-    graph = f"({expr}*{din:g})/({speed:g}*TB)"
+        expr = f"if(lt({p},{pts[i + 1][0]:.15g}),{_retime_seg(pts[i], pts[i + 1], p)},{expr})"
+    graph = f"({expr}*{last_output_time:.15g})/TB"
     return graph.replace(",", "\\,")
 
 
 def _retime_seg(a: tuple[float, float], b: tuple[float, float], p: str) -> str:
     (p0, q0), (p1, q1) = a, b
     slope = (q1 - q0) / (p1 - p0)
-    return f"({q0:g}+{slope:g}*({p}-{p0:g}))"
+    return f"({q0:.15g}+{slope:.15g}*({p}-{p0:.15g}))"
 
 
 def retime_source_position(preset_id: str, output_pos: float) -> float:
@@ -225,6 +262,8 @@ def video_filters(settings: RenderSettings, pix_fmt: str, retime: str = "") -> l
     filters = []
     if retime:
         filters.append(retime)
+    if not (settings.retime_enabled and settings.retime_preset != "linear"):
+        filters.append(f"fps={settings.output_fps:g}")
     cf = crop_filter(settings)
     if cf:
         filters.append(cf)
@@ -240,7 +279,7 @@ def output_path(sequence: Sequence, output_dir: Path | str, settings: RenderSett
     codec = CODECS.get(settings.codec_id, CODECS["h264_mp4"])
     base = _safe_slug(settings.output_basename or sequence.directory.name)
     scale_tag = settings.scale if settings.scale != "custom" or not settings.custom_width or not settings.custom_height else f"{settings.custom_width}x{settings.custom_height}"
-    name = f"{base}_seq{sequence.first_number:0{sequence.digits}d}_{codec.id}_{settings.input_fps:g}in-{settings.output_fps:g}out_{scale_tag}"
+    name = f"{base}_src{_source_id(sequence)}_seq{sequence.first_number:0{sequence.digits}d}_{codec.id}_{settings.input_fps:g}in-{settings.output_fps:g}out_{scale_tag}"
     if settings.retime_enabled and (settings.retime_preset != "linear" or settings.retime_speed != 1.0):
         tag = settings.retime_preset if settings.retime_preset != "linear" else f"{settings.retime_speed:g}"
         name += f"_rt{tag}"
@@ -250,6 +289,7 @@ def output_path(sequence: Sequence, output_dir: Path | str, settings: RenderSett
 def ffmpeg_command(sequence: Sequence, output_dir: Path | str, settings: RenderSettings) -> tuple[list[str], Path]:
     codec = CODECS.get(settings.codec_id, CODECS["h264_mp4"])
     destination = output_path(sequence, output_dir, settings)
+    input_duration = sequence.frame_count / settings.input_fps
     command = [
         "ffmpeg",
         "-y",
@@ -257,10 +297,10 @@ def ffmpeg_command(sequence: Sequence, output_dir: Path | str, settings: RenderS
         str(settings.input_fps),
         "-start_number",
         sequence.start_number,
+        "-t",
+        str(input_duration),
         "-i",
         str(sequence.pattern),
-        "-vframes",
-        str(sequence.frame_count),
     ]
 
     filters = video_filters(settings, codec.pix_fmt, retime_filter(settings, sequence.frame_count, settings.input_fps))
@@ -272,14 +312,27 @@ def ffmpeg_command(sequence: Sequence, output_dir: Path | str, settings: RenderS
         command.extend(["-crf", str(settings.crf if settings.codec_id in {"h264_mp4", "h265_mp4", "vp9_webm"} else codec.crf)])
     if codec.preset:
         if codec.codec == "libvpx-vp9":
-            command.extend(["-deadline", settings.preset or codec.preset])
+            command.extend(["-deadline", codec.preset])
         else:
-            command.extend(["-preset", settings.preset or codec.preset])
+            command.extend(["-preset", codec.preset])
     command.extend(codec.extra)
-    command.extend(["-r", str(settings.output_fps), "-pix_fmt", codec.pix_fmt, str(destination)])
+    command.extend(["-pix_fmt", codec.pix_fmt, str(destination)])
     return command, destination
 
 
 def _safe_slug(value: str) -> str:
     slug = re.sub(r"[^A-Za-z0-9._-]+", "_", value.strip()).strip("._")
     return slug or "timelapse"
+
+
+def _source_id(sequence: Sequence) -> str:
+    source = "\0".join(
+        (
+            str(sequence.directory.resolve()),
+            sequence.prefix,
+            sequence.suffix,
+            str(sequence.digits),
+            str(sequence.first_number),
+        )
+    )
+    return hashlib.sha256(source.encode()).hexdigest()[:12]

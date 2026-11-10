@@ -19,10 +19,10 @@ This roadmap updates Timelapse Maker from a one-shot render form into a project-
 
 3. Retime is an optional graph.
    - Keep timelapse speed constant by default.
-   - Add a retime toggle before exposing curve editing.
-   - Use a simple graph with time on X and speed multiplier on Y.
-   - Store curve points in the project file.
-   - Convert the curve into FFmpeg filter planning only after the UI behavior is settled.
+   - Enable a retime toggle before selecting a tested curve preset.
+   - Show the selected output-to-source time map in a simple graph.
+   - Store the toggle, speed, and curve preset in the project file.
+   - Apply the same time map to FFmpeg renders and transcoded previews.
 
 4. Resource feedback is visible while rendering.
    - Show CPU, memory, and GPU readings before and during render.
@@ -105,12 +105,12 @@ Status: minimal slice implemented.
 
 ### Phase 5: Retime Graph
 
-Status: minimal slice implemented for project/UI state; FFmpeg planning deferred.
+Status: implemented.
 
 - Add retime toggle and graph widget.
-- Store graph points in project state.
-- Start with constant speed and linear point interpolation.
-- Add FFmpeg planning once the retime model is testable.
+- Store speed and the selected curve preset in project state.
+- Provide constant, ease-in, ease-out, ease-in/out, and bullet-time maps.
+- Apply the selected time map in FFmpeg before output-FPS conversion.
 
 ### Phase 6: Resource Metering
 

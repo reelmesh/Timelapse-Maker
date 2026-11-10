@@ -1,8 +1,10 @@
 from pathlib import Path
+import shutil
+import subprocess
 
 import pytest
 
-from timelapse_maker.engine import RenderSettings, crop_filter, ffmpeg_command, find_sequences, output_path, retime_filter, retime_source_position, scale_filter, video_filters
+from timelapse_maker.engine import RenderSettings, crop_filter, ffmpeg_command, find_sequences, output_path, render_settings_from_dict, retime_filter, retime_source_position, scale_filter, video_filters
 
 
 def touch(path: Path) -> None:
@@ -52,6 +54,31 @@ def test_output_filename_generation(tmp_path: Path, codec_id: str, suffix: str) 
     assert codec_id in path.name
 
 
+def test_output_paths_distinguish_source_directories_with_a_shared_basename(tmp_path: Path) -> None:
+    first_dir = tmp_path / "first"
+    second_dir = tmp_path / "second"
+    first_dir.mkdir()
+    second_dir.mkdir()
+    touch(first_dir / "P0001.JPG")
+    touch(second_dir / "P0001.JPG")
+    settings = RenderSettings(output_basename="batch")
+
+    first = output_path(find_sequences(first_dir)[0], tmp_path / "out", settings)
+    second = output_path(find_sequences(second_dir)[0], tmp_path / "out", settings)
+
+    assert first != second
+
+
+def test_output_paths_distinguish_prefixes_with_the_same_start_frame(tmp_path: Path) -> None:
+    touch(tmp_path / "A0001.JPG")
+    touch(tmp_path / "B0001.JPG")
+    sequences = find_sequences(tmp_path)
+
+    paths = {output_path(sequence, tmp_path / "out", RenderSettings(output_basename="batch")) for sequence in sequences}
+
+    assert len(paths) == 2
+
+
 def test_scaling_filter_custom_validation() -> None:
     assert scale_filter(RenderSettings(scale="1080p")) == "scale=1920:-2:flags=lanczos"
     assert scale_filter(RenderSettings(scale="custom")) == ""
@@ -69,22 +96,119 @@ def test_crop_filter_is_default_off_and_validated() -> None:
 def test_video_filters_order_crop_before_scale_and_format() -> None:
     settings = RenderSettings(crop_enabled=True, crop_width=100, crop_height=200, scale="1080p")
 
-    assert video_filters(settings, "yuv420p") == ["crop=100:200:0:0", "scale=1920:-2:flags=lanczos", "format=yuv420p"]
+    assert video_filters(settings, "yuv420p") == ["fps=24", "crop=100:200:0:0", "scale=1920:-2:flags=lanczos", "format=yuv420p"]
 
 
-def test_ffmpeg_command_uses_pattern_and_frame_count(tmp_path: Path) -> None:
+def test_ffmpeg_command_limits_input_without_capping_retimed_output(tmp_path: Path) -> None:
     for name in ["P0001.JPG", "P0002.JPG"]:
         touch(tmp_path / name)
     sequence = find_sequences(tmp_path)[0]
 
-    command, destination = ffmpeg_command(sequence, tmp_path / "out", RenderSettings(codec_id="h264_mp4"))
+    settings = RenderSettings(codec_id="h264_mp4", retime_enabled=True, retime_speed=0.5)
+    command, destination = ffmpeg_command(sequence, tmp_path / "out", settings)
 
     assert "-start_number" in command
     assert "1" in command
-    assert "-vframes" in command
-    assert "2" in command
+    assert "-vframes" not in command
+    assert command.index("-t") < command.index("-i")
+    assert float(command[command.index("-t") + 1]) == pytest.approx(sequence.frame_count / settings.input_fps)
+    assert "fps=24" in command[command.index("-vf") + 1]
+    assert "-r" not in command
     assert str(tmp_path / "P%04d.JPG") in command
     assert destination.suffix == ".mp4"
+
+
+@pytest.mark.skipif(not shutil.which("ffmpeg") or not shutil.which("ffprobe"), reason="FFmpeg tools are unavailable")
+def test_slow_retime_keeps_every_source_frame(tmp_path: Path) -> None:
+    subprocess.run(
+        [
+            "ffmpeg", "-hide_banner", "-loglevel", "error", "-f", "lavfi", "-i", "testsrc=size=16x16:rate=24",
+            "-frames:v", "10", str(tmp_path / "P%04d.png"),
+        ],
+        check=True,
+    )
+    sequence = find_sequences(tmp_path)[0]
+    command, destination = ffmpeg_command(
+        sequence,
+        tmp_path,
+        RenderSettings(input_fps=24, output_fps=24, retime_enabled=True, retime_speed=0.5),
+    )
+
+    subprocess.run(command, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    frames = subprocess.run(
+        [
+            "ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=nb_frames",
+            "-of", "default=nokey=1:noprint_wrappers=1", str(destination),
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+
+    assert frames.stdout.strip() == "20"
+
+
+@pytest.mark.skipif(not shutil.which("ffmpeg") or not shutil.which("ffprobe"), reason="FFmpeg tools are unavailable")
+def test_curved_retimes_keep_the_requested_duration(tmp_path: Path) -> None:
+    subprocess.run(
+        [
+            "ffmpeg", "-hide_banner", "-loglevel", "error", "-f", "lavfi", "-i", "testsrc=size=16x16:rate=24",
+            "-frames:v", "10", str(tmp_path / "P%04d.png"),
+        ],
+        check=True,
+    )
+    sequence = find_sequences(tmp_path)[0]
+
+    for preset in ("ease_in", "ease_out", "ease_in_out", "bullet_time"):
+        for speed, expected_frames in ((1.0, "10"), (0.5, "20")):
+            command, destination = ffmpeg_command(
+                sequence,
+                tmp_path,
+                RenderSettings(retime_enabled=True, retime_preset=preset, retime_speed=speed),
+            )
+            subprocess.run(command, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            frames = subprocess.run(
+                [
+                    "ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=nb_frames",
+                    "-of", "default=nokey=1:noprint_wrappers=1", str(destination),
+                ],
+                check=True,
+                capture_output=True,
+                text=True,
+            )
+
+            assert frames.stdout.strip() == expected_frames, (preset, speed)
+
+
+@pytest.mark.parametrize(
+    ("codec_id", "option", "preset"),
+    [("h264_mp4", "-preset", "medium"), ("h265_mp4", "-preset", "medium"), ("vp9_webm", "-deadline", "good")],
+)
+def test_ffmpeg_command_uses_codec_encoder_preset(tmp_path: Path, codec_id: str, option: str, preset: str) -> None:
+    touch(tmp_path / "P0001.JPG")
+    sequence = find_sequences(tmp_path)[0]
+
+    command, _ = ffmpeg_command(sequence, tmp_path / "out", RenderSettings(codec_id=codec_id))
+
+    assert command[command.index(option) + 1] == preset
+
+
+def test_old_encoder_preset_setting_is_ignored() -> None:
+    assert render_settings_from_dict({"preset": "slow"}) == RenderSettings()
+
+
+@pytest.mark.parametrize(
+    "data",
+    [
+        {"codec_id": []},
+        {"retime_preset": {}},
+        {"custom_width": -1},
+        {"crop_height": 1},
+    ],
+)
+def test_render_settings_rejects_invalid_stored_values(data: dict) -> None:
+    with pytest.raises(ValueError):
+        render_settings_from_dict(data)
 
 
 def test_retime_filter_off_by_default_and_at_unity() -> None:
@@ -101,10 +225,11 @@ def test_retime_filter_emits_setpts_when_enabled() -> None:
 def test_retime_curve_preset_builds_variable_setpts() -> None:
     settings = RenderSettings(retime_enabled=True, retime_preset="ease_in_out")
     expr = retime_filter(settings, 100, 24.0)
-    assert expr.startswith("setpts=")
-    body = expr[len("setpts="):]
-    assert "if(lt(T/" in body and "*TB)" in body  # piecewise-linear time map
-    assert "\\," in body  # commas escaped so they don't split the filtergraph
+    assert expr.startswith("settb=AVTB,setpts=")
+    assert "if(lt(N/99" in expr and "/TB" in expr  # piecewise-linear frame-index map
+    assert "\\," in expr  # commas escaped so they don't split the filtergraph
+    assert "tpad=stop_mode=clone" in expr
+    assert "fps=24,trim=end_frame=100" in expr
     # linear preset short-circuits to the constant form even when enabled
     assert retime_filter(RenderSettings(retime_enabled=True, retime_preset="linear", retime_speed=2.0), 100, 24.0) == "setpts=PTS/2"
 

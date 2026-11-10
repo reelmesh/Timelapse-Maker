@@ -9,8 +9,9 @@
 - Added Meson, desktop metadata, AppStream metadata, GSettings schema, install icon, and Flatpak manifest.
 - Added `TimelapseMaker-0.5.0.flatpak` bundle.
 - Updated README and project docs for source, Flatpak, packaging, and troubleshooting workflows.
+- Removed the retired PyQt implementation after current GTK source acceptance.
+- The tracked `TimelapseMaker-0.5.0.flatpak` predates the latest source fixes and must be rebuilt for an updated release.
 
 ## 0.4.x
 
-- Legacy PyQt application, kept in the repository as migration reference.
-
+- PyQt application used before the GTK 4 migration.

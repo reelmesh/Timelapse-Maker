@@ -3,6 +3,7 @@ from pathlib import Path
 
 import pytest
 
+from timelapse_maker import _storage
 from timelapse_maker.engine import RenderSettings
 from timelapse_maker.project import Project, ProjectHistory, SequenceRef, load_project, relink_path, save_project
 
@@ -22,6 +23,32 @@ def test_project_round_trip_keeps_settings_and_refs(tmp_path: Path) -> None:
 
     assert load_project(path) == project
     assert "IMG_0001.jpg" not in path.read_text(encoding="utf-8")
+
+
+def test_save_project_preserves_existing_file_when_replace_fails(tmp_path: Path, monkeypatch) -> None:
+    path = tmp_path / "shot.tlmaker"
+    original = '{"version": 2}'
+    path.write_text(original, encoding="utf-8")
+
+    def fail_replace(*_args) -> None:
+        raise OSError("replace failed")
+
+    monkeypatch.setattr(_storage.os, "replace", fail_replace)
+
+    with pytest.raises(OSError, match="replace failed"):
+        save_project(Project(input_folder="new"), path)
+
+    assert path.read_text(encoding="utf-8") == original
+    assert list(tmp_path.iterdir()) == [path]
+
+
+def test_save_project_rejects_settings_it_cannot_reload(tmp_path: Path) -> None:
+    path = tmp_path / "invalid.tlmaker"
+
+    with pytest.raises(ValueError, match="crop_width"):
+        save_project(Project(settings=RenderSettings(crop_width=1)), path)
+
+    assert not path.exists()
 
 
 def test_v1_project_migrates_retime_into_settings(tmp_path: Path) -> None:
@@ -79,6 +106,30 @@ def test_relink_path_updates_project_refs() -> None:
 def test_load_project_rejects_newer_version(tmp_path: Path) -> None:
     path = tmp_path / "future.tlmaker"
     path.write_text(json.dumps({"version": 99, "settings": {}}), encoding="utf-8")
+
+    with pytest.raises(ValueError):
+        load_project(path)
+
+
+def test_load_project_rejects_non_object_json(tmp_path: Path) -> None:
+    path = tmp_path / "bad.tlmaker"
+    path.write_text("[]", encoding="utf-8")
+
+    with pytest.raises(ValueError, match="JSON object"):
+        load_project(path)
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {"input_folder": 123, "settings": {}},
+        {"settings": [], "selected_sequences": []},
+        {"settings": {}, "selected_sequences": [{"directory": 4, "prefix": "A", "suffix": ".jpg", "first_number": 1, "digits": 4}]},
+    ],
+)
+def test_load_project_rejects_wrong_field_types(tmp_path: Path, payload: dict) -> None:
+    path = tmp_path / "bad.tlmaker"
+    path.write_text(json.dumps(payload), encoding="utf-8")
 
     with pytest.raises(ValueError):
         load_project(path)

@@ -13,12 +13,9 @@ Flatpak ID: `io.github.reelmesh.PyTimelapseMaker`
 
 ## Status
 
-The repo has two generations of code:
+The maintained app lives in `timelapse_maker/`. The retired PyQt implementation was removed after the current GTK 4/libadwaita source passed its acceptance checks.
 
-- Current app: `timelapse_maker/`, the GTK 4/libadwaita v0.5.0 port.
-- Legacy reference: `main_gui.py`, `timelapse_engine.py`, `monitoring_engine.py`, and `dark_theme.qss`, kept temporarily while the port reaches full parity.
-
-Use the current package for new work.
+The tracked `TimelapseMaker-0.5.0.flatpak` predates the latest source fixes. Run from source to use them; rebuild the Flatpak before publishing it as an updated release artifact.
 
 ## Features
 
@@ -35,7 +32,7 @@ Use the current package for new work.
 - Show basic CPU, memory, and NVIDIA GPU monitoring when platform tools are available.
 - Save JSON presets under the user config directory.
 - Import old repo-local JSON presets from `timelapse_presets/` when found.
-- Build a proxy preview video for smoother scrubbing and playback.
+- Build a scaled proxy frame sequence for smoother scrubbing and playback.
 - Package as a Flatpak bundle.
 
 ## Why Full Resolution Matters
@@ -74,7 +71,7 @@ Gaps split a directory into multiple sequences. For example, `P0001.JPG`, `P0002
 
 ## Install The Flatpak Bundle
 
-The v0.5.0 release artifact is included in this repo:
+The original v0.5.0 release artifact is included in this repo. It predates the latest source fixes:
 
 ```bash
 flatpak install --user TimelapseMaker-0.5.0.flatpak
@@ -110,7 +107,7 @@ On Fedora-like systems the dependencies are usually packages such as `python3-go
 3. Click `Scan`.
 4. Leave the sequences you want checked.
 5. Pick codec, FPS, quality, scaling, and optional output base name.
-6. Optionally click `Build Preview` to generate a proxy video for smoother preview playback.
+6. Optionally click `Build Preview` to generate scaled proxy frames for smoother preview playback.
 7. Click `Render Selected`.
 8. Watch progress and logs. Use `Cancel` to stop the current FFmpeg process.
 

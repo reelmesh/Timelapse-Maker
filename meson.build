@@ -7,6 +7,7 @@ datadir = prefix / get_option('datadir')
 
 python.install_sources(
   'timelapse_maker/__init__.py',
+  'timelapse_maker/_storage.py',
   'timelapse_maker/app.py',
   'timelapse_maker/engine.py',
   'timelapse_maker/monitoring.py',

@@ -48,7 +48,7 @@ The log panel shows the current output name and FFmpeg messages. The progress ba
 
 ## Projects
 
-Project files use the `.tlmaker` extension. They store folder references, render settings, selected sequence references, and future workflow state such as retime points. They do not store image or video files.
+Project files use the `.tlmaker` extension. They store folder references, render settings, selected sequence references, and the retime toggle, speed, and curve preset. They do not store image or video files.
 
 Use the header buttons to create, open, save, undo, and redo project changes. The window subtitle adds `*` when the project has unsaved changes. If a loaded project points to folders that no longer exist, the app warns you and can relink the first missing folder.
 
@@ -56,11 +56,11 @@ Use the header buttons to create, open, save, undo, and redo project changes. Th
 
 After scanning, the preview area shows frames from the first selected sequence. Use the transport buttons or scrubber to move through the sequence. Preview frames are loaded from the original images and are not stored in the project file.
 
-Use `Build Preview` to create a proxy video for smoother playback and scrubbing. Proxy previews are stored in the user cache folder, not inside the project file, and are rebuilt when the source sequence metadata changes.
+Use `Build Preview` to create scaled proxy frames for smoother playback and scrubbing. Proxy previews are stored in the user cache folder, not inside the project file, and are rebuilt when the source sequence metadata changes.
 
 Crop is off by default. Enable `Crop`, then set X, Y, width, and height. Crop is applied before scale during render. Leaving crop off preserves the full input frame.
 
-Retime is off by default. The current graph stores a simple midpoint speed curve in the project file so the workflow can be edited and saved. Render-time retime filtering is still deferred until the curve model is settled.
+Retime is off by default. Enable it to choose a constant speed or curve preset. The same time map is used by transcoded previews and final FFmpeg renders.
 
 ## Render Settings
 
