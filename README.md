@@ -15,7 +15,7 @@ Flatpak ID: `io.github.reelmesh.PyTimelapseMaker`
 
 The maintained app lives in `timelapse_maker/`. The retired PyQt implementation was removed after the current GTK 4/libadwaita source passed its acceptance checks.
 
-The tracked `TimelapseMaker-0.5.0.flatpak` predates the 0.5.1 source fixes. Do not publish it as the current release artifact.
+The tracked `TimelapseMaker-0.5.1.flatpak` is built from the current source and has passed in-sandbox codec, cancellation, and launch smoke tests.
 
 ## Features
 

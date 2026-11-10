@@ -14,7 +14,13 @@ Timelapse Maker 0.5.1 is a reliability release for the GTK 4/libadwaita applicat
 
 ## Verification
 
-Before publishing the bundle, run the source test suite, validate the desktop metadata, install the new Flatpak, and smoke all five advertised codecs inside it.
+The release passed:
+
+- 97 source tests, including real FFmpeg retime checks
+- Python compile, Meson, desktop-file, and AppStream validation
+- installed-package version and `/app` import-path checks
+- two-frame H.264, H.265, VP9, ProRes, and DNxHR renders inside the Flatpak
+- in-sandbox cancellation and a visible GTK launch smoke test
 
 ## Known Limit
 

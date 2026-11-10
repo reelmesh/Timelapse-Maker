@@ -47,7 +47,7 @@ Implemented:
 - Meson build files.
 - Desktop, AppStream, GSettings, and icon metadata.
 - Flatpak manifest.
-- Original `TimelapseMaker-0.5.0.flatpak` release bundle; it predates the latest source fixes.
+- Current `TimelapseMaker-0.5.1.flatpak` release bundle built from the accepted source.
 
 Completed source acceptance work:
 
@@ -55,9 +55,9 @@ Completed source acceptance work:
 - Render lifecycle tests covering cancellation, validation failures, and duplicate starts.
 - Preset/project persistence and preview-cache checks.
 - Legacy PyQt source removed after the current GTK source passed these checks.
+- Installed Flatpak smoke checks for FFmpeg, all five advertised codecs, cancellation, and app launch.
 
 Remaining release and product follow-ups:
 
-- Rebuild the Flatpak from current source and verify FFmpeg plus all five advertised encoders inside it.
 - Add screenshots after the GTK UI is visually accepted.
 - Decide whether hardware encoder controls belong in v0.5.x or should wait for a later release.

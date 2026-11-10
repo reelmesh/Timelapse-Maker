@@ -8,6 +8,7 @@
 - Bounded FFmpeg logs and preview-cache growth, with rollback-safe preview replacement.
 - Restored complete preset state and migrated portable settings from legacy PyQt presets.
 - Removed the retired PyQt implementation after GTK source acceptance.
+- Rebuilt and validated the Flatpak bundle as `TimelapseMaker-0.5.1.flatpak`.
 
 ## 0.5.0
 

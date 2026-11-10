@@ -16,7 +16,7 @@ The project is designed around a practical photography workflow: render from ful
 - JSON preset compatibility preserved.
 - Flatpak bundle included as `TimelapseMaker-0.5.0.flatpak`.
 
-The tracked bundle is the original 0.5.0 artifact and predates the latest accepted source fixes. Rebuild and smoke-test it before publishing an updated release.
+The bundle in the `v0.5.0` tag predates the reliability fixes released in 0.5.1.
 
 ## Verification
 

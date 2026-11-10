@@ -12,7 +12,7 @@ Timelapse Maker is a Python GTK 4/libadwaita desktop app that scans numbered ima
 - Packaging target: Flatpak on GNOME Platform 50
 - Main code path: `timelapse_maker/`
 - Retired PyQt source removed; legacy JSON preset import retained
-- Tracked 0.5.0 Flatpak predates the accepted 0.5.1 source fixes and must be replaced for release
+- Tracked 0.5.1 Flatpak is built from the accepted source and validated inside the sandbox
 
 ## What Is Implemented
 
