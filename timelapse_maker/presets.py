@@ -1,10 +1,56 @@
 from __future__ import annotations
 
+from dataclasses import asdict, replace
 import json
 from pathlib import Path
 
 from ._storage import atomic_write_text
 from .engine import RenderSettings, render_settings_from_dict
+
+
+EXPORT_FIELDS = ("codec_id", "crf", "scale", "custom_width", "custom_height", "output_fps")
+EXPORT_BUILTINS = {
+    "ProRes master": RenderSettings(codec_id="prores_mov"),
+    "MP4 for sharing": RenderSettings(crf=20, scale="1080p"),
+}
+
+
+def export_values(settings: RenderSettings) -> dict:
+    return {name: getattr(settings, name) for name in EXPORT_FIELDS}
+
+
+def apply_export_preset(current: RenderSettings, preset: RenderSettings) -> RenderSettings:
+    return render_settings_from_dict(asdict(replace(current, **export_values(preset))))
+
+
+def _export_path(name: str) -> Path:
+    if not name.strip() or len(name) > 64 or any(not (c.isalnum() or c in " ._-") for c in name):
+        raise ValueError("Use 1–64 letters, numbers, spaces, dots, underscores or hyphens for the preset name.")
+    if name.casefold() in {n.casefold() for n in EXPORT_BUILTINS}:
+        raise ValueError("Built-in presets cannot be replaced or removed.")
+    return preset_dir() / f"{name}.json"
+
+
+def save_export_preset(name: str, settings: RenderSettings, *, overwrite: bool = False) -> Path:
+    path = _export_path(name)
+    values = export_values(settings)
+    render_settings_from_dict(values)
+    atomic_write_text(path, json.dumps(values, indent=2), overwrite=overwrite)
+    return path
+
+
+def remove_export_preset(name: str) -> str:
+    path = _export_path(name)
+    if path.is_symlink():
+        raise ValueError("Cannot remove a linked preset file.")
+    contents = path.read_text(encoding="utf-8")
+    path.unlink()
+    return contents
+
+
+def restore_export_preset(name: str, contents: str) -> None:
+    # Do not replace a preset created after removal, even from another window.
+    atomic_write_text(_export_path(name), contents, overwrite=False)
 
 
 def preset_dir() -> Path:
@@ -32,7 +78,7 @@ def import_legacy_presets(root: Path | str = ".") -> None:
 
 def save_preset(name: str, settings: RenderSettings) -> Path:
     path = preset_dir() / f"{_safe_name(name)}.json"
-    data = settings.__dict__
+    data = asdict(settings)
     render_settings_from_dict(data)
     atomic_write_text(path, json.dumps(data, indent=2))
     return path

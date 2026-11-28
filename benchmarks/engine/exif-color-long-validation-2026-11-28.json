@@ -1,0 +1,767 @@
+{
+  "installed_commit": "95857d612ff7f82aa1dcfcaea7c90034a68b81e1037dc47b453a09e8b7750c62",
+  "verified_payload_files": 35,
+  "production_payload_unchanged": true,
+  "memory_policy_unchanged": true,
+  "diagnostics_unchanged": true,
+  "source_inventory": {
+    "files": 11023,
+    "bytes": 43962287616,
+    "suffixes": {
+      ".jpg": 11023
+    },
+    "metadata_sha256": "d97614605aba799232fb24f01909c428f4cbc0c74c577fd05af0a1018bbb41a4"
+  },
+  "native_workers": [],
+  "temporary_jobs": [],
+  "gpu_global_used_mib": "4",
+  "rows": [
+    {
+      "task": "cpu-long",
+      "backend": "cpu",
+      "output_frames": 1911,
+      "trimmed_input_frames": 1992,
+      "clip_output_frames": [
+        1111,
+        800
+      ],
+      "combined_render_seconds": 1094.9271103059873,
+      "total_seconds": 1966.4276790269942,
+      "output_bytes": 6705334800,
+      "output_sha256": "c164281ea523cd746c540497b7babff837c38fe504339d657da9c6d67d24400e",
+      "stream": {
+        "index": 0,
+        "codec_name": "prores",
+        "codec_long_name": "Apple ProRes (iCodec Pro)",
+        "profile": "HQ",
+        "codec_type": "video",
+        "codec_tag_string": "apch",
+        "codec_tag": "0x68637061",
+        "width": 3840,
+        "height": 2160,
+        "coded_width": 3840,
+        "coded_height": 2160,
+        "has_b_frames": 0,
+        "sample_aspect_ratio": "1:1",
+        "display_aspect_ratio": "16:9",
+        "pix_fmt": "yuv422p10le",
+        "level": -99,
+        "color_range": "tv",
+        "color_space": "bt709",
+        "color_transfer": "iec61966-2-1",
+        "color_primaries": "bt709",
+        "field_order": "progressive",
+        "id": "0x1",
+        "r_frame_rate": "24/1",
+        "avg_frame_rate": "24/1",
+        "time_base": "1/12288",
+        "start_pts": 0,
+        "start_time": "0.000000",
+        "duration_ts": 978432,
+        "duration": "79.625000",
+        "bit_rate": "673689029",
+        "bits_per_raw_sample": "10",
+        "nb_frames": "1911",
+        "disposition": {
+          "default": 1,
+          "dub": 0,
+          "original": 0,
+          "comment": 0,
+          "lyrics": 0,
+          "karaoke": 0,
+          "forced": 0,
+          "hearing_impaired": 0,
+          "visual_impaired": 0,
+          "clean_effects": 0,
+          "attached_pic": 0,
+          "timed_thumbnails": 0,
+          "non_diegetic": 0,
+          "captions": 0,
+          "descriptions": 0,
+          "metadata": 0,
+          "dependent": 0,
+          "still_image": 0,
+          "multilayer": 0
+        },
+        "tags": {
+          "handler_name": "VideoHandler",
+          "vendor_id": "FFMP"
+        }
+      },
+      "references": [
+        {
+          "clip": 1,
+          "output_frames": 1111,
+          "all_encoded_frames_identical": true,
+          "seconds": 293.81949362301384,
+          "bytes": 3739404382,
+          "delivery_metadata": {
+            "color_primaries": "bt709",
+            "color_transfer": "iec61966-2-1",
+            "color_space": "bt709",
+            "color_range": "tv",
+            "sample_aspect_ratio": "1:1",
+            "codec_name": "prores",
+            "profile": "HQ",
+            "pix_fmt": "yuv422p10le",
+            "width": 3840,
+            "height": 2160,
+            "bits_per_raw_sample": "10",
+            "r_frame_rate": "24/1"
+          },
+          "hashes_sha256": "cf785c2011701cfc460899bc95b350afa2b1f08d4bcbbcb5718d40fcbefdea14"
+        },
+        {
+          "clip": 2,
+          "output_frames": 800,
+          "all_encoded_frames_identical": true,
+          "seconds": 238.95566157600842,
+          "bytes": 2965923520,
+          "delivery_metadata": {
+            "color_primaries": "bt709",
+            "color_transfer": "iec61966-2-1",
+            "color_space": "bt709",
+            "color_range": "tv",
+            "sample_aspect_ratio": "1:1",
+            "codec_name": "prores",
+            "profile": "HQ",
+            "pix_fmt": "yuv422p10le",
+            "width": 3840,
+            "height": 2160,
+            "bits_per_raw_sample": "10",
+            "r_frame_rate": "24/1"
+          },
+          "hashes_sha256": "f7a912725d7fe58adb3b9fcb7c32aa219a9b9a47b8e241b1ee3377044b21ad99"
+        }
+      ],
+      "previous_renderer_comparison": {
+        "path": "/home/carlosm/.codex/worktrees/9ea7/Py-Timelapse-Maker/build-native-foundation/combined-export-long/cpu-long/Long_combined_qualification_combined_prores_mov_24fps.mov",
+        "frames": 1911,
+        "all_decoded_pixels_identical": true,
+        "decoded_hashes_sha256": "5c3dfe6c5e25424972bbe9e7e6651dddc6d217e5b714e79b3967a2d0fb588aa9"
+      },
+      "app_charged_peak_mib": 1284.31640625,
+      "events_delta": {
+        "low": 0,
+        "high": 165505,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "phases": {
+        "combined": {
+          "first_seconds": 0.00012812900240533054,
+          "last_seconds": 1094.9316570829978,
+          "events": 53,
+          "anon_mib": {
+            "first": 29.7890625,
+            "last": 30.98828125,
+            "min": 29.7890625,
+            "max": 397.37109375,
+            "median": 214.5703125
+          },
+          "charged_mib": {
+            "first": 1279.85546875,
+            "last": 919.5234375,
+            "min": 919.5234375,
+            "max": 1280.421875,
+            "median": 1279.859375
+          }
+        },
+        "combined_decode": {
+          "first_seconds": 1106.1166489930038,
+          "last_seconds": 1106.1166489930038,
+          "events": 1,
+          "anon_mib": {
+            "first": 31.65625,
+            "last": 31.65625,
+            "min": 31.65625,
+            "max": 31.65625,
+            "median": 31.65625
+          },
+          "charged_mib": {
+            "first": 1207.375,
+            "last": 1207.375,
+            "min": 1207.375,
+            "max": 1207.375,
+            "median": 1207.375
+          }
+        },
+        "reference_1": {
+          "first_seconds": 1219.2512349040044,
+          "last_seconds": 1513.0753960940056,
+          "events": 26,
+          "anon_mib": {
+            "first": 31.765625,
+            "last": 32.08203125,
+            "min": 31.765625,
+            "max": 566.921875,
+            "median": 217.0546875
+          },
+          "charged_mib": {
+            "first": 1279.8515625,
+            "last": 1233.40234375,
+            "min": 822.58203125,
+            "max": 1280.2578125,
+            "median": 1279.8203125
+          }
+        },
+        "reference_2": {
+          "first_seconds": 1513.0795258279977,
+          "last_seconds": 1752.039696109001,
+          "events": 26,
+          "anon_mib": {
+            "first": 32.08203125,
+            "last": 32.43359375,
+            "min": 32.08203125,
+            "max": 568.84375,
+            "median": 215.693359375
+          },
+          "charged_mib": {
+            "first": 1233.40234375,
+            "last": 1226.73828125,
+            "min": 821.39453125,
+            "max": 1280.41015625,
+            "median": 1279.88671875
+          }
+        },
+        "baseline_pixels": {
+          "first_seconds": 1752.0435374200024,
+          "last_seconds": 1966.083675507005,
+          "events": 2,
+          "anon_mib": {
+            "first": 32.43359375,
+            "last": 32.71484375,
+            "min": 32.43359375,
+            "max": 32.71484375,
+            "median": 32.57421875
+          },
+          "charged_mib": {
+            "first": 1226.734375,
+            "last": 546.18359375,
+            "min": 546.18359375,
+            "max": 1226.734375,
+            "median": 886.458984375
+          }
+        },
+        "complete": {
+          "first_seconds": 1966.4237628379924,
+          "last_seconds": 1966.4237628379924,
+          "events": 1,
+          "anon_mib": {
+            "first": 34.11328125,
+            "last": 34.11328125,
+            "min": 34.11328125,
+            "max": 34.11328125,
+            "median": 34.11328125
+          },
+          "charged_mib": {
+            "first": 547.359375,
+            "last": 547.359375,
+            "min": 547.359375,
+            "max": 547.359375,
+            "median": 547.359375
+          }
+        }
+      },
+      "combined_anonymous_plateaus": {
+        "first_clip": {
+          "samples": 8,
+          "first_mib": 390.6875,
+          "last_mib": 391.953125,
+          "median_mib": 391.734375,
+          "span_mib": 1.265625
+        },
+        "second_clip": {
+          "samples": 8,
+          "first_mib": 396.95703125,
+          "last_mib": 397.2890625,
+          "median_mib": 397.12890625,
+          "span_mib": 0.33203125
+        }
+      },
+      "host_summary": {
+        "count": 9034,
+        "aggregate_rss_peak_mib": 868.5,
+        "minimum_host_available_mib": 20251.00390625,
+        "gpu_global_used_min_mib": 4,
+        "gpu_global_used_max_mib": 4
+      },
+      "retained_rss_phase_attribution": {
+        "alignment": "Estimated from a common benchmark monotonic event, reported durations and final report file-write delta; not directly recorded guard start times",
+        "final_report_write_gap_seconds": 0.17885437,
+        "estimated_outer_start_monotonic": 67845.13395979699,
+        "verifier_outer_seconds": [
+          1768.6746330690075,
+          1982.714771111001
+        ],
+        "excluded_boundary_margin_seconds": 1,
+        "retained_samples": 2048,
+        "whole_run_samples": 9034,
+        "retained_outer_seconds": [
+          1532.3583817629988,
+          1983.0368664510024
+        ],
+        "coverage_note": "Only retained tail samples are assigned to phases; before_baseline is not a maximum over all earlier workload phases. Boundary exclusion is not a measured clock-error bound.",
+        "phase_samples": {
+          "before_baseline": {
+            "samples": 1067,
+            "first_outer_seconds": 1532.3583817629988,
+            "last_outer_seconds": 1767.6064571820025,
+            "peak_mib": 630.26953125
+          },
+          "during_baseline": {
+            "samples": 965,
+            "first_outer_seconds": 1769.7984807249886,
+            "last_outer_seconds": 1981.507312362999,
+            "peak_mib": 868.5
+          }
+        },
+        "whole_run_peak_mib": 868.5,
+        "retained_whole_run_peak_sample_seconds": [
+          1951.2135430060007,
+          1951.433639859999,
+          1951.653771931,
+          1951.8732834389957
+        ],
+        "whole_run_peak_observed_during_baseline": true
+      },
+      "source_inventory_unchanged": true,
+      "source_sequences": [
+        {
+          "directory": "/home/carlosm/Documents/Dev/Py-Timelapse-Maker/timelapse_test_images",
+          "prefix": "P",
+          "suffix": ".JPG",
+          "first_number": 1350001,
+          "digits": 7,
+          "frames": 999
+        },
+        {
+          "directory": "/home/carlosm/Documents/Dev/Py-Timelapse-Maker/timelapse_test_images",
+          "prefix": "P",
+          "suffix": ".JPG",
+          "first_number": 1280001,
+          "digits": 7,
+          "frames": 999
+        }
+      ],
+      "raw": {
+        "build-native-foundation/exif-color-long/cpu-long/results.json": "bf2979460801279d945fd73a7119c46dfc4ddefbf6aa604d6e1c55fb597f00bf",
+        "build-native-foundation/exif-color-long/cpu-long-scope.json": "14fd568465000e723462ab015547d296b372ca794225ad76d7a848294e40a3f8",
+        "build-native-foundation/exif-color-long/cpu-long-outer.json": "916338af6aa6cd73d7da24c70ea43e29970e22cbd7f004d0ba883615563906e2",
+        "build-native-foundation/exif-color-long/cpu-long/qualification.tlmaker": "e5e6e45f3ccfb52d97ab5d1f160ae89720e7eea238fd03b9e96254ceac74e32e",
+        "build-native-foundation/exif-color-long/cpu-long/combined-frame-hashes.json": "4d790ff48899e91f0a4475ccdbb18c6c23e156fb8dbe7c585bb93f2f3c6c84ea"
+      }
+    },
+    {
+      "task": "cuda-long",
+      "backend": "cuda",
+      "output_frames": 1911,
+      "trimmed_input_frames": 1992,
+      "clip_output_frames": [
+        1111,
+        800
+      ],
+      "combined_render_seconds": 1098.6625153439963,
+      "total_seconds": 1954.5586663150025,
+      "output_bytes": 6694861548,
+      "output_sha256": "2014faccbd37a4299824ef22061eaa6c6a65e9a6f5e2468366a66b7e2c29499c",
+      "stream": {
+        "index": 0,
+        "codec_name": "prores",
+        "codec_long_name": "Apple ProRes (iCodec Pro)",
+        "profile": "HQ",
+        "codec_type": "video",
+        "codec_tag_string": "apch",
+        "codec_tag": "0x68637061",
+        "width": 3840,
+        "height": 2160,
+        "coded_width": 3840,
+        "coded_height": 2160,
+        "has_b_frames": 0,
+        "sample_aspect_ratio": "1:1",
+        "display_aspect_ratio": "16:9",
+        "pix_fmt": "yuv422p10le",
+        "level": -99,
+        "color_range": "tv",
+        "color_space": "bt709",
+        "color_transfer": "iec61966-2-1",
+        "color_primaries": "bt709",
+        "field_order": "progressive",
+        "id": "0x1",
+        "r_frame_rate": "24/1",
+        "avg_frame_rate": "24/1",
+        "time_base": "1/12288",
+        "start_pts": 0,
+        "start_time": "0.000000",
+        "duration_ts": 978432,
+        "duration": "79.625000",
+        "bit_rate": "672636771",
+        "bits_per_raw_sample": "10",
+        "nb_frames": "1911",
+        "disposition": {
+          "default": 1,
+          "dub": 0,
+          "original": 0,
+          "comment": 0,
+          "lyrics": 0,
+          "karaoke": 0,
+          "forced": 0,
+          "hearing_impaired": 0,
+          "visual_impaired": 0,
+          "clean_effects": 0,
+          "attached_pic": 0,
+          "timed_thumbnails": 0,
+          "non_diegetic": 0,
+          "captions": 0,
+          "descriptions": 0,
+          "metadata": 0,
+          "dependent": 0,
+          "still_image": 0,
+          "multilayer": 0
+        },
+        "tags": {
+          "handler_name": "VideoHandler",
+          "vendor_id": "FFMP"
+        }
+      },
+      "references": [
+        {
+          "clip": 1,
+          "output_frames": 1111,
+          "all_encoded_frames_identical": true,
+          "seconds": 284.90760751100606,
+          "bytes": 3732563933,
+          "delivery_metadata": {
+            "color_primaries": "bt709",
+            "color_transfer": "iec61966-2-1",
+            "color_space": "bt709",
+            "color_range": "tv",
+            "sample_aspect_ratio": "1:1",
+            "codec_name": "prores",
+            "profile": "HQ",
+            "pix_fmt": "yuv422p10le",
+            "width": 3840,
+            "height": 2160,
+            "bits_per_raw_sample": "10",
+            "r_frame_rate": "24/1"
+          },
+          "hashes_sha256": "e4acf7393518e451a5fecb817927eb34639dc080f3c6120b171b6c443b3fe6d2"
+        },
+        {
+          "clip": 2,
+          "output_frames": 800,
+          "all_encoded_frames_identical": true,
+          "seconds": 231.66643422700872,
+          "bytes": 2962290717,
+          "delivery_metadata": {
+            "color_primaries": "bt709",
+            "color_transfer": "iec61966-2-1",
+            "color_space": "bt709",
+            "color_range": "tv",
+            "sample_aspect_ratio": "1:1",
+            "codec_name": "prores",
+            "profile": "HQ",
+            "pix_fmt": "yuv422p10le",
+            "width": 3840,
+            "height": 2160,
+            "bits_per_raw_sample": "10",
+            "r_frame_rate": "24/1"
+          },
+          "hashes_sha256": "52270fa2b8c7b0d5aced4bda3245dfc9dc685afb1fdf15230253e7d0ec4d75c8"
+        }
+      ],
+      "previous_renderer_comparison": {
+        "path": "/home/carlosm/.codex/worktrees/9ea7/Py-Timelapse-Maker/build-native-foundation/combined-export-long/cuda-long/Long_combined_qualification_combined_prores_mov_24fps.mov",
+        "frames": 1911,
+        "all_decoded_pixels_identical": true,
+        "decoded_hashes_sha256": "8b19881ea13c315b90a5a9770aecbcf5096185205bf7a08cb351bf3b248b41bb"
+      },
+      "app_charged_peak_mib": 1284.3203125,
+      "events_delta": {
+        "low": 0,
+        "high": 163015,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "phases": {
+        "combined": {
+          "first_seconds": 0.00011762599751818925,
+          "last_seconds": 1098.6670929020038,
+          "events": 53,
+          "anon_mib": {
+            "first": 29.75390625,
+            "last": 30.98828125,
+            "min": 29.75390625,
+            "max": 421.5703125,
+            "median": 214.5859375
+          },
+          "charged_mib": {
+            "first": 1279.94921875,
+            "last": 882.69921875,
+            "min": 882.69921875,
+            "max": 1280.4765625,
+            "median": 1279.88671875
+          }
+        },
+        "combined_decode": {
+          "first_seconds": 1110.1593389339978,
+          "last_seconds": 1110.1593389339978,
+          "events": 1,
+          "anon_mib": {
+            "first": 31.65625,
+            "last": 31.65625,
+            "min": 31.65625,
+            "max": 31.65625,
+            "median": 31.65625
+          },
+          "charged_mib": {
+            "first": 1205.66015625,
+            "last": 1205.66015625,
+            "min": 1205.66015625,
+            "max": 1205.66015625,
+            "median": 1205.66015625
+          }
+        },
+        "reference_1": {
+          "first_seconds": 1222.7566311429982,
+          "last_seconds": 1507.6693140880088,
+          "events": 26,
+          "anon_mib": {
+            "first": 31.77734375,
+            "last": 32.078125,
+            "min": 31.77734375,
+            "max": 588.2421875,
+            "median": 217.056640625
+          },
+          "charged_mib": {
+            "first": 1279.9765625,
+            "last": 1235.68359375,
+            "min": 805.08984375,
+            "max": 1281.0078125,
+            "median": 1279.90234375
+          }
+        },
+        "reference_2": {
+          "first_seconds": 1507.6735183850105,
+          "last_seconds": 1739.3442023680109,
+          "events": 26,
+          "anon_mib": {
+            "first": 32.078125,
+            "last": 32.43359375,
+            "min": 32.078125,
+            "max": 588.16796875,
+            "median": 215.6484375
+          },
+          "charged_mib": {
+            "first": 1235.93359375,
+            "last": 1228.84765625,
+            "min": 805.2734375,
+            "max": 1280.48046875,
+            "median": 1279.90234375
+          }
+        },
+        "baseline_pixels": {
+          "first_seconds": 1739.3477525370108,
+          "last_seconds": 1954.2034925890039,
+          "events": 2,
+          "anon_mib": {
+            "first": 32.43359375,
+            "last": 32.75390625,
+            "min": 32.43359375,
+            "max": 32.75390625,
+            "median": 32.59375
+          },
+          "charged_mib": {
+            "first": 1228.84765625,
+            "last": 548.87109375,
+            "min": 548.87109375,
+            "max": 1228.84765625,
+            "median": 888.859375
+          }
+        },
+        "complete": {
+          "first_seconds": 1954.5469467180083,
+          "last_seconds": 1954.5469467180083,
+          "events": 1,
+          "anon_mib": {
+            "first": 34.09375,
+            "last": 34.09375,
+            "min": 34.09375,
+            "max": 34.09375,
+            "median": 34.09375
+          },
+          "charged_mib": {
+            "first": 550.046875,
+            "last": 550.046875,
+            "min": 550.046875,
+            "max": 550.046875,
+            "median": 550.046875
+          }
+        }
+      },
+      "combined_anonymous_plateaus": {
+        "first_clip": {
+          "samples": 8,
+          "first_mib": 410.36328125,
+          "last_mib": 411.58984375,
+          "median_mib": 411.345703125,
+          "span_mib": 1.2265625
+        },
+        "second_clip": {
+          "samples": 8,
+          "first_mib": 421.13671875,
+          "last_mib": 421.484375,
+          "median_mib": 421.318359375,
+          "span_mib": 0.34765625
+        }
+      },
+      "host_summary": {
+        "count": 9037,
+        "aggregate_rss_peak_mib": 865.625,
+        "minimum_host_available_mib": 20170.08984375,
+        "gpu_global_used_min_mib": 4,
+        "gpu_global_used_max_mib": 311
+      },
+      "retained_rss_phase_attribution": {
+        "alignment": "Estimated from a common benchmark monotonic event, reported durations and final report file-write delta; not directly recorded guard start times",
+        "final_report_write_gap_seconds": 0.144767298,
+        "estimated_outer_start_monotonic": 69853.616484187,
+        "verifier_outer_seconds": [
+          1756.380315272996,
+          1971.2360555689957
+        ],
+        "excluded_boundary_margin_seconds": 1,
+        "retained_samples": 2048,
+        "whole_run_samples": 9037,
+        "retained_outer_seconds": [
+          1521.8083835590078,
+          1971.5352825280133
+        ],
+        "coverage_note": "Only retained tail samples are assigned to phases; before_baseline is not a maximum over all earlier workload phases. Boundary exclusion is not a measured clock-error bound.",
+        "phase_samples": {
+          "before_baseline": {
+            "samples": 1065,
+            "first_outer_seconds": 1521.8083835590078,
+            "last_outer_seconds": 1755.2961823120131,
+            "peak_mib": 822.39453125
+          },
+          "during_baseline": {
+            "samples": 968,
+            "first_outer_seconds": 1757.4924759240093,
+            "last_outer_seconds": 1970.2251291220018,
+            "peak_mib": 865.625
+          }
+        },
+        "whole_run_peak_mib": 865.625,
+        "retained_whole_run_peak_sample_seconds": [
+          1846.1562742690003,
+          1846.375500389011,
+          1846.5954894280003,
+          1846.8149687050027,
+          1847.034310027011,
+          1847.260059444001,
+          1847.4797385420097,
+          1847.6990967810125,
+          1847.9189615850046,
+          1848.1384121340088,
+          1848.3585978710034,
+          1848.5775695050106,
+          1848.7967049880099,
+          1849.0214441780117,
+          1849.2398250340048,
+          1849.4587646470027,
+          1849.6782454410131,
+          1849.8974950800039,
+          1850.116817126007,
+          1850.3359946790006,
+          1850.5546572750027,
+          1850.7747778650082,
+          1850.9936705530126,
+          1851.2122858120129
+        ],
+        "whole_run_peak_observed_during_baseline": true
+      },
+      "source_inventory_unchanged": true,
+      "source_sequences": [
+        {
+          "directory": "/home/carlosm/Documents/Dev/Py-Timelapse-Maker/timelapse_test_images",
+          "prefix": "P",
+          "suffix": ".JPG",
+          "first_number": 1350001,
+          "digits": 7,
+          "frames": 999
+        },
+        {
+          "directory": "/home/carlosm/Documents/Dev/Py-Timelapse-Maker/timelapse_test_images",
+          "prefix": "P",
+          "suffix": ".JPG",
+          "first_number": 1280001,
+          "digits": 7,
+          "frames": 999
+        }
+      ],
+      "raw": {
+        "build-native-foundation/exif-color-long/cuda-long/results.json": "68cda81a7824bfcaf59654a1018752da6a59e88f605751359aa88bcfc9e3f212",
+        "build-native-foundation/exif-color-long/cuda-long-scope.json": "f845ac6a2a164fac3ca67dd37e720f5ad0f81f6bc9d62ca09d905623e926cdc6",
+        "build-native-foundation/exif-color-long/cuda-long-outer.json": "86272b0366f9bc16b580aa610ce20a118e76db2114d6046d3002cc7133521c78",
+        "build-native-foundation/exif-color-long/cuda-long/qualification.tlmaker": "184118312712ea1762d7cc5dddbfb86905b893931f7efc956b0a6a79576f7fa5",
+        "build-native-foundation/exif-color-long/cuda-long/combined-frame-hashes.json": "401600d12c81ca189eb053e0833466e77727eeb3a1d13e56ad924ee57f5ee976"
+      }
+    }
+  ],
+  "benchmark_sha256": "01b3687464404d9e69f7dae91e492e8c22ef9ceca555ba7a9db84a9839a19395",
+  "diagnostic_sha256": {
+    "benchmarks/engine/combined_export_benchmark.py": "01b3687464404d9e69f7dae91e492e8c22ef9ceca555ba7a9db84a9839a19395",
+    "build-native-foundation/exif-color-long/run.py": "4513ff23ddbdb4605bec1163891b044b6c071291025bc336ddd05d1bc0c333e0",
+    "build-native-foundation/exif-color-long/scope-guard.py": "9221a47c624903d06d07b518e5a03253cec11b839d5f60559153c2f364a0b6f9",
+    "benchmarks/engine/gpu_assessment_guard.py": "3dffd7142a311d0a673f562c50afe2ca19e6e30461c29437ad216edded42c439"
+  },
+  "date": "2026-11-28",
+  "purpose": "Long combined-export qualification of updated EXIF renderer",
+  "selected_source_frames": 1998,
+  "trimmed_source_frames": 1992,
+  "verified_output_frames": 3822,
+  "guard_diagnostic_tests_passed": 26,
+  "production_regression_suite_repeated": false,
+  "agents": "Independent test-design and completed-evidence reviews; heavy workloads sequential",
+  "qualification_limits": [
+    "Two roughly33minute headless CPU/NVIDIA campaigns, not multi-hour repeated jobs",
+    "No GUI, AMD, other-platform, broader source/codec, HDR or calibrated-display qualification",
+    "No sanitizer repeat or deliberate OOM tests"
+  ],
+  "report_generation_issue": {
+    "passed": true,
+    "summary_sha256": "548e505e3c6ba84198fd7fb3728fabb6acae81fcf7838ef95f4a0ee610bd410d",
+    "chart_sha256": "af74a01e8885f8fcfaffd63277499da0bf05a0e8e6c1175cdbca34d696120e96",
+    "verified_files": 35,
+    "report_generation_issue": "The shared-scope generic outer wrapper rejected expected memory.high events after successful summary/chart generation. Inner guard and all resource checks passed; no hard limit or OOM events. Export campaigns used the original separate app scopes and passed both guards.",
+    "report_generation_soft_events": 20160,
+    "limits_unchanged": true,
+    "initial_chart_retained_as": "build-native-foundation/exif-color-long/memory-first.png",
+    "generic_wrapper_exit_code": 1,
+    "export_campaigns_passed_both_guards": true
+  },
+  "raw_extra": {
+    "build-native-foundation/exif-color-long/baseline.json": "5a32e2b45f8922e04b1239fe7d14e3ce0fe64f1782d7724ee7ef1a76c77eb996",
+    "build-native-foundation/exif-color-long/summary.json": "548e505e3c6ba84198fd7fb3728fabb6acae81fcf7838ef95f4a0ee610bd410d",
+    "build-native-foundation/exif-color-long/smoke-outer.json": "239679bb56fa4415667c51379177d12e1622d6f6d80122deeabe81e4a18d790d",
+    "build-native-foundation/exif-color-long/smoke-scope.json": "c5cea6d9804acb0e99e943c26064df9d81ffdadc9b5a53e9bff6710988745798",
+    "build-native-foundation/exif-color-long/finish-outer.json": "83e4c0706d59b13bb2ca6d6d60483850259a33819686bdcd04a3e74b26385b2d",
+    "build-native-foundation/exif-color-long/finish-scope.json": "c793514f697474a5e774f428c368e2f8fb2bf740eec68858e5ff3a97e8adcdf0",
+    "build-native-foundation/exif-color-long/verify-finish-outer.json": "7e20339e9f9e47ae90ae31858643a499d239c40ab135c11dec07e3412b024f6d",
+    "build-native-foundation/exif-color-long/verify-finish-scope.json": "b7685e465007801cd013d7c03b3e87995fee1eade73f6a263d70911d1bf926df",
+    "build-native-foundation/exif-color-long/finish-verification.json": "064219741f1b7ae5e5e0034579af6d15c8a12ae21694f1a0815b94799df30a14",
+    "build-native-foundation/exif-color-long/plot-final-outer.json": "774a1f0336ad6c0a8f4135567c01b858c97cb488c29e83f9325bac8f2c498325",
+    "build-native-foundation/exif-color-long/plot-final-scope.json": "82776a3fd2dd11db546bc12bbb0da88ab9757e344fc0c544de55dbd311587581",
+    "build-native-foundation/exif-color-long/plot.py": "3eccda70147092efd2d9fea289a034788fc346617c185db686e80e2ca354236d",
+    "build-native-foundation/exif-color-long/summarize.py": "b9f912000c765d927d4bc9d88c5421d5459a033a1a41c587817c6a850e833089",
+    "docs/design/exif-color-long-memory-2026-11-28.png": "ef0d4a4b8d18a3f5da34e0ae2636b9d0d315b1669e5a3684680430f979a47c65"
+  },
+  "chart_sha256": "ef0d4a4b8d18a3f5da34e0ae2636b9d0d315b1669e5a3684680430f979a47c65"
+}

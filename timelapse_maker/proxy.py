@@ -8,7 +8,7 @@ from pathlib import Path
 import subprocess
 import uuid
 
-from .engine import RenderSettings, Sequence, crop_filter, retime_filter
+from .engine import RenderSettings, Sequence, crop_filter, retime_filter, trimmed_sequence, validate_deflicker
 from .runner import FFmpegRunner
 
 
@@ -27,6 +27,10 @@ class PreviewSpec:
 
 
 def preview_spec(sequence: Sequence, settings: RenderSettings, cache_root: Path | str) -> PreviewSpec:
+    validate_deflicker(settings)
+    if settings.deflicker_enabled and settings.deflicker_strength > 0:
+        raise ValueError("Deflicker requires native playback; legacy PNG proxies do not support correction")
+    source = trimmed_sequence(sequence, settings)
     cache_root = Path(cache_root)
     key = _key(sequence, settings)
     directory = cache_root / key[:2]
@@ -38,7 +42,7 @@ def preview_spec(sequence: Sequence, settings: RenderSettings, cache_root: Path 
     rf = retime_filter(settings, sequence.frame_count, settings.input_fps)
     if rf:
         filters.append(rf)
-    if not (settings.retime_enabled and settings.retime_preset != "linear"):
+    if not rf:
         filters.append(f"fps={settings.output_fps:g}")
     cf = crop_filter(settings)
     if cf:
@@ -52,7 +56,9 @@ def preview_spec(sequence: Sequence, settings: RenderSettings, cache_root: Path 
         "-framerate",
         str(settings.input_fps),
         "-start_number",
-        sequence.start_number,
+        source.start_number,
+        "-t",
+        str(source.frame_count / settings.input_fps),
         "-i",
         str(sequence.pattern),
     ]
@@ -82,6 +88,9 @@ def build_preview(
     on_progress: Callable[[int, int | None], None] | None = None,
     on_log: Callable[[str], None] | None = None,
 ) -> None:
+    validate_deflicker(settings)
+    if settings.deflicker_enabled and settings.deflicker_strength > 0:
+        raise ValueError("Deflicker requires native playback; legacy PNG proxies do not support correction")
     spec.directory.mkdir(parents=True, exist_ok=True)
     key = spec.meta_path.stem
     temp_glob = f".{key}.tmp_*.png"
@@ -154,13 +163,16 @@ def _meta(spec: PreviewSpec, sequence: Sequence, settings: RenderSettings) -> di
 
 
 def _meta_for(sequence: Sequence, settings: RenderSettings) -> dict[str, object]:
+    settings_data = asdict(settings)
+    settings_data['retime_nodes'] = list(settings_data['retime_nodes'])
     return {
         "directory": str(sequence.directory),
         "pattern": str(sequence.pattern),
         "first_number": sequence.first_number,
         "digits": sequence.digits,
         "frame_count": sequence.frame_count,
-        "settings": asdict(settings),
+        "settings": settings_data,
+        "crop_filter": crop_filter(settings),
         "frames": [[str(path), path.stat().st_mtime_ns, path.stat().st_size] for path in sequence.frames],
     }
 

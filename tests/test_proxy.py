@@ -193,12 +193,16 @@ def test_cache_ceiling_removes_old_entries_but_keeps_new_preview(tmp_path: Path,
     _install_success_runner(monkeypatch)
     build_preview(old_spec, old_sequence, settings)
     monkeypatch.setattr(proxy, "PREVIEW_CACHE_MAX_BYTES", 1)
+    active_still = cache / "stills" / "active" / "frame.png"
+    active_still.parent.mkdir(parents=True)
+    active_still.write_bytes(b"active native preview")
 
     build_preview(current_spec, current_sequence, settings)
 
     assert preview_ready(current_spec, current_sequence, settings)
     assert not old_spec.meta_path.exists()
     assert preview_frames(old_spec) == []
+    assert active_still.read_bytes() == b"active native preview"
 
 
 def _install_success_runner(monkeypatch, content: bytes = b"preview") -> None:
@@ -209,3 +213,14 @@ def _install_success_runner(monkeypatch, content: bytes = b"preview") -> None:
             return 0
 
     monkeypatch.setattr(proxy, "FFmpegRunner", FakeRunner)
+
+
+def test_node_curve_metadata_survives_json_roundtrip(tmp_path, monkeypatch):
+    from timelapse_maker.retime import RetimeNode
+    touch(tmp_path / 'A0001.jpg')
+    sequence = find_sequences(tmp_path)[0]
+    settings = RenderSettings(retime_enabled=True, retime_nodes=(RetimeNode(0), RetimeNode(1, 2)))
+    spec = preview_spec(sequence, settings, tmp_path/'cache')
+    _install_success_runner(monkeypatch)
+    build_preview(spec, sequence, settings)
+    assert preview_ready(spec, sequence, settings)

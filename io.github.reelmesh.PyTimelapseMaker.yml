@@ -1,17 +1,34 @@
 app-id: io.github.reelmesh.PyTimelapseMaker
 runtime: org.gnome.Platform
-runtime-version: '50'
+runtime-version: '51'
 sdk: org.gnome.Sdk
 command: timelapse-maker
 finish-args:
-  - --share=ipc
   - --socket=wayland
-  - --socket=fallback-x11
   - --filesystem=home
   - --device=dri
+  - --filesystem=/sys/fs/cgroup:ro
 modules:
+  - packaging/native-dependencies.json
+  - packaging/gtk.json
   - name: timelapse-maker
     buildsystem: meson
+    run-tests: true
+    config-opts:
+      - -Dnative_renderer=enabled
+      - -Dcuda=disabled
+      - -Dhip=disabled
+      - -Dpkg_config_path=/app/lib/timelapse-maker/ffmpeg/pkgconfig
     sources:
       - type: dir
         path: .
+        skip:
+          - .git
+          - .flatpak-builder
+          - build-dir
+          - build-native*
+          - repo
+          - '*.flatpak'
+          - __pycache__
+          - .pytest_cache
+          - timelapse_test_images

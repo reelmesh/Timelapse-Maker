@@ -1,0 +1,36 @@
+{
+  "cpu_hosts_built": [
+    "GCC C++17",
+    "Rust 1.100.0"
+  ],
+  "gpu_backends": {
+    "cuda_sm75": "compiled and executed",
+    "hip_gfx1100": "compiled only"
+  },
+  "small_image_assertions_passed": 48,
+  "accuracy_outputs_checked": 8,
+  "allowed_channel_error": 1,
+  "observed_max_channel_error": 0,
+  "python_suite": {
+    "passed": 99,
+    "skipped": 1,
+    "skip_reason": "GTK display unavailable",
+    "warnings": [
+      "GLib.unix_signal_add_full deprecated"
+    ]
+  },
+  "sanitizers": {
+    "status": "not run",
+    "reason": "ASan/UBSan runtime libraries unavailable; GCC sanitizer link failed"
+  },
+  "unqualified": [
+    "production color and high-bit-depth processing",
+    "full 11023-frame inventory",
+    "hard RAM/VRAM budgets",
+    "cooperative cancellation",
+    "AMD runtime",
+    "Windows",
+    "Metal/macOS",
+    "Flatpak integration"
+  ]
+}

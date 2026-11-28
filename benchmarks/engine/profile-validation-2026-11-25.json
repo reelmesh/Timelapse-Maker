@@ -1,0 +1,271 @@
+{
+  "date": "2026-11-25",
+  "scope": "Generated wide-gamut ICC v2/v4 qualification and grayscale/profile validation fixes",
+  "git_head": "8381d6b89a783b3d9f68f5d2aa4f8471e89fc58d",
+  "tests": {
+    "host_cuda": "97 passed, 4 deselected",
+    "host_asan_ubsan_lsan": "83 passed, 8 skipped, 4 deselected",
+    "sdk": "191 passed, 24 skipped, 4 deselected",
+    "installed_wayland": "192 passed, 23 skipped, 4 deselected",
+    "note": "Suites overlap; counts must not be summed. Existing GTK/GLib deprecation warnings remain."
+  },
+  "regressions": {
+    "profile_rejection_before": "Three cases incorrectly completed export: gray ICC on RGB, RGB ICC on gray, unsupported version 3",
+    "grayscale_before": "8-bit constant-128 gray JPEG/TIFF and opaque gray-alpha PNG errors were 84 RGB16 codes; opaque gray-alpha TIFF error was 405. Initial fixture log retained by SHA. Final checks use full decoded 8-bit ramps.",
+    "fixes": [
+      "Require ICC major version 2 or 4 and matching decoded RGB/grayscale channel class before transform creation",
+      "Read native grayscale samples directly; normalize original bit depth into the existing 16-bit packed buffer without swscale range reinterpretation"
+    ]
+  },
+  "fixtures": {
+    "wide_gamut": [
+      "Generated Adobe RGB (1998) primaries, D65, gamma 563/256",
+      "Generated SDR Display P3 primaries, D65, sRGB transfer"
+    ],
+    "versions": [
+      2.1,
+      4.3
+    ],
+    "wide_gamut_reference": "4913 RGB triplets -> float64 source RGB/XYZ matrix -> sRGB matrix -> clipping/transfer; independent of LittleCMS transform",
+    "wide_gamut_tolerance_rgb16": {
+      "maximum": 64,
+      "percentile99": 16
+    },
+    "gray_tolerance_rgb16": 3,
+    "gray_gamma": "2.2 in v4, 563/256 after v2 single-gamma 8.8 serialization",
+    "alpha": "Full RGB and gray 16-bit ramps with opaque alpha; one gray alpha sample of 65534 must fail",
+    "cuda": "Exact CPU/CUDA crop agreement for linear-sRGB, Adobe-primary/gamma and P3 fixtures in PNG and lossless WebP"
+  },
+  "runtime": {
+    "date": "2026-11-25",
+    "branch": "51",
+    "architecture": "x86_64",
+    "sdk_commit": "17ad4fe17f65974cd25cbe07a55c06e836a4370bd339727bf871bf71f8ab9d58",
+    "platform_commit": "8aba85f0de529e165481ae5e7162643aae8b85ef3522e09680b7fb7fa277dcac",
+    "gtk": "4.24.1",
+    "libadwaita": "1.10.0",
+    "libvpx": "1.17.0",
+    "note": "Historical reproduction commits. CI follows security updates within GNOME 51 and must requalify changed runtime dependencies. The runtime GTK remains 4.24.1; packaging/gtk.json supplies app-private GTK 4.24.2 pending runtime adoption.",
+    "lcms2": "2.19",
+    "app_gtk": "4.24.2"
+  },
+  "installed_commit": "0f65712d43fed2047b61ea1c13ce8cabe3d2f8638d932846d2a3e90925d7cae9",
+  "source_sha256": {
+    "native/color.hpp": "ed7673d62c0e403a13a7d327d750b7973c3cd3f0b05afa8a864498d0e802ea07",
+    "native/renderer.cpp": "7fe2ef83f13b3fdfe3c350c5929d9eef8d78a4fbb80723aa962091936f0172e0",
+    "tests/test_native.py": "fa37d9fd8a087007ca7a993f530c0e4c49168ccbe76c5ee9df631b9ce27849c9",
+    "packaging/check-native.sh": "0d0305ba0211fb374bf8c663bf874c8cf51cda4e7fc56be607b2c2337dea6421"
+  },
+  "host_binaries_sha256": {
+    "build-native/native/timelapse-render": "5f321eb29abac022348502b3b1179b1ce8a95e7e2374c4ec98682802d6b37c44",
+    "build-native-asan/native/timelapse-render": "f2846e1acc5b6f13659a2ec0cd4f4ed75476c8fe4231f7f3ccb665a21d17081d",
+    "build-native/native/timelapse-cuda.so": "625742c0e307a478cca0c98e17ed268a763c7f5f6dc1d03d570b759d6cbd2bd0"
+  },
+  "installed_verified_sha256": {
+    "lib/python3.14/site-packages/timelapse_maker/__init__.py": "dd60d4013018b4ae6a569a445b13e013b1ccb97354999a40b0222453b19ccaf3",
+    "lib/python3.14/site-packages/timelapse_maker/_storage.py": "47b06b08cd3f19f5dfe98963ed2cd2cd4fee0d64e35423b465ae6051ffd5be84",
+    "lib/python3.14/site-packages/timelapse_maker/app.py": "9252ee88e787f0c259ad1b52f0b9bff442ae2a490edeeae4e7197429338c750f",
+    "lib/python3.14/site-packages/timelapse_maker/engine.py": "6883fad0ad3b539b770850e81fc424a749b17ea30de25d8fbcdd1b306152bfe5",
+    "lib/python3.14/site-packages/timelapse_maker/framing.py": "a1e0fed95f6fdbce00ed011776fd9c600029f6ea8bcb6ceb7d30adcbf7991211",
+    "lib/python3.14/site-packages/timelapse_maker/monitoring.py": "8e29ebd2cb8b97bc19a539b5cd06b7ed1c4613329bc580005915b0e6927d4c19",
+    "lib/python3.14/site-packages/timelapse_maker/native.py": "cf82eb3a61eafd8bba74ed799e6a2c99af6d9e93f91c8c4221d559d803f6f150",
+    "lib/python3.14/site-packages/timelapse_maker/presets.py": "877b525ed764aa4432fa9d158dc1f91763c38fc3dd035fe3c1cee628bdcbe161",
+    "lib/python3.14/site-packages/timelapse_maker/project.py": "c96d8a5226965b9e01d4bd1e37993955e481d756643e22e1db95a4c90aaede6e",
+    "lib/python3.14/site-packages/timelapse_maker/proxy.py": "76fc15d9ac21d779a0d56d0df3e594f48993b1b39ab94058faf5da6f80c505ef",
+    "lib/python3.14/site-packages/timelapse_maker/runner.py": "6d922cf6847f05368b73d062e8855ffeba040b54877c67d9515f92ab5b7ec359",
+    "lib/python3.14/site-packages/timelapse_maker/workspace.css": "ec312ff09fe35354ae5c9c2054f2e82d0e4f4b06b1637cc7936bcf282cd6c24e",
+    "lib/python3.14/site-packages/timelapse_maker/timelapse-maker-mark.svg": "b60bd8c8be99bc83faeb3e776efe8048b7e64efc014be49ccae457f53acccc82",
+    "lib/python3.14/site-packages/timelapse_maker/icons/project.svg": "407151d8f59fe3261a25946e9343f60774ad7e26548444e45b6c0919b5db6d99",
+    "lib/python3.14/site-packages/timelapse_maker/icons/save.svg": "58556cf60baf64edb6135db19a5a19818e38f99543e6841cd7708a50a0bf7142",
+    "lib/python3.14/site-packages/timelapse_maker/icons/preferences.svg": "4970a2cc43708b99b0024503a232873c2c543a41f321bb770bf9caa460764d89",
+    "bin/timelapse-render": "d55eff31edb0c3208051fb913a36c6eab4113a7d6d9cc78816e455233b896671",
+    "lib/libgtk-4.so.1.2400.2": "18d572a553d824413468f70a1fb3c578060d2d332c6a2aef2341b81049f0f227"
+  },
+  "bundle_sha256": "834f6f77c4c2a0fc8791147b2869dfaf60257900c8a73c8fc45c17f4675d7de6",
+  "logs_sha256": {
+    "before": "eb85ec8b9fa11f1949d7a638ceb1ebbc09830c6abf2543aa01e6e757465f2606",
+    "gray": "74dae629ca25eacc02c9af32f10e3fd8f245d79da7a16acab905a823e55a54ec",
+    "cuda": "9595bf30936b14f396f53a60a18a284d96e4a36c849fde17f36ac21397078fc2",
+    "asan": "79f139486c4f9a0b99abc0fb9d40e32bad20bfe8881a0bdd1affc9445ab6cd13",
+    "sdk": "bef5ad684065b2533417f78e4a5450ff8b8f972000e9f2cc1c95d72e1623db02",
+    "installed": "5d0c99dedc3dd3061049b2c431ad6611b32d0f489462fd315fe7750bfd48ca57",
+    "package": "759ce49c7bcb57f6dc70d129614604c6702c23378c632faa15232b55a6fa9967",
+    "install": "05b0ee6cabe9eac8039121b0387c1b91055607ae216aae16db9733bda3f6ec6d",
+    "toolkit": "a07e902f4501eb2abb8de7bdaaa5a6d25497db5aa4f9ce8686c24e8c29ace54e"
+  },
+  "capabilities": {
+    "protocol": 1,
+    "ffmpeg": "8.1.3",
+    "license": "GPL version 2 or later",
+    "configuration": "--prefix=/app --libdir=/app/lib/timelapse-maker/ffmpeg --disable-everything --disable-autodetect --disable-programs --disable-doc --enable-shared --disable-static --enable-gpl --enable-pthreads --enable-libx264 --enable-libx265 --enable-libvpx --enable-zlib --enable-lzma --enable-protocol=file --enable-demuxer=image2 --enable-parser='mjpeg,png,webp' --enable-decoder='mjpeg,png,tiff,webp' --enable-encoder='libx264,libx265,libvpx_vp9,prores_ks,dnxhd,ffv1' --enable-muxer='mov,mp4,matroska,webm' --enable-filter='buffer,buffersink,crop,scale,format,setpts,settb,tpad,fps,trim'",
+    "encoders": [
+      "dnxhd",
+      "ffv1",
+      "prores_ks",
+      "libvpx-vp9",
+      "libx264",
+      "libx265"
+    ],
+    "encoder_details": {
+      "dnxhd": {
+        "pixel_formats": [
+          "yuv422p",
+          "yuv422p10le",
+          "yuv444p10le",
+          "gbrp10le"
+        ]
+      },
+      "ffv1": {
+        "pixel_formats": [
+          "yuv420p",
+          "yuva420p",
+          "yuva422p",
+          "yuv444p",
+          "yuva444p",
+          "yuv440p",
+          "yuv422p",
+          "yuv411p",
+          "yuv410p",
+          "bgr0",
+          "bgra",
+          "yuv420p16le",
+          "yuv422p16le",
+          "yuv444p16le",
+          "yuv444p9le",
+          "yuv422p9le",
+          "yuv420p9le",
+          "yuv420p10le",
+          "yuv422p10le",
+          "yuv444p10le",
+          "yuv420p12le",
+          "yuv422p12le",
+          "yuv444p12le",
+          "yuva444p16le",
+          "yuva422p16le",
+          "yuva420p16le",
+          "yuva444p12le",
+          "yuva422p12le",
+          "yuva444p10le",
+          "yuva422p10le",
+          "yuva420p10le",
+          "yuva444p9le",
+          "yuva422p9le",
+          "yuva420p9le",
+          "gray16le",
+          "gray",
+          "gbrp9le",
+          "gbrp10le",
+          "gbrp12le",
+          "gbrp14le",
+          "gbrap14le",
+          "gbrap10le",
+          "gbrap12le",
+          "ya8",
+          "gray10le",
+          "gray12le",
+          "gray14le",
+          "gbrp16le",
+          "rgb48le",
+          "gbrap16le",
+          "rgba64le",
+          "gray9le",
+          "yuv420p14le",
+          "yuv422p14le",
+          "yuv444p14le",
+          "yuv440p10le",
+          "yuv440p12le",
+          "yaf16le",
+          "grayf16le",
+          "gbrpf16le",
+          "gbrpf32le"
+        ]
+      },
+      "prores_ks": {
+        "pixel_formats": [
+          "yuv422p10le",
+          "yuv444p10le",
+          "yuva444p10le"
+        ]
+      },
+      "libvpx-vp9": {
+        "pixel_formats": [
+          "yuv420p",
+          "yuva420p",
+          "yuv422p",
+          "yuva422p",
+          "yuv440p",
+          "yuv444p",
+          "yuva444p",
+          "yuv420p10le",
+          "yuva420p10le",
+          "yuv422p10le",
+          "yuva422p10le",
+          "yuv440p10le",
+          "yuv444p10le",
+          "yuva444p10le",
+          "yuv420p12le",
+          "yuv422p12le",
+          "yuv440p12le",
+          "yuv444p12le",
+          "yuva444p12le",
+          "gbrp",
+          "gbrap",
+          "gbrp10le",
+          "gbrap10le",
+          "gbrp12le",
+          "gbrap12le"
+        ]
+      },
+      "libx264": {
+        "pixel_formats": [
+          "yuv420p",
+          "yuvj420p",
+          "yuv422p",
+          "yuvj422p",
+          "yuv444p",
+          "yuvj444p",
+          "nv12",
+          "nv16",
+          "nv21",
+          "yuv420p10le",
+          "yuv422p10le",
+          "yuv444p10le",
+          "nv20le",
+          "gray",
+          "gray10le"
+        ]
+      },
+      "libx265": {
+        "pixel_formats": [
+          "yuv420p",
+          "yuvj420p",
+          "yuv422p",
+          "yuvj422p",
+          "yuv444p",
+          "yuvj444p",
+          "gbrp",
+          "gray",
+          "yuva420p"
+        ]
+      }
+    },
+    "preflight": true,
+    "icc_sdr": true,
+    "gpu_memory_policy": "cgroup-v2-required",
+    "lcms_version": 2190
+  },
+  "boundaries": [
+    "No intentional memory-kill probes rerun; build used --disable-tests; pytest excluded worker_kernel_limits_and_rss_watchdog and memory_watchdog_failure_cleans_partial_output. Host controller OOM suite was not run.",
+    "Native CPU/GPU flags, relative-colorimetric intent, BPC and NOOPTIMIZE are unchanged. Gray buffers are reused; no new image queue.",
+    "Synthetic matrix/TRC profile evidence only: vendor camera/LUT profiles and calibrated display/preview agreement remain unqualified.",
+    "Working output remains clipped nonlinear sRGB; no wide-gamut archival or HDR claim.",
+    "Flatpak remains CPU-only; host CUDA passed, AMD and actual Windows/macOS untested.",
+    "ASan/UBSan/LSan instrument the worker, not all third-party libraries; ThreadSanitizer not run.",
+    "SDK check launcher changed to flatpak build --readonly after an auxiliary rofiles-fuse mount failed. Normal CI still includes memory-enforcement tests.",
+    "Installed local development foundation updated; no push or release."
+  ],
+  "host_media_versions": {
+    "ffmpeg": "8.1.3",
+    "lcms_version": 2160
+  }
+}

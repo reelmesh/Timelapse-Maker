@@ -1,0 +1,368 @@
+{
+  "date": "2026-11-26",
+  "scope": "Evenly sized playback windows eliminate the short-tail loop stall without increasing cache, decoder or read-buffer bounds",
+  "installed_commit": "fb53a2dd1f446ef6626d1378bb8c2c920d7497eabb4752460f575eee9725e9b6",
+  "installed_verified_sha256": {
+    "lib/python3.14/site-packages/timelapse_maker/__init__.py": "dd60d4013018b4ae6a569a445b13e013b1ccb97354999a40b0222453b19ccaf3",
+    "lib/python3.14/site-packages/timelapse_maker/_storage.py": "47b06b08cd3f19f5dfe98963ed2cd2cd4fee0d64e35423b465ae6051ffd5be84",
+    "lib/python3.14/site-packages/timelapse_maker/app.py": "3100a98700d409e7dc8b50ffa868ebe8e9a4578fbdfa890201390a92f71b7afa",
+    "lib/python3.14/site-packages/timelapse_maker/engine.py": "8f188dca8541beba8f2a1e9ecd777a31092fb459aa7b1ac6bd800afb1cc23063",
+    "lib/python3.14/site-packages/timelapse_maker/framing.py": "a1e0fed95f6fdbce00ed011776fd9c600029f6ea8bcb6ceb7d30adcbf7991211",
+    "lib/python3.14/site-packages/timelapse_maker/monitoring.py": "8e29ebd2cb8b97bc19a539b5cd06b7ed1c4613329bc580005915b0e6927d4c19",
+    "lib/python3.14/site-packages/timelapse_maker/native.py": "77eb0e4ae4fb53c00a8fad423a1dff0738ccd5f15ad97207e9ca30951e86ce0a",
+    "lib/python3.14/site-packages/timelapse_maker/presets.py": "877b525ed764aa4432fa9d158dc1f91763c38fc3dd035fe3c1cee628bdcbe161",
+    "lib/python3.14/site-packages/timelapse_maker/project.py": "c96d8a5226965b9e01d4bd1e37993955e481d756643e22e1db95a4c90aaede6e",
+    "lib/python3.14/site-packages/timelapse_maker/proxy.py": "76fc15d9ac21d779a0d56d0df3e594f48993b1b39ab94058faf5da6f80c505ef",
+    "lib/python3.14/site-packages/timelapse_maker/runner.py": "6d922cf6847f05368b73d062e8855ffeba040b54877c67d9515f92ab5b7ec359",
+    "lib/python3.14/site-packages/timelapse_maker/workspace.css": "59a4468e4209742993b0a53f85da82f0084cc9fed344a6ab65f21dff48585cb0",
+    "lib/python3.14/site-packages/timelapse_maker/timelapse-maker-mark.svg": "b60bd8c8be99bc83faeb3e776efe8048b7e64efc014be49ccae457f53acccc82",
+    "lib/python3.14/site-packages/timelapse_maker/icons/project.svg": "407151d8f59fe3261a25946e9343f60774ad7e26548444e45b6c0919b5db6d99",
+    "lib/python3.14/site-packages/timelapse_maker/icons/save.svg": "58556cf60baf64edb6135db19a5a19818e38f99543e6841cd7708a50a0bf7142",
+    "lib/python3.14/site-packages/timelapse_maker/icons/preferences.svg": "4970a2cc43708b99b0024503a232873c2c543a41f321bb770bf9caa460764d89",
+    "bin/timelapse-render": "ee6835a59e067f1e192273afb9475a7253950b9a18643975dbfae382816b2ac2",
+    "lib/libgtk-4.so.1.2400.2": "18d572a553d824413468f70a1fb3c578060d2d332c6a2aef2341b81049f0f227",
+    "lib/timelapse-maker/ffmpeg/libavcodec.so.62.28.103": "90841475660856029ddf42cc276505b8cf26420a191e89d9e25b5d2d6c62681f",
+    "lib/timelapse-maker/ffmpeg/libavdevice.so.62.3.103": "21b63602951674a8879d56c3f091bb9112bebf52c1f01b87f2db106799e82f7d",
+    "lib/timelapse-maker/ffmpeg/libavfilter.so.11.14.103": "305644b7687a939807d67422779e453e8251dda58f9ea21995ba0268ac0cc4b7",
+    "lib/timelapse-maker/ffmpeg/libavformat.so.62.12.103": "df7c5553d031ba3b7be2c5eceb3a21009449ca12379a58328e18facb43b7eef6",
+    "lib/timelapse-maker/ffmpeg/libavutil.so.60.26.103": "0cc3dc13f03de19e9632f845f1bc793da9861f018f0c8126571eee553321ae32",
+    "lib/timelapse-maker/ffmpeg/libswresample.so.6.3.103": "a50834563aeb2a1ee7092b927ae87b2eff75323665b8364588bb8f0830054ecb",
+    "lib/timelapse-maker/ffmpeg/libswscale.so.9.5.103": "8283717b818e5081ab4ea6651e9f32ff17c48d8e63ccfd675ccff975a2aca8e2",
+    "lib/python3.14/site-packages/timelapse_maker/playback.py": "24c76a0d1f897961883b4d69dad7a10c8f87ae84d110590679aa04a67328d692"
+  },
+  "source_sha256": {
+    "timelapse_maker/playback.py": "24c76a0d1f897961883b4d69dad7a10c8f87ae84d110590679aa04a67328d692",
+    "timelapse_maker/app.py": "3100a98700d409e7dc8b50ffa868ebe8e9a4578fbdfa890201390a92f71b7afa",
+    "native/renderer.cpp": "0d607a87f766868c75ecb72f829082b5107f3a1dfec83b2e91c9e32b6d69f1d9",
+    "tests/test_playback.py": "fcf306315535a1f6e5e172d9c245945794cdc81bf4be54d2fbf4613af4ea7067",
+    "benchmarks/engine/prepared_playback_benchmark.py": "ec7c959009a2e4325f4f567be1a307dbbb554cf5c42befa056ddb054a4f77ca6"
+  },
+  "native_worker_ffmpeg_gtk_unchanged_from": "decode-pipeline-validation-2026-11-26.json",
+  "tests": {
+    "focused_playback": "28 passed",
+    "host": "237 passed, 31 skipped, 4 deselected",
+    "installed": "245 passed, 23 skipped, 4 deselected"
+  },
+  "test_notes": "Suites overlap. Native sanitizer result 112/8/4 retained from unchanged binary; not rerun. Intentional memory-stop and device GPU/cgroup tests excluded. Existing GTK/GLib warnings remain.",
+  "cold_playback": {
+    "source": "/home/carlosm/Documents/Dev/Py-Timelapse-Maker/timelapse_test_images",
+    "inventory_before": {
+      "files": 11023,
+      "bytes": 43962287616,
+      "suffixes": {
+        ".jpg": 11023
+      },
+      "metadata_sha256": "d97614605aba799232fb24f01909c428f4cbc0c74c577fd05af0a1018bbb41a4"
+    },
+    "app_module": "/app/lib/python3.14/site-packages/timelapse_maker/app.py",
+    "cache_root": "/home/carlosm/.codex/worktrees/9ea7/Py-Timelapse-Maker/build-native-foundation/loop-cold-playback/cache/timelapse-maker/previews",
+    "gtk_renderer": "VulkanRenderer",
+    "cache_limit_bytes": 134217728,
+    "long_sequence_fixture": true,
+    "sequence_frame_count": 2600,
+    "prepare_seconds": 0.7309620879823342,
+    "cache_bytes": 66355232,
+    "source_size": [
+      4592,
+      2584
+    ],
+    "display_size": [
+      1280,
+      720
+    ],
+    "seek_indices": [
+      23,
+      24,
+      47,
+      1200,
+      1223,
+      2599,
+      0
+    ],
+    "playback_seconds": 120.05829646700295,
+    "completed": true,
+    "checkpoints": [
+      {
+        "label": "baseline",
+        "gui_mib": 240.78515625,
+        "total_mib": 240.78515625,
+        "swap_mib": 0.0
+      },
+      {
+        "label": "before_prepare",
+        "gui_mib": 245.47265625,
+        "total_mib": 251.44921875,
+        "swap_mib": 0.0
+      },
+      {
+        "label": "seek_23",
+        "gui_mib": 250.47265625,
+        "total_mib": 270.54296875,
+        "swap_mib": 0.0
+      },
+      {
+        "label": "seek_24",
+        "gui_mib": 253.15234375,
+        "total_mib": 282.7890625,
+        "swap_mib": 0.0
+      },
+      {
+        "label": "seek_47",
+        "gui_mib": 253.15625,
+        "total_mib": 327.74609375,
+        "swap_mib": 0.0
+      },
+      {
+        "label": "seek_1200",
+        "gui_mib": 253.2109375,
+        "total_mib": 285.4609375,
+        "swap_mib": 0.0
+      },
+      {
+        "label": "seek_1223",
+        "gui_mib": 253.234375,
+        "total_mib": 281.44140625,
+        "swap_mib": 0.0
+      },
+      {
+        "label": "seek_2599",
+        "gui_mib": 253.2578125,
+        "total_mib": 278.89453125,
+        "swap_mib": 0.0
+      },
+      {
+        "label": "seek_0",
+        "gui_mib": 253.2578125,
+        "total_mib": 262.87890625,
+        "swap_mib": 0.0
+      },
+      {
+        "label": "playback_10s",
+        "gui_mib": 256.390625,
+        "total_mib": 386.375,
+        "swap_mib": 0.0
+      },
+      {
+        "label": "playback_20s",
+        "gui_mib": 256.60546875,
+        "total_mib": 387.01953125,
+        "swap_mib": 0.0
+      },
+      {
+        "label": "playback_30s",
+        "gui_mib": 256.61328125,
+        "total_mib": 384.6328125,
+        "swap_mib": 0.0
+      },
+      {
+        "label": "playback_40s",
+        "gui_mib": 256.6328125,
+        "total_mib": 390.2890625,
+        "swap_mib": 0.0
+      },
+      {
+        "label": "playback_50s",
+        "gui_mib": 256.63671875,
+        "total_mib": 386.53515625,
+        "swap_mib": 0.0
+      },
+      {
+        "label": "playback_60s",
+        "gui_mib": 256.94921875,
+        "total_mib": 379.3359375,
+        "swap_mib": 0.0
+      },
+      {
+        "label": "playback_70s",
+        "gui_mib": 257.42578125,
+        "total_mib": 384.95703125,
+        "swap_mib": 0.0
+      },
+      {
+        "label": "playback_80s",
+        "gui_mib": 257.9140625,
+        "total_mib": 388.453125,
+        "swap_mib": 0.0
+      },
+      {
+        "label": "playback_90s",
+        "gui_mib": 258.390625,
+        "total_mib": 390.2578125,
+        "swap_mib": 0.0
+      },
+      {
+        "label": "playback_100s",
+        "gui_mib": 258.875,
+        "total_mib": 387.90625,
+        "swap_mib": 0.0
+      },
+      {
+        "label": "playback_110s",
+        "gui_mib": 259.27734375,
+        "total_mib": 259.27734375,
+        "swap_mib": 0.0
+      },
+      {
+        "label": "playback_120s",
+        "gui_mib": 259.53515625,
+        "total_mib": 259.53515625,
+        "swap_mib": 0.0
+      },
+      {
+        "label": "reset",
+        "gui_mib": 254.55078125,
+        "total_mib": 254.55078125,
+        "swap_mib": 0.0
+      }
+    ],
+    "disk_peak_bytes": 132710464,
+    "gui_peak_mib": 264.90625,
+    "aggregate_peak_mib": 397.46875,
+    "minimum_host_available_mib": 10217.7109375,
+    "max_gui_swap_mib": 0.0,
+    "ready_frames": 2883,
+    "painted_frames": 2882,
+    "painted_fps": 24.00500494184585,
+    "ready_latency": {
+      "count": 2883,
+      "median_ms": 4.21,
+      "p95_ms": 12.66,
+      "p99_ms": 25.17,
+      "max_ms": 30.9
+    },
+    "paint_intervals": {
+      "count": 2881,
+      "median_ms": 41.67,
+      "p95_ms": 51.32,
+      "p99_ms": 60.46,
+      "max_ms": 65.44
+    },
+    "heartbeat": {
+      "count": 7177,
+      "median_ms": 16.07,
+      "p95_ms": 18.67,
+      "p99_ms": 25.95,
+      "max_ms": 38.63
+    },
+    "frame_order_correct": true,
+    "loop_paint_gaps_ms": [
+      28.995452012168244
+    ],
+    "target_met": true,
+    "inventory_after": {
+      "files": 11023,
+      "bytes": 43962287616,
+      "suffixes": {
+        ".jpg": 11023
+      },
+      "metadata_sha256": "d97614605aba799232fb24f01909c428f4cbc0c74c577fd05af0a1018bbb41a4"
+    }
+  },
+  "cold_analysis": {
+    "ten_second_painted_fps": [
+      24.1,
+      24.0,
+      24.0,
+      24.0,
+      24.0,
+      24.0,
+      24.0,
+      24.0,
+      24.0,
+      24.0,
+      24.0,
+      24.0
+    ],
+    "largest_paint_gaps_seconds_and_indices": [
+      [
+        0.06544105699867941,
+        1691,
+        1692
+      ],
+      [
+        0.06442849797895178,
+        118,
+        119
+      ],
+      [
+        0.06430983601603657,
+        1139,
+        1140
+      ],
+      [
+        0.06235083402134478,
+        2145,
+        2146
+      ],
+      [
+        0.061934333003591746,
+        2165,
+        2166
+      ]
+    ],
+    "distinct_logical_indices": 2600
+  },
+  "pixel_verification": {
+    "frames": 115,
+    "window_lengths": [
+      23,
+      23,
+      23,
+      23,
+      23
+    ],
+    "sha256": "6c781060194234ca6a4ef3205f7f4004175307ad795fabe5735c1fe00c21db16",
+    "matches_previous_serial_complete_cache": true,
+    "aggregate_peak_mib": 207.90625,
+    "guard_failures": [],
+    "source_inventory": {
+      "files": 11023,
+      "bytes": 43962287616,
+      "suffixes": {
+        ".jpg": 11023
+      },
+      "metadata_sha256": "d97614605aba799232fb24f01909c428f4cbc0c74c577fd05af0a1018bbb41a4"
+    },
+    "cache_cleanup": true
+  },
+  "gpu_context": {
+    "maximum_global_used_mib": 1199,
+    "stop_reason": null,
+    "note": "GPU-wide usage includes other desktop applications; not attributable exclusively to Timelapse Maker."
+  },
+  "bounds": {
+    "window_max_frames": 24,
+    "window_length_spread_max_frames": 1,
+    "window_table_allocated": false,
+    "disk_limit_mib": 5120,
+    "window_slots_max": 128,
+    "diagnostic_disk_limit_mib": 128,
+    "diagnostic_window_slots": 2,
+    "builders": 1,
+    "native_decoder_slots": 2,
+    "consumer_frames": 1,
+    "gui_read_ahead_frames": 1
+  },
+  "guards": {
+    "worker_budget_mib": 2048,
+    "benchmark_aggregate_stop_mib": 2048,
+    "minimum_host_available_stop_mib": 3072,
+    "minimum_global_vram_free_stop_mib": 512
+  },
+  "artifacts": {
+    "gui": "build-native-foundation/loop-cold-playback/results.json",
+    "raw_samples": "build-native-foundation/loop-cold-playback/samples.json",
+    "capture": "build-native-foundation/loop-cold-playback/framing.png",
+    "gpu": "build-native-foundation/loop-cold-gpu.json",
+    "pixel_check": "build-native-foundation/loop-pixel-check/results.json",
+    "pixel_check_script": "build-native-foundation/check-loop-pixels.py"
+  },
+  "visual_check": "Actual Framing screenshot inspected; crop alignment and paused-frame label correct.",
+  "limitations": [
+    "One observed loop in a 120-second cold-application-cache run; ordinary after-paint jitter remains.",
+    "2600 logical frames are symlinks to 115 distinct full-resolution photographs; OS file cache was not flushed.",
+    "Two-minute RSS observations do not establish hours-long retention stability. Metadata/GTK/driver allocations and filesystem page cache are separate from bounded pixel buffers.",
+    "Other formats, slower storage, GPU image processing/AMD, HDR/calibrated display and non-Linux platforms not qualified here.",
+    "No intentional OOM probes, push or release."
+  ]
+}

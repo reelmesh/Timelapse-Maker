@@ -88,7 +88,7 @@ def test_scaling_filter_custom_validation() -> None:
 
 def test_crop_filter_is_default_off_and_validated() -> None:
     assert crop_filter(RenderSettings()) == ""
-    assert crop_filter(RenderSettings(crop_enabled=True, crop_x=10, crop_y=20, crop_width=100, crop_height=200)) == "crop=100:200:10:20"
+    assert crop_filter(RenderSettings(crop_enabled=True, crop_x=10, crop_y=20, crop_width=100, crop_height=200)) == "crop=100:200:10:20:exact=1"
     with pytest.raises(ValueError):
         crop_filter(RenderSettings(crop_enabled=True, crop_width=1, crop_height=200))
 
@@ -96,7 +96,7 @@ def test_crop_filter_is_default_off_and_validated() -> None:
 def test_video_filters_order_crop_before_scale_and_format() -> None:
     settings = RenderSettings(crop_enabled=True, crop_width=100, crop_height=200, scale="1080p")
 
-    assert video_filters(settings, "yuv420p") == ["fps=24", "crop=100:200:0:0", "scale=1920:-2:flags=lanczos", "format=yuv420p"]
+    assert video_filters(settings, "yuv420p") == ["fps=24", "crop=100:200:0:0:exact=1", "scale=1920:-2:flags=lanczos", "format=yuv420p"]
 
 
 def test_ffmpeg_command_limits_input_without_capping_retimed_output(tmp_path: Path) -> None:
@@ -211,27 +211,28 @@ def test_render_settings_rejects_invalid_stored_values(data: dict) -> None:
         render_settings_from_dict(data)
 
 
-def test_retime_filter_off_by_default_and_at_unity() -> None:
-    assert retime_filter(RenderSettings(), 100, 24.0) == ""
-    assert retime_filter(RenderSettings(retime_enabled=True, retime_speed=1.0), 100, 24.0) == ""
+def test_default_and_unity_use_the_same_explicit_output_clock() -> None:
+    default = retime_filter(RenderSettings(), 100, 24.0)
+    assert default == retime_filter(RenderSettings(retime_enabled=True), 100, 24.0)
+    assert default.endswith("trim=end_frame=100")
 
 
-def test_retime_filter_emits_setpts_when_enabled() -> None:
+def test_retime_filter_emits_output_tick_timestamps() -> None:
     settings = RenderSettings(retime_enabled=True, retime_speed=2.0)
-    assert retime_filter(settings, 100, 24.0) == "setpts=PTS/2"
-    assert video_filters(settings, "yuv420p", retime="setpts=PTS/2")[0] == "setpts=PTS/2"
+    graph = retime_filter(settings, 100, 24.0)
+    assert "setpts=floor(N*24.0/24.0/2.0+0.5)" in graph
+    assert graph.endswith("trim=end_frame=50")
+    assert video_filters(settings, "yuv420p", retime=graph) == [graph, "format=yuv420p"]
 
 
 def test_retime_curve_preset_builds_variable_setpts() -> None:
     settings = RenderSettings(retime_enabled=True, retime_preset="ease_in_out")
     expr = retime_filter(settings, 100, 24.0)
-    assert expr.startswith("settb=AVTB,setpts=")
-    assert "if(lt(N/99" in expr and "/TB" in expr  # piecewise-linear frame-index map
-    assert "\\," in expr  # commas escaped so they don't split the filtergraph
+    assert expr.startswith("settb=expr=1/24.0,setpts=floor(")
+    assert "if(lt(N/99" in expr
+    assert "\\," in expr
     assert "tpad=stop_mode=clone" in expr
-    assert "fps=24,trim=end_frame=100" in expr
-    # linear preset short-circuits to the constant form even when enabled
-    assert retime_filter(RenderSettings(retime_enabled=True, retime_preset="linear", retime_speed=2.0), 100, 24.0) == "setpts=PTS/2"
+    assert "fps=24.0,trim=end_frame=100" in expr
 
 
 def test_retime_presets_are_valid_time_maps() -> None:
@@ -267,3 +268,25 @@ def test_output_path_adds_retime_tag(tmp_path: Path) -> None:
     assert "_rt3" in retimed.name
     assert "_rtbullet_time" in curved.name
     assert "_rt" not in plain.name
+
+
+def test_scan_tree_is_cancellable_and_keeps_one_level_order(tmp_path):
+    from concurrent.futures import CancelledError
+    from timelapse_maker.engine import scan_tree
+    import pytest
+    for folder in (tmp_path, tmp_path / 'b', tmp_path / 'a', tmp_path / 'a' / 'deeper'):
+        folder.mkdir(exist_ok=True)
+        for name in ('A003.jpg', 'A001.jpg', 'A002.jpg', 'A005.jpg', 'A001.png', 'notes.txt'):
+            (folder / name).touch()
+    result = scan_tree(tmp_path)
+    assert [seq.directory for seq in result] == [tmp_path] * 3 + [tmp_path / 'a'] * 3 + [tmp_path / 'b'] * 3
+    assert [(seq.suffix, seq.first_number, seq.frame_count) for seq in result[:3]] == [('.jpg', 1, 3), ('.png', 1, 1), ('.jpg', 5, 1)]
+    calls = 0
+    def cancelled():
+        nonlocal calls
+        calls += 1
+        return calls >= 7
+    with pytest.raises(CancelledError):
+        scan_tree(tmp_path, cancelled)
+    assert calls == 7
+    assert scan_tree(tmp_path / 'absent') == []

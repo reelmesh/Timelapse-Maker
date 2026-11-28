@@ -1,0 +1,125 @@
+{
+  "date": "2026-11-25",
+  "scope": "Bounded asynchronous native main-viewer preview; partial M1/M3 progress, not complete preview/display qualification",
+  "git_head": "8381d6b89a783b3d9f68f5d2aa4f8471e89fc58d",
+  "tests": {
+    "cuda": "102 passed, 4 deselected",
+    "asan": "88 passed, 8 skipped, 4 deselected",
+    "sdk": "197 passed, 25 skipped, 4 deselected",
+    "installed": "199 passed, 23 skipped, 4 deselected",
+    "installed-module": "3 passed",
+    "cache-check": "28 passed"
+  },
+  "tests_note": "Suites overlap; do not sum counts. Existing GTK/GLib/asyncio deprecations remain.",
+  "native_contract": {
+    "mode": "--still-preview 1",
+    "input": "Literal single image, with image2 pattern_type=none",
+    "output": "One atomic 16-bit RGB PNG via private FFmpeg libraries; no FFmpeg CLI",
+    "processing": "CPU, same decode/ICC/graph stages and worker memory limits as export",
+    "bounds": "Each axis <=1280; original source size retained separately; two-pixel minimum for extreme aspect ratios",
+    "source_protection": "Destination resolving to source rejected; failed replacement preserves previous output",
+    "capability": "still_preview verifies PNG encoder and image2pipe availability"
+  },
+  "gui_contract": {
+    "queue": "One running worker and one replaceable pending request; superseded runner cancelled; generation guards reject stale and closed-project completions",
+    "threading": "Native render and bounded PNG/Pixbuf load off GTK thread; only results delivered through GLib idle callback",
+    "coordinates": "Original source pixels for crop gestures/presets/labels/project edits; preview pixels used only for display",
+    "transfer": "16-bit PNG to current 8-bit GdkPixbuf/Cairo display",
+    "temporary_files": "Nested previews/stills directory, deleted per request and excluded from legacy proxy cache pruning",
+    "playback": "Waits for pending frame; no real-time FPS guarantee"
+  },
+  "evidence": [
+    "Native preview equals decoded 16-bit export for full RGB/grayscale ramps, with PATH empty and literal percent/Unicode filenames",
+    "Portrait and very narrow images respect preview limits",
+    "Reject multiple-frame preview requests and attempts to overwrite source; corrupt input preserves previous output",
+    "100 rapid requests execute only the first active and final pending job; stale results and close completions are ignored; thread-start failure recovers",
+    "Real Wayland main viewer converts a linear ICC sample to expected sRGB display values, reduces 1600x1000 to 1280x800 and keeps its crop at 1000x1000 source pixels",
+    "Bad ICC preview shows an error and preserves crop edits; import/select/crop/save/reopen still passes",
+    "Three workspace tests additionally import /app Python modules from /tmp",
+    "Legacy cache eviction leaves a nested active native still untouched"
+  ],
+  "runtime": {
+    "date": "2026-11-25",
+    "branch": "51",
+    "architecture": "x86_64",
+    "sdk_commit": "17ad4fe17f65974cd25cbe07a55c06e836a4370bd339727bf871bf71f8ab9d58",
+    "platform_commit": "8aba85f0de529e165481ae5e7162643aae8b85ef3522e09680b7fb7fa277dcac",
+    "gtk": "4.24.1",
+    "libadwaita": "1.10.0",
+    "libvpx": "1.17.0",
+    "note": "Historical reproduction commits. CI follows security updates within GNOME 51 and must requalify changed runtime dependencies. The runtime GTK remains 4.24.1; packaging/gtk.json supplies app-private GTK 4.24.2 pending runtime adoption.",
+    "lcms2": "2.19",
+    "app_gtk": "4.24.2"
+  },
+  "host_media_versions": {
+    "ffmpeg": "8.1.3",
+    "lcms_version": 2160,
+    "still_preview": true
+  },
+  "installed_commit": "31439a4ad6d577c8ebc35e3d15e833888c2921e0613534db6baaf35ab3f12020",
+  "source_sha256": {
+    "native/renderer.cpp": "b455b3bfa8479dc13db352dbd42885738f58bd6677c8047b16f1d20072fef460",
+    "native/color.hpp": "ed7673d62c0e403a13a7d327d750b7973c3cd3f0b05afa8a864498d0e802ea07",
+    "timelapse_maker/native.py": "091a6ddbc95a42176c2465ba8beef59ef064256354058211f00552362daa3c60",
+    "timelapse_maker/app.py": "9fd86dd9b5964968a99476c048d1c014dccbdecc83d0aa99b12c04805e1b0c84",
+    "timelapse_maker/proxy.py": "76fc15d9ac21d779a0d56d0df3e594f48993b1b39ab94058faf5da6f80c505ef",
+    "tests/test_native.py": "ff56da98e7f7120a01898f6303687ee283a7e7b7a490a61e6ba96eeb77d1eed7",
+    "tests/test_app.py": "0869669eecc426e66b690a04022766d62cd327e969a26f7f0bd38b95e16250ba",
+    "tests/test_workspace.py": "6af1b0691f811878b589c5a71cd97d093cec4199d7dfcf240fd1b40944133a37",
+    "tests/test_proxy.py": "f0465ca947bb7cdb843f9d1710e7e224dbd5f2e4600cb7be4087c4b478c19908",
+    "packaging/native-dependencies.json": "3eb2cb78cc52f975c79d9e465c71c4f7f45f180555b153ed2d50353c00ca5fe2"
+  },
+  "host_binaries_sha256": {
+    "build-native/native/timelapse-render": "ae172c4a1cffa4b4575c8c0530f76d28c1be06354249a49b994454efb5d0600a",
+    "build-native-asan/native/timelapse-render": "2ff84f45ced6b0337db4de43b787d156815b43c120c5567a3733d813568d1a98"
+  },
+  "installed_verified_sha256": {
+    "lib/python3.14/site-packages/timelapse_maker/__init__.py": "dd60d4013018b4ae6a569a445b13e013b1ccb97354999a40b0222453b19ccaf3",
+    "lib/python3.14/site-packages/timelapse_maker/_storage.py": "47b06b08cd3f19f5dfe98963ed2cd2cd4fee0d64e35423b465ae6051ffd5be84",
+    "lib/python3.14/site-packages/timelapse_maker/app.py": "9fd86dd9b5964968a99476c048d1c014dccbdecc83d0aa99b12c04805e1b0c84",
+    "lib/python3.14/site-packages/timelapse_maker/engine.py": "6883fad0ad3b539b770850e81fc424a749b17ea30de25d8fbcdd1b306152bfe5",
+    "lib/python3.14/site-packages/timelapse_maker/framing.py": "a1e0fed95f6fdbce00ed011776fd9c600029f6ea8bcb6ceb7d30adcbf7991211",
+    "lib/python3.14/site-packages/timelapse_maker/monitoring.py": "8e29ebd2cb8b97bc19a539b5cd06b7ed1c4613329bc580005915b0e6927d4c19",
+    "lib/python3.14/site-packages/timelapse_maker/native.py": "091a6ddbc95a42176c2465ba8beef59ef064256354058211f00552362daa3c60",
+    "lib/python3.14/site-packages/timelapse_maker/presets.py": "877b525ed764aa4432fa9d158dc1f91763c38fc3dd035fe3c1cee628bdcbe161",
+    "lib/python3.14/site-packages/timelapse_maker/project.py": "c96d8a5226965b9e01d4bd1e37993955e481d756643e22e1db95a4c90aaede6e",
+    "lib/python3.14/site-packages/timelapse_maker/proxy.py": "76fc15d9ac21d779a0d56d0df3e594f48993b1b39ab94058faf5da6f80c505ef",
+    "lib/python3.14/site-packages/timelapse_maker/runner.py": "6d922cf6847f05368b73d062e8855ffeba040b54877c67d9515f92ab5b7ec359",
+    "lib/python3.14/site-packages/timelapse_maker/workspace.css": "ec312ff09fe35354ae5c9c2054f2e82d0e4f4b06b1637cc7936bcf282cd6c24e",
+    "lib/python3.14/site-packages/timelapse_maker/timelapse-maker-mark.svg": "b60bd8c8be99bc83faeb3e776efe8048b7e64efc014be49ccae457f53acccc82",
+    "lib/python3.14/site-packages/timelapse_maker/icons/project.svg": "407151d8f59fe3261a25946e9343f60774ad7e26548444e45b6c0919b5db6d99",
+    "lib/python3.14/site-packages/timelapse_maker/icons/save.svg": "58556cf60baf64edb6135db19a5a19818e38f99543e6841cd7708a50a0bf7142",
+    "lib/python3.14/site-packages/timelapse_maker/icons/preferences.svg": "4970a2cc43708b99b0024503a232873c2c543a41f321bb770bf9caa460764d89",
+    "bin/timelapse-render": "a28006f815741c15fe20d2d51769879aad627fdadad5764d2b5af18565b4c541",
+    "lib/libgtk-4.so.1.2400.2": "18d572a553d824413468f70a1fb3c578060d2d332c6a2aef2341b81049f0f227",
+    "lib/timelapse-maker/ffmpeg/libavcodec.so.62.28.103": "90841475660856029ddf42cc276505b8cf26420a191e89d9e25b5d2d6c62681f",
+    "lib/timelapse-maker/ffmpeg/libavdevice.so.62.3.103": "21b63602951674a8879d56c3f091bb9112bebf52c1f01b87f2db106799e82f7d",
+    "lib/timelapse-maker/ffmpeg/libavfilter.so.11.14.103": "305644b7687a939807d67422779e453e8251dda58f9ea21995ba0268ac0cc4b7",
+    "lib/timelapse-maker/ffmpeg/libavformat.so.62.12.103": "df7c5553d031ba3b7be2c5eceb3a21009449ca12379a58328e18facb43b7eef6",
+    "lib/timelapse-maker/ffmpeg/libavutil.so.60.26.103": "0cc3dc13f03de19e9632f845f1bc793da9861f018f0c8126571eee553321ae32",
+    "lib/timelapse-maker/ffmpeg/libswresample.so.6.3.103": "a50834563aeb2a1ee7092b927ae87b2eff75323665b8364588bb8f0830054ecb",
+    "lib/timelapse-maker/ffmpeg/libswscale.so.9.5.103": "8283717b818e5081ab4ea6651e9f32ff17c48d8e63ccfd675ccff975a2aca8e2"
+  },
+  "bundle_sha256": "1e90f11194cf73ef9158cc6f356163785b2f490bdeadf3e9195481eeca609a85",
+  "logs_sha256": {
+    "cuda": "550dae7aaf154908a21982986ae2b51762bb2b430cb46a3c76054e3bdb0a11a2",
+    "asan": "26ee26b26e6bff3223a118d2a93b739996ddbb1fb867cb7e9ec439bab49c6d65",
+    "sdk": "3c038fb91e5e61846f6ed82cdb4ce2032c2e1a242f411fe03f3c0a6efd51c915",
+    "installed": "a1322f17622ec7391263678618b7a43fecd167716ba553d5eadb26f712e137b5",
+    "installed-module": "b89d9c22285789a1846980765afdb003ada61c34f97e59b413301c5309e3c671",
+    "package-final": "07aa33cd1ac5ac181028fee0959603977b6b8fd1b5e96704caa46a3d7715f510",
+    "install": "e720ed34e358524c89311c566da0f4e1e454d5e899c6d8605e4fb5950565c46d",
+    "cache-check": "eecd7416b8e4d6c582c12e30c5280fa77c93813d13e0740c19cf07c0cde4329e"
+  },
+  "boundaries": [
+    "Intentional memory-stop probes excluded; package build used --disable-tests; no controller OOM tests run. Normal CI retains enforcement probes.",
+    "Scanning/thumbnails/filmstrip remain on legacy paths; Timing/Build Preview still needs native migration. This is not complete M3.",
+    "Actual display/compositor calibration, camera/LUT profile acceptance and full-resolution inspection remain unqualified.",
+    "Crop drawing uses a reduced source image; full output transform/timing parity is not claimed.",
+    "ICC output remains nonlinear sRGB, not wide-gamut archival/HDR. Untagged input retains existing export assumptions.",
+    "Preview and export have separate worker budgets; this is not an aggregate application memory cap.",
+    "Native worker required for still viewing; export-only FFmpeg fallback does not provide this preview mode.",
+    "Flatpak remains CPU-only. Host NVIDIA tested; AMD and actual Windows/macOS execution remain open.",
+    "Source checkpoint preserved locally; no push or release."
+  ]
+}

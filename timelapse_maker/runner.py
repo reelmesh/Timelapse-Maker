@@ -1,10 +1,15 @@
 from __future__ import annotations
 
 from collections import deque
+from contextlib import contextmanager
 from collections.abc import Callable
 import os
+from pathlib import Path
+import shutil
 import subprocess
 import threading
+import tempfile
+import struct
 
 
 ProgressCallback = Callable[[int, int | None], None]
@@ -20,6 +25,7 @@ def parse_progress_line(line: str) -> tuple[str, str] | None:
 
 
 class FFmpegRunner:
+    persistent = False
     def __init__(self) -> None:
         self.process: subprocess.Popen[str] | None = None
         self._cancelled = threading.Event()
@@ -51,7 +57,38 @@ class FFmpegRunner:
     ) -> int:
         if self._cancelled.is_set():
             return -15
+        directory = None
+        preflight = "--preflight" in command and command[command.index("--preflight") + 1] == "1"
+        if "--ptm-native=1" in command and not preflight:
+            temporary = Path(command[command.index("--temporary") + 1])
+            destination = Path(command[command.index("--output") + 1])
+            directory = temporary.parent
+            if not directory.name.startswith(".ptm-job-") or directory.parent.resolve() != destination.parent.resolve():
+                raise ValueError("Native temporary directory must belong to this export")
+            directory.mkdir(mode=0o700)
+        result = None
+        try:
+            with _filter_files(command) as prepared:
+                result = self._run(prepared, total_frames, on_progress, on_log)
+                return result
+        finally:
+            # Callback failures must not leave a writer alive during temporary-file cleanup.
+            if (self.process is not None and self.process.poll() is None
+                    and not (self.persistent and result == 0 and not self._cancelled.is_set())):
+                self.cancel()
+                try:
+                    self.process.wait(timeout=2)
+                except subprocess.TimeoutExpired:
+                    self.process.kill()
+                    self.process.wait()
+            if directory is not None:
+                shutil.rmtree(directory)
+
+    def _run(self, command, total_frames, on_progress, on_log) -> int:
+        if self._cancelled.is_set():
+            return -15
         command = _with_progress(command)
+        command = _with_memory_scope(command)
         creation_flags = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
         self.process = subprocess.Popen(
             command,
@@ -76,6 +113,8 @@ class FFmpegRunner:
             key, value = parsed
             if key == "frame" and value.isdigit() and on_progress:
                 on_progress(int(value), total_frames)
+            elif key == "sequence" and value.isdigit() and on_log:
+                on_log(f"Processing sequence {value}")
             elif key == "progress" and value == "end" and on_progress and total_frames:
                 on_progress(total_frames, total_frames)
             if self._cancelled.is_set():
@@ -96,7 +135,137 @@ class FFmpegRunner:
         return return_code
 
 
+class PreviewWorkerRunner(FFmpegRunner):
+    """One sequential cache worker; cancellation ends its context and requires a fresh runner."""
+    persistent = True
+
+    def __init__(self, backend):
+        super().__init__()
+        if backend not in {'cpu', 'cuda', 'hip'}:
+            raise ValueError('Preview worker requires an explicit CPU/CUDA/HIP backend')
+        self.backend = backend
+        self._configuration = None
+        self._stderr_lines = deque(maxlen=STDERR_TAIL_LINES)
+        self._stderr_thread = None
+        self._request_lock = threading.Lock()
+
+    def run(self, command, total_frames=None, on_progress=None, on_log=None):
+        if not self._request_lock.acquire(blocking=False):
+            raise ValueError('Preview worker already has a request')
+        try:
+            command = list(command)
+            if ('--preview-cache' not in command or command[command.index('--preview-cache')+1] != '1'
+                    or not 1 <= int(command[command.index('--frames')+1]) <= 24):
+                raise ValueError('Preview worker accepts only cache windows of at most 24 frames')
+            command[command.index('--backend')+1] = self.backend
+            return super().run(command, total_frames, on_progress, on_log)
+        finally:
+            if self.process is not None and self.process.poll() is not None:
+                self._cancelled.set()
+                self._release()
+            self._request_lock.release()
+
+    def _run(self, command, total_frames, on_progress, on_log):
+        keys = ('--backend', '--memory-mib', '--vram-mib', '--gpu-dir')
+        configuration = [command[0], *[part for key in keys for part in (key, command[command.index(key)+1])]]
+        if self._configuration is not None and configuration != self._configuration:
+            raise ValueError('Preview worker configuration changed')
+        payload = b''.join(os.fsencode(arg)+b'\0' for arg in command[1:])
+        if not payload or len(payload) > 65536 or len(command) > 128 or any(not arg or '\0' in arg for arg in command[1:]):
+            raise ValueError('Preview request exceeds its argument/64 KiB limit')
+        self._stderr_lines.clear()
+        if self.process is None:
+            startup = [configuration[0], '--preview-worker', '--ptm-native=1', *configuration[1:]]
+            self.process = subprocess.Popen(_with_memory_scope(startup), stdin=subprocess.PIPE,
+                                            stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, errors="replace", bufsize=1)
+            self._configuration = configuration
+            self._stderr_thread = threading.Thread(target=_drain, args=(self.process.stderr, self._stderr_lines), daemon=True)
+            self._stderr_thread.start()
+            if self._cancelled.is_set(): self.cancel()
+            if self.process.stdout.readline().strip() != 'worker_ready=1':
+                self.close()
+                raise ValueError('Preview worker failed to start: '+''.join(self._stderr_lines)[-1000:])
+        if self._cancelled.is_set(): return -15
+        try:
+            self.process.stdin.buffer.write(struct.pack('<I', len(payload))+payload)
+            self.process.stdin.buffer.flush()
+        except (BrokenPipeError, OSError):
+            self.process.wait()
+            raise ValueError('Preview worker stopped before accepting the request') from None
+        for line in self.process.stdout:
+            parsed = parse_progress_line(line)
+            if parsed is None: continue
+            key, value = parsed
+            if key == 'frame' and value.isdigit() and on_progress:
+                on_progress(int(value), total_frames)
+            elif key == 'worker_result':
+                result = int(value)
+                if result: self.process.wait(); self._stderr_thread.join(timeout=1)
+                if on_log and self._stderr_lines: on_log(''.join(self._stderr_lines).strip())
+                return result
+        self.process.wait()
+        self._stderr_thread.join(timeout=1)
+        if on_log: on_log(''.join(self._stderr_lines).strip())
+        return self.process.returncode or 1
+
+    def _release(self):
+        if self._stderr_thread: self._stderr_thread.join(timeout=1)
+        for stream in (self.process.stdin, self.process.stdout, self.process.stderr):
+            if stream and not stream.closed: stream.close()
+
+    def close(self):
+        self.cancel()
+        if self.process is not None:
+            try: self.process.wait(timeout=3)
+            except subprocess.TimeoutExpired: self.process.kill(); self.process.wait()
+            self._release()
+
+
+def playback_runner():
+    backend = os.environ.get('TIMELAPSE_PREVIEW_BACKEND', 'cpu')
+    if backend == 'cpu': return FFmpegRunner()
+    return PreviewWorkerRunner(backend)
+
+
+def _with_memory_scope(command: list[str]) -> list[str]:
+    if "--ptm-native=1" not in command or "--backend" not in command:
+        return command
+    if command[command.index("--backend") + 1] not in {"auto", "cuda", "hip"}:
+        return command
+    memory_mib = int(command[command.index("--memory-mib") + 1])
+    if not 64 <= memory_mib <= 1048576:
+        raise ValueError("Invalid worker memory budget")
+    if os.path.exists("/.flatpak-info"):
+        _verify_flatpak_scope(memory_mib)
+        return command  # The enclosing app scope also contains this worker; native code rechecks it.
+    launcher = shutil.which("systemd-run")
+    if launcher is None:
+        raise ValueError("GPU processing requires systemd-run and a user session; select CPU processing")
+    # Scope mode execs the worker with its environment, pipes and PID intact.
+    return [launcher, "--user", "--scope", "--quiet", "--collect", "--no-ask-password",
+            "--expand-environment=no", f"--property=MemoryMax={memory_mib * 1024 * 1024}",
+            "--property=MemorySwapMax=0", "--property=OOMPolicy=kill", "--", *command]
+
+
+def _verify_flatpak_scope(memory_mib):
+    try:
+        membership = Path('/proc/self/cgroup').read_text().splitlines()
+        group = next(line[3:] for line in membership if line.startswith('0::/'))
+        directory = Path('/sys/fs/cgroup') / group.lstrip('/')
+        maximum = int((directory/'memory.max').read_text())
+        swap = int((directory/'memory.swap.max').read_text())
+        oom_group = int((directory/'memory.oom.group').read_text())
+        if 0 < maximum <= memory_mib * 1024**2 and swap == 0 and oom_group == 1:
+            return
+    except (OSError, ValueError, StopIteration):
+        pass
+    raise ValueError('GPU memory containment is not available in this Flatpak: configure the app scope '
+                     'with MemoryMax, MemorySwapMax=0 and OOMPolicy=kill, or select CPU processing')
+
+
 def _with_progress(command: list[str]) -> list[str]:
+    if "--ptm-native=1" in command:
+        return command
     try:
         index = command.index("-i")
     except ValueError:
@@ -116,3 +285,23 @@ def _kill_after_timeout(process: subprocess.Popen[str]) -> None:
         process.wait(timeout=2)
     except subprocess.TimeoutExpired:
         process.kill()
+
+
+@contextmanager
+def _filter_files(command):
+    """Keep bounded, detailed timing graphs below operating-system argument limits."""
+    flags = {'--filter': '--filter-file', '--gpu-filter': '--gpu-filter-file', '-vf': '-filter_script:v'}
+    indices = [i for i, value in enumerate(command[:-1]) if value in flags and len(command[i+1]) > 16000]
+    if not indices:
+        yield command
+        return
+    with tempfile.TemporaryDirectory(prefix='ptm-filters-') as directory:
+        prepared = list(command)
+        for i in indices:
+            graph = command[i+1]
+            if len(graph.encode('utf-8')) > 1024 * 1024:
+                raise ValueError('Processing graph exceeds the 1 MiB limit.')
+            path = Path(directory) / f'{i}.txt'
+            path.write_text(graph, encoding='utf-8')
+            prepared[i:i+2] = flags[command[i]], str(path)
+        yield prepared

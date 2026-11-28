@@ -168,3 +168,71 @@ def test_load_preset_current_keys_win_over_legacy_values(tmp_path):
     settings = presets.load_preset(path)
 
     assert (settings.codec_id, settings.crf, settings.scale) == ("vp9_webm", 42, "720p")
+
+
+def test_export_presets_preserve_creative_settings_and_filename():
+    from dataclasses import replace
+    from timelapse_maker.engine import CODECS
+    current = RenderSettings(input_fps=12, output_basename="Moon", crop_enabled=True,
+                             crop_width=200, crop_height=100, trim_start=3, trim_end=30,
+                             retime_enabled=True, retime_speed=2, hold_seconds=.5,
+                             deflicker_enabled=True, deflicker_region=(0, 0, 20, 20))
+    for name, preset in presets.EXPORT_BUILTINS.items():
+        applied = presets.apply_export_preset(current, preset)
+        assert applied == replace(current, **presets.export_values(preset))
+    master = presets.EXPORT_BUILTINS['ProRes master']
+    assert CODECS[master.codec_id].pix_fmt == 'yuv422p10le'
+    sharing = presets.EXPORT_BUILTINS['MP4 for sharing']
+    assert (sharing.codec_id, sharing.scale, sharing.crf) == ('h264_mp4', '1080p', 20)
+
+
+def test_export_preset_save_remove_restore_and_conflicting_name(tmp_path, monkeypatch):
+    monkeypatch.setattr(presets, 'preset_dir', lambda: tmp_path)
+    settings = RenderSettings(codec_id='prores_mov', output_basename='private', trim_start=2)
+    path = presets.save_export_preset('My master', settings)
+    original = path.read_text()
+    assert set(json.loads(original)) == set(presets.EXPORT_FIELDS)
+    assert presets.load_preset(path) == RenderSettings(codec_id='prores_mov')
+    with pytest.raises(FileExistsError):
+        presets.save_export_preset('My master', RenderSettings())
+    assert path.read_text() == original
+    removed = presets.remove_export_preset('My master')
+    assert removed == original and not path.exists()
+    presets.restore_export_preset('My master', removed)
+    assert path.read_text() == original
+    presets.save_export_preset('My master', RenderSettings(), overwrite=True)
+    with pytest.raises(FileExistsError):
+        presets.restore_export_preset('My master', removed)
+    assert presets.load_preset(path).codec_id == 'h264_mp4'
+    assert not list(tmp_path.glob('*.tmp'))
+
+
+@pytest.mark.parametrize('name', ['', '../outside', 'folder/name', 'ProRes master', 'MP4 FOR SHARING', 'x'*65])
+def test_export_presets_reject_unsafe_or_builtin_names(tmp_path, monkeypatch, name):
+    monkeypatch.setattr(presets, 'preset_dir', lambda: tmp_path)
+    with pytest.raises(ValueError):
+        presets.save_export_preset(name, RenderSettings())
+    with pytest.raises(ValueError):
+        presets.remove_export_preset(name)
+    assert not list(tmp_path.iterdir())
+
+
+def test_export_save_failure_keeps_previous_preset(tmp_path, monkeypatch):
+    monkeypatch.setattr(presets, 'preset_dir', lambda: tmp_path)
+    path = presets.save_export_preset('Master', RenderSettings())
+    original = path.read_text()
+    def fail(_): raise OSError('disk full')
+    monkeypatch.setattr(_storage.os, 'fsync', fail)
+    with pytest.raises(OSError):
+        presets.save_export_preset('Master', RenderSettings(codec_id='prores_mov'), overwrite=True)
+    assert path.read_text() == original
+    assert not list(tmp_path.glob('*.tmp'))
+
+
+def test_removing_linked_preset_does_not_touch_target(tmp_path, monkeypatch):
+    monkeypatch.setattr(presets, 'preset_dir', lambda: tmp_path)
+    target = tmp_path / 'target'; target.write_text('keep')
+    link = tmp_path / 'Link.json'; link.symlink_to(target)
+    with pytest.raises(ValueError):
+        presets.remove_export_preset('Link')
+    assert target.read_text() == 'keep' and link.is_symlink()

@@ -5,3 +5,6 @@ __pycache__/
 build-dir/
 repo/
 TimelapseMaker-*-test.flatpak
+
+build-native/
+build-native-*/

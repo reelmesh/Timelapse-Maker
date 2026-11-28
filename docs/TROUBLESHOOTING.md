@@ -2,7 +2,9 @@
 
 ## The App Does Not Launch
 
-Check that GTK 4, libadwaita, PyGObject, and FFmpeg are installed.
+Check that GTK 4, libadwaita, PyGObject, and FFmpeg are installed. The current application renderer still uses the FFmpeg executable; direct-library integration is being assessed separately.
+
+The Linux GUI requires a Wayland session. X11 and XWayland fallback are unsupported. If startup reports that Wayland is required, log into a Wayland desktop and remove any `GDK_BACKEND=x11` override. Setting `GDK_BACKEND=wayland` does not create a Wayland session. This restriction applies to the GUI; the future engine, CLI and MCP interfaces remain display-independent.
 
 From source:
 
@@ -99,7 +101,7 @@ If `appstreamcli compose --version` reports a missing helper, install AppStream 
 
 ## Icon Validation Fails
 
-The install icon must match a valid hicolor size. The repo keeps the original `icon.png` for project identity and uses a generated 256px icon for desktop metadata:
+The install icon must match its hicolor directory size. Export `data/branding/timelapse-maker-icon.svg` at 256 × 256 pixels for the desktop launcher.
 
 ```text
 data/icons/hicolor/256x256/apps/io.github.reelmesh.PyTimelapseMaker.png

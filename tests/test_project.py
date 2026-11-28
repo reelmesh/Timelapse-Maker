@@ -147,3 +147,90 @@ def test_load_project_drops_unknown_settings_keys(tmp_path: Path) -> None:
     project = load_project(path)
 
     assert project.settings.codec_id == "h265_mp4"
+
+
+def test_clip_crop_overrides_survive_relink_and_keep_legacy_default(tmp_path: Path) -> None:
+    from dataclasses import replace
+    from timelapse_maker.project import Crop
+
+    path = tmp_path / "old.tlmaker"
+    path.write_text(json.dumps({"version": 2, "input_folder": "/old", "settings": {
+        "crop_enabled": True, "crop_width": 80, "crop_height": 60
+    }}))
+    legacy = load_project(path)
+    first = SequenceRef("/old", "A", ".jpg", 1, 4)
+    second = SequenceRef("/old", "B", ".jpg", 1, 4)
+    assert legacy.settings_for(first).crop_width == 80
+    edited = replace(legacy, selected_sequences=(second,), active_sequence=first,
+                     crops=((first, Crop(True, 5, 6, 40, 30)),))
+    moved = relink_path(edited, "/old", "/new")
+    save_project(moved, path)
+    restored = load_project(path)
+    assert restored == moved
+    assert restored.settings_for(restored.active_sequence).crop_x == 5
+    assert restored.settings_for(restored.selected_sequences[0]).crop_width == 80
+
+
+@pytest.mark.parametrize('version', [1, 2, 3, 4])
+def test_legacy_timing_defaults_and_independent_clip_edits(tmp_path, version):
+    from dataclasses import replace, asdict
+    from timelapse_maker.project import Timing
+    a = SequenceRef('/old', 'A', '.tif', 1, 4)
+    b = SequenceRef('/old', 'B', '.tif', 1, 4)
+    path = tmp_path / 'old.tlmaker'
+    path.write_text(json.dumps({'version': version, 'settings': {'retime_enabled': True, 'retime_speed': .5},
+                               'selected_sequences': [asdict(a), asdict(b)]}))
+    legacy = load_project(path)
+    assert legacy.settings_for(a).retime_speed == legacy.settings_for(b).retime_speed == .5
+    timing = Timing.of(replace(legacy.settings, trim_start=2, trim_end=5, hold_seconds=.75, retime_speed=2))
+    edited = replace(legacy, timings=((a, timing),), selected_sequences=(b,), active_sequence=a)
+    moved = relink_path(edited, '/old', '/new')
+    save_project(moved, path)
+    assert json.loads(path.read_text())['version'] == 7
+    restored = load_project(path)
+    assert restored == moved
+    assert restored.settings_for(restored.active_sequence).trim_end == 5
+    assert restored.settings_for(restored.selected_sequences[0]).trim_start == 0
+    assert restored.settings_for(restored.selected_sequences[0]).retime_speed == .5
+    assert '/new' in restored.missing_paths()
+
+
+@pytest.mark.parametrize('entries', [{}, [None], [{'sequence': {}, 'timing': {}}],
+    [{'sequence': {'directory': '/a', 'prefix': 'A', 'suffix': '.jpg', 'first_number': 1, 'digits': 3},
+      'timing': {'trim_start': 5, 'trim_end': 2}}]])
+def test_project_rejects_invalid_clip_timings(tmp_path, entries):
+    path = tmp_path / 'bad.tlmaker'
+    path.write_text(json.dumps({'version': 4, 'timings': entries}))
+    with pytest.raises(ValueError): load_project(path)
+
+
+def test_combined_mode_order_roundtrip_history_and_relink(tmp_path):
+    from dataclasses import replace
+    from timelapse_maker.project import SequenceRef, ProjectHistory, relink_path
+    a=SequenceRef(str(tmp_path/'old'),'A','.png',0,3); b=replace(a,prefix='B')
+    project=Project(input_folder=a.directory,selected_sequences=(a,b),active_sequence=a,combine_sequences=True)
+    moved=project.move_sequence(b,-1)
+    assert moved.selected_sequences==(b,a) and moved.active_sequence==a
+    history=ProjectHistory(project);history.commit(moved)
+    assert history.undo()==project and history.redo()==moved
+    path=tmp_path/'combined.tlmaker';save_project(moved,path)
+    assert load_project(path)==moved
+    linked=relink_path(moved,a.directory,str(tmp_path/'new'))
+    assert linked.combine_sequences and tuple(ref.prefix for ref in linked.selected_sequences)==('B','A')
+    assert all(ref.directory==str(tmp_path/'new') for ref in linked.selected_sequences)
+    payload=json.loads(path.read_text());payload['version']=6
+    path.write_text(json.dumps(payload))
+    assert not load_project(path).combine_sequences
+    payload['version']=7;payload['combine_sequences']='yes';path.write_text(json.dumps(payload))
+    with pytest.raises(ValueError,match='mode'):load_project(path)
+
+
+def test_export_order_rejects_missing_or_duplicate_sequences(tmp_path):
+    from dataclasses import replace
+    from timelapse_maker.engine import Sequence
+    from timelapse_maker.project import SequenceRef
+    seq=Sequence(tmp_path,'A','.png',0,3,(tmp_path/'A000.png',));ref=SequenceRef.of(seq)
+    project=Project(selected_sequences=(ref,))
+    assert project.ordered_sequences([seq])==[seq]
+    with pytest.raises(ValueError,match='missing'):project.ordered_sequences([])
+    with pytest.raises(ValueError,match='duplicates'):replace(project,selected_sequences=(ref,ref)).ordered_sequences([seq])

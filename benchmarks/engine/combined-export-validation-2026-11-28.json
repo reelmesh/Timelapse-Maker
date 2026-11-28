@@ -1,0 +1,845 @@
+{
+  "date": "2026-11-28",
+  "scope": "Combined delivery controlled by Sequences; local foundation build, no release or push.",
+  "installed_commit": "1e0d053fe2c84d917d45104662733730e268b2d4406e4edec3c8a6d549e7e054",
+  "previous_commit": "ba5aa3d27c4f454e06f402c7a6a5e27558a157bb64ef9af8bf5b6f2495429c1f",
+  "installed_verified_sha256": {
+    "lib/python3.14/site-packages/timelapse_maker/__init__.py": "dd60d4013018b4ae6a569a445b13e013b1ccb97354999a40b0222453b19ccaf3",
+    "lib/python3.14/site-packages/timelapse_maker/_storage.py": "8be5e07953123e8b83846868334462cce9d03154bf328bde0c1bc0e73dea0538",
+    "lib/python3.14/site-packages/timelapse_maker/app.py": "84b2ead0c8df9e343518071d1a94da80dd41b10e8b17f17c8923c15a9263ab87",
+    "lib/python3.14/site-packages/timelapse_maker/engine.py": "612be4dd8e19a6924fba1a5e72a7a14d86424945d5b64ca8ed17c2e923d05dad",
+    "lib/python3.14/site-packages/timelapse_maker/framing.py": "a1e0fed95f6fdbce00ed011776fd9c600029f6ea8bcb6ceb7d30adcbf7991211",
+    "lib/python3.14/site-packages/timelapse_maker/monitoring.py": "8e29ebd2cb8b97bc19a539b5cd06b7ed1c4613329bc580005915b0e6927d4c19",
+    "lib/python3.14/site-packages/timelapse_maker/native.py": "24b5a35b1a55f1ae79aa4a08d1b33089b4492595d6b841634869d45ffa455cc5",
+    "lib/python3.14/site-packages/timelapse_maker/presets.py": "bc8dd7be51780f2de37de1ee7311fe3a293b899c4f9ff1f34c8b5d4616006aaf",
+    "lib/python3.14/site-packages/timelapse_maker/project.py": "c1a13f6b4c60956b29f9e97ee5260789a44ede429aa09160889e1c0d047c6968",
+    "lib/python3.14/site-packages/timelapse_maker/proxy.py": "ea5d9e594cd5efa3b5107793b3537ff75443343ef5d05b32bd34c8e0689a7037",
+    "lib/python3.14/site-packages/timelapse_maker/runner.py": "7519ce6585f8846adfb8ac9c0f83f3f96e9ae57281b65661d0d52993c0921cfb",
+    "lib/python3.14/site-packages/timelapse_maker/workspace.css": "33d0ad14d5c6817ce96da31dd3af30979e7ee4b04f0f825289b8b4151fa77279",
+    "lib/python3.14/site-packages/timelapse_maker/timelapse-maker-mark.svg": "b60bd8c8be99bc83faeb3e776efe8048b7e64efc014be49ccae457f53acccc82",
+    "lib/python3.14/site-packages/timelapse_maker/icons/project.svg": "407151d8f59fe3261a25946e9343f60774ad7e26548444e45b6c0919b5db6d99",
+    "lib/python3.14/site-packages/timelapse_maker/icons/save.svg": "58556cf60baf64edb6135db19a5a19818e38f99543e6841cd7708a50a0bf7142",
+    "lib/python3.14/site-packages/timelapse_maker/icons/preferences.svg": "4970a2cc43708b99b0024503a232873c2c543a41f321bb770bf9caa460764d89",
+    "bin/timelapse-render": "a95049a9b939f4927060ca14d86a75c8791f120d07b701ea5ce8489aa6c84812",
+    "lib/libgtk-4.so.1.2400.2": "18d572a553d824413468f70a1fb3c578060d2d332c6a2aef2341b81049f0f227",
+    "lib/timelapse-maker/ffmpeg/libavcodec.so.62.28.103": "90841475660856029ddf42cc276505b8cf26420a191e89d9e25b5d2d6c62681f",
+    "lib/timelapse-maker/ffmpeg/libavdevice.so.62.3.103": "21b63602951674a8879d56c3f091bb9112bebf52c1f01b87f2db106799e82f7d",
+    "lib/timelapse-maker/ffmpeg/libavfilter.so.11.14.103": "305644b7687a939807d67422779e453e8251dda58f9ea21995ba0268ac0cc4b7",
+    "lib/timelapse-maker/ffmpeg/libavformat.so.62.12.103": "df7c5553d031ba3b7be2c5eceb3a21009449ca12379a58328e18facb43b7eef6",
+    "lib/timelapse-maker/ffmpeg/libavutil.so.60.26.103": "0cc3dc13f03de19e9632f845f1bc793da9861f018f0c8126571eee553321ae32",
+    "lib/timelapse-maker/ffmpeg/libswresample.so.6.3.103": "a50834563aeb2a1ee7092b927ae87b2eff75323665b8364588bb8f0830054ecb",
+    "lib/timelapse-maker/ffmpeg/libswscale.so.9.5.103": "8283717b818e5081ab4ea6651e9f32ff17c48d8e63ccfd675ccff975a2aca8e2",
+    "lib/python3.14/site-packages/timelapse_maker/playback.py": "0aae1d8fa94dd6d31733ad74a50695b45f167302bc25cccf07e23291f7df7d42",
+    "lib/python3.14/site-packages/timelapse_maker/timing_ui.py": "a31a9c58bdddd1756243cfa8c080e5ee151397ed77caf5b8ce55b788123873e6",
+    "lib/python3.14/site-packages/timelapse_maker/retime.py": "4368a9257960ed6389b5fac7fdbbea71b13d9a591d6d69b3034ad94dc6232ca4",
+    "lib/python3.14/site-packages/timelapse_maker/retime_ui.py": "6cca244f40cf2dc11ac240733959a18f336f7ea4bdd3090c5dfc8453f59c319f",
+    "lib/python3.14/site-packages/timelapse_maker/deflicker.py": "602441b6a73e0ab91fd7ae95c7483f26de691de1f7bd434d6a7bf8d93cf2ed46",
+    "lib/python3.14/site-packages/timelapse_maker/deflicker_ui.py": "831c9e4886ee5032486279e17f15d4b29a25aee80d7796c8351754c503eaf7ec",
+    "lib/timelapse-maker/timelapse-cuda.so": "87e9abd12b151787e5e3de16d03efc6f4b66d6b07b2660cd38cd22db297a1b50",
+    "lib/timelapse-maker/timelapse-kernels.ptx": "5b14b648e52acdfd212942954f2455cdae33c15e213e21d902057ba26f9604bb",
+    "lib/python3.14/site-packages/timelapse_maker/export_ui.py": "d8f24a02b12268ff2db248c769e6cb4dbea2b7f70894c7b347cc1a4268c7be92",
+    "lib/python3.14/site-packages/timelapse_maker/combined.py": "8385451541efbb9f0f8a9b4c2954ca4b03faf89d47afdd9fb4ada80ec88ebabc"
+  },
+  "changed_payload_files": [
+    "lib/python3.14/site-packages/timelapse_maker/app.py",
+    "lib/python3.14/site-packages/timelapse_maker/project.py",
+    "lib/python3.14/site-packages/timelapse_maker/export_ui.py",
+    "lib/python3.14/site-packages/timelapse_maker/runner.py",
+    "lib/python3.14/site-packages/timelapse_maker/combined.py",
+    "bin/timelapse-render"
+  ],
+  "tests": {
+    "unique_passing_checks": 538,
+    "installed_repeated_checks": 153,
+    "native_regression_passed_after_fixture_updates": 385,
+    "skipped": 1,
+    "excluded_intentional_memory_failure_probes": 4,
+    "reports": [
+      {
+        "name": "candidate-4",
+        "summary": {
+          "name": "pytest",
+          "errors": "0",
+          "failures": "0",
+          "skipped": "0",
+          "tests": "153",
+          "time": "35.761",
+          "timestamp": "2026-11-28T06:17:42.377389+00:00",
+          "hostname": "nobara-pc"
+        },
+        "path": "build-native-foundation/combined-export/candidate-4.xml",
+        "sha256": "a8fa9d73aae02fcd8e3c7f92217f9c7697df95d497cae01878ae5e23a45b0a5c"
+      },
+      {
+        "name": "native-regression",
+        "summary": {
+          "name": "pytest",
+          "errors": "0",
+          "failures": "3",
+          "skipped": "1",
+          "tests": "386",
+          "time": "76.488",
+          "timestamp": "2026-11-28T06:18:11.995096+00:00",
+          "hostname": "nobara-pc"
+        },
+        "path": "build-native-foundation/combined-export/native-regression.xml",
+        "sha256": "08d3d712bec930ba7b5434d30f968747db2c6d381bbf865e4813086f29b40e81"
+      },
+      {
+        "name": "native-fixtures-final",
+        "summary": {
+          "name": "pytest",
+          "errors": "0",
+          "failures": "0",
+          "skipped": "0",
+          "tests": "3",
+          "time": "0.968",
+          "timestamp": "2026-11-28T06:20:40.165383+00:00",
+          "hostname": "nobara-pc"
+        },
+        "path": "build-native-foundation/combined-export/native-fixtures-final.xml",
+        "sha256": "3e26aa1540bab5676d0da47ac63426571d1a5505d885d40847b0c93aeb42113e"
+      },
+      {
+        "name": "gui-order-accepted",
+        "summary": {
+          "name": "pytest",
+          "errors": "0",
+          "failures": "0",
+          "skipped": "0",
+          "tests": "2",
+          "time": "5.742",
+          "timestamp": "2026-11-28T06:27:04.327599+00:00",
+          "hostname": "nobara-pc"
+        },
+        "path": "build-native-foundation/combined-export/gui-order-accepted.xml",
+        "sha256": "60cb3b113275a71fbe7eb1194841379b99194db7f6e4355379caf3a08b299d94"
+      },
+      {
+        "name": "installed-checks",
+        "summary": {
+          "name": "pytest",
+          "errors": "0",
+          "failures": "0",
+          "skipped": "0",
+          "tests": "153",
+          "time": "35.778",
+          "timestamp": "2026-11-28T06:28:40.577198+00:00",
+          "hostname": "nobara-pc"
+        },
+        "path": "build-native-foundation/combined-export/installed-checks.xml",
+        "sha256": "cf3aa496abefe24ad4ca53a2cd61bb466b03fc6133acc2a41ba01d4886aa79d9"
+      }
+    ],
+    "resolved_attempts": [
+      "Generated ICC profile once per fixture to avoid timestamp changes between frames.",
+      "Adjusted a log assertion for the existing bounded stderr tail.",
+      "Updated two old GUI-worker fixtures to the export-status callback and one project-version assertion to schema 7.",
+      "Gave parameterized GTK applications distinct bus IDs; reopened projects return to Framing, so the reorder test explicitly selects Sequences.",
+      "Visual review caught a narrow popup and stale numbering/boundary sensitivity after reorder; readable width and freshly bound order rows now pass installed checks."
+    ]
+  },
+  "full_resolution": {
+    "source_frames_per_clip": 24,
+    "clips": 2,
+    "output_frames": 48,
+    "width": 3840,
+    "height": 2160,
+    "codec": "ProRes 422 HQ",
+    "pixel_format": "yuv422p10le",
+    "deflicker": true,
+    "runs": [
+      {
+        "backend": "cpu",
+        "seconds": 35.24468886500108,
+        "stream": {
+          "index": 0,
+          "codec_name": "prores",
+          "codec_long_name": "Apple ProRes (iCodec Pro)",
+          "profile": "HQ",
+          "codec_type": "video",
+          "codec_tag_string": "apch",
+          "codec_tag": "0x68637061",
+          "width": 3840,
+          "height": 2160,
+          "coded_width": 3840,
+          "coded_height": 2160,
+          "has_b_frames": 0,
+          "sample_aspect_ratio": "2583:2584",
+          "display_aspect_ratio": "574:323",
+          "pix_fmt": "yuv422p10le",
+          "level": -99,
+          "color_range": "tv",
+          "color_space": "bt709",
+          "field_order": "progressive",
+          "refs": 1,
+          "id": "0x1",
+          "r_frame_rate": "24/1",
+          "avg_frame_rate": "24/1",
+          "time_base": "1/12288",
+          "start_pts": 0,
+          "start_time": "0.000000",
+          "duration_ts": 24576,
+          "duration": "2.000000",
+          "bit_rate": "726746208",
+          "bits_per_raw_sample": "10",
+          "nb_frames": "48",
+          "nb_read_frames": "48",
+          "disposition": {
+            "default": 1,
+            "dub": 0,
+            "original": 0,
+            "comment": 0,
+            "lyrics": 0,
+            "karaoke": 0,
+            "forced": 0,
+            "hearing_impaired": 0,
+            "visual_impaired": 0,
+            "clean_effects": 0,
+            "attached_pic": 0,
+            "timed_thumbnails": 0,
+            "non_diegetic": 0,
+            "captions": 0,
+            "descriptions": 0,
+            "metadata": 0,
+            "dependent": 0,
+            "still_image": 0,
+            "multilayer": 0
+          },
+          "tags": {
+            "handler_name": "VideoHandler",
+            "vendor_id": "FFMP"
+          }
+        },
+        "output_bytes": 181687664,
+        "sha256": "2755d09f4ec368093d8f3d9db75bba42002dd73f9387b8445c9b5904e6c64773"
+      },
+      {
+        "backend": "cuda",
+        "seconds": 35.801660807999724,
+        "stream": {
+          "index": 0,
+          "codec_name": "prores",
+          "codec_long_name": "Apple ProRes (iCodec Pro)",
+          "profile": "HQ",
+          "codec_type": "video",
+          "codec_tag_string": "apch",
+          "codec_tag": "0x68637061",
+          "width": 3840,
+          "height": 2160,
+          "coded_width": 3840,
+          "coded_height": 2160,
+          "has_b_frames": 0,
+          "sample_aspect_ratio": "2583:2584",
+          "display_aspect_ratio": "574:323",
+          "pix_fmt": "yuv422p10le",
+          "level": -99,
+          "color_range": "tv",
+          "color_space": "bt709",
+          "field_order": "progressive",
+          "refs": 1,
+          "id": "0x1",
+          "r_frame_rate": "24/1",
+          "avg_frame_rate": "24/1",
+          "time_base": "1/12288",
+          "start_pts": 0,
+          "start_time": "0.000000",
+          "duration_ts": 24576,
+          "duration": "2.000000",
+          "bit_rate": "725885180",
+          "bits_per_raw_sample": "10",
+          "nb_frames": "48",
+          "nb_read_frames": "48",
+          "disposition": {
+            "default": 1,
+            "dub": 0,
+            "original": 0,
+            "comment": 0,
+            "lyrics": 0,
+            "karaoke": 0,
+            "forced": 0,
+            "hearing_impaired": 0,
+            "visual_impaired": 0,
+            "clean_effects": 0,
+            "attached_pic": 0,
+            "timed_thumbnails": 0,
+            "non_diegetic": 0,
+            "captions": 0,
+            "descriptions": 0,
+            "metadata": 0,
+            "dependent": 0,
+            "still_image": 0,
+            "multilayer": 0
+          },
+          "tags": {
+            "handler_name": "VideoHandler",
+            "vendor_id": "FFMP"
+          }
+        },
+        "output_bytes": 181472407,
+        "sha256": "e6dccfa040413e9a0cce454faa3f8dc8cb4d4178cc8606212abb28140720edae"
+      }
+    ],
+    "peak_app_charged_mib": 952.87109375,
+    "source_inventory_unchanged": true,
+    "source_access": "Read-only Flatpak mount",
+    "inventory": {
+      "files": 11023,
+      "bytes": 43962287616,
+      "suffixes": {
+        ".jpg": 11023
+      },
+      "metadata_sha256": "d97614605aba799232fb24f01909c428f4cbc0c74c577fd05af0a1018bbb41a4"
+    }
+  },
+  "safeguards": {
+    "memory_high_mib": 1280,
+    "memory_max_mib": 2048,
+    "memory_swap_max": 0,
+    "early_stop_mib": 1536,
+    "aggregate_rss_stop_mib": 2048,
+    "host_reserve_mib": 3072,
+    "gpu_reserve_mib": 512,
+    "disk_reserve_gib": 5,
+    "ac_required": true,
+    "unchanged_policy": true,
+    "all_final_guards_passed": true
+  },
+  "limits": [
+    "Combined output requires common output dimensions, sample aspect, color metadata and export configuration.",
+    "Combined ProRes uses two encoder threads conservatively; separate-file parallelism is unchanged.",
+    "128 generated clips and two short full-resolution segments were exercised; no multi-hour or full-catalog combined export was performed.",
+    "AMD, Windows/macOS, multi-clip playback/timeline and CLI/MCP command coverage remain pending.",
+    "One compiler-dependent native test skipped; four deliberate memory-exhaustion tests excluded.",
+    "Test SDK supplied reference decoding tools; the final installed visual check used the normal runtime."
+  ],
+  "cleanup": {
+    "installed_commit": "1e0d053fe2c84d917d45104662733730e268b2d4406e4edec3c8a6d549e7e054",
+    "verified_payload_files": 35,
+    "memory_policy_unchanged": true,
+    "native_workers": [],
+    "temporary_cache_paths": [],
+    "gpu_global_used_mib": "4",
+    "installed_checks": {
+      "name": "pytest",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "tests": "153",
+      "time": "35.778",
+      "timestamp": "2026-11-28T06:28:40.577198+00:00",
+      "hostname": "nobara-pc"
+    }
+  },
+  "reports": {
+    "candidate-4-outer": {
+      "limits": {
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      },
+      "seconds": 36.7392601429965,
+      "stop_reason": null,
+      "ac_online_path": "/sys/class/power_supply/AC/online",
+      "returncode": 0,
+      "cgroup_peak_mib": 35.9609375,
+      "events_before": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+      "events_after": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+      "samples_summary": {
+        "count": 166,
+        "aggregate_rss_peak_mib": 603.99609375,
+        "minimum_host_available_mib": 21046.765625,
+        "gpu_global_used_min_mib": 4,
+        "gpu_global_used_max_mib": 95
+      },
+      "telemetry_note": "At most 2048 tail samples; summary extrema and count cover the whole run.",
+      "gpu_note": "GPU-wide memory includes unrelated desktop applications."
+    },
+    "candidate-4-scope": {
+      "returncode": 0,
+      "stop_reason": null,
+      "seconds": 36.34935779499938,
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      },
+      "events_before": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+      "events_after": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+      "kernel_peak_mib": 340.41015625,
+      "sampled_peak": {
+        "current_bytes": 356421632,
+        "kernel_peak_bytes": 356421632,
+        "stat_bytes": {
+          "anon": 251080704,
+          "file": 92569600,
+          "kernel": 11423744,
+          "shmem": 76632064,
+          "file_mapped": 12644352,
+          "file_dirty": 12800000,
+          "file_writeback": 0,
+          "inactive_file": 15949824,
+          "active_file": 0,
+          "unevictable": 65998848,
+          "pagetables": 2572288,
+          "slab_reclaimable": 3671872,
+          "slab_unreclaimable": 1798168
+        },
+        "seconds": 34.63168117099849
+      },
+      "pressure_before": "some avg10=0.00 avg60=0.00 avg300=0.00 total=0\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0\n",
+      "pressure_after": "some avg10=0.00 avg60=0.00 avg300=0.00 total=65145\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=64958\n",
+      "sample_count": 36,
+      "telemetry_limit": 2048,
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      }
+    },
+    "native-fixtures-final-outer": {
+      "limits": {
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      },
+      "seconds": 1.5552623929979745,
+      "stop_reason": null,
+      "ac_online_path": "/sys/class/power_supply/AC/online",
+      "returncode": 0,
+      "cgroup_peak_mib": 35.8984375,
+      "events_before": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+      "events_after": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+      "samples_summary": {
+        "count": 8,
+        "aggregate_rss_peak_mib": 151.33984375,
+        "minimum_host_available_mib": 21570.47265625,
+        "gpu_global_used_min_mib": 4,
+        "gpu_global_used_max_mib": 4
+      },
+      "telemetry_note": "At most 2048 tail samples; summary extrema and count cover the whole run.",
+      "gpu_note": "GPU-wide memory includes unrelated desktop applications."
+    },
+    "native-fixtures-final-scope": {
+      "returncode": 0,
+      "stop_reason": null,
+      "seconds": 1.3149642130010761,
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      },
+      "events_before": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+      "events_after": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+      "kernel_peak_mib": 79.0,
+      "sampled_peak": {
+        "current_bytes": 80113664,
+        "kernel_peak_bytes": 82837504,
+        "stat_bytes": {
+          "anon": 74760192,
+          "file": 335872,
+          "kernel": 3665920,
+          "shmem": 57344,
+          "file_mapped": 0,
+          "file_dirty": 167936,
+          "file_writeback": 0,
+          "inactive_file": 290816,
+          "active_file": 0,
+          "unevictable": 0,
+          "pagetables": 1359872,
+          "slab_reclaimable": 258384,
+          "slab_unreclaimable": 1664768
+        },
+        "seconds": 1.0116301710004336
+      },
+      "pressure_before": "some avg10=0.00 avg60=0.00 avg300=0.00 total=0\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0\n",
+      "pressure_after": "some avg10=0.00 avg60=0.00 avg300=0.00 total=1117\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=1117\n",
+      "sample_count": 2,
+      "telemetry_limit": 2048,
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      }
+    },
+    "gui-order-accepted-outer": {
+      "limits": {
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      },
+      "seconds": 6.472663175001799,
+      "stop_reason": null,
+      "ac_online_path": "/sys/class/power_supply/AC/online",
+      "returncode": 0,
+      "cgroup_peak_mib": 36.1484375,
+      "events_before": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+      "events_after": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+      "samples_summary": {
+        "count": 30,
+        "aggregate_rss_peak_mib": 515.1796875,
+        "minimum_host_available_mib": 21191.3984375,
+        "gpu_global_used_min_mib": 4,
+        "gpu_global_used_max_mib": 93
+      },
+      "telemetry_note": "At most 2048 tail samples; summary extrema and count cover the whole run.",
+      "gpu_note": "GPU-wide memory includes unrelated desktop applications."
+    },
+    "gui-order-accepted-scope": {
+      "returncode": 0,
+      "stop_reason": null,
+      "seconds": 6.166534841002431,
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      },
+      "events_before": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+      "events_after": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+      "kernel_peak_mib": 223.75390625,
+      "sampled_peak": {
+        "current_bytes": 234622976,
+        "kernel_peak_bytes": 234622976,
+        "stat_bytes": {
+          "anon": 146354176,
+          "file": 79392768,
+          "kernel": 7614464,
+          "shmem": 78917632,
+          "file_mapped": 12615680,
+          "file_dirty": 102400,
+          "file_writeback": 0,
+          "inactive_file": 487424,
+          "active_file": 0,
+          "unevictable": 68313088,
+          "pagetables": 2269184,
+          "slab_reclaimable": 426552,
+          "slab_unreclaimable": 1644416
+        },
+        "seconds": 5.406757501004904
+      },
+      "pressure_before": "some avg10=0.00 avg60=0.00 avg300=0.00 total=0\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0\n",
+      "pressure_after": "some avg10=0.00 avg60=0.00 avg300=0.00 total=3911\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=3889\n",
+      "sample_count": 7,
+      "telemetry_limit": 2048,
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      }
+    },
+    "real-photos-outer": {
+      "limits": {
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      },
+      "seconds": 72.24506608999945,
+      "stop_reason": null,
+      "ac_online_path": "/sys/class/power_supply/AC/online",
+      "returncode": 0,
+      "cgroup_peak_mib": 36.00390625,
+      "events_before": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+      "events_after": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+      "samples_summary": {
+        "count": 332,
+        "aggregate_rss_peak_mib": 674.61328125,
+        "minimum_host_available_mib": 21216.19921875,
+        "gpu_global_used_min_mib": 4,
+        "gpu_global_used_max_mib": 323
+      },
+      "telemetry_note": "At most 2048 tail samples; summary extrema and count cover the whole run.",
+      "gpu_note": "GPU-wide memory includes unrelated desktop applications."
+    },
+    "real-photos-scope": {
+      "returncode": 0,
+      "stop_reason": null,
+      "seconds": 71.88557642700471,
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      },
+      "events_before": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+      "events_after": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+      "kernel_peak_mib": 952.87109375,
+      "sampled_peak": {
+        "current_bytes": 995749888,
+        "kernel_peak_bytes": 995749888,
+        "stat_bytes": {
+          "anon": 434778112,
+          "file": 553771008,
+          "kernel": 6299648,
+          "shmem": 10563584,
+          "file_mapped": 12582912,
+          "file_dirty": 79843328,
+          "file_writeback": 0,
+          "inactive_file": 543211520,
+          "active_file": 4096,
+          "unevictable": 0,
+          "pagetables": 1691648,
+          "slab_reclaimable": 1101360,
+          "slab_unreclaimable": 906248
+        },
+        "seconds": 64.97794380500272
+      },
+      "pressure_before": "some avg10=0.00 avg60=0.00 avg300=0.00 total=0\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0\n",
+      "pressure_after": "some avg10=0.00 avg60=0.00 avg300=0.00 total=1481\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=1481\n",
+      "sample_count": 72,
+      "telemetry_limit": 2048,
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      }
+    },
+    "install-outer": {
+      "limits": {
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      },
+      "seconds": 63.97852740599774,
+      "stop_reason": null,
+      "ac_online_path": "/sys/class/power_supply/AC/online",
+      "returncode": 0,
+      "cgroup_peak_mib": 569.265625,
+      "events_before": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+      "events_after": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+      "samples_summary": {
+        "count": 293,
+        "aggregate_rss_peak_mib": 496.390625,
+        "minimum_host_available_mib": 21275.30859375,
+        "gpu_global_used_min_mib": 4,
+        "gpu_global_used_max_mib": 4
+      },
+      "telemetry_note": "At most 2048 tail samples; summary extrema and count cover the whole run.",
+      "gpu_note": "GPU-wide memory includes unrelated desktop applications."
+    },
+    "install-scope": {
+      "returncode": 0,
+      "stop_reason": null,
+      "seconds": 63.86119968999992,
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      },
+      "events_before": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+      "events_after": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+      "kernel_peak_mib": 569.265625,
+      "sampled_peak": {
+        "current_bytes": 596918272,
+        "kernel_peak_bytes": 596918272,
+        "stat_bytes": {
+          "anon": 491851776,
+          "file": 100765696,
+          "kernel": 2269184,
+          "shmem": 0,
+          "file_mapped": 0,
+          "file_dirty": 18436096,
+          "file_writeback": 0,
+          "inactive_file": 100777984,
+          "active_file": 0,
+          "unevictable": 0,
+          "pagetables": 1478656,
+          "slab_reclaimable": 221496,
+          "slab_unreclaimable": 418360
+        },
+        "seconds": 53.63680045500223
+      },
+      "pressure_before": "some avg10=0.00 avg60=0.00 avg300=0.00 total=0\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0\n",
+      "pressure_after": "some avg10=0.00 avg60=0.00 avg300=0.00 total=7506\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=7506\n",
+      "sample_count": 64,
+      "telemetry_limit": 2048,
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      }
+    },
+    "installed-checks-outer": {
+      "limits": {
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      },
+      "seconds": 36.762777675001416,
+      "stop_reason": null,
+      "ac_online_path": "/sys/class/power_supply/AC/online",
+      "returncode": 0,
+      "cgroup_peak_mib": 36.0,
+      "events_before": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+      "events_after": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+      "samples_summary": {
+        "count": 165,
+        "aggregate_rss_peak_mib": 623.6875,
+        "minimum_host_available_mib": 21125.03515625,
+        "gpu_global_used_min_mib": 4,
+        "gpu_global_used_max_mib": 95
+      },
+      "telemetry_note": "At most 2048 tail samples; summary extrema and count cover the whole run.",
+      "gpu_note": "GPU-wide memory includes unrelated desktop applications."
+    },
+    "installed-checks-scope": {
+      "returncode": 0,
+      "stop_reason": null,
+      "seconds": 36.35214908999478,
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      },
+      "events_before": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+      "events_after": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+      "kernel_peak_mib": 360.80078125,
+      "sampled_peak": {
+        "current_bytes": 374394880,
+        "kernel_peak_bytes": 374394880,
+        "stat_bytes": {
+          "anon": 258449408,
+          "file": 102305792,
+          "kernel": 11427840,
+          "shmem": 76144640,
+          "file_mapped": 10645504,
+          "file_dirty": 12800000,
+          "file_writeback": 0,
+          "inactive_file": 26173440,
+          "active_file": 0,
+          "unevictable": 67604480,
+          "pagetables": 2596864,
+          "slab_reclaimable": 3744776,
+          "slab_unreclaimable": 1791840
+        },
+        "seconds": 34.635126768997
+      },
+      "pressure_before": "some avg10=0.00 avg60=0.00 avg300=0.00 total=0\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0\n",
+      "pressure_after": "some avg10=0.00 avg60=0.00 avg300=0.00 total=57988\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=57833\n",
+      "sample_count": 36,
+      "telemetry_limit": 2048,
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      }
+    },
+    "visual-installed-outer": {
+      "limits": {
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      },
+      "seconds": 10.71382418700523,
+      "stop_reason": null,
+      "ac_online_path": "/sys/class/power_supply/AC/online",
+      "returncode": 0,
+      "cgroup_peak_mib": 36.48046875,
+      "events_before": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+      "events_after": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+      "samples_summary": {
+        "count": 47,
+        "aggregate_rss_peak_mib": 282.66796875,
+        "minimum_host_available_mib": 21427.98828125,
+        "gpu_global_used_min_mib": 4,
+        "gpu_global_used_max_mib": 6
+      },
+      "telemetry_note": "At most 2048 tail samples; summary extrema and count cover the whole run.",
+      "gpu_note": "GPU-wide memory includes unrelated desktop applications."
+    },
+    "visual-installed-scope": {
+      "returncode": 0,
+      "stop_reason": null,
+      "seconds": 10.448380042995268,
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      },
+      "events_before": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+      "events_after": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+      "kernel_peak_mib": 187.62890625,
+      "sampled_peak": {
+        "current_bytes": 185430016,
+        "kernel_peak_bytes": 196743168,
+        "stat_bytes": {
+          "anon": 96415744,
+          "file": 82927616,
+          "kernel": 4169728,
+          "shmem": 76148736,
+          "file_mapped": 364544,
+          "file_dirty": 0,
+          "file_writeback": 0,
+          "inactive_file": 6791168,
+          "active_file": 0,
+          "unevictable": 75972608,
+          "pagetables": 1667072,
+          "slab_reclaimable": 338160,
+          "slab_unreclaimable": 1360272
+        },
+        "seconds": 9.990106945995649
+      },
+      "pressure_before": "some avg10=0.00 avg60=0.00 avg300=0.00 total=0\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0\n",
+      "pressure_after": "some avg10=0.00 avg60=0.00 avg300=0.00 total=5284\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=5284\n",
+      "sample_count": 11,
+      "telemetry_limit": 2048,
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      }
+    }
+  },
+  "screenshots": [
+    "docs/design/implemented-combined-sequences-2026-11-28.png",
+    "docs/design/implemented-sequence-order-2026-11-28.png",
+    "docs/design/implemented-combined-export-2026-11-28.png"
+  ],
+  "source_sha256": {
+    "native/renderer.cpp": "58681c5a972ee99db4890bcb004ad714d5802ad9390114a5ccab60e366ce4fe7",
+    "meson.build": "69d9772df036aa715b57c0db3b0455cd665ec37c517bed3a9a2528e8e9fde2c3",
+    "timelapse_maker/app.py": "84b2ead0c8df9e343518071d1a94da80dd41b10e8b17f17c8923c15a9263ab87",
+    "timelapse_maker/combined.py": "8385451541efbb9f0f8a9b4c2954ca4b03faf89d47afdd9fb4ada80ec88ebabc",
+    "timelapse_maker/project.py": "c1a13f6b4c60956b29f9e97ee5260789a44ede429aa09160889e1c0d047c6968",
+    "timelapse_maker/runner.py": "7519ce6585f8846adfb8ac9c0f83f3f96e9ae57281b65661d0d52993c0921cfb",
+    "timelapse_maker/export_ui.py": "d8f24a02b12268ff2db248c769e6cb4dbea2b7f70894c7b347cc1a4268c7be92",
+    "tests/test_combined.py": "dcf04d0249296403172748bc31f3cd96d0aab5fdd4b4bbb606c0b1511184d049",
+    "tests/test_workspace.py": "488a17cca1bb7289fef40f9d289138ef8c35da02233db6bc253c58b1c1ebce4c",
+    "tests/test_project.py": "bd605dbe414e647197241ff29e933c1f74725e75df283fc7d564aa2a2956f300",
+    "tests/test_native.py": "17258927e46b4ad782969862fb715f6ede572397a287f81e47a325759a787597",
+    "tests/test_deflicker.py": "596e88e1e34ca9cdb2dc095f7c92417000a9cb509c4e262fae0d7ec8e76bb902"
+  }
+}

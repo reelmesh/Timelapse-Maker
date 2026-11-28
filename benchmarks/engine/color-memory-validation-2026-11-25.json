@@ -1,0 +1,320 @@
+{
+  "date": "2026-11-25",
+  "scope": "M1 managed SDR export and Linux worker memory protection; incomplete M1 qualification",
+  "git_head": "8381d6b89a783b3d9f68f5d2aa4f8471e89fc58d",
+  "working_tree": "Uncommitted development preserved; no push or release",
+  "runtime": {
+    "date": "2026-11-25",
+    "branch": "51",
+    "architecture": "x86_64",
+    "sdk_commit": "17ad4fe17f65974cd25cbe07a55c06e836a4370bd339727bf871bf71f8ab9d58",
+    "platform_commit": "8aba85f0de529e165481ae5e7162643aae8b85ef3522e09680b7fb7fa277dcac",
+    "gtk": "4.24.1",
+    "libadwaita": "1.10.0",
+    "libvpx": "1.17.0",
+    "note": "Historical reproduction commits. CI follows security updates within GNOME 51 and must requalify changed runtime dependencies. GTK 4.24.2 is the next patch adoption gate.",
+    "lcms2": "2.19"
+  },
+  "capabilities": {
+    "protocol": 1,
+    "ffmpeg": "8.1.3",
+    "license": "GPL version 2 or later",
+    "configuration": "--prefix=/app --libdir=/app/lib/timelapse-maker/ffmpeg --disable-everything --disable-autodetect --disable-programs --disable-doc --enable-shared --disable-static --enable-gpl --enable-pthreads --enable-libx264 --enable-libx265 --enable-libvpx --enable-zlib --enable-lzma --enable-protocol=file --enable-demuxer=image2 --enable-parser='mjpeg,png,webp' --enable-decoder='mjpeg,png,tiff,webp' --enable-encoder='libx264,libx265,libvpx_vp9,prores_ks,dnxhd,ffv1' --enable-muxer='mov,mp4,matroska,webm' --enable-filter='buffer,buffersink,crop,scale,format,setpts,settb,tpad,fps,trim'",
+    "encoders": [
+      "dnxhd",
+      "ffv1",
+      "prores_ks",
+      "libvpx-vp9",
+      "libx264",
+      "libx265"
+    ],
+    "encoder_details": {
+      "dnxhd": {
+        "pixel_formats": [
+          "yuv422p",
+          "yuv422p10le",
+          "yuv444p10le",
+          "gbrp10le"
+        ]
+      },
+      "ffv1": {
+        "pixel_formats": [
+          "yuv420p",
+          "yuva420p",
+          "yuva422p",
+          "yuv444p",
+          "yuva444p",
+          "yuv440p",
+          "yuv422p",
+          "yuv411p",
+          "yuv410p",
+          "bgr0",
+          "bgra",
+          "yuv420p16le",
+          "yuv422p16le",
+          "yuv444p16le",
+          "yuv444p9le",
+          "yuv422p9le",
+          "yuv420p9le",
+          "yuv420p10le",
+          "yuv422p10le",
+          "yuv444p10le",
+          "yuv420p12le",
+          "yuv422p12le",
+          "yuv444p12le",
+          "yuva444p16le",
+          "yuva422p16le",
+          "yuva420p16le",
+          "yuva444p12le",
+          "yuva422p12le",
+          "yuva444p10le",
+          "yuva422p10le",
+          "yuva420p10le",
+          "yuva444p9le",
+          "yuva422p9le",
+          "yuva420p9le",
+          "gray16le",
+          "gray",
+          "gbrp9le",
+          "gbrp10le",
+          "gbrp12le",
+          "gbrp14le",
+          "gbrap14le",
+          "gbrap10le",
+          "gbrap12le",
+          "ya8",
+          "gray10le",
+          "gray12le",
+          "gray14le",
+          "gbrp16le",
+          "rgb48le",
+          "gbrap16le",
+          "rgba64le",
+          "gray9le",
+          "yuv420p14le",
+          "yuv422p14le",
+          "yuv444p14le",
+          "yuv440p10le",
+          "yuv440p12le",
+          "yaf16le",
+          "grayf16le",
+          "gbrpf16le",
+          "gbrpf32le"
+        ]
+      },
+      "prores_ks": {
+        "pixel_formats": [
+          "yuv422p10le",
+          "yuv444p10le",
+          "yuva444p10le"
+        ]
+      },
+      "libvpx-vp9": {
+        "pixel_formats": [
+          "yuv420p",
+          "yuva420p",
+          "yuv422p",
+          "yuva422p",
+          "yuv440p",
+          "yuv444p",
+          "yuva444p",
+          "yuv420p10le",
+          "yuva420p10le",
+          "yuv422p10le",
+          "yuva422p10le",
+          "yuv440p10le",
+          "yuv444p10le",
+          "yuva444p10le",
+          "yuv420p12le",
+          "yuv422p12le",
+          "yuv440p12le",
+          "yuv444p12le",
+          "yuva444p12le",
+          "gbrp",
+          "gbrap",
+          "gbrp10le",
+          "gbrap10le",
+          "gbrp12le",
+          "gbrap12le"
+        ]
+      },
+      "libx264": {
+        "pixel_formats": [
+          "yuv420p",
+          "yuvj420p",
+          "yuv422p",
+          "yuvj422p",
+          "yuv444p",
+          "yuvj444p",
+          "nv12",
+          "nv16",
+          "nv21",
+          "yuv420p10le",
+          "yuv422p10le",
+          "yuv444p10le",
+          "nv20le",
+          "gray",
+          "gray10le"
+        ]
+      },
+      "libx265": {
+        "pixel_formats": [
+          "yuv420p",
+          "yuvj420p",
+          "yuv422p",
+          "yuvj422p",
+          "yuv444p",
+          "yuvj444p",
+          "gbrp",
+          "gray",
+          "yuva420p"
+        ]
+      }
+    },
+    "preflight": true,
+    "icc_sdr": true,
+    "lcms_version": 2190
+  },
+  "host_lcms_version": 2160,
+  "installed_commit": "2eecc379de3569ad952677f9d4d8104618e351302644ee243d0470e927855ae6",
+  "native_package_binary_sha256": "0470d4252b3d8c38503f856de70418bc77af83ade9f326348675061e8a00388d",
+  "native_host_binary_sha256": "32e50681fd2fd630010d3cf83c82d2817bb25f9041764f8ef6c7882e9a52889c",
+  "sources_sha256": {
+    "native/renderer.cpp": "43fdc61712574eb11473401dda76aa30586e94064d68cb596ad7bfe079050e35",
+    "native/color.hpp": "a6a485b58b1f165276676b0d8252e14faba1f28081a994f4ea505ee422e3303b",
+    "native/memory.hpp": "aed431335de9225cf9aee8253e82056f8f4370dea9d21f961e603e2585abe6b6",
+    "native/meson.build": "31a42834744816eb98f439af66932bff7178e39c100a1efac6e30d6b0a393699",
+    "native/resample.hpp": "2b948d1e8bfa7d51d0ca26625d1d63979cae26cd9c58e16c6259489738ead1ad",
+    "tests/test_native.py": "1906187ec097f06e0e4affa2c9ddd7ec5966b69ce39575021f92647f5f2681c1",
+    "tests/test_gpu.py": "01fc3b14d10084b30b15d88e8afc91dd982cfc5e679006df6b677d34d49015fa",
+    "tests/native/memory_probe.cpp": "41e27242260b0aa6beb84ecf93913a7f161a91abd87fd469fcb3c7b1ea7758f5",
+    "timelapse_maker/native.py": "cf82eb3a61eafd8bba74ed799e6a2c99af6d9e93f91c8c4221d559d803f6f150",
+    "timelapse_maker/runner.py": "996292662a30cd05558969d591e39b8c6d6fe12674c699354ac773830e92a651",
+    "io.github.reelmesh.PyTimelapseMaker.yml": "b143cb026ef5fbb3722dd729916a23cb541e6c15fec9a868c782b67278ee1dfa",
+    "packaging/check-native.sh": "2182da4f48622ad0ab3b8fd0b5b8332a1636da8384eab5a2ce34dc729de85e9c",
+    "packaging/runtime-baseline.json": "4ca56981dfb5c8d83e770ce8dde98adc840324b7f134b11e4d57c38714369bb5",
+    "benchmarks/engine/native_benchmark.py": "c6b58c0370f2d26fa09bb31005db0fa383841426d26a00dbcd3f5370401cde44"
+  },
+  "tests": {
+    "sdk_cpu": {
+      "summary": "163 passed, 14 skipped in 8.40s",
+      "log_sha256": "db7102402ca5e6a6737fb9cd2204f15a2e5c3e0eda920a14e10efb0bdb1e4f40"
+    },
+    "installed_wayland": {
+      "summary": "164 passed, 13 skipped, 3 warnings in 8.38s",
+      "log_sha256": "bd4b957b6fe0531cb1c411028af82dac530cdcbd6e75d0c7b43d01c493811afe"
+    },
+    "nvidia": {
+      "summary": "75 passed, 1 warning in 43.50s",
+      "log_sha256": "559b30da1ef220a43db0242c99ce6291f53f1e01c3cd09e061a565f717f723d8"
+    },
+    "asan_ubsan_lsan": {
+      "summary": "66 passed, 3 skipped, 1 warning in 41.73s",
+      "log_sha256": "a897d065a701c2dd59b76c8f87c01a46e3ae8c45ac1910f1d1f27ac246aab7fa"
+    },
+    "meson_kernel_probes": {
+      "passed": 3,
+      "failed": 0,
+      "log_sha256": "db7102402ca5e6a6737fb9cd2204f15a2e5c3e0eda920a14e10efb0bdb1e4f40"
+    }
+  },
+  "real_photo_stress": {
+    "record": "memory-results-2026-11-25.json",
+    "sha256": "d39cc38f5b6390d3ecb69ad13b1292c8905e6871a2d95cc79afcdbfc1439006f",
+    "notes": "115 photos repeated to 1150 via symlinks; unchanged unprofiled path. Worker hash in referenced record predates final opacity fixes."
+  },
+  "managed_stress": {
+    "renderer_sha256": "32e50681fd2fd630010d3cf83c82d2817bb25f9041764f8ef6c7882e9a52889c",
+    "fixture_sha256": "5e7b98409f23d6cb68f1ceb432aa9bfd5697145ca8b92f8ac4b656890eacdf2c",
+    "fixture_recipe": "1920x1080 uint16 RGB: R=(x*31+y*7)%65536, G=(x*17+y*47)%65536, B=(x*11+y*29)%65536; test_native._linear_icc and _profiled_png; one source repeated via symlinks. ProRes 1080p export.",
+    "runs": [
+      {
+        "backend": "cpu",
+        "frames": 115,
+        "seconds": 53.017,
+        "peak_rss_mib": 168.1,
+        "middle_rss_mib": 168.0,
+        "final_rss_mib": 168.1,
+        "output_bytes": 30395874,
+        "width": 1920,
+        "height": 1080,
+        "pixel_format": "yuv422p10le",
+        "log": [
+          "memory_enforcement=address-space+rss-watchdog budget=4294967296\nworking_memory_estimate=332529664 budget=4294967296 source_depth=16 managed_srgb=1\nprocessing_backend=cpu output=1920x1080\nencoded_frames=115"
+        ]
+      },
+      {
+        "backend": "cuda",
+        "frames": 115,
+        "seconds": 54.873,
+        "peak_rss_mib": 373.7,
+        "middle_rss_mib": 373.6,
+        "final_rss_mib": 356.7,
+        "output_bytes": 30503514,
+        "width": 1920,
+        "height": 1080,
+        "pixel_format": "yuv422p10le",
+        "log": [
+          "memory_enforcement=data-segment+rss-watchdog budget=4294967296\nworking_memory_estimate=332529664 budget=4294967296 source_depth=16 managed_srgb=1\nprocessing_backend=cuda output=1920x1080\nencoded_frames=115"
+        ]
+      }
+    ],
+    "limits": "Only 115-frame runs completed. The 1150-frame CPU run was deliberately cancelled during investigation; no completed long profiled-run claim. End-to-end bottleneck not isolated."
+  },
+  "optimization_experiment": {
+    "adopted": false,
+    "reason": "Generic optimization failed grayscale precision (2483 levels vs <=3). Restricting optimization to eligible RGB matrix profiles passed focused checks but did not improve full-job time. Production retains NOOPTIMIZE.",
+    "focused_test_summary": "23 passed, 2 skipped, 44 deselected",
+    "focused_log_sha256": "093e3ba629dbe532f6893764ad4e63937b38373022e2d71c62200dd09072b94a",
+    "runs": [
+      {
+        "backend": "cpu",
+        "frames": 115,
+        "seconds": 53.296,
+        "peak_rss_mib": 167.9,
+        "middle_rss_mib": 167.9,
+        "final_rss_mib": 156.1,
+        "output_bytes": 30395874,
+        "width": 1920,
+        "height": 1080,
+        "pixel_format": "yuv422p10le",
+        "log": [
+          "memory_enforcement=address-space+rss-watchdog budget=4294967296\nworking_memory_estimate=332529664 budget=4294967296 source_depth=16 managed_srgb=1\nprocessing_backend=cpu output=1920x1080\nencoded_frames=115"
+        ]
+      },
+      {
+        "backend": "cuda",
+        "frames": 115,
+        "seconds": 54.294,
+        "peak_rss_mib": 373.9,
+        "middle_rss_mib": 373.9,
+        "final_rss_mib": 357.0,
+        "output_bytes": 30503514,
+        "width": 1920,
+        "height": 1080,
+        "pixel_format": "yuv422p10le",
+        "log": [
+          "memory_enforcement=data-segment+rss-watchdog budget=4294967296\nworking_memory_estimate=332529664 budget=4294967296 source_depth=16 managed_srgb=1\nprocessing_backend=cuda output=1920x1080\nencoded_frames=115"
+        ]
+      }
+    ]
+  },
+  "checks": [
+    "Installed worker bytes match build output; installed Python source bytes match checkout",
+    "Existing output retained on invalid profiles, actual transparency, memory exhaustion, cancellation and forced stop",
+    "Opaque ARGB and indexed PNG checked at original alpha precision",
+    "Managed CPU/CUDA crop parity; 65536-level RGB/grayscale precision; six delivery codecs",
+    "AppStream/desktop metadata and git diff whitespace checks passed"
+  ],
+  "limits": [
+    "GPU DATA limit plus sampled RSS watchdog is not an instantaneous hard aggregate RAM/VRAM ceiling",
+    "Working space is 16-bit nonlinear sRGB; not wide-gamut archival or HDR",
+    "GUI/proxy managed preview/display agreement remains M3 work",
+    "Managed 16-bit end-to-end throughput about 2.2 fps for this generated fixture; stage profiling pending",
+    "AMD hardware pending; installed Flatpak is CPU only",
+    "GTK patch adoption and Windows/macOS core qualification pending",
+    "Sanitizers instrument worker, not rebuilt FFmpeg; kernel memory probes remain unsanitized",
+    "Hosted CI and release publication not performed",
+    "Existing GTK/GLib deprecations and diagnostic-write compiler warning remain"
+  ]
+}

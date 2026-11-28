@@ -1,0 +1,56 @@
+window { background: #1b1f1e; color: #eceee8; font-family: "Inter", "Sans"; font-size: 14px; }
+.workspace-header { background: #242927; min-height: 64px; box-shadow: none; padding: 0 22px; }
+.workspace-header windowtitle title { font-size: 17px; }
+.workspace-header windowtitle subtitle { color: #a5afa9; }
+.workspace-header button { border-radius: 6px; }
+.workflow-tabs { background: #1b201d; border-radius: 10px; padding: 4px; }
+.workflow-tabs button { border-radius: 5px; background: transparent; padding: 8px 17px; color: #aab2ad; box-shadow: none; }
+.workflow-tabs button:checked { background: #35412f; color: #c8ef96; box-shadow: inset 0 -3px #c8ef96; }
+.workflow-tabs button:hover { background: #303932; }
+button.suggested-action { background: #c8ef96; color: #1f2a19; font-weight: 600; padding: 8px 20px; }
+button, menubutton > button { background: #303633; border-radius: 5px; box-shadow: none; }
+button.flat { background: transparent; }
+.lime { color: #c8ef96; }
+.workspace-page { margin: 26px 36px 12px; }
+.page-title { font-size: 32px; font-weight: 600; }
+.section-title { font-size: 21px; font-weight: 600; }
+.heading { font-weight: 600; }
+.dim-label { color: #a6afa9; opacity: 1; }
+.monospace { font-family: monospace; font-size: 12px; }
+.folder-card { background: #242927; border-radius: 10px; padding: 18px 20px; margin: 12px 0 18px; }
+.drop-zone { background: #202722; border: 1px dashed #718568; border-radius: 18px; }
+.workspace-footer { background: #242927; margin: 8px -36px 0; padding: 18px 36px; }
+.sample-card { background: transparent; padding: 0; border-radius: 0; font-weight: normal; }
+.sample-card:hover { background: #303a30; }
+gridview { background: transparent; }
+gridview > child { padding: 0; border-radius: 5px; }
+.sample-grid { border-spacing: 14px 20px; }
+.sample-grid > child:hover { background: #303a30; }
+.sequence-grid { border-spacing: 12px 14px; }
+.sequence-grid > child:selected { outline: 1px solid #c8ef96; background: #35412f; }
+.sequence-card { background: #242927; border-radius: 5px; }
+checkbutton check:checked, checkbutton radio:checked { background: #c8ef96; color: #22331a; border-color: #c8ef96; }
+scale highlight { background: #c8ef96; }
+scale slider { background: #c8ef96; min-width: 18px; min-height: 18px; margin: -7px; }
+.crop-panel { border-top: 1px solid #3e4841; border-bottom: 1px solid #3e4841; padding: 10px 0; }
+entry, spinbutton { background: #252d27; border: 1px solid #424e43; border-radius: 5px; }
+separator { background: #3e4841; min-width: 1px; min-height: 1px; }
+scale trough { min-height: 3px; background: #444c45; }
+
+.trim-preview { background: #111412; }
+
+.timing-tools button:checked { background: #35412f; color: #c8ef96; }
+.hold-card { background: #35412f; color: #c8ef96; padding: 14px; border-radius: 5px; }
+
+switch.deflicker-switch:checked { background: #c8ef96; color: #22331a; }
+switch.deflicker-switch:checked slider { background: #22331a; }
+
+.delivery-profile { background: #252d27; border: 1px solid #424e43; border-radius: 5px; padding: 10px; }
+.delivery-files { background: transparent; }
+.delivery-file { padding: 10px 2px; border-bottom: 1px solid #3e4841; }
+progressbar progress { background: #c8ef96; }
+progressbar trough { background: #444c45; min-height: 4px; }
+
+.delivery-page { margin: 14px 28px 10px; }
+
+.delivery-page button:disabled { opacity: 0.5; }

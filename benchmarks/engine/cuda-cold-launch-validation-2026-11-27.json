@@ -1,0 +1,1349 @@
+{
+  "date": "2026-11-27",
+  "scope": "Private byte-identical cold application/runtime/GPU-library and source-photo launch, followed by warm reuse; not a cold boot.",
+  "installed_commit": "b2da15689e80c29c909822734f468bec5a279346688e00ff1e3b2bc7f041a06d",
+  "installed_verified_sha256": {
+    "lib/python3.14/site-packages/timelapse_maker/__init__.py": "dd60d4013018b4ae6a569a445b13e013b1ccb97354999a40b0222453b19ccaf3",
+    "lib/python3.14/site-packages/timelapse_maker/_storage.py": "47b06b08cd3f19f5dfe98963ed2cd2cd4fee0d64e35423b465ae6051ffd5be84",
+    "lib/python3.14/site-packages/timelapse_maker/app.py": "370263922800b9c217e47254253b0d96399e2a2a693507436de922f72ddd0af0",
+    "lib/python3.14/site-packages/timelapse_maker/engine.py": "612be4dd8e19a6924fba1a5e72a7a14d86424945d5b64ca8ed17c2e923d05dad",
+    "lib/python3.14/site-packages/timelapse_maker/framing.py": "a1e0fed95f6fdbce00ed011776fd9c600029f6ea8bcb6ceb7d30adcbf7991211",
+    "lib/python3.14/site-packages/timelapse_maker/monitoring.py": "8e29ebd2cb8b97bc19a539b5cd06b7ed1c4613329bc580005915b0e6927d4c19",
+    "lib/python3.14/site-packages/timelapse_maker/native.py": "24b5a35b1a55f1ae79aa4a08d1b33089b4492595d6b841634869d45ffa455cc5",
+    "lib/python3.14/site-packages/timelapse_maker/presets.py": "ba5d15ad91a506231e8f3e145bc163ab54221208be8b2a37320daa0071723f13",
+    "lib/python3.14/site-packages/timelapse_maker/project.py": "215e25ae17219b85b27bb86a9fa33b85ed8813a54162c97cea30ffef4931fc56",
+    "lib/python3.14/site-packages/timelapse_maker/proxy.py": "ea5d9e594cd5efa3b5107793b3537ff75443343ef5d05b32bd34c8e0689a7037",
+    "lib/python3.14/site-packages/timelapse_maker/runner.py": "43ff0e3d571b9c29b10f77c1bbc630c3b2161a6f9905b567bbcde6328602f370",
+    "lib/python3.14/site-packages/timelapse_maker/workspace.css": "933b01a8670b821d7b1a402fccfbdb44a0c5607e1db00bd091334faadff5524f",
+    "lib/python3.14/site-packages/timelapse_maker/timelapse-maker-mark.svg": "b60bd8c8be99bc83faeb3e776efe8048b7e64efc014be49ccae457f53acccc82",
+    "lib/python3.14/site-packages/timelapse_maker/icons/project.svg": "407151d8f59fe3261a25946e9343f60774ad7e26548444e45b6c0919b5db6d99",
+    "lib/python3.14/site-packages/timelapse_maker/icons/save.svg": "58556cf60baf64edb6135db19a5a19818e38f99543e6841cd7708a50a0bf7142",
+    "lib/python3.14/site-packages/timelapse_maker/icons/preferences.svg": "4970a2cc43708b99b0024503a232873c2c543a41f321bb770bf9caa460764d89",
+    "bin/timelapse-render": "d6b014f86af7d8f37d25fefd99e7c0af1e129ed99c46f3fff1aa3f13f5892031",
+    "lib/libgtk-4.so.1.2400.2": "18d572a553d824413468f70a1fb3c578060d2d332c6a2aef2341b81049f0f227",
+    "lib/timelapse-maker/ffmpeg/libavcodec.so.62.28.103": "90841475660856029ddf42cc276505b8cf26420a191e89d9e25b5d2d6c62681f",
+    "lib/timelapse-maker/ffmpeg/libavdevice.so.62.3.103": "21b63602951674a8879d56c3f091bb9112bebf52c1f01b87f2db106799e82f7d",
+    "lib/timelapse-maker/ffmpeg/libavfilter.so.11.14.103": "305644b7687a939807d67422779e453e8251dda58f9ea21995ba0268ac0cc4b7",
+    "lib/timelapse-maker/ffmpeg/libavformat.so.62.12.103": "df7c5553d031ba3b7be2c5eceb3a21009449ca12379a58328e18facb43b7eef6",
+    "lib/timelapse-maker/ffmpeg/libavutil.so.60.26.103": "0cc3dc13f03de19e9632f845f1bc793da9861f018f0c8126571eee553321ae32",
+    "lib/timelapse-maker/ffmpeg/libswresample.so.6.3.103": "a50834563aeb2a1ee7092b927ae87b2eff75323665b8364588bb8f0830054ecb",
+    "lib/timelapse-maker/ffmpeg/libswscale.so.9.5.103": "8283717b818e5081ab4ea6651e9f32ff17c48d8e63ccfd675ccff975a2aca8e2",
+    "lib/python3.14/site-packages/timelapse_maker/playback.py": "0aae1d8fa94dd6d31733ad74a50695b45f167302bc25cccf07e23291f7df7d42",
+    "lib/python3.14/site-packages/timelapse_maker/timing_ui.py": "a31a9c58bdddd1756243cfa8c080e5ee151397ed77caf5b8ce55b788123873e6",
+    "lib/python3.14/site-packages/timelapse_maker/retime.py": "4368a9257960ed6389b5fac7fdbbea71b13d9a591d6d69b3034ad94dc6232ca4",
+    "lib/python3.14/site-packages/timelapse_maker/retime_ui.py": "6cca244f40cf2dc11ac240733959a18f336f7ea4bdd3090c5dfc8453f59c319f",
+    "lib/python3.14/site-packages/timelapse_maker/deflicker.py": "602441b6a73e0ab91fd7ae95c7483f26de691de1f7bd434d6a7bf8d93cf2ed46",
+    "lib/python3.14/site-packages/timelapse_maker/deflicker_ui.py": "831c9e4886ee5032486279e17f15d4b29a25aee80d7796c8351754c503eaf7ec",
+    "lib/timelapse-maker/timelapse-cuda.so": "87e9abd12b151787e5e3de16d03efc6f4b66d6b07b2660cd38cd22db297a1b50",
+    "lib/timelapse-maker/timelapse-kernels.ptx": "5b14b648e52acdfd212942954f2455cdae33c15e213e21d902057ba26f9604bb"
+  },
+  "summary": {
+    "setup_failure": {
+      "completed": false,
+      "failure": "Output frame 1 of 115   \u00b7   Source frame 1 of 115   \u00b7   4.79 s",
+      "charged_peak_mib": 998.67578125,
+      "sampled_peak_current_mib": 998.67578125,
+      "sampled_peak_time_seconds": 11.12591894400066,
+      "sampled_peak_phase": "prepare",
+      "sampled_peak_categories_mib": {
+        "anon": 339.26171875,
+        "file": 651.84375,
+        "kernel": 6.234375,
+        "shmem": 68.99609375,
+        "file_mapped": 67.51171875,
+        "file_dirty": 0.56640625,
+        "file_writeback": 0.0,
+        "inactive_file": 582.8203125,
+        "active_file": 0.0,
+        "unevictable": 68.890625,
+        "pagetables": 1.66015625,
+        "slab_reclaimable": 2.3981781005859375,
+        "slab_unreclaimable": 1.314697265625
+      },
+      "gui_and_children_rss_peak_mib": 423.671875,
+      "supervisor_descendants_rss_peak_mib": 304.2265625,
+      "playback_seconds": null,
+      "painted_fps": 0.0,
+      "loops": 0,
+      "charged_samples": 11
+    },
+    "cold": {
+      "completed": false,
+      "failure": "App-scope charged memory exceeded the 1536 MiB diagnostic stop",
+      "charged_peak_mib": 1541.3125,
+      "sampled_peak_current_mib": 1538.1875,
+      "sampled_peak_time_seconds": 14.478018095000152,
+      "sampled_peak_phase": "first_pass",
+      "sampled_peak_categories_mib": {
+        "anon": 417.32421875,
+        "file": 1108.95703125,
+        "kernel": 10.796875,
+        "shmem": 84.31640625,
+        "file_mapped": 168.0703125,
+        "file_dirty": 116.375,
+        "file_writeback": 0.0,
+        "inactive_file": 1024.4921875,
+        "active_file": 0.0,
+        "unevictable": 74.16015625,
+        "pagetables": 2.62890625,
+        "slab_reclaimable": 3.5496444702148438,
+        "slab_unreclaimable": 1.467071533203125
+      },
+      "gui_and_children_rss_peak_mib": 761.5546875,
+      "supervisor_descendants_rss_peak_mib": 786.6015625,
+      "playback_seconds": null,
+      "painted_fps": 0.0,
+      "loops": 0,
+      "charged_samples": 15
+    },
+    "warm": {
+      "completed": true,
+      "failure": null,
+      "charged_peak_mib": 642.0234375,
+      "sampled_peak_current_mib": 640.38671875,
+      "sampled_peak_time_seconds": 286.1843703659997,
+      "sampled_peak_phase": "playback",
+      "sampled_peak_categories_mib": {
+        "anon": 420.83203125,
+        "file": 204.5,
+        "kernel": 8.015625,
+        "shmem": 80.31640625,
+        "file_mapped": 12.0859375,
+        "file_dirty": 121.29296875,
+        "file_writeback": 0.0,
+        "inactive_file": 123.88671875,
+        "active_file": 0.0,
+        "unevictable": 70.16015625,
+        "pagetables": 2.578125,
+        "slab_reclaimable": 1.0366973876953125,
+        "slab_unreclaimable": 1.3604278564453125
+      },
+      "gui_and_children_rss_peak_mib": 766.10546875,
+      "supervisor_descendants_rss_peak_mib": 1049.0,
+      "playback_seconds": 300.0417436560001,
+      "painted_fps": 23.99999384171022,
+      "loops": 62,
+      "charged_samples": 316
+    }
+  },
+  "runs": {
+    "setup_failure": {
+      "result": {
+        "source": "/home/carlosm/.codex/worktrees/9ea7/Py-Timelapse-Maker/build-native-foundation/cuda-charged-memory/fixture",
+        "inventory_before": {
+          "files": 11023,
+          "bytes": 43962287616,
+          "suffixes": {
+            ".jpg": 11023
+          },
+          "metadata_sha256": "32b545ca9da1fbc1c4d33a22ef6d4a2bc72f8785369f01e8d33435e4f18f0b6f"
+        },
+        "app_module": "/app/lib/python3.14/site-packages/timelapse_maker/app.py",
+        "cache_root": "/home/carlosm/.codex/worktrees/9ea7/Py-Timelapse-Maker/build-native-foundation/flatpak-gpu/gui-cuda-cold-launch-300s/cache/timelapse-maker/previews",
+        "gtk_renderer": "VulkanRenderer",
+        "cache_limit_bytes": 134217728,
+        "long_sequence_fixture": false,
+        "retime_nodes": false,
+        "gpu_scope": {
+          "limits": {
+            "memory.max": "2147483648",
+            "memory.swap.max": "0",
+            "memory.oom.group": "1"
+          },
+          "events_before": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+          "initial_memory": {
+            "current_bytes": 262901760,
+            "kernel_peak_bytes": 262905856,
+            "stat_bytes": {
+              "anon": 48365568,
+              "file": 209567744,
+              "kernel": 3211264,
+              "shmem": 4702208,
+              "file_mapped": 51343360,
+              "file_dirty": 315392,
+              "file_writeback": 0,
+              "inactive_file": 204640256,
+              "active_file": 0,
+              "unevictable": 4620288,
+              "pagetables": 737280,
+              "slab_reclaimable": 1180624,
+              "slab_unreclaimable": 953384
+            }
+          },
+          "peak_mib": 998.67578125,
+          "events_after": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+          "sequential_worker_pids": [],
+          "sampled_peak": {
+            "current_bytes": 1047187456,
+            "kernel_peak_bytes": 1047187456,
+            "stat_bytes": {
+              "anon": 355741696,
+              "file": 683507712,
+              "kernel": 6537216,
+              "shmem": 72347648,
+              "file_mapped": 70791168,
+              "file_dirty": 593920,
+              "file_writeback": 0,
+              "inactive_file": 611131392,
+              "active_file": 0,
+              "unevictable": 72237056,
+              "pagetables": 1740800,
+              "slab_reclaimable": 2514672,
+              "slab_unreclaimable": 1378560
+            },
+            "time": 11.12591894400066,
+            "phase": "prepare",
+            "aggregate_rss_bytes": 444252160
+          },
+          "composition_samples": 138,
+          "composition_note": "At most 2048 one-second tail samples, plus initial/minute/reset and maximum sampled-current snapshots. Reads are not atomic; categories describe nearby usage, not necessarily the kernel-recorded peak instant. Subcategories overlap; do not sum all memory.stat fields."
+        },
+        "preview_backend": "cuda",
+        "sequence_frame_count": 115,
+        "first_source_path": "/home/carlosm/.codex/worktrees/9ea7/Py-Timelapse-Maker/build-native-foundation/cuda-charged-memory/fixture/P1290001.JPG",
+        "analysis_seconds": 7.01222787900042,
+        "deflicker_settings": {
+          "input_fps": 24.0,
+          "output_fps": 24.0,
+          "codec_id": "h264_mp4",
+          "crf": 23,
+          "scale": "original",
+          "custom_width": null,
+          "custom_height": null,
+          "output_basename": "",
+          "crop_enabled": true,
+          "crop_x": 1576,
+          "crop_y": 12,
+          "crop_width": 1440,
+          "crop_height": 2560,
+          "retime_enabled": false,
+          "retime_speed": 1.0,
+          "retime_preset": "linear",
+          "retime_nodes": [],
+          "trim_start": 0,
+          "trim_end": null,
+          "hold_seconds": 0.0,
+          "deflicker_enabled": true,
+          "deflicker_strength": 0.6,
+          "deflicker_window": 31,
+          "deflicker_region": [
+            64,
+            864,
+            230,
+            400
+          ]
+        },
+        "completed": false,
+        "failure": "Output frame 1 of 115   \u00b7   Source frame 1 of 115   \u00b7   4.79 s",
+        "checkpoints": [
+          {
+            "label": "baseline",
+            "gui_mib": 146.41015625,
+            "total_mib": 146.41015625,
+            "swap_mib": 0.0,
+            "fd_count": 34,
+            "threads": 16,
+            "charged_memory": {
+              "current_bytes": 373858304,
+              "kernel_peak_bytes": 374366208,
+              "stat_bytes": {
+                "anon": 84590592,
+                "file": 284086272,
+                "kernel": 3551232,
+                "shmem": 71376896,
+                "file_mapped": 61698048,
+                "file_dirty": 495616,
+                "file_writeback": 0,
+                "inactive_file": 212717568,
+                "active_file": 0,
+                "unevictable": 71294976,
+                "pagetables": 827392,
+                "slab_reclaimable": 1324176,
+                "slab_unreclaimable": 1003984
+              }
+            }
+          },
+          {
+            "label": "before_prepare",
+            "gui_mib": 163.25,
+            "total_mib": 169.1875,
+            "swap_mib": 0.0,
+            "fd_count": 43,
+            "threads": 29,
+            "charged_memory": {
+              "current_bytes": 783548416,
+              "kernel_peak_bytes": 913051648,
+              "stat_bytes": {
+                "anon": 98500608,
+                "file": 677941248,
+                "kernel": 5636096,
+                "shmem": 66818048,
+                "file_mapped": 65863680,
+                "file_dirty": 593920,
+                "file_writeback": 0,
+                "inactive_file": 611131392,
+                "active_file": 0,
+                "unevictable": 66707456,
+                "pagetables": 1056768,
+                "slab_reclaimable": 2499768,
+                "slab_unreclaimable": 1399400
+              }
+            }
+          }
+        ],
+        "disk_peak_bytes": 0,
+        "gui_peak_mib": 163.29296875,
+        "aggregate_peak_mib": 423.671875,
+        "minimum_host_available_mib": 26656.6015625,
+        "max_gui_swap_mib": 0.0,
+        "ready_frames": 0,
+        "painted_frames": 0,
+        "painted_fps": 0.0,
+        "frame_order_correct": true,
+        "presented_frames": 0,
+        "presented_order_correct": true,
+        "held_presentations": 0,
+        "unfocused_paints": 0,
+        "focus_seconds": {
+          "focused": 0.0,
+          "unfocused": 0.0
+        },
+        "focus_note": "Focus is recorded as context; it does not prove the window is unobscured.",
+        "ready_latency": {},
+        "paint_intervals": {},
+        "heartbeat": {},
+        "loop_count": 0,
+        "loop_paint_gaps_ms": [],
+        "lifetime_max_paint_gap_ms": 0.0,
+        "lifetime_max_loop_gap_ms": 0.0,
+        "telemetry": {
+          "limit_per_ring": 2048,
+          "retained_frames": 2,
+          "retained_memory_samples": 212,
+          "total_memory_samples": 212,
+          "retained_heartbeats": 660,
+          "request_map_size": 4,
+          "generation_map_size": 2,
+          "note": "Counts, peaks, frame order and maxima cover the whole run. Distributions and raw samples cover retained tails only; checkpoints cover every minute in long runs."
+        },
+        "target_met": false,
+        "inventory_after": {
+          "files": 11023,
+          "bytes": 43962287616,
+          "suffixes": {
+            ".jpg": 11023
+          },
+          "metadata_sha256": "32b545ca9da1fbc1c4d33a22ef6d4a2bc72f8785369f01e8d33435e4f18f0b6f"
+        }
+      },
+      "guard": {
+        "limits": {
+          "memory.max": "2147483648",
+          "memory.swap.max": "0",
+          "memory.oom.group": "1"
+        },
+        "seconds": 12.985194382999907,
+        "stop_reason": null,
+        "ac_online_path": "/sys/class/power_supply/AC/online",
+        "returncode": 1,
+        "cgroup_peak_mib": 36.578125,
+        "events_before": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+        "events_after": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+        "samples_summary": {
+          "count": 60,
+          "aggregate_rss_peak_mib": 304.2265625,
+          "minimum_host_available_mib": 26770.9609375,
+          "gpu_global_used_min_mib": 4,
+          "gpu_global_used_max_mib": 4
+        },
+        "telemetry_note": "At most 2048 tail samples; summary extrema and count cover the whole run.",
+        "gpu_note": "GPU-wide memory includes unrelated desktop applications."
+      }
+    },
+    "cold": {
+      "result": {
+        "source": "/home/carlosm/.codex/worktrees/9ea7/Py-Timelapse-Maker/build-native-foundation/cuda-charged-memory/fixture",
+        "inventory_before": {
+          "files": 11023,
+          "bytes": 43962287616,
+          "suffixes": {
+            ".jpg": 11023
+          },
+          "metadata_sha256": "32b545ca9da1fbc1c4d33a22ef6d4a2bc72f8785369f01e8d33435e4f18f0b6f"
+        },
+        "app_module": "/app/lib/python3.14/site-packages/timelapse_maker/app.py",
+        "cache_root": "/home/carlosm/.codex/worktrees/9ea7/Py-Timelapse-Maker/build-native-foundation/flatpak-gpu/gui-cuda-cold-launch-fixed-300s/cache/timelapse-maker/previews",
+        "gtk_renderer": "VulkanRenderer",
+        "cache_limit_bytes": 134217728,
+        "long_sequence_fixture": false,
+        "retime_nodes": false,
+        "gpu_scope": {
+          "limits": {
+            "memory.max": "2147483648",
+            "memory.swap.max": "0",
+            "memory.oom.group": "1"
+          },
+          "events_before": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+          "initial_memory": {
+            "current_bytes": 563916800,
+            "kernel_peak_bytes": 564277248,
+            "stat_bytes": {
+              "anon": 67870720,
+              "file": 489668608,
+              "kernel": 4587520,
+              "shmem": 4730880,
+              "file_mapped": 120807424,
+              "file_dirty": 323584,
+              "file_writeback": 0,
+              "inactive_file": 484712448,
+              "active_file": 0,
+              "unevictable": 4620288,
+              "pagetables": 1310720,
+              "slab_reclaimable": 1877768,
+              "slab_unreclaimable": 1012200
+            }
+          },
+          "peak_mib": 1541.3125,
+          "events_after": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+          "sequential_worker_pids": [],
+          "sampled_peak": {
+            "current_bytes": 1612906496,
+            "kernel_peak_bytes": 1616183296,
+            "stat_bytes": {
+              "anon": 437596160,
+              "file": 1162825728,
+              "kernel": 11321344,
+              "shmem": 88412160,
+              "file_mapped": 176234496,
+              "file_dirty": 122028032,
+              "file_writeback": 0,
+              "inactive_file": 1074257920,
+              "active_file": 0,
+              "unevictable": 77762560,
+              "pagetables": 2756608,
+              "slab_reclaimable": 3722072,
+              "slab_unreclaimable": 1538336
+            },
+            "time": 14.478018095000152,
+            "phase": "first_pass",
+            "aggregate_rss_bytes": 798547968
+          },
+          "composition_samples": 175,
+          "composition_note": "At most 2048 one-second tail samples, plus initial/minute/reset and maximum sampled-current snapshots. Reads are not atomic; categories describe nearby usage, not necessarily the kernel-recorded peak instant. Subcategories overlap; do not sum all memory.stat fields."
+        },
+        "preview_backend": "cuda",
+        "sequence_frame_count": 115,
+        "first_source_path": "/home/carlosm/.codex/worktrees/9ea7/Py-Timelapse-Maker/build-native-foundation/cuda-charged-memory/fixture/P1290001.JPG",
+        "analysis_seconds": 6.877471080999385,
+        "deflicker_settings": {
+          "input_fps": 24.0,
+          "output_fps": 24.0,
+          "codec_id": "h264_mp4",
+          "crf": 23,
+          "scale": "original",
+          "custom_width": null,
+          "custom_height": null,
+          "output_basename": "",
+          "crop_enabled": true,
+          "crop_x": 1576,
+          "crop_y": 12,
+          "crop_width": 1440,
+          "crop_height": 2560,
+          "retime_enabled": false,
+          "retime_speed": 1.0,
+          "retime_preset": "linear",
+          "retime_nodes": [],
+          "trim_start": 0,
+          "trim_end": null,
+          "hold_seconds": 0.0,
+          "deflicker_enabled": true,
+          "deflicker_strength": 0.6,
+          "deflicker_window": 31,
+          "deflicker_region": [
+            64,
+            864,
+            230,
+            400
+          ]
+        },
+        "prepare_seconds": 1.0552685120001115,
+        "cache_bytes": 63590432,
+        "source_size": [
+          4592,
+          2584
+        ],
+        "display_size": [
+          1280,
+          720
+        ],
+        "completed": false,
+        "failure": "App-scope charged memory exceeded the 1536 MiB diagnostic stop",
+        "checkpoints": [
+          {
+            "label": "baseline",
+            "gui_mib": 239.0859375,
+            "total_mib": 239.0859375,
+            "swap_mib": 0.0,
+            "fd_count": 68,
+            "threads": 15,
+            "charged_memory": {
+              "current_bytes": 675168256,
+              "kernel_peak_bytes": 675438592,
+              "stat_bytes": {
+                "anon": 104685568,
+                "file": 564187136,
+                "kernel": 4894720,
+                "shmem": 71405568,
+                "file_mapped": 130953216,
+                "file_dirty": 503808,
+                "file_writeback": 0,
+                "inactive_file": 492789760,
+                "active_file": 0,
+                "unevictable": 71294976,
+                "pagetables": 1376256,
+                "slab_reclaimable": 2009376,
+                "slab_unreclaimable": 1061448
+              }
+            }
+          },
+          {
+            "label": "before_prepare",
+            "gui_mib": 253.1875,
+            "total_mib": 259.09375,
+            "swap_mib": 0.0,
+            "fd_count": 77,
+            "threads": 29,
+            "charged_memory": {
+              "current_bytes": 1081757696,
+              "kernel_peak_bytes": 1213538304,
+              "stat_bytes": {
+                "anon": 115511296,
+                "file": 958009344,
+                "kernel": 6987776,
+                "shmem": 66846720,
+                "file_mapped": 135311360,
+                "file_dirty": 602112,
+                "file_writeback": 0,
+                "inactive_file": 891170816,
+                "active_file": 0,
+                "unevictable": 66707456,
+                "pagetables": 1601536,
+                "slab_reclaimable": 3204744,
+                "slab_unreclaimable": 1433096
+              }
+            }
+          }
+        ],
+        "disk_peak_bytes": 127180864,
+        "gui_peak_mib": 263.84375,
+        "aggregate_peak_mib": 761.5546875,
+        "minimum_host_available_mib": 26398.24609375,
+        "max_gui_swap_mib": 0.0,
+        "ready_frames": 0,
+        "painted_frames": 0,
+        "painted_fps": 0.0,
+        "frame_order_correct": true,
+        "presented_frames": 0,
+        "presented_order_correct": true,
+        "held_presentations": 0,
+        "unfocused_paints": 0,
+        "focus_seconds": {
+          "focused": 0.0,
+          "unfocused": 0.0
+        },
+        "focus_note": "Focus is recorded as context; it does not prove the window is unobscured.",
+        "ready_latency": {},
+        "paint_intervals": {},
+        "heartbeat": {},
+        "loop_count": 0,
+        "loop_paint_gaps_ms": [],
+        "lifetime_max_paint_gap_ms": 0.0,
+        "lifetime_max_loop_gap_ms": 0.0,
+        "telemetry": {
+          "limit_per_ring": 2048,
+          "retained_frames": 65,
+          "retained_memory_samples": 274,
+          "total_memory_samples": 274,
+          "retained_heartbeats": 857,
+          "request_map_size": 4,
+          "generation_map_size": 4,
+          "note": "Counts, peaks, frame order and maxima cover the whole run. Distributions and raw samples cover retained tails only; checkpoints cover every minute in long runs."
+        },
+        "target_met": false,
+        "inventory_after": {
+          "files": 11023,
+          "bytes": 43962287616,
+          "suffixes": {
+            ".jpg": 11023
+          },
+          "metadata_sha256": "32b545ca9da1fbc1c4d33a22ef6d4a2bc72f8785369f01e8d33435e4f18f0b6f"
+        }
+      },
+      "guard": {
+        "limits": {
+          "memory.max": "2147483648",
+          "memory.swap.max": "0",
+          "memory.oom.group": "1"
+        },
+        "seconds": 16.681753638000373,
+        "stop_reason": null,
+        "ac_online_path": "/sys/class/power_supply/AC/online",
+        "returncode": 1,
+        "cgroup_peak_mib": 35.3515625,
+        "events_before": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+        "events_after": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+        "samples_summary": {
+          "count": 77,
+          "aggregate_rss_peak_mib": 786.6015625,
+          "minimum_host_available_mib": 26417.8359375,
+          "gpu_global_used_min_mib": 4,
+          "gpu_global_used_max_mib": 207
+        },
+        "telemetry_note": "At most 2048 tail samples; summary extrema and count cover the whole run.",
+        "gpu_note": "GPU-wide memory includes unrelated desktop applications."
+      }
+    },
+    "warm": {
+      "result": {
+        "source": "/home/carlosm/.codex/worktrees/9ea7/Py-Timelapse-Maker/build-native-foundation/cuda-charged-memory/fixture",
+        "inventory_before": {
+          "files": 11023,
+          "bytes": 43962287616,
+          "suffixes": {
+            ".jpg": 11023
+          },
+          "metadata_sha256": "32b545ca9da1fbc1c4d33a22ef6d4a2bc72f8785369f01e8d33435e4f18f0b6f"
+        },
+        "app_module": "/app/lib/python3.14/site-packages/timelapse_maker/app.py",
+        "cache_root": "/home/carlosm/.codex/worktrees/9ea7/Py-Timelapse-Maker/build-native-foundation/flatpak-gpu/gui-cuda-private-warm-300s/cache/timelapse-maker/previews",
+        "gtk_renderer": "VulkanRenderer",
+        "cache_limit_bytes": 134217728,
+        "long_sequence_fixture": false,
+        "retime_nodes": false,
+        "gpu_scope": {
+          "limits": {
+            "memory.max": "2147483648",
+            "memory.swap.max": "0",
+            "memory.oom.group": "1"
+          },
+          "events_before": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+          "initial_memory": {
+            "current_bytes": 79020032,
+            "kernel_peak_bytes": 79269888,
+            "stat_bytes": {
+              "anon": 67563520,
+              "file": 7155712,
+              "kernel": 3096576,
+              "shmem": 4730880,
+              "file_mapped": 57344,
+              "file_dirty": 323584,
+              "file_writeback": 0,
+              "inactive_file": 2433024,
+              "active_file": 0,
+              "unevictable": 4620288,
+              "pagetables": 1327104,
+              "slab_reclaimable": 365896,
+              "slab_unreclaimable": 1017208
+            }
+          },
+          "peak_mib": 642.0234375,
+          "events_after": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+          "sequential_worker_pids": [
+            388
+          ],
+          "sampled_peak": {
+            "current_bytes": 671494144,
+            "kernel_peak_bytes": 673210368,
+            "stat_bytes": {
+              "anon": 441274368,
+              "file": 214433792,
+              "kernel": 8404992,
+              "shmem": 84217856,
+              "file_mapped": 12673024,
+              "file_dirty": 127184896,
+              "file_writeback": 0,
+              "inactive_file": 129904640,
+              "active_file": 0,
+              "unevictable": 73568256,
+              "pagetables": 2703360,
+              "slab_reclaimable": 1087056,
+              "slab_unreclaimable": 1426512
+            },
+            "time": 286.1843703659997,
+            "phase": "playback",
+            "aggregate_rss_bytes": 797933568
+          },
+          "composition_samples": 377,
+          "composition_note": "At most 2048 one-second tail samples, plus initial/minute/reset and maximum sampled-current snapshots. Reads are not atomic; categories describe nearby usage, not necessarily the kernel-recorded peak instant. Subcategories overlap; do not sum all memory.stat fields."
+        },
+        "preview_backend": "cuda",
+        "sequence_frame_count": 115,
+        "first_source_path": "/home/carlosm/.codex/worktrees/9ea7/Py-Timelapse-Maker/build-native-foundation/cuda-charged-memory/fixture/P1290001.JPG",
+        "analysis_seconds": 6.49544303500079,
+        "deflicker_settings": {
+          "input_fps": 24.0,
+          "output_fps": 24.0,
+          "codec_id": "h264_mp4",
+          "crf": 23,
+          "scale": "original",
+          "custom_width": null,
+          "custom_height": null,
+          "output_basename": "",
+          "crop_enabled": true,
+          "crop_x": 1576,
+          "crop_y": 12,
+          "crop_width": 1440,
+          "crop_height": 2560,
+          "retime_enabled": false,
+          "retime_speed": 1.0,
+          "retime_preset": "linear",
+          "retime_nodes": [],
+          "trim_start": 0,
+          "trim_end": null,
+          "hold_seconds": 0.0,
+          "deflicker_enabled": true,
+          "deflicker_strength": 0.6,
+          "deflicker_window": 31,
+          "deflicker_region": [
+            64,
+            864,
+            230,
+            400
+          ]
+        },
+        "prepare_seconds": 0.9795186739993369,
+        "cache_bytes": 63590432,
+        "source_size": [
+          4592,
+          2584
+        ],
+        "display_size": [
+          1280,
+          720
+        ],
+        "first_pass_seconds": 4.730760340999041,
+        "playback_seconds": 300.0417436560001,
+        "completed": true,
+        "checkpoints": [
+          {
+            "label": "baseline",
+            "gui_mib": 240.28125,
+            "total_mib": 240.28125,
+            "swap_mib": 0.0,
+            "fd_count": 68,
+            "threads": 15,
+            "charged_memory": {
+              "current_bytes": 183250944,
+              "kernel_peak_bytes": 183508992,
+              "stat_bytes": {
+                "anon": 104439808,
+                "file": 74006528,
+                "kernel": 3391488,
+                "shmem": 71405568,
+                "file_mapped": 57344,
+                "file_dirty": 503808,
+                "file_writeback": 0,
+                "inactive_file": 2609152,
+                "active_file": 0,
+                "unevictable": 71294976,
+                "pagetables": 1392640,
+                "slab_reclaimable": 490664,
+                "slab_unreclaimable": 1062008
+              }
+            }
+          },
+          {
+            "label": "before_prepare",
+            "gui_mib": 254.69140625,
+            "total_mib": 260.546875,
+            "swap_mib": 0.0,
+            "fd_count": 77,
+            "threads": 29,
+            "charged_memory": {
+              "current_bytes": 191471616,
+              "kernel_peak_bytes": 323682304,
+              "stat_bytes": {
+                "anon": 115765248,
+                "file": 69554176,
+                "kernel": 4521984,
+                "shmem": 66846720,
+                "file_mapped": 86016,
+                "file_dirty": 602112,
+                "file_writeback": 0,
+                "inactive_file": 2715648,
+                "active_file": 0,
+                "unevictable": 66707456,
+                "pagetables": 1609728,
+                "slab_reclaimable": 672848,
+                "slab_unreclaimable": 1475648
+              }
+            }
+          },
+          {
+            "label": "playback_60s",
+            "gui_mib": 266.515625,
+            "total_mib": 760.0703125,
+            "swap_mib": 0.0,
+            "fd_count": 79,
+            "threads": 29,
+            "charged_memory": {
+              "current_bytes": 644947968,
+              "kernel_peak_bytes": 670904320,
+              "stat_bytes": {
+                "anon": 440332288,
+                "file": 192311296,
+                "kernel": 8339456,
+                "shmem": 81453056,
+                "file_mapped": 12673024,
+                "file_dirty": 107831296,
+                "file_writeback": 0,
+                "inactive_file": 110460928,
+                "active_file": 0,
+                "unevictable": 70803456,
+                "pagetables": 2695168,
+                "slab_reclaimable": 994656,
+                "slab_unreclaimable": 1440800
+              }
+            },
+            "painted_frames": 1440,
+            "loops": 12,
+            "interval_fps": 23.997464381918736,
+            "presented_frames": 1440,
+            "held_frames": 0,
+            "unfocused_paints": 0,
+            "active": true,
+            "gui_last_minute_median_mib": 265.95703125,
+            "aggregate_last_minute_peak_mib": 765.3984375
+          },
+          {
+            "label": "playback_120s",
+            "gui_mib": 267.0390625,
+            "total_mib": 754.265625,
+            "swap_mib": 0.0,
+            "fd_count": 79,
+            "threads": 29,
+            "charged_memory": {
+              "current_bytes": 603074560,
+              "kernel_peak_bytes": 673210368,
+              "stat_bytes": {
+                "anon": 434245632,
+                "file": 156368896,
+                "kernel": 8257536,
+                "shmem": 81453056,
+                "file_mapped": 12673024,
+                "file_dirty": 71888896,
+                "file_writeback": 0,
+                "inactive_file": 74715136,
+                "active_file": 0,
+                "unevictable": 70799360,
+                "pagetables": 2686976,
+                "slab_reclaimable": 925576,
+                "slab_unreclaimable": 1437808
+              }
+            },
+            "painted_frames": 2880,
+            "loops": 25,
+            "interval_fps": 23.99782199927121,
+            "presented_frames": 2880,
+            "held_frames": 0,
+            "unfocused_paints": 0,
+            "active": true,
+            "gui_last_minute_median_mib": 266.96484375,
+            "aggregate_last_minute_peak_mib": 761.76953125
+          },
+          {
+            "label": "playback_180s",
+            "gui_mib": 267.10546875,
+            "total_mib": 571.0078125,
+            "swap_mib": 0.0,
+            "fd_count": 80,
+            "threads": 29,
+            "charged_memory": {
+              "current_bytes": 466378752,
+              "kernel_peak_bytes": 673210368,
+              "stat_bytes": {
+                "anon": 242089984,
+                "file": 212336640,
+                "kernel": 7811072,
+                "shmem": 82120704,
+                "file_mapped": 12673024,
+                "file_dirty": 127188992,
+                "file_writeback": 0,
+                "inactive_file": 130023424,
+                "active_file": 0,
+                "unevictable": 71467008,
+                "pagetables": 2326528,
+                "slab_reclaimable": 1064632,
+                "slab_unreclaimable": 1426448
+              }
+            },
+            "painted_frames": 4321,
+            "loops": 37,
+            "interval_fps": 24.009812990717734,
+            "presented_frames": 4321,
+            "held_frames": 0,
+            "unfocused_paints": 0,
+            "active": true,
+            "gui_last_minute_median_mib": 267.08203125,
+            "aggregate_last_minute_peak_mib": 761.86328125
+          },
+          {
+            "label": "playback_240s",
+            "gui_mib": 267.17578125,
+            "total_mib": 754.37890625,
+            "swap_mib": 0.0,
+            "fd_count": 79,
+            "threads": 29,
+            "charged_memory": {
+              "current_bytes": 627933184,
+              "kernel_peak_bytes": 673210368,
+              "stat_bytes": {
+                "anon": 434368512,
+                "file": 181252096,
+                "kernel": 8331264,
+                "shmem": 81453056,
+                "file_mapped": 12673024,
+                "file_dirty": 96772096,
+                "file_writeback": 0,
+                "inactive_file": 99688448,
+                "active_file": 0,
+                "unevictable": 70799360,
+                "pagetables": 2686976,
+                "slab_reclaimable": 1009776,
+                "slab_unreclaimable": 1425520
+              }
+            },
+            "painted_frames": 5760,
+            "loops": 50,
+            "interval_fps": 23.981132657931855,
+            "presented_frames": 5760,
+            "held_frames": 0,
+            "unfocused_paints": 0,
+            "active": true,
+            "gui_last_minute_median_mib": 267.140625,
+            "aggregate_last_minute_peak_mib": 761.5625
+          },
+          {
+            "label": "playback_300s",
+            "gui_mib": 267.23828125,
+            "total_mib": 571.734375,
+            "swap_mib": 0.0,
+            "fd_count": 79,
+            "threads": 29,
+            "charged_memory": {
+              "current_bytes": 407699456,
+              "kernel_peak_bytes": 673210368,
+              "stat_bytes": {
+                "anon": 242847744,
+                "file": 150843392,
+                "kernel": 7598080,
+                "shmem": 84217856,
+                "file_mapped": 12673024,
+                "file_dirty": 63594496,
+                "file_writeback": 0,
+                "inactive_file": 66457600,
+                "active_file": 0,
+                "unevictable": 73564160,
+                "pagetables": 2285568,
+                "slab_reclaimable": 930104,
+                "slab_unreclaimable": 1346712
+              }
+            },
+            "painted_frames": 7201,
+            "loops": 62,
+            "interval_fps": 24.01453405436912,
+            "presented_frames": 7201,
+            "held_frames": 0,
+            "unfocused_paints": 0,
+            "active": true,
+            "gui_last_minute_median_mib": 267.2109375,
+            "aggregate_last_minute_peak_mib": 764.09375
+          },
+          {
+            "label": "reset",
+            "gui_mib": 272.3828125,
+            "total_mib": 272.3828125,
+            "swap_mib": 0.0,
+            "fd_count": 77,
+            "threads": 32,
+            "charged_memory": {
+              "current_bytes": 207425536,
+              "kernel_peak_bytes": 673210368,
+              "stat_bytes": {
+                "anon": 128442368,
+                "file": 73891840,
+                "kernel": 4173824,
+                "shmem": 68923392,
+                "file_mapped": 778240,
+                "file_dirty": 598016,
+                "file_writeback": 0,
+                "inactive_file": 4976640,
+                "active_file": 0,
+                "unevictable": 68763648,
+                "pagetables": 1560576,
+                "slab_reclaimable": 678512,
+                "slab_unreclaimable": 1221000
+              }
+            }
+          }
+        ],
+        "disk_peak_bytes": 127180864,
+        "gui_peak_mib": 272.51953125,
+        "aggregate_peak_mib": 766.10546875,
+        "minimum_host_available_mib": 26346.59375,
+        "max_gui_swap_mib": 0.0,
+        "ready_frames": 7202,
+        "painted_frames": 7201,
+        "painted_fps": 23.99999384171022,
+        "frame_order_correct": true,
+        "presented_frames": 7201,
+        "presented_order_correct": true,
+        "held_presentations": 0,
+        "unfocused_paints": 0,
+        "focus_seconds": {
+          "focused": 300.0347318540007,
+          "unfocused": 0.0
+        },
+        "focus_note": "Focus is recorded as context; it does not prove the window is unobscured.",
+        "ready_latency": {
+          "count": 1928,
+          "median_ms": 7.55,
+          "p95_ms": 17.79,
+          "p99_ms": 25.39,
+          "max_ms": 31.73
+        },
+        "paint_intervals": {
+          "count": 1926,
+          "median_ms": 41.6,
+          "p95_ms": 54.01,
+          "p99_ms": 64.06,
+          "max_ms": 69.05
+        },
+        "heartbeat": {
+          "count": 1553,
+          "median_ms": 16.07,
+          "p95_ms": 21.93,
+          "p99_ms": 33.28,
+          "max_ms": 37.0
+        },
+        "loop_count": 62,
+        "loop_paint_gaps_ms": [
+          38.952012999288854,
+          43.1847639993066,
+          31.384567999339197,
+          35.603083999376395,
+          45.06818099980592,
+          46.38516300110496,
+          50.1768499998434,
+          29.709543001445127,
+          42.55391100014094,
+          23.377347000860027,
+          44.39912199995888,
+          29.194733000622364,
+          45.85019099977217,
+          20.04219900118187,
+          45.23347000031208,
+          24.482411999997566,
+          27.55172099932679,
+          35.56600400042953,
+          23.24693499940622,
+          33.65795799982152,
+          23.88526699905924,
+          49.84648699974059,
+          44.416106000426225,
+          52.21201899985317,
+          38.487919000544935,
+          44.071670999983326,
+          29.570634998890455,
+          34.944315999382525,
+          26.227701999232522,
+          37.474065999049344,
+          31.02579599908495,
+          40.41918000075384,
+          39.12323399890738,
+          47.45732700030203,
+          45.92911500003538,
+          25.09929400002875,
+          42.03684399908525,
+          28.45310399970913,
+          37.06885700012208,
+          26.903807000053348,
+          18.68923099937092,
+          29.538184999182704,
+          30.952875998991658,
+          22.64238700081478,
+          41.586889999962295,
+          33.30546799952572,
+          46.83674000079918,
+          20.83504499933042,
+          25.806006000493653,
+          46.278977000838495,
+          35.50195299976622,
+          46.24516500007303,
+          24.327267999979085,
+          46.20868399979372,
+          32.94865200041386,
+          43.09162400022615,
+          31.64125500006776,
+          25.233865999325644,
+          25.774243998966995,
+          44.46164000000863,
+          32.13000300092972,
+          29.59971800009953
+        ],
+        "lifetime_max_paint_gap_ms": 69.04895399929956,
+        "lifetime_max_loop_gap_ms": 52.21201899985317,
+        "telemetry": {
+          "limit_per_ring": 2048,
+          "retained_frames": 2048,
+          "retained_memory_samples": 2048,
+          "total_memory_samples": 5995,
+          "retained_heartbeats": 2048,
+          "request_map_size": 4,
+          "generation_map_size": 4,
+          "note": "Counts, peaks, frame order and maxima cover the whole run. Distributions and raw samples cover retained tails only; checkpoints cover every minute in long runs."
+        },
+        "target_met": true,
+        "inventory_after": {
+          "files": 11023,
+          "bytes": 43962287616,
+          "suffixes": {
+            ".jpg": 11023
+          },
+          "metadata_sha256": "32b545ca9da1fbc1c4d33a22ef6d4a2bc72f8785369f01e8d33435e4f18f0b6f"
+        }
+      },
+      "guard": {
+        "limits": {
+          "memory.max": "2147483648",
+          "memory.swap.max": "0",
+          "memory.oom.group": "1"
+        },
+        "seconds": 326.61038226599885,
+        "stop_reason": null,
+        "ac_online_path": "/sys/class/power_supply/AC/online",
+        "returncode": 0,
+        "cgroup_peak_mib": 36.1015625,
+        "events_before": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+        "events_after": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+        "samples_summary": {
+          "count": 1488,
+          "aggregate_rss_peak_mib": 1049.0,
+          "minimum_host_available_mib": 26347.93359375,
+          "gpu_global_used_min_mib": 4,
+          "gpu_global_used_max_mib": 207
+        },
+        "telemetry_note": "At most 2048 tail samples; summary extrema and count cover the whole run.",
+        "gpu_note": "GPU-wide memory includes unrelated desktop applications."
+      }
+    }
+  },
+  "cleanup": {
+    "utc_epoch": 1795785020.1757884,
+    "remaining_processes": [],
+    "remaining_application_cache_files": {
+      "gui-cuda-cold-launch-300s": [
+        "playback/.lock"
+      ],
+      "gui-cuda-cold-launch-fixed-300s": [
+        "playback/.lock"
+      ],
+      "gui-cuda-private-warm-300s": [
+        "playback/.lock"
+      ]
+    },
+    "installed_hashes_match": 33,
+    "private_app_hashes_match": 33,
+    "copy_hashes_match": 115,
+    "original_inventory_after_all_runs": {
+      "files": 11023,
+      "bytes": 43962287616,
+      "suffixes": {
+        ".jpg": 11023
+      },
+      "metadata_sha256": "d97614605aba799232fb24f01909c428f4cbc0c74c577fd05af0a1018bbb41a4"
+    },
+    "gpu_global_used_total_mib": "4, 6144",
+    "ac_online": "1"
+  },
+  "preparation": {
+    "date": "2026-11-27",
+    "installed_commit": "b2da15689e80c29c909822734f468bec5a279346688e00ff1e3b2bc7f041a06d",
+    "installed_verified_sha256": {
+      "lib/python3.14/site-packages/timelapse_maker/__init__.py": "dd60d4013018b4ae6a569a445b13e013b1ccb97354999a40b0222453b19ccaf3",
+      "lib/python3.14/site-packages/timelapse_maker/_storage.py": "47b06b08cd3f19f5dfe98963ed2cd2cd4fee0d64e35423b465ae6051ffd5be84",
+      "lib/python3.14/site-packages/timelapse_maker/app.py": "370263922800b9c217e47254253b0d96399e2a2a693507436de922f72ddd0af0",
+      "lib/python3.14/site-packages/timelapse_maker/engine.py": "612be4dd8e19a6924fba1a5e72a7a14d86424945d5b64ca8ed17c2e923d05dad",
+      "lib/python3.14/site-packages/timelapse_maker/framing.py": "a1e0fed95f6fdbce00ed011776fd9c600029f6ea8bcb6ceb7d30adcbf7991211",
+      "lib/python3.14/site-packages/timelapse_maker/monitoring.py": "8e29ebd2cb8b97bc19a539b5cd06b7ed1c4613329bc580005915b0e6927d4c19",
+      "lib/python3.14/site-packages/timelapse_maker/native.py": "24b5a35b1a55f1ae79aa4a08d1b33089b4492595d6b841634869d45ffa455cc5",
+      "lib/python3.14/site-packages/timelapse_maker/presets.py": "ba5d15ad91a506231e8f3e145bc163ab54221208be8b2a37320daa0071723f13",
+      "lib/python3.14/site-packages/timelapse_maker/project.py": "215e25ae17219b85b27bb86a9fa33b85ed8813a54162c97cea30ffef4931fc56",
+      "lib/python3.14/site-packages/timelapse_maker/proxy.py": "ea5d9e594cd5efa3b5107793b3537ff75443343ef5d05b32bd34c8e0689a7037",
+      "lib/python3.14/site-packages/timelapse_maker/runner.py": "43ff0e3d571b9c29b10f77c1bbc630c3b2161a6f9905b567bbcde6328602f370",
+      "lib/python3.14/site-packages/timelapse_maker/workspace.css": "933b01a8670b821d7b1a402fccfbdb44a0c5607e1db00bd091334faadff5524f",
+      "lib/python3.14/site-packages/timelapse_maker/timelapse-maker-mark.svg": "b60bd8c8be99bc83faeb3e776efe8048b7e64efc014be49ccae457f53acccc82",
+      "lib/python3.14/site-packages/timelapse_maker/icons/project.svg": "407151d8f59fe3261a25946e9343f60774ad7e26548444e45b6c0919b5db6d99",
+      "lib/python3.14/site-packages/timelapse_maker/icons/save.svg": "58556cf60baf64edb6135db19a5a19818e38f99543e6841cd7708a50a0bf7142",
+      "lib/python3.14/site-packages/timelapse_maker/icons/preferences.svg": "4970a2cc43708b99b0024503a232873c2c543a41f321bb770bf9caa460764d89",
+      "bin/timelapse-render": "d6b014f86af7d8f37d25fefd99e7c0af1e129ed99c46f3fff1aa3f13f5892031",
+      "lib/libgtk-4.so.1.2400.2": "18d572a553d824413468f70a1fb3c578060d2d332c6a2aef2341b81049f0f227",
+      "lib/timelapse-maker/ffmpeg/libavcodec.so.62.28.103": "90841475660856029ddf42cc276505b8cf26420a191e89d9e25b5d2d6c62681f",
+      "lib/timelapse-maker/ffmpeg/libavdevice.so.62.3.103": "21b63602951674a8879d56c3f091bb9112bebf52c1f01b87f2db106799e82f7d",
+      "lib/timelapse-maker/ffmpeg/libavfilter.so.11.14.103": "305644b7687a939807d67422779e453e8251dda58f9ea21995ba0268ac0cc4b7",
+      "lib/timelapse-maker/ffmpeg/libavformat.so.62.12.103": "df7c5553d031ba3b7be2c5eceb3a21009449ca12379a58328e18facb43b7eef6",
+      "lib/timelapse-maker/ffmpeg/libavutil.so.60.26.103": "0cc3dc13f03de19e9632f845f1bc793da9861f018f0c8126571eee553321ae32",
+      "lib/timelapse-maker/ffmpeg/libswresample.so.6.3.103": "a50834563aeb2a1ee7092b927ae87b2eff75323665b8364588bb8f0830054ecb",
+      "lib/timelapse-maker/ffmpeg/libswscale.so.9.5.103": "8283717b818e5081ab4ea6651e9f32ff17c48d8e63ccfd675ccff975a2aca8e2",
+      "lib/python3.14/site-packages/timelapse_maker/playback.py": "0aae1d8fa94dd6d31733ad74a50695b45f167302bc25cccf07e23291f7df7d42",
+      "lib/python3.14/site-packages/timelapse_maker/timing_ui.py": "a31a9c58bdddd1756243cfa8c080e5ee151397ed77caf5b8ce55b788123873e6",
+      "lib/python3.14/site-packages/timelapse_maker/retime.py": "4368a9257960ed6389b5fac7fdbbea71b13d9a591d6d69b3034ad94dc6232ca4",
+      "lib/python3.14/site-packages/timelapse_maker/retime_ui.py": "6cca244f40cf2dc11ac240733959a18f336f7ea4bdd3090c5dfc8453f59c319f",
+      "lib/python3.14/site-packages/timelapse_maker/deflicker.py": "602441b6a73e0ab91fd7ae95c7483f26de691de1f7bd434d6a7bf8d93cf2ed46",
+      "lib/python3.14/site-packages/timelapse_maker/deflicker_ui.py": "831c9e4886ee5032486279e17f15d4b29a25aee80d7796c8351754c503eaf7ec",
+      "lib/timelapse-maker/timelapse-cuda.so": "87e9abd12b151787e5e3de16d03efc6f4b66d6b07b2660cd38cd22db297a1b50",
+      "lib/timelapse-maker/timelapse-kernels.ptx": "5b14b648e52acdfd212942954f2455cdae33c15e213e21d902057ba26f9604bb"
+    },
+    "files_verified": 31613,
+    "bytes_verified": 4498229473,
+    "preparation_peak_mib": 312.55859375,
+    "preparation_events_zero": true
+  },
+  "cold_residency": {
+    "payload": {
+      "files": 31613,
+      "pages": 1117709,
+      "resident_pages": 0
+    },
+    "photos": {
+      "files": 115,
+      "pages": 92442,
+      "resident_pages": 0
+    }
+  },
+  "post_cold_residency_before_warm": {
+    "payload": {
+      "files": 31613,
+      "pages": 1117709,
+      "resident_pages": 144105
+    },
+    "photos": {
+      "files": 115,
+      "pages": 92442,
+      "resident_pages": 92442
+    }
+  },
+  "page_size_bytes": 4096,
+  "warm_mapping_provenance": [
+    {
+      "comm": "python",
+      "pid": 407948,
+      "distinct_mapped_paths": 197,
+      "all_match_private_copy": true
+    },
+    {
+      "comm": "timelapse-rende",
+      "pid": 408471,
+      "distinct_mapped_paths": 24,
+      "all_match_private_copy": true
+    }
+  ],
+  "mapping_capture_scope": "Live mappings captured during warm repeat only; identical corrected launcher used for cold run.",
+  "source_sha256": {
+    "benchmarks/engine/prepared_playback_benchmark.py": "faf610ddc41e5cb4481d0a07204e96135f02aea7a499b33773905c0fe3dd6aea",
+    "benchmarks/engine/gpu_assessment_guard.py": "3dffd7142a311d0a673f562c50afe2ca19e6e30461c29437ad216edded42c439",
+    "tests/test_playback_benchmark.py": "67848bde7caca1456ab85bb64e244507f80fb84fd9b1ec0355db90be015b5f36",
+    "tests/test_gpu_guard.py": "99fec99f7e309252babd2539d69927fd54236408ad02bc409d1fb05052f76f1d"
+  },
+  "diagnostic_tests": {
+    "passed_in_prior_task": 11,
+    "sources_and_tests_unchanged": true,
+    "rerun_this_task": false
+  },
+  "limits": {
+    "app_memory_mib": 2048,
+    "app_swap_mib": 0,
+    "app_oom_group": 1,
+    "diagnostic_charged_memory_stop_mib": 1536,
+    "aggregate_rss_stop_mib": 2048,
+    "minimum_host_available_mib": 3072,
+    "minimum_global_gpu_free_mib": 512,
+    "cache_mib": 128,
+    "inner_deadline_seconds": 480,
+    "outer_deadline_seconds": 540,
+    "telemetry_ring": 2048
+  },
+  "artifacts": {
+    "build-native-foundation/flatpak-gpu/gui-cuda-cold-launch-300s/results.json": "f069b2ef52f7ee52b9dbc3fb8d20c9f179e1c77a26b58169e4d046a5f67cce0b",
+    "build-native-foundation/flatpak-gpu/gui-cuda-cold-launch-300s/samples.json": "739b48bde41e043b737a1fe3cfe60ba3c391bd59e8ddfa7ece3dfc785a3c703c",
+    "build-native-foundation/flatpak-gpu/gui-cuda-cold-launch-300s-guard.json": "eaceb7bfa21bb734f35416a35fbb9f657960271dbdf29272757cbe9d21e5bae4",
+    "build-native-foundation/flatpak-gpu/gui-cuda-cold-launch-300s.log": "72262aa053a51539ca58e579050fa6c57433531ceeee3856a8bc032f3aa0bfff",
+    "build-native-foundation/flatpak-gpu/gui-cuda-cold-launch-fixed-300s/results.json": "31cc00c57e8ef43058424cae25dca42f53b3f5e8eff6ff0e2db854787b432aaf",
+    "build-native-foundation/flatpak-gpu/gui-cuda-cold-launch-fixed-300s/samples.json": "c61ac2be070528729f8e4b9f6c4f92a73e861f93c7e54a7d51709bcf3e59787a",
+    "build-native-foundation/flatpak-gpu/gui-cuda-cold-launch-fixed-300s-guard.json": "16404350aa833660392d62f980af55e79320b8455072be41c0e6daf3407b8994",
+    "build-native-foundation/flatpak-gpu/gui-cuda-cold-launch-fixed-300s.log": "020a47b262a0ecca0abda476adb86e7153e62fd35a82b42bbc0b770493a18c1d",
+    "build-native-foundation/flatpak-gpu/gui-cuda-private-warm-300s/results.json": "472a8fac85fe8b39823d95ab937e2d5fdef256df771653bcd1638f2773a1fb63",
+    "build-native-foundation/flatpak-gpu/gui-cuda-private-warm-300s/samples.json": "1978ad0e6925cf2a8931e9e23a64adb4653ab865a1b1a87ae4d84bbd6f44537c",
+    "build-native-foundation/flatpak-gpu/gui-cuda-private-warm-300s-guard.json": "b1d52262022ee3cf8269fd4d81272435240ad0187c09342d6e81c4e5450b6c40",
+    "build-native-foundation/flatpak-gpu/gui-cuda-private-warm-300s.log": "6fde2d50b5ac290c1004574ba43c3b6f3b3e72644e5d386f768d24e8efd4c59b",
+    "build-native-foundation/cuda-cold-launch/batch-00.json": "68cb757359d3b2d88908d7375af04274629533ee50aef1018f44bcd336878d31",
+    "build-native-foundation/cuda-cold-launch/batch-01.json": "9de267fb8ca5331359d682f19d18e15b02a93e344ec16ee4f65cbde74b51509b",
+    "build-native-foundation/cuda-cold-launch/batch-02.json": "1973346164c521a0430b6deb5c75abf97d4a1fbaa717137a9a0b96ea68a6b738",
+    "build-native-foundation/cuda-cold-launch/batch-03.json": "e559eb9c91ba25736b2388ac68c12e14b5b53df50c06a63f70247ce211f3b8b2",
+    "build-native-foundation/cuda-cold-launch/batch-04.json": "81f2d365cfe4012533debb952c8b17d24786bbaefb8da35381c462042df94c3d",
+    "build-native-foundation/cuda-cold-launch/batch-05.json": "516b031256e1caf515863f087914350046ff9359ceed5c0cc1985de7c25854dc",
+    "build-native-foundation/cuda-cold-launch/batch-06.json": "3c0957b44ef3d7f8eb20a612582e5163f839156e78deee80add117bf0edf8db3",
+    "build-native-foundation/cuda-cold-launch/batch-07.json": "ca870efc0c5f4f1d1e11a17a3c9a163efa525395af42725251cb21762a54c8db",
+    "build-native-foundation/cuda-cold-launch/batch-08.json": "fa6a04dd1e96e3c3e08a1a6864d3608de359d3dbd94e4dfd41408f7adb163ab2",
+    "build-native-foundation/cuda-cold-launch/batch-09.json": "bce0250eec4212a150d13fe52532506688af1d3ec18b2a6566341ebb280e9a2c",
+    "build-native-foundation/cuda-cold-launch/batch-10.json": "4c304343ec4a6657fc58e5d5c2e3a1f5816f31143c58d3c9ece767f167e5e610",
+    "build-native-foundation/cuda-cold-launch/batch-11.json": "c49ee264ec6efdebceedfd359f02c66e3419c953487f08ea06e0f5004e6cebaa",
+    "build-native-foundation/cuda-cold-launch/batch-12.json": "d54b2b2adb874d24ac84f94ae139da3ac6ea7f0040cb0114921f61871584c8fa",
+    "build-native-foundation/cuda-cold-launch/batch-13.json": "900dc225223af9c69f2699ead5aae76e111b27b2600d22c5e71cdd967e882f7c",
+    "build-native-foundation/cuda-cold-launch/batch-14.json": "dba0c5ebb2734d8a64bb10d5479b7c800b2887b1056c859ece214624a402b007",
+    "build-native-foundation/cuda-cold-launch/batch-15.json": "7c5cffcd27528096af3b248293fe9b8cf8b2b5eb2790073b8d15fc251e919a40",
+    "build-native-foundation/cuda-cold-launch/batch-16.json": "e3695110e79057a0722e095753a765469345429799ef2089813b6da5c062d851",
+    "build-native-foundation/cuda-cold-launch/batch-17.json": "1963cc841a2cde3bb867c70a8d639fb13d332c2a4f888649b8e59ba2b52bc19f",
+    "build-native-foundation/cuda-cold-launch/capture-maps.py": "9973c1cdd3e959d9d998da12c32c870ce6d7db6d7fe2f793c19ad80856adcb55",
+    "build-native-foundation/cuda-cold-launch/cleanup.json": "042b6a70b9f8b5de71ae43b366f293fb485afc59841eeba9c9ca5a15708cd591",
+    "build-native-foundation/cuda-cold-launch/cold-cleanup.json": "727a6145964441257cb762c835ac1422c919ed3ad2013d2885e5232e45874b23",
+    "build-native-foundation/cuda-cold-launch/cold-residency.json": "46c622d49e756678f331eac8fbafa405aad4642f0de44ffadf56a0c3a281cec2",
+    "build-native-foundation/cuda-cold-launch/cool-copies.py": "be7fc9ea33ddec91c804e56a7a11b8ab1c1e2b15c0e665ea052852accb6aff83",
+    "build-native-foundation/cuda-cold-launch/copy-payload.py": "e01b05a9be37f95b9e3c8d4724b1b76d100e3688444f06b34d800761fe4e7aa8",
+    "build-native-foundation/cuda-cold-launch/gui-cuda-private-warm-300s-maps.json": "12b9398d28305b39ca6051204db32009f6919567c82815def571f35dd862ecf4",
+    "build-native-foundation/cuda-cold-launch/inventory-payload.py": "c95dd506c64060657be543c0520bcab2d5edf8ae795f7cec0c6ad727c8be08ce",
+    "build-native-foundation/cuda-cold-launch/layout.json": "afd335c5335f9871c58cf8fc555f073c0df4d1859da0f58ad7743e9ee69a39ee",
+    "build-native-foundation/cuda-cold-launch/observe-copies.py": "497f1b1f5ab6302d510caf0d01324239913bd3014497aec9b56a0971c1b7de80",
+    "build-native-foundation/cuda-cold-launch/payload-inventory.json": "c124c8bbf4efa6642a0a3911a403d0d6a150aafb84a43f48f0092cfcb3fc1391",
+    "build-native-foundation/cuda-cold-launch/post-cold-residency.json": "e873e609f6c79f9e5221f8bc4431dc92e1a3d2cd9b2fd66102428e9db1a7cdb1",
+    "build-native-foundation/cuda-cold-launch/preflight.json": "377349501ffec717e0f589fc2053f586090110f1a6d37168382528c708739881",
+    "build-native-foundation/cuda-cold-launch/run-cold.py": "d52abcb721ad77d1e1fa1bea706a751256adbf10b8a2ef0ab2c895bae6982a00",
+    "build-native-foundation/cuda-cold-launch/summarize.py": "2cf6bcd6326a406b4270f26e29611d58e0b9f52a6623adf869d6acccbdcc0201",
+    "build-native-foundation/cuda-cold-launch/verify-cleanup.py": "80b2ec224d029b0ddb1c4e003e1af5544ab0847b5ab56514b4c164981685ec4c"
+  },
+  "launcher": "import subprocess,sys\nfrom pathlib import Path\nroot=Path.cwd(); seconds=sys.argv[1];label=sys.argv[2]\noutput=root/'build-native-foundation/flatpak-gpu'/label\nsource=root/'build-native-foundation/cuda-charged-memory/fixture'\ncommand=['systemd-run','--user','--scope','--quiet','--collect','--no-ask-password','--expand-environment=no',\n         '--property=MemoryMax=2147483648','--property=MemorySwapMax=0','--property=OOMPolicy=kill','--',\n         'python',str(root/'benchmarks/engine/gpu_assessment_guard.py'),'--ac-online','/sys/class/power_supply/AC/online','--report',str(output)+'-guard.json','--seconds',str(int(seconds)+240),'--',\n         'flatpak','run','--user',f'--app-path={root}/build-native-foundation/cuda-cold-launch/payload/app',f'--usr-path={root}/build-native-foundation/cuda-cold-launch/payload/usr','--nofilesystem=home',f'--filesystem={root}',f'--filesystem={source}:ro','--filesystem=/home/carlosm/Documents/Dev/Py-Timelapse-Maker/timelapse_test_images:ro',\n         '--env=LD_LIBRARY_PATH=/app/lib:/usr/lib/x86_64-linux-gnu/GL/nvidia-620-70-06/lib:/usr/lib/x86_64-linux-gnu/GL/default/lib:/usr/lib/x86_64-linux-gnu/codecs-extra/lib','--env=GSETTINGS_BACKEND=memory','--env=TIMELAPSE_RENDERER=/app/bin/timelapse-render',\n         '--env=TIMELAPSE_MEMORY_MIB=2048','--env=TIMELAPSE_PREVIEW_BACKEND=cuda',\n         '--env=TIMELAPSE_GPU_DIR=/app/lib/timelapse-maker','--env=GDK_BACKEND=wayland',\n         f'--env=XDG_CACHE_HOME={output}/cache','--command=sh','io.github.reelmesh.PyTimelapseMaker//foundation',\n         '-c','cd /tmp; export XDG_CACHE_HOME=\"$1\"; shift; exec \"$@\"','sh',str(output/'cache'),\n         str(root/'build-native-foundation/test-env/bin/python'),str(root/'benchmarks/engine/prepared_playback_benchmark.py'),\n         '--source',str(source),'--output',str(output),'--seconds',seconds,'--deflicker','--cache-mib','128']\nwith open(str(output)+'.log','w') as log:\n    subprocess.run(command,stdout=log,stderr=subprocess.STDOUT,check=True)\n",
+  "production_changes": false,
+  "profiling_gc_trim": false,
+  "global_cache_flush": false,
+  "original_file_cache_eviction": false,
+  "intentional_oom_memory_stop_tests": false,
+  "observed_diagnostic_stop": true,
+  "flatpak_documentation": "https://docs.flatpak.org/en/latest/flatpak-command-reference.html",
+  "kernel_documentation": "https://docs.kernel.org/admin-guide/cgroup-v2.html#memory-ownership",
+  "interpretation": [
+    "The valid cold run stopped at the unchanged 1536 MiB diagnostic safeguard. It is not a completed playback qualification; no hard-limit/OOM or swap event occurred.",
+    "The initial private-fixture attempt lacked the GPU extension library search path. It failed before CUDA preparation and is excluded from performance comparison. The corrected fixture was recooled and residency verified zero before the valid cold launch.",
+    "The high cold charge is dominated by file-backed memory. Anonymous memory is similar at the respective cold and warm sampled-current maxima, which occurred at different times/phases.",
+    "The file category includes shared memory and generated preview files as well as input/library cache; overlapping fields are not additive.",
+    "Cold versus warm charge ownership is demonstrated; individual files are not assigned exact cgroup charges by this telemetry.",
+    "No exact retrospective composition is available for the historical 1484.824 MiB two-hour peak.",
+    "Host kernel/driver state, shared host files and driver disk caches were not reset. This is a controlled cold-copy launch, not a cold boot or a universal device qualification.",
+    "Keep memory limits and quality unchanged. Next evaluate bounded cold-start cache/reclaim behavior before repeating a cold qualification.",
+    "All 31613 private payload files were byte-verified before use; afterward 33 private app/installed hashes and 115 photo-copy hashes were rechecked. Runtime payload was mounted read-only; a full post-run runtime rehash was not repeated.",
+    "No production rebuild, broad regression/pixel suite, push or release was performed. The five-minute warm repeat does not extend the earlier two-hour duration qualification."
+  ],
+  "chart": {
+    "path": "benchmarks/engine/cuda-cold-launch-2026-11-27.png",
+    "sha256": "0dc343b3ebfb5c5cd54a8e073ae1b0fe9da703b3e9784916f54523f4cfa49665"
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "original_edge_checks_with_sanitized_cpp": 72,
+  "direct_sanitizer_checks": 5,
+  "sanitizers": [
+    "AddressSanitizer",
+    "UndefinedBehaviorSanitizer",
+    "LeakSanitizer"
+  ],
+  "instrumented": "assessment C++ sources; distribution FFmpeg libraries not rebuilt with sanitizers",
+  "regular_python_suite": {
+    "passed": 101,
+    "skipped": 1,
+    "reason": "GTK display inaccessible in sandbox"
+  },
+  "native_wayland_workspace_suite": {
+    "passed": 2,
+    "display": "GdkWaylandDisplay"
+  },
+  "x11_launch": {
+    "status": 1,
+    "message": "requires a Wayland session"
+  },
+  "flatpak_manifest": "Wayland socket retained; X11 fallback and shared IPC removed",
+  "production_renderer": "unchanged; still uses FFmpeg executable",
+  "release_bundle": "not built or distributed",
+  "sequence_loop_regression": "fixed by explicit selected-source count and seeking; repeated-frame hashes checked",
+  "limits": [
+    "CPU-only direct test",
+    "RGB8 fixture",
+    "no new clean-machine package",
+    "no direct-library CUDA/HIP/Metal integration",
+    "no hard memory budget qualification"
+  ]
+}

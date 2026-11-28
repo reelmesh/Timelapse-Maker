@@ -1,0 +1,237 @@
+{
+  "date": "2026-11-28",
+  "scope": "Export-only delivery presets; renderer and memory policy unchanged",
+  "baseline_commit": "c17a0962451db7e8b38d58f1d7425377290325c0c23535f1ae5a724c97a6f5a2",
+  "installed_commit": "c14a9cabfda7ff865f5a366a2607e0ee2b5ea9b59e742377665931e13d6810a5",
+  "changed_installed_files": [
+    "lib/python3.14/site-packages/timelapse_maker/app.py",
+    "lib/python3.14/site-packages/timelapse_maker/presets.py",
+    "lib/python3.14/site-packages/timelapse_maker/_storage.py"
+  ],
+  "installed_verified_sha256": {
+    "lib/python3.14/site-packages/timelapse_maker/__init__.py": "dd60d4013018b4ae6a569a445b13e013b1ccb97354999a40b0222453b19ccaf3",
+    "lib/python3.14/site-packages/timelapse_maker/_storage.py": "8be5e07953123e8b83846868334462cce9d03154bf328bde0c1bc0e73dea0538",
+    "lib/python3.14/site-packages/timelapse_maker/app.py": "ee3dafff04fca5254d4a535ed4e26f19c7d7343376d47fb162a38d2d9fcdd106",
+    "lib/python3.14/site-packages/timelapse_maker/engine.py": "612be4dd8e19a6924fba1a5e72a7a14d86424945d5b64ca8ed17c2e923d05dad",
+    "lib/python3.14/site-packages/timelapse_maker/framing.py": "a1e0fed95f6fdbce00ed011776fd9c600029f6ea8bcb6ceb7d30adcbf7991211",
+    "lib/python3.14/site-packages/timelapse_maker/monitoring.py": "8e29ebd2cb8b97bc19a539b5cd06b7ed1c4613329bc580005915b0e6927d4c19",
+    "lib/python3.14/site-packages/timelapse_maker/native.py": "24b5a35b1a55f1ae79aa4a08d1b33089b4492595d6b841634869d45ffa455cc5",
+    "lib/python3.14/site-packages/timelapse_maker/presets.py": "bc8dd7be51780f2de37de1ee7311fe3a293b899c4f9ff1f34c8b5d4616006aaf",
+    "lib/python3.14/site-packages/timelapse_maker/project.py": "215e25ae17219b85b27bb86a9fa33b85ed8813a54162c97cea30ffef4931fc56",
+    "lib/python3.14/site-packages/timelapse_maker/proxy.py": "ea5d9e594cd5efa3b5107793b3537ff75443343ef5d05b32bd34c8e0689a7037",
+    "lib/python3.14/site-packages/timelapse_maker/runner.py": "43ff0e3d571b9c29b10f77c1bbc630c3b2161a6f9905b567bbcde6328602f370",
+    "lib/python3.14/site-packages/timelapse_maker/workspace.css": "933b01a8670b821d7b1a402fccfbdb44a0c5607e1db00bd091334faadff5524f",
+    "lib/python3.14/site-packages/timelapse_maker/timelapse-maker-mark.svg": "b60bd8c8be99bc83faeb3e776efe8048b7e64efc014be49ccae457f53acccc82",
+    "lib/python3.14/site-packages/timelapse_maker/icons/project.svg": "407151d8f59fe3261a25946e9343f60774ad7e26548444e45b6c0919b5db6d99",
+    "lib/python3.14/site-packages/timelapse_maker/icons/save.svg": "58556cf60baf64edb6135db19a5a19818e38f99543e6841cd7708a50a0bf7142",
+    "lib/python3.14/site-packages/timelapse_maker/icons/preferences.svg": "4970a2cc43708b99b0024503a232873c2c543a41f321bb770bf9caa460764d89",
+    "bin/timelapse-render": "8cb9094148553458d9734c95e5f7f2f4e7d7188c967a1166a4ef12687b999843",
+    "lib/libgtk-4.so.1.2400.2": "18d572a553d824413468f70a1fb3c578060d2d332c6a2aef2341b81049f0f227",
+    "lib/timelapse-maker/ffmpeg/libavcodec.so.62.28.103": "90841475660856029ddf42cc276505b8cf26420a191e89d9e25b5d2d6c62681f",
+    "lib/timelapse-maker/ffmpeg/libavdevice.so.62.3.103": "21b63602951674a8879d56c3f091bb9112bebf52c1f01b87f2db106799e82f7d",
+    "lib/timelapse-maker/ffmpeg/libavfilter.so.11.14.103": "305644b7687a939807d67422779e453e8251dda58f9ea21995ba0268ac0cc4b7",
+    "lib/timelapse-maker/ffmpeg/libavformat.so.62.12.103": "df7c5553d031ba3b7be2c5eceb3a21009449ca12379a58328e18facb43b7eef6",
+    "lib/timelapse-maker/ffmpeg/libavutil.so.60.26.103": "0cc3dc13f03de19e9632f845f1bc793da9861f018f0c8126571eee553321ae32",
+    "lib/timelapse-maker/ffmpeg/libswresample.so.6.3.103": "a50834563aeb2a1ee7092b927ae87b2eff75323665b8364588bb8f0830054ecb",
+    "lib/timelapse-maker/ffmpeg/libswscale.so.9.5.103": "8283717b818e5081ab4ea6651e9f32ff17c48d8e63ccfd675ccff975a2aca8e2",
+    "lib/python3.14/site-packages/timelapse_maker/playback.py": "0aae1d8fa94dd6d31733ad74a50695b45f167302bc25cccf07e23291f7df7d42",
+    "lib/python3.14/site-packages/timelapse_maker/timing_ui.py": "a31a9c58bdddd1756243cfa8c080e5ee151397ed77caf5b8ce55b788123873e6",
+    "lib/python3.14/site-packages/timelapse_maker/retime.py": "4368a9257960ed6389b5fac7fdbbea71b13d9a591d6d69b3034ad94dc6232ca4",
+    "lib/python3.14/site-packages/timelapse_maker/retime_ui.py": "6cca244f40cf2dc11ac240733959a18f336f7ea4bdd3090c5dfc8453f59c319f",
+    "lib/python3.14/site-packages/timelapse_maker/deflicker.py": "602441b6a73e0ab91fd7ae95c7483f26de691de1f7bd434d6a7bf8d93cf2ed46",
+    "lib/python3.14/site-packages/timelapse_maker/deflicker_ui.py": "831c9e4886ee5032486279e17f15d4b29a25aee80d7796c8351754c503eaf7ec",
+    "lib/timelapse-maker/timelapse-cuda.so": "87e9abd12b151787e5e3de16d03efc6f4b66d6b07b2660cd38cd22db297a1b50",
+    "lib/timelapse-maker/timelapse-kernels.ptx": "5b14b648e52acdfd212942954f2455cdae33c15e213e21d902057ba26f9604bb"
+  },
+  "source_and_test_sha256": {
+    "timelapse_maker/app.py": "ee3dafff04fca5254d4a535ed4e26f19c7d7343376d47fb162a38d2d9fcdd106",
+    "timelapse_maker/presets.py": "bc8dd7be51780f2de37de1ee7311fe3a293b899c4f9ff1f34c8b5d4616006aaf",
+    "timelapse_maker/_storage.py": "8be5e07953123e8b83846868334462cce9d03154bf328bde0c1bc0e73dea0538",
+    "tests/test_presets.py": "26337f2ae5ef590c96ea2c906d55a83b294a8df2bfdfc20fbacc2df9624ac22f",
+    "tests/test_app.py": "ac04243a659e706f9a139e05202d9024c20d236f2a2ff74eb6608d66973ba782",
+    "tests/test_workspace.py": "99b9a3f1d0d153b5007ef4933f827260587d2e792b17ffc79db204332cf9120c"
+  },
+  "tests": {
+    "tests-verified": {
+      "name": "pytest",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "tests": "125",
+      "time": "20.798",
+      "timestamp": "2026-11-28T01:58:25.343699+00:00",
+      "hostname": "nobara-pc"
+    },
+    "installed-checks": {
+      "name": "pytest",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "tests": "125",
+      "time": "20.650",
+      "timestamp": "2026-11-28T02:00:21.951778+00:00",
+      "hostname": "nobara-pc"
+    }
+  },
+  "bounded_runs": {
+    "tests-verified": {
+      "seconds": 21.27943824799877,
+      "charged_peak_mib": 271.19921875,
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      },
+      "stop_reason": null,
+      "returncode": 0,
+      "host_summary": {
+        "count": 97,
+        "aggregate_rss_peak_mib": 559.17578125,
+        "minimum_host_available_mib": 21429.984375,
+        "gpu_global_used_min_mib": 4,
+        "gpu_global_used_max_mib": 95
+      }
+    },
+    "install": {
+      "seconds": 62.05517630399845,
+      "charged_peak_mib": 499.53515625,
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      },
+      "stop_reason": null,
+      "returncode": 0,
+      "host_summary": {
+        "count": 286,
+        "aggregate_rss_peak_mib": 485.3359375,
+        "minimum_host_available_mib": 21423.5703125,
+        "gpu_global_used_min_mib": 4,
+        "gpu_global_used_max_mib": 4
+      }
+    },
+    "installed-checks": {
+      "seconds": 21.12376365000091,
+      "charged_peak_mib": 291.34375,
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      },
+      "stop_reason": null,
+      "returncode": 0,
+      "host_summary": {
+        "count": 97,
+        "aggregate_rss_peak_mib": 567.98046875,
+        "minimum_host_available_mib": 21399.515625,
+        "gpu_global_used_min_mib": 4,
+        "gpu_global_used_max_mib": 95
+      }
+    }
+  },
+  "workflow_checks": [
+    "built-ins",
+    "modified label",
+    "Save As and explicit Update",
+    "saved menu selection",
+    "remove and Undo",
+    "conflicting restoration preserves newer file",
+    "two clips retain distinct crop/timing edits",
+    "project save/reopen and history",
+    "legacy export-field-only apply",
+    "invalid/unrepresentable settings rejected",
+    "atomic write failure preserves previous file"
+  ],
+  "cleanup": {
+    "installed_commit": "c14a9cabfda7ff865f5a366a2607e0ee2b5ea9b59e742377665931e13d6810a5",
+    "verified_payload_files": 33,
+    "memory_policy_unchanged": true,
+    "native_workers": [],
+    "temporary_cache_paths": [],
+    "gpu_global_used_mib": "4"
+  },
+  "screenshot": "docs/design/implemented-export-presets-2026-11-28.png",
+  "approved_reference": "/home/carlosm/.codex/visualizations/2026/10/10/01a126d6-a77d-7562-bf89-ca85fedd2110/export-review/export.html",
+  "visual_limit": "Preset controls follow the later study. Full delivery layout, planned outputs, remaining format/profile controls and collapsible logs remain pending.",
+  "not_tested": [
+    "Full-resolution/long-running export or playback qualification was not repeated; media engine is unchanged.",
+    "AMD, Windows and macOS",
+    "No remote push or release"
+  ],
+  "raw_artifacts": "build-native-foundation/export-presets/",
+  "raw_sha256": {
+    "baseline.json": "0d03da47ae2b6007ea8579dd06caded29617688a4fdb9ff95bd47b29129ac092",
+    "candidate.json": "90939ebf451f0f2e7d84e266fa195667568fac8da73f113614982ed56c5490fe",
+    "scope-guard.py": "9221a47c624903d06d07b518e5a03253cec11b839d5f60559153c2f364a0b6f9",
+    "run-tests.py": "f35f4552be6d82858789df621bbf724240d606a50e06dd3db9923af0ca67b270",
+    "tests.xml": "22a0c28629812ba2a751f65e20d4e4182ca80bac494806797a0b9ef0ea1caa7c",
+    "tests-scope.json": "598554031c88517b66433f8d8cc371d45bd96df631e23ab6f8c138507853281e",
+    "tests-outer.json": "6029ee3b9abfd861f56dd0b45701fabe1e5be64f22b0ec004e0dcc85f7a69203",
+    "run-tests-final.py": "0d3439242c0ee745ae89b78eb718c2f2354664ea2b6464a8e188d923da0ced3b",
+    "tests-final.xml": "1da5c36d18b7e3cae04f5aa7ddd14f578423f394bbfb5d0a5159334d5761115b",
+    "tests-final-scope.json": "4de96cd769c4234bca7d7e7ffd1dc1d22c0c8686f1e2dc568fd4ceaf0d044c66",
+    "tests-final-outer.json": "b087f9bcdef9a26a64551d996f892277065dad129c62a6ed915c7f022df76b64",
+    "candidate-final.json": "a8fccd247e3d84df1de1c1f38d2865990c4640efa99b143dcdbdd56fe4a4ca08",
+    "run-tests-layout.py": "83519b5d171e9aa94b04052f40bcb146c5996a76457a2756fd1c1d3b20c134d4",
+    "tests-layout.xml": "0ec4f12ec3b28a24c4968534c59173fa334c8b8780e075a041be284ccbf4e2fa",
+    "tests-layout-scope.json": "746008c22f2de812bd90a1b9a30ddb6a47cd6e540c62350f3e4e03ee4f650359",
+    "tests-layout-outer.json": "5bd05e8779bb087c0e6a34c4584bee7ff9a6ea963b318f21478ac724251e421d",
+    "candidate-release.json": "b2fe7d6d1228e962a882a9f0fd4338e0a014b89dd4f2d810a5c034dd2557fc92",
+    "run-tests-release.py": "949f44c57d05bfdc226a1444dc150cf1372da4b6ae7654c32a1d157c6992e203",
+    "install-actions.py": "f4013020d80df2db9f90d27fbf2025896ade3b245cebb85f6f2a39580e32827e",
+    "install.py": "00bc54c24345be56ff1a144fc16a0d342bddd68486c7c4f429031fda87588ef2",
+    "run-installed-checks.py": "70229d105df8bf094804ddaad0183da7f917a03b091f23423db2a050bc0823e6",
+    "tests-release.xml": "4a75c80778dcc188155095d662aaff55f96e6fb47c11d168049d394f6a5c9e79",
+    "tests-release-scope.json": "6821b9e41119c06360622a5cdef26265604095a0c7807d09fbc2e2bba494525f",
+    "tests-release-outer.json": "aa6e1b82aaf7133ec22d5712a376212f91fae9fc6f391329c6a59f5feb8be921",
+    "candidate-verified.json": "f828c7e0d24c5de154aba9d4f7dad78f42ca0fa64d5779ae0373e637e6014aee",
+    "run-tests-verified.py": "a95a6d6b5af0e5565ce0e731337f44379babb4c2ec02e363c01cf02a6ccb60c9",
+    "tests-verified.xml": "12d2b5a501e0c0c9be23be548315cba612a52cbc555e56e3bf75eeeea5b67b8b",
+    "tests-verified-scope.json": "e8c51399969f9cf2c7013962547898bbfdea6b8512ad14c96aeea402ba2caefd",
+    "tests-verified-outer.json": "428c46f8c2e6ba3c8428f5517419c88c5e4c7397726eed84f430207960597096",
+    "installed.json": "048ec80c916d85254b3d1dc0f253ec11ec0e10a97538028557abac290127b3d6",
+    "install-scope.json": "e135c06fd6313b679b007582806280e1d2ac60721294404079494c1253db7f18",
+    "install-outer.json": "ec3e8ca8f538c9751829ddf31211ffe1149a686cdf9c83f0a23f883e61002011",
+    "installed-checks.xml": "c666deb36538d471319c5902fe269ef84e12bcab78f8d756f2f439db648f6f21",
+    "installed-checks-scope.json": "85312fc7f4fa0e8fb573ce4c30c787b0108e5e3719b2ddb21423e219930c4535",
+    "installed-checks-outer.json": "81c9119f5805eb1eef5e716a05d0506fa748b908a0de972090b7ce3fd8fc9130",
+    "cleanup.py": "139cc447b5bd0cb55c613afff847d08338bac2b108ee43f6ce4533d688666f2d",
+    "cleanup.json": "d9dbb560ef36d776a368b89a4049458e9faadd25b4cc66ac37edf3812bb919d9"
+  },
+  "notes": [
+    "The first GTK attempt found an incorrect test traversal of an automatically inserted Gtk.Viewport; the corrected test passes.",
+    "Existing GTK/asyncio deprecation warnings remain.",
+    "125 checks were repeated against the installed build; these are not 250 distinct checks.",
+    "Only generated small test images were used; supplied photographs were not accessed."
+  ]
+}

@@ -1,11 +1,15 @@
 from __future__ import annotations
 
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from concurrent.futures import CancelledError
+from dataclasses import dataclass, field, replace
 import hashlib
 import math
+import os
 from pathlib import Path
 import re
+
+from .retime import RetimeNode, compile_speed_map, nodes_from_data, validate_nodes
 
 
 IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".tif", ".tiff", ".webp"}
@@ -51,12 +55,23 @@ class RenderSettings:
     retime_enabled: bool = False
     retime_speed: float = 1.0
     retime_preset: str = "linear"
+    retime_nodes: tuple[RetimeNode, ...] = ()
+    trim_start: int = 0
+    trim_end: int | None = None
+    hold_seconds: float = 0.0
+    deflicker_enabled: bool = False
+    deflicker_strength: float = .7
+    deflicker_window: int = 25
+    deflicker_region: tuple[int, int, int, int] | None = None
 
 
 def render_settings_from_dict(data: dict) -> RenderSettings:
     """Build RenderSettings, dropping unknown keys for forward-compat."""
     allowed = RenderSettings.__dataclass_fields__.keys()
-    settings = RenderSettings(**{key: value for key, value in data.items() if key in allowed})
+    values = {key: value for key, value in data.items() if key in allowed}
+    if "retime_nodes" in values: values["retime_nodes"] = nodes_from_data(values["retime_nodes"])
+    if isinstance(values.get("deflicker_region"), list): values["deflicker_region"] = tuple(values["deflicker_region"])
+    settings = RenderSettings(**values)
     if not _positive_number(settings.input_fps) or not _positive_number(settings.output_fps):
         raise ValueError("FPS values must be positive numbers.")
     if not isinstance(settings.crf, int) or isinstance(settings.crf, bool) or not 0 <= settings.crf <= 63:
@@ -79,13 +94,40 @@ def render_settings_from_dict(data: dict) -> RenderSettings:
         raise ValueError("Retime speed must be a positive number.")
     if not isinstance(settings.retime_preset, str) or settings.retime_preset not in RETIME_PRESETS:
         raise ValueError(f"Unknown retime preset: {settings.retime_preset}")
+    _validate_trim(settings)
+    validate_deflicker(settings)
     scale_filter(settings)
     crop_filter(settings)
     return settings
 
 
+def validate_deflicker(settings: RenderSettings) -> None:
+    if type(settings.deflicker_enabled) is not bool:
+        raise ValueError("Deflicker enabled must be true or false.")
+    if (type(settings.deflicker_strength) not in (int, float) or not math.isfinite(settings.deflicker_strength)
+            or not 0 <= settings.deflicker_strength <= 1):
+        raise ValueError("Deflicker strength must be between 0 and 1.")
+    if type(settings.deflicker_window) is not int or not 3 <= settings.deflicker_window <= 301 or settings.deflicker_window % 2 != 1:
+        raise ValueError("Deflicker window must be an odd frame count from 3 to 301.")
+    region = settings.deflicker_region
+    if region is not None and (not isinstance(region, tuple) or len(region) != 4
+            or any(type(v) is not int for v in region) or min(region[:2]) < 0 or min(region[2:]) < 2
+            or region[0] + region[2] > 32768 or region[1] + region[3] > 32768):
+        raise ValueError("Deflicker reference area must fit within supported source dimensions.")
+
+
 def _positive_number(value: object) -> bool:
     return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value) and value > 0
+
+
+def _validate_trim(settings: RenderSettings) -> None:
+    if type(settings.trim_start) is not int or settings.trim_start < 0:
+        raise ValueError("First frame must be a non-negative integer.")
+    if settings.trim_end is not None and (type(settings.trim_end) is not int or settings.trim_end < settings.trim_start):
+        raise ValueError("Last frame must be null or an integer at or after the first frame.")
+    value = settings.hold_seconds
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value < 0:
+        raise ValueError("End hold must be a finite non-negative duration.")
 
 
 @dataclass(frozen=True)
@@ -104,8 +146,9 @@ CODECS = {
     "h264_mp4": Codec("h264_mp4", "H.264 MP4", "libx264", ".mp4", crf=23, preset="medium"),
     "h265_mp4": Codec("h265_mp4", "H.265 MP4", "libx265", ".mp4", crf=28, preset="medium"),
     "vp9_webm": Codec("vp9_webm", "VP9 WebM", "libvpx-vp9", ".webm", crf=31, preset="good", extra=("-b:v", "0", "-cpu-used", "1")),
+    "ffv1_mkv": Codec("ffv1_mkv", "FFV1 lossless 16-bit RGB MKV", "ffv1", ".mkv", "gbrp16le", extra=("-level", "3", "-coder", "1", "-context", "1", "-slicecrc", "1")),
     "prores_mov": Codec("prores_mov", "ProRes 422 HQ MOV", "prores_ks", ".mov", "yuv422p10le", extra=("-profile:v", "3")),
-    "dnxhr_mov": Codec("dnxhr_mov", "DNxHR HQ MOV", "dnxhd", ".mov", extra=("-profile:v", "dnxhr_hq")),
+    "dnxhr_mov": Codec("dnxhr_mov", "DNxHR HQ MOV", "dnxhd", ".mov", "yuv422p", extra=("-profile:v", "dnxhr_hq")),
 }
 
 
@@ -119,27 +162,37 @@ def split_name_number(name: str) -> tuple[str, int, int, str] | None:
     return prefix, int(number), len(number), suffix
 
 
-def find_sequences(directory: Path | str) -> list[Sequence]:
+def _check_scan_cancelled(cancelled: Callable[[], bool] | None) -> None:
+    if cancelled and cancelled():
+        raise CancelledError()
+
+
+def find_sequences(directory: Path | str, cancelled: Callable[[], bool] | None = None) -> list[Sequence]:
     directory = Path(directory)
-    if not directory.is_dir():
+    _check_scan_cancelled(cancelled)
+    try:
+        entries = os.scandir(directory)
+    except (FileNotFoundError, NotADirectoryError):
         return []
 
     grouped: dict[tuple[str, str, int], list[tuple[int, Path]]] = {}
-    for path in sorted(directory.iterdir()):
-        if not path.is_file():
-            continue
-        parsed = split_name_number(path.name)
-        if parsed is None:
-            continue
-        prefix, number, digits, suffix = parsed
-        grouped.setdefault((prefix, suffix, digits), []).append((number, path))
+    with entries:
+        for entry in entries:
+            _check_scan_cancelled(cancelled)
+            parsed = split_name_number(entry.name)
+            if parsed is None or not entry.is_file():
+                continue
+            prefix, number, digits, suffix = parsed
+            grouped.setdefault((prefix, suffix, digits), []).append((number, Path(entry.path)))
 
     sequences: list[Sequence] = []
     for (prefix, suffix, digits), numbered_paths in grouped.items():
+        _check_scan_cancelled(cancelled)
         numbered_paths.sort()
         batch: list[tuple[int, Path]] = []
         previous: int | None = None
         for number, path in numbered_paths:
+            _check_scan_cancelled(cancelled)
             if previous is not None and number != previous + 1:
                 sequences.append(_sequence(directory, prefix, suffix, digits, batch))
                 batch = []
@@ -148,17 +201,26 @@ def find_sequences(directory: Path | str) -> list[Sequence]:
         if batch:
             sequences.append(_sequence(directory, prefix, suffix, digits, batch))
 
-    return sorted(sequences, key=lambda item: (item.directory.name, item.prefix, item.first_number))
+    return sorted(sequences, key=lambda item: (item.directory.name, item.prefix, item.first_number, item.suffix, item.digits))
 
 
-def scan_tree(parent: Path | str) -> list[Sequence]:
+def scan_tree(parent: Path | str, cancelled: Callable[[], bool] | None = None) -> list[Sequence]:
     parent = Path(parent)
-    if not parent.is_dir():
+    _check_scan_cancelled(cancelled)
+    try:
+        entries = os.scandir(parent)
+    except (FileNotFoundError, NotADirectoryError):
         return []
-    sequences = find_sequences(parent)
-    for child in sorted(parent.iterdir()):
-        if child.is_dir():
-            sequences.extend(find_sequences(child))
+    children = []
+    with entries:
+        for entry in entries:
+            _check_scan_cancelled(cancelled)
+            if entry.is_dir():
+                children.append(Path(entry.path))
+    sequences = find_sequences(parent, cancelled)
+    for child in sorted(children):
+        _check_scan_cancelled(cancelled)
+        sequences.extend(find_sequences(child, cancelled))
     return sequences
 
 
@@ -196,7 +258,7 @@ def crop_filter(settings: RenderSettings) -> str:
     height = settings.crop_height
     if not width or not height or width < 2 or height < 2:
         raise ValueError("Crop requires width and height of at least 2 pixels.")
-    return f"crop={width}:{height}:{max(settings.crop_x, 0)}:{max(settings.crop_y, 0)}"
+    return f"crop={width}:{height}:{max(settings.crop_x, 0)}:{max(settings.crop_y, 0)}:exact=1"
 
 
 # Retime curve presets: id -> (label, viewer map g(output_pos in [0,1]) -> source position in [0,1]).
@@ -214,40 +276,142 @@ RETIME_PRESETS: dict[str, tuple[str, Callable[[float], float]]] = {
 _RETIME_SAMPLES = 16
 
 
+@dataclass(frozen=True)
+class TimingMap:
+    """Output-frame clock shared by native export and preview; no per-frame table."""
+
+    settings: RenderSettings
+    source_count: int
+
+    def __post_init__(self) -> None:
+        if type(self.source_count) is not int or self.source_count < 1:
+            raise ValueError("Timing requires at least one source frame.")
+        if not all(_positive_number(v) for v in
+                   (self.settings.input_fps, self.settings.output_fps, self.settings.retime_speed)):
+            raise ValueError("Timing rates must be finite positive numbers.")
+        if self.settings.retime_preset not in RETIME_PRESETS:
+            raise ValueError("Unknown retime preset.")
+        validate_nodes(self.settings.retime_nodes)
+        _validate_trim(self.settings)
+        if self.settings.trim_start >= self.source_count or self.last_source >= self.source_count:
+            raise ValueError("Trim extends beyond the available source frames.")
+
+    @property
+    def last_source(self) -> int:
+        return self.source_count - 1 if self.settings.trim_end is None else self.settings.trim_end
+
+    @property
+    def trimmed_count(self) -> int:
+        return self.last_source - self.settings.trim_start + 1
+
+    @property
+    def speed(self) -> float:
+        return self.settings.retime_speed if self.settings.retime_enabled else 1.0
+
+    @property
+    def preset(self) -> str:
+        return self.settings.retime_preset if self.settings.retime_enabled else "linear"
+
+    @property
+    def curve(self):
+        if self.settings.retime_enabled and self.settings.retime_nodes:
+            return compile_speed_map(self.settings.retime_nodes, self.trimmed_count, self.settings.input_fps, self.settings.output_fps, self.speed)
+        return None
+
+    @property
+    def moving_frames(self) -> int:
+        if self.curve is not None: return self.curve.moving_frames
+        return max(1, math.floor(self.trimmed_count * self.settings.output_fps / self.settings.input_fps / self.speed + 0.5))
+
+    @property
+    def hold_frames(self) -> int:
+        return math.floor(self.settings.hold_seconds * self.settings.output_fps + 0.5)
+
+    @property
+    def output_frames(self) -> int:
+        return self.moving_frames + self.hold_frames
+
+    @property
+    def duration(self) -> float:
+        return self.output_frames / self.settings.output_fps
+
+    def source_tick(self, index: int) -> int:
+        if self.curve is not None:
+            return math.floor(self.curve.tick(index / max(self.trimmed_count - 1, 1)) + .5)
+        if self.preset == "linear":
+            tick = index * self.settings.output_fps / self.settings.input_fps / self.speed
+        else:
+            points = _retime_points(self.preset)
+            p = index / max(self.trimmed_count - 1, 1)
+            a, b = points[-2:]
+            for left, right in zip(points, points[1:]):
+                if p < right[0]:
+                    a, b = left, right
+                    break
+            q = a[1] + (b[1] - a[1]) / (b[0] - a[0]) * (p - a[0])
+            tick = q * (self.moving_frames - 1)
+        return math.floor(tick + 0.5)
+
+    def source_index(self, output_index: int) -> int:
+        if type(output_index) is not int or not 0 <= output_index < self.output_frames:
+            raise ValueError("Output frame is outside the timeline.")
+        # FFmpeg fps keeps the last input at a timestamp when several quantize to one tick.
+        output_index = min(output_index, self.moving_frames - 1)
+        low, high = 0, self.trimmed_count
+        while low < high:
+            middle = (low + high) // 2
+            if self.source_tick(middle) <= output_index:
+                low = middle + 1
+            else:
+                high = middle
+        return self.settings.trim_start + max(0, low - 1)
+
+
+def trimmed_sequence(sequence: Sequence, settings: RenderSettings) -> Sequence:
+    timing = TimingMap(settings, sequence.frame_count)
+    return replace(sequence, first_number=sequence.first_number + settings.trim_start,
+                   frames=sequence.frames[settings.trim_start:timing.last_source + 1])
+
+
 def retime_filter(settings: RenderSettings, frame_count: int, input_fps: float) -> str:
-    if not settings.retime_enabled:
-        return ""
-    speed = settings.retime_speed
-    if settings.retime_preset == "linear":
-        return "" if speed == 1.0 else f"setpts=PTS/{speed:g}"
-    output_frames = max(1, math.floor(frame_count * settings.output_fps / input_fps / speed + 0.5))
-    last_output_time = (output_frames - 1) / settings.output_fps
-    output_duration = output_frames / settings.output_fps
-    setpts = _retime_setpts(settings.retime_preset, frame_count, last_output_time)
+    timing = TimingMap(replace(settings, input_fps=input_fps), frame_count)
+    if timing.curve is not None:
+        setpts = timing.curve.expression(max(timing.trimmed_count - 1, 1))
+    elif timing.preset == "linear":
+        setpts = f"floor(N*{settings.output_fps!r}/{input_fps!r}/{timing.speed!r}+0.5)"
+    else:
+        setpts = _retime_setpts(timing.preset, timing.trimmed_count, timing.moving_frames - 1)
+    # tpad counts at the input rate; a positive duration can round to zero for a one-frame trim.
+    padding = math.ceil(timing.moving_frames * input_fps / settings.output_fps) + 1
     return (
-        f"settb=AVTB,setpts={setpts},"
-        f"tpad=stop_mode=clone:stop_duration={output_duration:.15g},"
-        f"fps={settings.output_fps:g},trim=end_frame={output_frames}"
+        f"settb=expr=1/{settings.output_fps!r},setpts={setpts},"
+        f"tpad=stop_mode=clone:stop={padding},"
+        f"fps={settings.output_fps!r},trim=end_frame={timing.moving_frames}"
+        + (f",tpad=stop_mode=clone:stop={timing.hold_frames}" if timing.hold_frames else "")
     )
 
 
-def _retime_setpts(preset_id: str, frame_count: int, last_output_time: float) -> str:
+def _retime_points(preset_id: str) -> list[tuple[float, float]]:
+    g = RETIME_PRESETS[preset_id][1]
+    return [(g(i / _RETIME_SAMPLES), i / _RETIME_SAMPLES) for i in range(_RETIME_SAMPLES + 1)]
+
+
+def _retime_setpts(preset_id: str, frame_count: int, last_output_tick: int) -> str:
     # presets are the viewer map g (output->source); build its inverse f (source->output)
     # for setpts by sampling g at uniform output positions and swapping axes.
-    g = RETIME_PRESETS.get(preset_id, RETIME_PRESETS["linear"])[1]
-    pts = [(g(i / _RETIME_SAMPLES), i / _RETIME_SAMPLES) for i in range(_RETIME_SAMPLES + 1)]
+    pts = _retime_points(preset_id)
     p = f"N/{max(frame_count - 1, 1)}"
     expr = _retime_seg(pts[-2], pts[-1], p)
     for i in range(len(pts) - 3, -1, -1):
-        expr = f"if(lt({p},{pts[i + 1][0]:.15g}),{_retime_seg(pts[i], pts[i + 1], p)},{expr})"
-    graph = f"({expr}*{last_output_time:.15g})/TB"
+        expr = f"if(lt({p},{pts[i + 1][0]!r}),{_retime_seg(pts[i], pts[i + 1], p)},{expr})"
+    graph = f"floor({expr}*{last_output_tick}+0.5)"
     return graph.replace(",", "\\,")
 
 
 def _retime_seg(a: tuple[float, float], b: tuple[float, float], p: str) -> str:
     (p0, q0), (p1, q1) = a, b
     slope = (q1 - q0) / (p1 - p0)
-    return f"({q0:.15g}+{slope:.15g}*({p}-{p0:.15g}))"
+    return f"({q0!r}+{slope!r}*({p}-{p0!r}))"
 
 
 def retime_source_position(preset_id: str, output_pos: float) -> float:
@@ -262,7 +426,7 @@ def video_filters(settings: RenderSettings, pix_fmt: str, retime: str = "") -> l
     filters = []
     if retime:
         filters.append(retime)
-    if not (settings.retime_enabled and settings.retime_preset != "linear"):
+    if not retime:
         filters.append(f"fps={settings.output_fps:g}")
     cf = crop_filter(settings)
     if cf:
@@ -287,16 +451,20 @@ def output_path(sequence: Sequence, output_dir: Path | str, settings: RenderSett
 
 
 def ffmpeg_command(sequence: Sequence, output_dir: Path | str, settings: RenderSettings) -> tuple[list[str], Path]:
+    validate_deflicker(settings)
+    if settings.deflicker_enabled and settings.deflicker_strength > 0:
+        raise ValueError("Deflicker requires native analysis and export; use a native render job")
     codec = CODECS.get(settings.codec_id, CODECS["h264_mp4"])
     destination = output_path(sequence, output_dir, settings)
-    input_duration = sequence.frame_count / settings.input_fps
+    source = trimmed_sequence(sequence, settings)
+    input_duration = source.frame_count / settings.input_fps
     command = [
         "ffmpeg",
         "-y",
         "-framerate",
         str(settings.input_fps),
         "-start_number",
-        sequence.start_number,
+        source.start_number,
         "-t",
         str(input_duration),
         "-i",

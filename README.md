@@ -1,7 +1,9 @@
 # Timelapse Maker
 
+Latest development update: [Export is the final workflow step](docs/EXPORT_WORKFLOW.md). Export automatically pauses playback, releases preview resources and renders under the existing memory limits. Simultaneous playback/export is not planned.
+
 <p align="center">
-  <img src="icon.png" alt="Timelapse Maker icon" width="180">
+  <img src="icon.png" alt="Timelapse Maker’s lime camera with a clock in the lens" width="180" height="180">
 </p>
 
 Timelapse Maker is a Python GTK 4/libadwaita desktop app for turning full-resolution photo sequences into timelapse video files with FFmpeg.
@@ -15,7 +17,9 @@ Flatpak ID: `io.github.reelmesh.PyTimelapseMaker`
 
 The maintained app lives in `timelapse_maker/`. The retired PyQt implementation was removed after the current GTK 4/libadwaita source passed its acceptance checks.
 
-The tracked `TimelapseMaker-0.5.1.flatpak` is built from the current source and has passed in-sandbox codec, cancellation, and launch smoke tests.
+The tracked `TimelapseMaker-0.5.1.flatpak` passed in-sandbox codec, cancellation, and launch smoke tests. The new editing workspace and lime camera identity are in the development checkout. Run `python -m timelapse_maker.app` from a **Wayland session on Linux** to try them. The development launcher and Flatpak manifest no longer support X11/XWayland; the previously built 0.5.1 bundle is unchanged.
+
+The [native renderer development guide](docs/NATIVE_RENDERER.md) covers the integrated C++ export worker, optional CUDA/HIP processing, 16-bit FFV1 output, build instructions and current validation limits. CPU remains the default; proxies and installations without the worker retain the existing FFmpeg executable path. The [one-hour cold-start check](docs/CUDA_TELEMETRY_HOUR.md) confirms that GUI-memory growth largely levels off after bounded diagnostic history fills, with a 1,283 MiB charged peak and unchanged safety ceilings/image processing. Timing dips occurred around reported desktop interaction; uninterrupted presentation, larger exports and AMD still need qualification.
 
 ## Features
 
@@ -25,7 +29,7 @@ The tracked `TimelapseMaker-0.5.1.flatpak` is built from the current source and 
 - Select or deselect sequences before rendering.
 - Use the full resolution of the source photographs when desired.
 - Keep extra image detail for later crop, zoom, pan, and reframing work.
-- Render through FFmpeg with H.264, H.265, VP9, ProRes, and DNxHR presets.
+- Render through FFmpeg with H.264, H.265, VP9, ProRes, DNxHR, and lossless 16-bit FFV1 presets.
 - Control input FPS, output FPS, CRF quality, scale, and output base name.
 - Scale to original, 6K, 4K, 1080p, 720p, or custom dimensions.
 - Show render progress, log output, and cancellation.
@@ -113,9 +117,11 @@ On Fedora-like systems the dependencies are usually packages such as `python3-go
 
 H.264 MP4 is the default safe output path. For maximum editing flexibility, render at original size or use ProRes/DNxHR as an intermediate, then crop, zoom, or export delivery versions in your video editor. Hardware encoders are intentionally not assumed, because FFmpeg builds and GPU access differ across systems.
 
+The [Export workspace](docs/EXPORT_LAYOUT.md) now groups delivery controls, a framing reference, planned files, overall/current-file progress and expandable logs. [Combined export](docs/COMBINED_EXPORT.md) inherits mode and sequence order from Sequences while preserving per-clip edits. Additional codec profiles and the multi-clip preview timeline remain pending.
+
 ## Presets
 
-New presets are JSON files saved under:
+Export provides **ProRes master**, **MP4 for sharing**, and saved presets with explicit update, removal and Undo. Preset changes preserve sequence edits, destination and filenames. See the [preset workflow](docs/USER_GUIDE.md#presets). New export presets contain delivery settings only and are saved as JSON under:
 
 ```text
 ~/.config/timelapse-maker/presets/
@@ -139,7 +145,7 @@ Useful docs:
 
 ## Roadmap
 
-The next planned work is input/output preview switching and zoom-to-fit, followed by a visual crop editor with custom and social-format presets. Automation starts with a headless CLI, then adds end-to-end agent control through MCP. See the [workflow roadmap](docs/WORKFLOW_ROADMAP.md) for scope and acceptance criteria.
+The first native workflow covers folder import, sequence selection, visual cropping, Source/Output comparison, and saving and reopening projects. The [workflow roadmap](docs/WORKFLOW_ROADMAP.md) records the reviewed designs and the remaining work on framing, timing, export, CLI and MCP.
 
 ## Build A Flatpak
 
@@ -159,7 +165,7 @@ tests/                       Engine, runner, storage, and UI tests
 data/                        Desktop, AppStream, GSettings, and icon metadata
 docs/                        User, developer, packaging, and release docs
 packaging/timelapse-maker    Installed launcher script
-icon.png                     Original project icon used by the README
+icon.png                     App icon displayed on GitHub
 ```
 
 ## License

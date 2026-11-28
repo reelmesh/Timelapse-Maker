@@ -1,0 +1,300 @@
+{
+  "date": "2026-11-26",
+  "scope": "Prepared native CPU source playback with bounded disk cache and shared GTK memory texture",
+  "installed_commit": "a441a92cdfdcc1560f53bcc2c77c2ca8f40e275e611410f34d4259a6fde73fd0",
+  "installed_verified_sha256": {
+    "lib/python3.14/site-packages/timelapse_maker/__init__.py": "dd60d4013018b4ae6a569a445b13e013b1ccb97354999a40b0222453b19ccaf3",
+    "lib/python3.14/site-packages/timelapse_maker/_storage.py": "47b06b08cd3f19f5dfe98963ed2cd2cd4fee0d64e35423b465ae6051ffd5be84",
+    "lib/python3.14/site-packages/timelapse_maker/app.py": "b258af8d23a216a0214b74c05d94cc617d063c6163d7fd8902c30f35a316682c",
+    "lib/python3.14/site-packages/timelapse_maker/engine.py": "8f188dca8541beba8f2a1e9ecd777a31092fb459aa7b1ac6bd800afb1cc23063",
+    "lib/python3.14/site-packages/timelapse_maker/framing.py": "a1e0fed95f6fdbce00ed011776fd9c600029f6ea8bcb6ceb7d30adcbf7991211",
+    "lib/python3.14/site-packages/timelapse_maker/monitoring.py": "8e29ebd2cb8b97bc19a539b5cd06b7ed1c4613329bc580005915b0e6927d4c19",
+    "lib/python3.14/site-packages/timelapse_maker/native.py": "77eb0e4ae4fb53c00a8fad423a1dff0738ccd5f15ad97207e9ca30951e86ce0a",
+    "lib/python3.14/site-packages/timelapse_maker/presets.py": "877b525ed764aa4432fa9d158dc1f91763c38fc3dd035fe3c1cee628bdcbe161",
+    "lib/python3.14/site-packages/timelapse_maker/project.py": "c96d8a5226965b9e01d4bd1e37993955e481d756643e22e1db95a4c90aaede6e",
+    "lib/python3.14/site-packages/timelapse_maker/proxy.py": "76fc15d9ac21d779a0d56d0df3e594f48993b1b39ab94058faf5da6f80c505ef",
+    "lib/python3.14/site-packages/timelapse_maker/runner.py": "6d922cf6847f05368b73d062e8855ffeba040b54877c67d9515f92ab5b7ec359",
+    "lib/python3.14/site-packages/timelapse_maker/workspace.css": "59a4468e4209742993b0a53f85da82f0084cc9fed344a6ab65f21dff48585cb0",
+    "lib/python3.14/site-packages/timelapse_maker/timelapse-maker-mark.svg": "b60bd8c8be99bc83faeb3e776efe8048b7e64efc014be49ccae457f53acccc82",
+    "lib/python3.14/site-packages/timelapse_maker/icons/project.svg": "407151d8f59fe3261a25946e9343f60774ad7e26548444e45b6c0919b5db6d99",
+    "lib/python3.14/site-packages/timelapse_maker/icons/save.svg": "58556cf60baf64edb6135db19a5a19818e38f99543e6841cd7708a50a0bf7142",
+    "lib/python3.14/site-packages/timelapse_maker/icons/preferences.svg": "4970a2cc43708b99b0024503a232873c2c543a41f321bb770bf9caa460764d89",
+    "bin/timelapse-render": "f2500788d05c7d0822516505f64907bd394853a42012177a8650c8c16eb6a071",
+    "lib/libgtk-4.so.1.2400.2": "18d572a553d824413468f70a1fb3c578060d2d332c6a2aef2341b81049f0f227",
+    "lib/timelapse-maker/ffmpeg/libavcodec.so.62.28.103": "90841475660856029ddf42cc276505b8cf26420a191e89d9e25b5d2d6c62681f",
+    "lib/timelapse-maker/ffmpeg/libavdevice.so.62.3.103": "21b63602951674a8879d56c3f091bb9112bebf52c1f01b87f2db106799e82f7d",
+    "lib/timelapse-maker/ffmpeg/libavfilter.so.11.14.103": "305644b7687a939807d67422779e453e8251dda58f9ea21995ba0268ac0cc4b7",
+    "lib/timelapse-maker/ffmpeg/libavformat.so.62.12.103": "df7c5553d031ba3b7be2c5eceb3a21009449ca12379a58328e18facb43b7eef6",
+    "lib/timelapse-maker/ffmpeg/libavutil.so.60.26.103": "0cc3dc13f03de19e9632f845f1bc793da9861f018f0c8126571eee553321ae32",
+    "lib/timelapse-maker/ffmpeg/libswresample.so.6.3.103": "a50834563aeb2a1ee7092b927ae87b2eff75323665b8364588bb8f0830054ecb",
+    "lib/timelapse-maker/ffmpeg/libswscale.so.9.5.103": "8283717b818e5081ab4ea6651e9f32ff17c48d8e63ccfd675ccff975a2aca8e2",
+    "lib/python3.14/site-packages/timelapse_maker/playback.py": "ef1f034f839eb3162059c75d83469a5d0f96695065ee0412bf31989ae31431e2"
+  },
+  "source_sha256": {
+    "native/renderer.cpp": "88894c7d93bc9196cf075b7e509c38e9763645f174010e47da499d67a559e864",
+    "timelapse_maker/app.py": "b258af8d23a216a0214b74c05d94cc617d063c6163d7fd8902c30f35a316682c",
+    "timelapse_maker/native.py": "77eb0e4ae4fb53c00a8fad423a1dff0738ccd5f15ad97207e9ca30951e86ce0a",
+    "timelapse_maker/playback.py": "ef1f034f839eb3162059c75d83469a5d0f96695065ee0412bf31989ae31431e2",
+    "meson.build": "18f9d48b9ada2cb2110748b2ee90dac60bd3d043a6c93fd65d38f68528ac0ba4",
+    "tests/test_app.py": "1ddfbd01733cd0c02c6995f061c52424a0e592640256d6be9af4b7688cfa7ee6",
+    "tests/test_workspace.py": "e73ce075a8d1acfdcdd62c88e3fcf18b87b918edb88333e6aba601d129342381",
+    "tests/test_playback.py": "ccbd3a2fd625ef9844c6db967e51b6eba5481562fbd52e4ae996ed56153a27d6",
+    "benchmarks/engine/prepared_playback_benchmark.py": "c8541d1c450f4f781374ecb6de1e9f3c692501621f9da13a74c6aa7fa4295950",
+    "benchmarks/engine/stage-profile.patch": "eb13307d65c0eb449b7a799858a19220dd7df42d054670a504b0c601c014d130"
+  },
+  "private_ffmpeg_and_gtk_unchanged_from": "preview-performance-validation-2026-11-25.json",
+  "tests": {
+    "installed_wayland": "222 passed, 23 skipped, 4 deselected",
+    "host_before_final_texture_constructor": "214 passed, 31 skipped, 4 deselected",
+    "asan_ubsan_lsan_native": "99 passed, 8 skipped, 4 deselected",
+    "stage_profile_patch": "dry-run applied cleanly"
+  },
+  "tests_note": "Suites overlap. Final installed suite includes final GTK memory-texture and displayed-color test. Sanitizers cover changed native worker, not instrumented FFmpeg. Intentional memory-stop probes excluded; real GPU/cgroup tests not run. Existing GTK/GLib warnings remain.",
+  "gui_measurements": {
+    "source": "/home/carlosm/Documents/Dev/Py-Timelapse-Maker/timelapse_test_images",
+    "inventory_before": {
+      "files": 11023,
+      "bytes": 43962287616,
+      "suffixes": {
+        ".jpg": 11023
+      },
+      "metadata_sha256": "d97614605aba799232fb24f01909c428f4cbc0c74c577fd05af0a1018bbb41a4"
+    },
+    "app_module": "/app/lib/python3.14/site-packages/timelapse_maker/app.py",
+    "cache_root": "/home/carlosm/.codex/worktrees/9ea7/Py-Timelapse-Maker/build-native-foundation/prepared-playback-run-3/cache/timelapse-maker/previews",
+    "gtk_renderer": "VulkanRenderer",
+    "prepare_seconds": 7.993164376006462,
+    "cache_bytes": 317952032,
+    "source_size": [
+      4592,
+      2584
+    ],
+    "display_size": [
+      1280,
+      720
+    ],
+    "playback_seconds": 120.06381951799267,
+    "completed": true,
+    "checkpoints": [
+      {
+        "label": "baseline",
+        "gui_mib": 237.42578125,
+        "total_mib": 237.42578125,
+        "swap_mib": 0.0
+      },
+      {
+        "label": "before_prepare",
+        "gui_mib": 250.046875,
+        "total_mib": 255.94921875,
+        "swap_mib": 0.0
+      },
+      {
+        "label": "playback_10s",
+        "gui_mib": 258.2421875,
+        "total_mib": 264.14453125,
+        "swap_mib": 0.0
+      },
+      {
+        "label": "playback_20s",
+        "gui_mib": 258.36328125,
+        "total_mib": 264.265625,
+        "swap_mib": 0.0
+      },
+      {
+        "label": "playback_30s",
+        "gui_mib": 258.47265625,
+        "total_mib": 258.47265625,
+        "swap_mib": 0.0
+      },
+      {
+        "label": "playback_40s",
+        "gui_mib": 258.58203125,
+        "total_mib": 258.58203125,
+        "swap_mib": 0.0
+      },
+      {
+        "label": "playback_50s",
+        "gui_mib": 258.74609375,
+        "total_mib": 258.74609375,
+        "swap_mib": 0.0
+      },
+      {
+        "label": "playback_60s",
+        "gui_mib": 261.546875,
+        "total_mib": 261.546875,
+        "swap_mib": 0.0
+      },
+      {
+        "label": "playback_70s",
+        "gui_mib": 261.7109375,
+        "total_mib": 261.7109375,
+        "swap_mib": 0.0
+      },
+      {
+        "label": "playback_80s",
+        "gui_mib": 261.93359375,
+        "total_mib": 261.93359375,
+        "swap_mib": 0.0
+      },
+      {
+        "label": "playback_90s",
+        "gui_mib": 262.15625,
+        "total_mib": 262.15625,
+        "swap_mib": 0.0
+      },
+      {
+        "label": "playback_100s",
+        "gui_mib": 262.3828125,
+        "total_mib": 262.3828125,
+        "swap_mib": 0.0
+      },
+      {
+        "label": "playback_110s",
+        "gui_mib": 262.61328125,
+        "total_mib": 262.61328125,
+        "swap_mib": 0.0
+      },
+      {
+        "label": "playback_120s",
+        "gui_mib": 262.8359375,
+        "total_mib": 262.8359375,
+        "swap_mib": 0.0
+      },
+      {
+        "label": "reset",
+        "gui_mib": 257.89453125,
+        "total_mib": 257.89453125,
+        "swap_mib": 0.0
+      }
+    ],
+    "gui_peak_mib": 268.2734375,
+    "aggregate_peak_mib": 308.890625,
+    "minimum_host_available_mib": 10383.91796875,
+    "max_gui_swap_mib": 0.0,
+    "ready_frames": 2883,
+    "painted_frames": 2882,
+    "painted_fps": 24.003900688567597,
+    "ready_latency": {
+      "count": 2883,
+      "median_ms": 2.8,
+      "p95_ms": 7.72,
+      "p99_ms": 9.42,
+      "max_ms": 57.14
+    },
+    "paint_intervals": {
+      "count": 2881,
+      "median_ms": 41.17,
+      "p95_ms": 59.86,
+      "p99_ms": 66.22,
+      "max_ms": 80.21
+    },
+    "heartbeat": {
+      "count": 7194,
+      "median_ms": 16.09,
+      "p95_ms": 20.32,
+      "p99_ms": 25.28,
+      "max_ms": 32.01
+    },
+    "frame_order_correct": true,
+    "target_met": true,
+    "inventory_after": {
+      "files": 11023,
+      "bytes": 43962287616,
+      "suffixes": {
+        ".jpg": 11023
+      },
+      "metadata_sha256": "d97614605aba799232fb24f01909c428f4cbc0c74c577fd05af0a1018bbb41a4"
+    }
+  },
+  "ten_second_painted_fps": [
+    24.0,
+    24.1,
+    23.9,
+    24.0,
+    24.0,
+    24.0,
+    24.0,
+    24.1,
+    24.0,
+    24.0,
+    23.9,
+    24.0
+  ],
+  "development_comparison": [
+    {
+      "mode": "prepared cache with Cairo display",
+      "prepare_seconds": 7.782951432018308,
+      "playback_seconds": 60.058175393991405,
+      "painted_fps": 22.761264241416885,
+      "ready_frames": 1441,
+      "painted_frames": 1367,
+      "aggregate_peak_mib": 315.89453125,
+      "gui_peak_mib": 275.28125,
+      "paint_intervals": {
+        "count": 1366,
+        "median_ms": 34.55,
+        "p95_ms": 80.03,
+        "p99_ms": 95.51,
+        "max_ms": 128.9
+      }
+    },
+    {
+      "mode": "GTK texture snapshot",
+      "prepare_seconds": 7.969897781003965,
+      "playback_seconds": 60.04196141200373,
+      "painted_fps": 24.016537203125278,
+      "ready_frames": 1443,
+      "painted_frames": 1442,
+      "aggregate_peak_mib": 309.609375,
+      "gui_peak_mib": 264.76953125,
+      "paint_intervals": {
+        "count": 1441,
+        "median_ms": 40.34,
+        "p95_ms": 59.74,
+        "p99_ms": 74.66,
+        "max_ms": 79.22
+      }
+    },
+    {
+      "mode": "final GTK memory texture",
+      "prepare_seconds": 7.993164376006462,
+      "playback_seconds": 120.06381951799267,
+      "painted_fps": 24.003900688567597,
+      "ready_frames": 2883,
+      "painted_frames": 2882,
+      "aggregate_peak_mib": 308.890625,
+      "gui_peak_mib": 268.2734375,
+      "paint_intervals": {
+        "count": 2881,
+        "median_ms": 41.17,
+        "p95_ms": 59.86,
+        "p99_ms": 66.22,
+        "max_ms": 80.21
+      }
+    }
+  ],
+  "gpu_global": {
+    "first_used_mib": 1196,
+    "peak_used_mib": 1199,
+    "minimum_free_mib": 4945,
+    "note": "GPU-wide usage includes other desktop applications; not attributable exclusively to Timelapse Maker."
+  },
+  "guards": {
+    "native_memory_mib": 2048,
+    "aggregate_rss_stop_mib": 2048,
+    "host_available_stop_mib": 3072,
+    "global_gpu_free_stop_mib": 512,
+    "cache_disk_bytes": 5368709120,
+    "viewer_max_dimension": 1280
+  },
+  "raw_results": "build-native-foundation/prepared-playback-run-{1,2,3}/ (local ignored files)",
+  "limits": [
+    "GTK after-paint, not physical display delivery; average throughput is not perfectly even cadence.",
+    "115 distinct 4592x2584 JPEGs repeatedly played; full 11023-file catalog imported, not fully decoded.",
+    "Preparation must complete before playback; longer sequences exceeding 5 GiB fail without publishing cache.",
+    "RGB8 display after RGB48 managed processing; export precision unchanged; not HDR/display calibration qualification.",
+    "Metadata, GTK/driver memory and reclaimable filesystem page cache are outside fixed playback pixel storage.",
+    "Legacy Timing/Build Preview still uses FFmpeg executable; no CUDA/HIP preparation, AMD or Windows/macOS qualification.",
+    "Two-minute run does not establish hours-long retention stability. No push or release."
+  ]
+}

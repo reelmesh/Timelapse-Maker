@@ -1,0 +1,148 @@
+{
+  "date": "2026-11-25",
+  "scope": "Early shared-core portability checks; not a non-Linux renderer port",
+  "git_head": "8381d6b89a783b3d9f68f5d2aa4f8471e89fc58d",
+  "working_tree": "Development preserved without pushing or publishing",
+  "local_host": "Linux 7.3.4-202.nobara.fc44.x86_64 x86_64 GNU/Linux",
+  "python": "Python 3.14.8",
+  "compilers": {
+    "gcc": {
+      "id": "gcc",
+      "exelist": [
+        "/usr/bin/ccache",
+        "c++"
+      ],
+      "linker_exelist": [
+        "c++"
+      ],
+      "file_suffixes": [
+        "cpp",
+        "cppm",
+        "cc",
+        "cp",
+        "cxx",
+        "c++",
+        "hh",
+        "hp",
+        "hpp",
+        "ipp",
+        "hxx",
+        "h++",
+        "ino",
+        "ixx",
+        "CPP",
+        "C",
+        "HPP",
+        "H"
+      ],
+      "default_suffix": "cpp",
+      "version": "16.2.1",
+      "full_version": "c++ (GCC) 16.2.1 20260819 (Red Hat 16.2.1-2)",
+      "linker_id": "ld.bfd"
+    },
+    "clang": {
+      "id": "clang",
+      "exelist": [
+        "/usr/lib64/rocm/llvm/bin/clang++"
+      ],
+      "linker_exelist": [
+        "/usr/lib64/rocm/llvm/bin/clang++"
+      ],
+      "file_suffixes": [
+        "cpp",
+        "cppm",
+        "cc",
+        "cp",
+        "cxx",
+        "c++",
+        "hh",
+        "hp",
+        "hpp",
+        "ipp",
+        "hxx",
+        "h++",
+        "ino",
+        "ixx",
+        "CPP",
+        "C",
+        "HPP",
+        "H"
+      ],
+      "default_suffix": "cpp",
+      "version": "20.0.0",
+      "full_version": "clang version 20.0.0.rocm",
+      "linker_id": "ld.lld"
+    }
+  },
+  "tests": {
+    "gcc_release": {
+      "passed": 3,
+      "failed": 0,
+      "log_sha256": "28924b024f134de64ddbfbbb2ba0667f6691ddbf5a82891d62f22b4a5a760f4e"
+    },
+    "clang_release": {
+      "passed": 3,
+      "failed": 0,
+      "log_sha256": "dc26dfe1212b3881f621dd6379b05356a71617932fb74300007eb6d5f7db1303"
+    },
+    "ubsan": {
+      "passed": 3,
+      "failed": 0,
+      "log_sha256": "855fa5a900ce80edc79d657f62c0cb64150250d8fe7a7ba5fc0c8ea91baff174"
+    },
+    "normal_native_target": {
+      "passed": 3,
+      "failed": 0,
+      "log_sha256": "c1a6780fde22bf564767792917b377ebf8909fe5c20c25773bd316bee2ebefeb"
+    },
+    "python_headless": {
+      "summary": "74 passed, 2 deselected in 0.17s",
+      "log_sha256": "bec9eaac952386f8f000f55363fc74ddcb067a2867763d7fdef0d4e4f1cd00eb"
+    },
+    "nvidia": {
+      "summary": "6 passed in 0.99s",
+      "log_sha256": "cb0d7c22648946201d725916dec6ccc1b88bca9aac597415e7b1799bc661a640"
+    }
+  },
+  "sources_sha256": {
+    "native/resample.hpp": "e8c97d61803de513895878d0d388fd4aefb4e99b571a0a5ac686b15d63813e94",
+    "native/meson.build": "6eb1de273812a1ee4ef42ddaf39bb3ce205d52496ba841d6420b967e440ff12e",
+    "tests/native/core_check.cpp": "4fb81eda6f22de8d6d67e87a60abe3429e9c6358693a3246c630ab6e2c596bfb",
+    "tests/native/portable/meson.build": "4065e832bb07d54678291ca1406ba8a82314cb18e9430390f032f639049d2834",
+    "tests/test_portable.py": "fbf7b0704407e5f29d77a0b3ba37ff8ff402116d01dbe5fcdecbabdf44703ebc",
+    ".github/workflows/portable-core.yml": "e688983b75af4c9fe7f11a282b7334643e0c48939b05d86d96b908c5840cb1e4",
+    "packaging/portable-test-requirements.txt": "f3fca33a3d5a8cf89e20eef77ebc9c9229925e75d12369867221cdebfd3157f6"
+  },
+  "regression": {
+    "before": "UBSan detected signed integer overflow in Axis identity indices for origin=INT_MAX and source=destination=2",
+    "log_sha256": "72093277ced3d946ad418edbd8f57150a3f2e005996dd95508364ee8bb16be8f",
+    "fix": "Reject source ranges whose final coordinate cannot fit int; the last valid one-sample index remains accepted",
+    "reachability": "Existing GPU entry points validate ordinary crop geometry before Axis; no valid project behavior changes"
+  },
+  "built_artifacts_sha256": {
+    "build-native/native/core-check": "479fdea48e151c7b520913ede2e17c2b27c65b8043108da0d2d8d7f632eff2e2",
+    "build-native/native/timelapse-render": "a7f3917ead358e853cd7a566b334ac8789b4ebcbbd1af03184953963bed806f4",
+    "build-native/native/timelapse-cuda.so": "625742c0e307a478cca0c98e17ed268a763c7f5f6dc1d03d570b759d6cbd2bd0",
+    "build-native/native/timelapse-hip.so": "96b9b596ddf8006113f4ab46d6ab7dc1dda7054986751ce05b37dc607c892ad7"
+  },
+  "ci": {
+    "configured_os": [
+      "ubuntu-24.04",
+      "windows-2025",
+      "macos-15"
+    ],
+    "python": "3.14",
+    "hosted_execution": "Not run; pending committed/pushed source and actual hosted results",
+    "yaml_matrix_checked": true
+  },
+  "boundaries": [
+    "Only resample.hpp geometry/weight tables and headless Python operations are in the portable matrix",
+    "Full renderer Linux memory/cgroup enforcement remains unchanged; no no-op portability shims",
+    "Platform file I/O, loader, FFmpeg/ICC libraries, GPU devices, display and settings locations remain unqualified",
+    "Two FFmpeg CLI integration tests explicitly deselected from the portable Python job",
+    "Linux Clang does not qualify Apple Clang or MSVC; no Windows/macOS binaries run locally",
+    "HIP rebuilt but AMD hardware not tested",
+    "Intentional memory-kill tests not rerun",
+    "Installed CPU Flatpak remains the previously validated cgroup foundation candidate; no package rebuild needed for test-only setup or unreachable CPU Axis guard"
+  ]
+}
