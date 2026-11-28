@@ -1,5 +1,7 @@
 # Timelapse Maker LLM Summary
 
+For a new development chat, start with [DEVELOPMENT_HANDOFF.md](DEVELOPMENT_HANDOFF.md) and the root [AGENTS.md](../AGENTS.md). The handoff reconciles the current source with the chronological notes below, identifies the committed checkpoint and requires substantive agent delegation with sequential heavy workloads. Dated "next" instructions below may already be superseded.
+
 **Export is the final workflow stage.** Starting export automatically pauses playback, releases preview resources, and then renders. Play is unavailable during preparation/rendering and becomes available after completion, cancellation or failure, without automatic playback restart. Progress, logs, cancellation and project saving remain responsive. Simultaneous playback/export and a shared allocator intended to enable it are **not development goals**. Optimize playback and export independently for speed, image quality and bounded memory. See [the export workflow](EXPORT_WORKFLOW.md).
 
 Earlier experiments: [concurrent-workload measurements](CONCURRENT_WORKLOADS.md) and [manual-pause admission](PREVIEW_ADMISSION.md) are historical evidence; their concurrency recommendations are withdrawn. Automatic pause supersedes manual-pause queueing.

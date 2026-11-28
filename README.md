@@ -1,5 +1,7 @@
 # Timelapse Maker
 
+**Continuing development in a new chat?** Start with the [development handoff](docs/DEVELOPMENT_HANDOFF.md) and [required agent workflow](AGENTS.md). They identify the committed source checkpoint, installed build, completed features, remaining work and safe validation process.
+
 Latest development update: [Export is the final workflow step](docs/EXPORT_WORKFLOW.md). Export automatically pauses playback, releases preview resources and renders under the existing memory limits. Simultaneous playback/export is not planned.
 
 <p align="center">
@@ -141,7 +143,7 @@ Useful docs:
 - [User guide](docs/USER_GUIDE.md) and [troubleshooting](docs/TROUBLESHOOTING.md)
 - [Architecture](docs/ARCHITECTURE.md), [contributing](CONTRIBUTING.md), and [packaging](docs/PACKAGING.md)
 - [0.5.1 release notes](docs/RELEASE_NOTES_0.5.1.md) and [changelog](CHANGELOG.md)
-- [Workflow roadmap](docs/WORKFLOW_ROADMAP.md), [v0.5.0 migration plan](docs/IMPLEMENTATION_PLAN.md), and [project handoff](docs/LLM_SUMMARY.md)
+- [Development handoff](docs/DEVELOPMENT_HANDOFF.md), [completion plan](docs/IMPLEMENTATION_PLAN.md), [workflow roadmap](docs/WORKFLOW_ROADMAP.md), and [historical development summary](docs/LLM_SUMMARY.md)
 
 ## Roadmap
 
