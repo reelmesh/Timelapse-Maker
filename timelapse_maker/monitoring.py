@@ -1,7 +1,12 @@
 from __future__ import annotations
 
+import atexit
+import ctypes
+import glob
+import os
 import subprocess
 import threading
+import time
 
 # The Flatpak runtime has no psutil, so Linux readings come from /proc; psutil stays as a fallback.
 PROC_STAT = "/proc/stat"
@@ -62,7 +67,60 @@ def get_memory_usage(path: str = PROC_MEMINFO) -> float | None:
             return None
 
 
-def get_gpu_usage() -> tuple[str, float] | tuple[None, None]:
+NVML_LIBRARY = "libnvidia-ml.so.1"
+DRM_ROOT = "/sys/class/drm"
+NVML_RETRY_SECONDS = 60.0
+# Label only: sysfs gpu_busy_percent readings (AMD/Intel) are unqualified.
+_DRM_VENDORS = {"0x1002": "AMD", "0x8086": "Intel"}
+_nvml_lock = threading.Lock()
+_nvml: tuple[object, object, str] | None = None  # (library, device handle, device name)
+_nvml_failed_at: float | None = None
+
+
+class _NvmlUtilization(ctypes.Structure):
+    _fields_ = [("gpu", ctypes.c_uint), ("memory", ctypes.c_uint)]
+
+
+def _load_nvml(library: str | None = None) -> tuple[object, object, str]:
+    """Initialise NVML and return (library, handle of device 0, device name); raises on failure."""
+    lib = ctypes.CDLL(library or NVML_LIBRARY)
+    if lib.nvmlInit_v2() != 0:
+        raise OSError("nvmlInit_v2 failed")
+    handle = ctypes.c_void_p()
+    name = ctypes.create_string_buffer(96)
+    if lib.nvmlDeviceGetHandleByIndex_v2(0, ctypes.byref(handle)) != 0 or lib.nvmlDeviceGetName(handle, name, 96) != 0:
+        lib.nvmlShutdown()
+        raise OSError("NVML device 0 unavailable")
+    atexit.register(lib.nvmlShutdown)
+    return lib, handle, name.value.decode(errors="replace") or "NVIDIA"
+
+
+def _nvml_usage() -> tuple[str, float] | None:
+    """NVML works inside the Flatpak sandbox, where nvidia-smi is absent. Init once; retry failures at most every 60 s."""
+    global _nvml, _nvml_failed_at
+    with _nvml_lock:
+        if _nvml is None:
+            if _nvml_failed_at is not None and time.monotonic() - _nvml_failed_at < NVML_RETRY_SECONDS:
+                return None
+            try:
+                _nvml = _load_nvml()
+            except Exception:
+                _nvml_failed_at = time.monotonic()
+                return None
+        lib, handle, name = _nvml
+    try:
+        rates = _NvmlUtilization()
+        if lib.nvmlDeviceGetUtilizationRates(handle, ctypes.byref(rates)) == 0:
+            return name, float(rates.gpu)
+    except Exception:
+        pass
+    with _nvml_lock:  # lost GPU or stale handle: drop it and re-initialise after the retry interval
+        if _nvml is not None and _nvml[1] is handle:
+            _nvml, _nvml_failed_at = None, time.monotonic()
+    return None
+
+
+def _nvidia_smi_usage() -> tuple[str, float] | None:
     try:
         result = subprocess.run(
             ["nvidia-smi", "--query-gpu=utilization.gpu", "--format=csv,noheader,nounits"],
@@ -73,4 +131,31 @@ def get_gpu_usage() -> tuple[str, float] | tuple[None, None]:
         )
         return "NVIDIA", float(result.stdout.strip().splitlines()[0])
     except Exception:
-        return None, None
+        return None
+
+
+def _sysfs_usage(root: str | None = None) -> tuple[str, float] | None:
+    """First DRM card exposing gpu_busy_percent (amdgpu, some Intel kernels). Unqualified."""
+    for busy in sorted(glob.glob(os.path.join(root or DRM_ROOT, "card*", "device", "gpu_busy_percent"))):
+        try:
+            with open(busy, encoding="ascii") as handle:
+                value = float(handle.read().strip())
+        except (OSError, ValueError):
+            continue
+        device = os.path.dirname(busy)
+        try:
+            with open(os.path.join(device, "vendor"), encoding="ascii") as handle:
+                label = _DRM_VENDORS.get(handle.read().strip().lower())
+        except OSError:
+            label = None
+        return label or os.path.basename(os.path.dirname(device)), value
+    return None
+
+
+def get_gpu_usage() -> tuple[str, float] | tuple[None, None]:
+    """(device name, utilisation %) from NVML, nvidia-smi or sysfs, in that order; (None, None) when none works."""
+    for probe in (_nvml_usage, _nvidia_smi_usage, _sysfs_usage):
+        reading = probe()
+        if reading is not None:
+            return reading
+    return None, None

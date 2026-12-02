@@ -169,6 +169,7 @@ class MainWindow(Adw.ApplicationWindow):
         self._warp = Warp()
         self._lens = Lens()
         self._warp_preview = WarpPreview()
+        self._warp_preview_before = WarpPreview()  # separate cache: the split view draws two pipelines per frame
         self._deflicker_enabled, self._deflicker_strength, self._deflicker_window, self._deflicker_region = False, .7, 25, None
         self.preview_pixbuf: GdkPixbuf.Pixbuf | None = None
         self._preview_texture = self._texture_pixbuf = None
@@ -221,7 +222,8 @@ class MainWindow(Adw.ApplicationWindow):
         self._compare_hold = False
         self._deflicker_compare_saved = None
         self._guides = {"thirds": _settings_get_bool(self.settings_store, "guide-thirds", False),
-                        "safe": _settings_get_bool(self.settings_store, "guide-safe-area", False)}
+                        "safe": _settings_get_bool(self.settings_store, "guide-safe-area", False), "aspect": None}
+        self._split = 0.5
         self._build_actions()
         self._build_ui()
         self._preferences_window = None
@@ -346,8 +348,64 @@ class MainWindow(Adw.ApplicationWindow):
         self._redraw_viewers()
 
     def _guides_changed(self, *_args) -> None:
-        self._guides = {"thirds": self.guide_thirds.get_active(), "safe": self.guide_safe.get_active()}
+        self._guides.update(thirds=self.guide_thirds.get_active(), safe=self.guide_safe.get_active())
         self._redraw_viewers()
+
+    def _aspect_guide_changed(self, ratio) -> None:
+        self._guides["aspect"] = ratio
+        self._redraw_viewers()
+
+    def _splitting(self) -> bool:
+        return hasattr(self, "split_button") and self.split_button.get_active() and self.tabs["Framing"].get_active()
+
+    def _split_drag_begin(self, gesture, x, _y) -> None:
+        box = getattr(self, "_split_box", None)
+        if not self._splitting() or box is None or abs(x - (box[0] + box[2] * self._split)) > 12:
+            gesture.set_state(Gtk.EventSequenceState.DENIED); return
+        gesture.set_state(Gtk.EventSequenceState.CLAIMED)
+        self._split_drag_x = x
+
+    def _split_drag_update(self, _gesture, dx, _dy) -> None:
+        box = getattr(self, "_split_box", None)
+        if box is None or box[2] <= 0 or getattr(self, "_split_drag_x", None) is None: return
+        self._split = min(1.0, max(0.0, (self._split_drag_x + dx - box[0]) / box[2]))
+        self.output_area.queue_draw()
+
+    def _paint_split(self, snapshot, area, settings, tool, x, y, w, h) -> None:
+        """Draw the current tool's input left of the divider, fitted to the output frame."""
+        self._split_box = (x, y, w, h)
+        before = stage_settings(settings, tool, output=False)
+        split_x = x + w * self._split
+        snapshot.push_clip(Graphene.Rect().init(x, y, max(0.0, split_x - x), h))
+        backdrop = Gdk.RGBA(); backdrop.parse('#141414')
+        snapshot.append_color(backdrop, Graphene.Rect().init(x, y, w, h))
+        try:  # the clip must always be popped, or the whole frame's snapshot is corrupted
+            ox, oy, rw, rh = framing_domain(before, self._preview_size)
+            bx, by, scale = fit_image(w, h, rw, rh); bx += x; by += y
+            corrected = (before.lens_profile is not None or before.lens_manual_enabled or before.straighten_enabled
+                         or before.warp_enabled or before.pan_zoom_enabled)
+            if corrected:
+                self._warp_preview_before.append(snapshot, area, self._preview_texture, before, self._preview_size,
+                                                 straighten_matrix(before, self._preview_size), scale, scale,
+                                                 bx - ox * scale, by - oy * scale,
+                                                 pan_rect=self._output_rect() if before.pan_zoom_enabled else None)
+            else:
+                iw, ih = self._preview_size
+                snapshot.append_texture(self._preview_texture, Graphene.Rect().init(bx - ox * scale, by - oy * scale, iw * scale, ih * scale))
+        except (ValueError, RuntimeError, ZeroDivisionError):
+            pass  # an invalid earlier stage leaves the left side empty; its own tool reports the problem
+        finally:
+            snapshot.pop()
+        ctx = snapshot.append_cairo(Graphene.Rect().init(x - 12, y, w + 24, h))
+        ctx.set_source_rgb(0.78, 0.94, 0.59); ctx.set_line_width(2)
+        ctx.move_to(split_x, y); ctx.line_to(split_x, y + h); ctx.stroke()
+        ctx.arc(split_x, y + h / 2, 7, 0, 6.2832); ctx.fill()
+        ctx.select_font_face("Sans"); ctx.set_font_size(12)
+        for text, tx in (("Before", x + 8), ("After", x + w - 8)):
+            extents = ctx.text_extents(text)
+            left = tx if text == "Before" else tx - extents.width
+            ctx.set_source_rgba(0, 0, 0, 0.55); ctx.rectangle(left - 4, y + 6, extents.width + 8, extents.height + 8); ctx.fill()
+            ctx.set_source_rgb(0.93, 0.93, 0.91); ctx.move_to(left, y + 10 + extents.height); ctx.show_text(text)
 
     def _draw_guides(self, ctx, x, y, w, h) -> None:
         if w <= 0 or h <= 0: return
@@ -359,6 +417,14 @@ class MainWindow(Adw.ApplicationWindow):
                 ctx.move_to(gx, y); ctx.line_to(gx, y + h)
                 ctx.move_to(x, gy); ctx.line_to(x + w, gy)
             ctx.stroke()
+        ratio = self._guides.get("aspect")
+        if ratio:
+            gw, gh = (h * ratio, h) if w / h > ratio else (w, w / ratio)
+            gx, gy = x + (w - gw) / 2, y + (h - gh) / 2
+            ctx.set_source_rgba(0, 0, 0, 0.45)
+            ctx.rectangle(x, y, w, h); ctx.rectangle(gx + gw, gy, -gw, gh)  # even-odd: dim outside the frame
+            ctx.set_fill_rule(1); ctx.fill(); ctx.set_fill_rule(0)
+            ctx.set_source_rgb(0.78, 0.94, 0.59); ctx.rectangle(round(gx) + .5, round(gy) + .5, gw - 1, gh - 1); ctx.stroke()
         if self._guides.get("safe"):
             ctx.set_source_rgba(0.78, 0.94, 0.59, 0.7); ctx.set_dash([4, 4])
             for inset in (0.05, 0.1):  # 90% action safe, 80% title safe
@@ -988,6 +1054,17 @@ class MainWindow(Adw.ApplicationWindow):
         self.guide_safe = Gtk.CheckButton(label="Safe areas (90% / 80%)", active=self._guides["safe"])
         for check in (self.guide_thirds, self.guide_safe):
             check.connect("toggled", self._guides_changed); guides.append(check)
+        guides.append(Gtk.Separator(margin_top=4, margin_bottom=4))
+        guides.append(Gtk.Label(label="Frame guide", xalign=0, css_classes=["dim-label"]))
+        self.guide_aspects = {}
+        for key, label in ((None, "None"), (16 / 9, "16:9"), (9 / 16, "9:16"), (4 / 5, "4:5"), (1.0, "1:1"), (2.39, "2.39:1")):
+            radio = Gtk.CheckButton(label=label, active=key is None)
+            if self.guide_aspects: radio.set_group(next(iter(self.guide_aspects.values())))
+            radio.connect("toggled", lambda b, k=key: self._aspect_guide_changed(k) if b.get_active() else None)
+            self.guide_aspects[key] = radio; guides.append(radio)
+        self.split_button = Gtk.ToggleButton(label="Split", css_classes=["flat", "compact-button"],
+                                             tooltip_text="Split view: before on the left, after on the right. Drag the divider.")
+        self.split_button.connect("toggled", lambda *_: self._redraw_viewers())
         self.guides_button = Gtk.MenuButton(icon_name="view-grid-symbolic", tooltip_text="Overlay guides",
                                             popover=Gtk.Popover(child=guides), css_classes=["flat", "compact-button"])
         self.output_column.append(self.output_header)
@@ -1001,7 +1078,8 @@ class MainWindow(Adw.ApplicationWindow):
         self.source_column.append(self.source_controls_row)
         output_controls = self._viewer_controls(self.output_area)
         output_controls.append(Gtk.Separator(orientation=Gtk.Orientation.VERTICAL, margin_start=6, margin_end=6))
-        output_controls.append(self.compare_button); output_controls.append(self.guides_button)
+        output_controls.append(self.compare_button); output_controls.append(self.split_button)
+        output_controls.append(self.guides_button)
         self.output_column.append(output_controls)
         self.preview_label.connect('notify::label', lambda *_: self._sync_viewport_headers())
         self.viewer_pair.attach(self.output_column, 1, 0, 1, 1)
@@ -1046,6 +1124,11 @@ class MainWindow(Adw.ApplicationWindow):
         warp_drag.connect("drag-update", lambda _g,x,y:self.warp_editor.move(x,y))
         warp_drag.connect("drag-end", lambda _g,x,y:self.warp_editor.end(x,y))
         self.output_area.add_controller(warp_drag)
+        split_drag = Gtk.GestureDrag(button=1, propagation_phase=Gtk.PropagationPhase.CAPTURE)
+        split_drag.connect("drag-begin", self._split_drag_begin)
+        split_drag.connect("drag-update", self._split_drag_update)
+        split_drag.connect("drag-end", lambda *_: setattr(self, "_split_drag_x", None))
+        self.output_area.add_controller(split_drag)
         self.framing_tool.connect('changed', lambda *_: self._show_framing_tool())
         self.filmstrip = Gtk.DrawingArea(height_request=42, hexpand=True)
         self.filmstrip.set_draw_func(self._draw_filmstrip)
@@ -1363,7 +1446,7 @@ class MainWindow(Adw.ApplicationWindow):
         if hasattr(self, 'straighten_editor'): self.straighten_editor.pending.clear()
         if hasattr(self, 'warp_editor'): self.warp_editor.pending.clear()
         if hasattr(self, 'lens_editor'): self.lens_editor.pending.clear()
-        if hasattr(self, '_warp_preview'): self._warp_preview.clear()
+        if hasattr(self, '_warp_preview'): self._warp_preview.clear(); self._warp_preview_before.clear()
         needs_scan = rescan or self._scanned_root != project.input_folder
         if needs_scan:
             self._cancel_scan()
@@ -3443,7 +3526,7 @@ class MainWindow(Adw.ApplicationWindow):
         pixbuf = self.preview_pixbuf
         if pixbuf is None:
             self._preview_texture = self._texture_pixbuf = None
-            self._warp_preview.clear()
+            self._warp_preview.clear(); self._warp_preview_before.clear()
             return
         if self._texture_pixbuf is not pixbuf:
             pixel_format = Gdk.MemoryFormat.R8G8B8A8 if pixbuf.get_has_alpha() else Gdk.MemoryFormat.R8G8B8
@@ -3490,6 +3573,8 @@ class MainWindow(Adw.ApplicationWindow):
         snapshot.pop()
         if comparing:
             snapshot.pop(); return
+        if framing and area is self.output_area and self._splitting():
+            self._paint_split(snapshot, area, settings, tool, x, y, canvas_w * scale, canvas_h * scale)
         if framing and source and self.straighten_editor.visible():
             self.straighten_editor.draw(snapshot.append_cairo(bounds), width, height)
         elif framing and source and self.pan_zoom_editor.visible():
@@ -3716,7 +3801,7 @@ class MainWindow(Adw.ApplicationWindow):
         return True
 
     def _clear_playback(self):
-        if hasattr(self, '_warp_preview'): self._warp_preview.clear()
+        if hasattr(self, '_warp_preview'): self._warp_preview.clear(); self._warp_preview_before.clear()
         self.play_button.set_active(False)
         self._playback_pending = None
         cache, self._playback_cache = self._playback_cache, None
