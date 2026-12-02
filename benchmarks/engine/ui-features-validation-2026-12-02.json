@@ -1,7 +1,7 @@
 {
   "date": "2026-12-02",
   "branch": "codex/ui-polish",
-  "commit": "9115c653d8d1881eb3cab3de730feacf7b10ca7c",
+  "commit": "24e58bf210fcc0dec6baa27da3577547a5873588",
   "base_payload": "functional-fixes (verified identical to tag pre-ui-polish-2026-12-02 app sources and schema)",
   "source_sha256": {
     "app.py": "dd126089ecb6f936b6e56cc7265123bb824fd306e1532b35c5dbf7106c98c72f",
@@ -14,6 +14,7 @@
     "jobs.py": "be0fbaec8776a5bc596374caf594f08650b74fcba2d5daeddb00e1daffe782ed",
     "lens_ui.py": "e35731b4e2f29ddeb0a03f17ba6f984654fdc919d0d8078ed02f810c23a7aaef",
     "mcp_server.py": "f55ed21e03d2a486092fa1dd2c559f05ecab6607f74fb80d2ce9b874cfea618d",
+    "monitoring.py": "8dcfe2c562ff99812d2a0e9c62022ff60b725e888734c1045c07792d24f260f2",
     "naming.py": "996181a3eead6308c4d2e1e1c7a8c7423592c98001a7670421b7241d5eef21e7",
     "pan_zoom_ui.py": "3421587c3ddb89390a3748c80dcecb23b393a41b1f1258c47f2e0a5cd6c2e453",
     "preferences.py": "d200b994945e7b838f2f016bdf2acd70d81f686ebdeccf2d7c5c5f1eda6e5dd5",
@@ -32,9 +33,14 @@
   "native_changes": "none",
   "source_checks": {
     "fast": "347 passed",
-    "gui_batches": "22 + 20 (1 skipped) + 131 passed, peak RSS < 800 MiB"
+    "gui_batches": "22 + 20 (1 skipped) + 131 passed, peak RSS < 800 MiB",
+    "meters": "tests/test_monitoring.py + Preferences GUI: pass; live /proc reading CPU 6%, memory 48%"
   },
-  "installed": {
+  "limits": [
+    "No installed export/render run",
+    "No human walkthrough"
+  ],
+  "previous_install": {
     "branch": "ui-features",
     "commit": "c3934a257653357d6bca359bf87dc8a58e2414916914bb89a1d190efa7ef321e",
     "payload_entries": 5175,
@@ -44,12 +50,16 @@
     "preserved_branches_unchanged": true,
     "current_default": "x86_64/foundation"
   },
-  "installed_checks": {
-    "capture": "installed-capture: 40 screens + Preferences, imports from /app, peak 530 MiB, no OOM events"
+  "installed": {
+    "branch": "ui-features",
+    "commit": "9e303fff4f1488b278c4bffd0b4d7c141bd091fd6f9ca73c373da1d8ae766e08",
+    "payload_entries": 5174,
+    "all_payload_hashes_match": true,
+    "bundle": "build-native-ui-features/TimelapseMaker-ui-features-2026-12-02.flatpak",
+    "bundle_sha256": "9a634a42f1bf75f0fb183802e85cbbf14b569e3fb454d0c34351c32420b78a92",
+    "current_default": "x86_64/foundation"
   },
-  "limits": [
-    "No installed export/render run",
-    "Hardware meters unavailable in the runtime (no psutil)",
-    "No human walkthrough"
-  ]
+  "installed_checks": {
+    "capture": "installed-capture-3 passed (installed-capture-2 hit a one-off empty snapshot of the shortcuts dialog); meters show CPU/Memory from /proc"
+  }
 }
