@@ -4,7 +4,7 @@ import time
 
 import pytest
 
-from timelapse_maker.app import Adw, Gdk, GdkPixbuf, Gio, GLib, MainWindow
+from timelapse_maker.app import Adw, Gdk, GdkPixbuf, Gio, GLib, Gtk, MainWindow
 from timelapse_maker.framing import drag_rect, hit_test
 from timelapse_maker.project import Crop, SequenceRef, load_project
 
@@ -781,6 +781,12 @@ def test_deflicker_reference_graph_preview_playback_and_project(tmp_path, monkey
         window._drop_folder(None,Gio.File.new_for_path(str(source)),0,0);wait_preview(window); confirm_import(window)
         window.tabs['Timing'].set_active(True);window.deflicker_tool.set_active(True);wait_preview(window)
         assert window.viewer.get_parent() is editor.left and window.filmstrip.get_parent() is editor.footer
+        # Every tool turns on with the same left-most "Apply <tool>" check button.
+        for toggle,label in ((editor.enabled,'Apply deflicker'),(window.retime_enabled,'Apply retime'),
+                             (window.pan_zoom_editor.enabled,'Apply camera move'),(window.warp_editor.enabled,'Apply warp'),
+                             (window.straighten_editor.enabled,'Apply straighten')):
+            assert isinstance(toggle,Gtk.CheckButton) and toggle.get_label()==label and toggle.has_css_class('tool-enable')
+            assert toggle.get_parent().get_first_child() is toggle
         editor.enabled.set_active(True);ready()
         assert len(editor.graph_points)==9
         editor._graph_clicked(None,1,editor.graph.get_width()-16,0);ready()

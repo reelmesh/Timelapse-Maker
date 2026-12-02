@@ -11,12 +11,14 @@ class WarpEditor(Gtk.Box):
         super().__init__(orientation=Gtk.Orientation.VERTICAL,spacing=8,halign=Gtk.Align.CENTER)
         self.owner=owner; self._syncing=False; self.pending={}; self.selected=(.5,.5); self._drag=None; self._ref=None
         row=Gtk.Box(spacing=8,halign=Gtk.Align.CENTER); self.counts={}
+        self.enabled=Gtk.CheckButton(label='Apply warp',css_classes=['tool-enable'])
+        self.enabled.connect('toggled',lambda w:self.change(warp_enabled=w.get_active())); row.append(self.enabled)
         for axis,label in [('columns','Columns'),('rows','Rows')]:
             entry=Gtk.Entry(width_chars=3,max_width_chars=3,valign=Gtk.Align.CENTER)
             entry.connect('changed',lambda w,a=axis:self.typed(a,w))
             entry.connect('activate',lambda *_:self.finish_entry())
             focus=Gtk.EventControllerFocus(); focus.connect('leave',lambda *_:self.finish_entry()); entry.add_controller(focus)
-            row.append(Gtk.Label(label=label,margin_start=0 if axis=='columns' else 8)); row.append(entry); self.counts[axis]=entry
+            row.append(Gtk.Label(label=label,margin_start=8)); row.append(entry); self.counts[axis]=entry
         row.append(Gtk.Label(label='2–16 cells each',css_classes=['dim-label']))
         self.sliders={}
         for axis,label in [('influence','Influence'),('diffusion','Diffusion')]:
@@ -29,8 +31,6 @@ class WarpEditor(Gtk.Box):
         row=Gtk.Box(spacing=8,halign=Gtk.Align.CENTER)
         self.show=Gtk.CheckButton(label='Show mesh'); self.show.set_active(True)
         self.show.connect('toggled',lambda *_:owner._redraw_viewers()); row.append(self.show)
-        self.enabled=Gtk.CheckButton(label='Apply warp')
-        self.enabled.connect('toggled',lambda w:self.change(warp_enabled=w.get_active())); row.append(self.enabled)
         row.append(Gtk.Label(label='Edges pinned',css_classes=['dim-label']))
         row.append(Gtk.Separator(orientation=Gtk.Orientation.VERTICAL,margin_start=4,margin_end=4))
         self.reset_point=Gtk.Button(label='Reset point'); self.reset_point.connect('clicked',lambda *_:self.reset(False)); row.append(self.reset_point)

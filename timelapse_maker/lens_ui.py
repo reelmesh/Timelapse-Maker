@@ -32,7 +32,8 @@ class LensEditor(Gtk.Box):
         row.append(self.profile)
         self.apply_profile=Gtk.Button(label='Apply profile')
         self.apply_profile.connect('clicked',lambda *_:self.commit_profile());details.append(self.apply_profile)
-        self.enabled=Gtk.CheckButton(label='Manual distortion',margin_start=8)
+        self.enabled=Gtk.CheckButton(label='Add manual correction',margin_start=8,
+            tooltip_text='Adds the manual distortion amount on top of any applied profile')
         self.enabled.connect('toggled',lambda w:self.change(lens_manual_enabled=w.get_active()));row.append(self.enabled)
         self.slider=Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL,-.25,.25,.005)
         self.slider.set_size_request(180,-1);self.slider.set_draw_value(False)

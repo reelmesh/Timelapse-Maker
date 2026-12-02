@@ -21,7 +21,7 @@ class PanZoomEditor(Gtk.Box):
         self._ref = None
         self.pending = {}
         row = Gtk.Box(spacing=8, halign=Gtk.Align.CENTER)
-        self.enabled = Gtk.CheckButton(label='Camera move')
+        self.enabled = Gtk.CheckButton(label='Apply camera move', css_classes=['tool-enable'])
         self.enabled.connect('toggled', self._enabled)
         row.append(self.enabled)
         self.ends = {}
@@ -55,7 +55,7 @@ class PanZoomEditor(Gtk.Box):
             fields.append(Gtk.Label(label=label, mnemonic_widget=widget, margin_start=0 if axis == 'x' else 8)); fields.append(widget)
             self.fields[axis] = widget
         fields.append(Gtk.Label(label='Zoom ×', margin_start=8))
-        self.zoom = Gtk.SpinButton.new_with_range(1, 16384, .05); self.zoom.set_digits(2); self.zoom.set_width_chars(4)
+        self.zoom = Gtk.SpinButton.new_with_range(1, 16384, .05); self.zoom.set_digits(2); self.zoom.set_width_chars(6)
         self.zoom.connect('value-changed', self._zoom)
         fields.append(self.zoom)
         self.play = Gtk.Button(label='Play move', margin_start=8)

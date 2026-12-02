@@ -58,7 +58,7 @@ def test_start_end_gestures_numeric_controls_history_and_reopen(tmp_path, monkey
         initial = _model(window)
         assert initial.pan_zoom_enabled and initial.pan_zoom_start == (300, 300, 640, 480)
         assert initial.pan_zoom_end == (364, 348, 512, 384)
-        assert {'Camera move', 'Left', 'Top', 'Width', 'Height', 'Zoom ×'} <= set(labels(editor))
+        assert {'Apply camera move', 'Left', 'Top', 'Width', 'Height', 'Zoom ×'} <= set(labels(editor))
         assert editor.format.get_label() == 'Format · 4:3'
         before, revision = window.history.current, window.history.revision
         # Labels select the endpoint without creating an edit or dragging the other overlapping box.

@@ -21,7 +21,7 @@ class StraightenEditor(Gtk.Box):
         self.edge = 'a'
         self._ref = None
         row = Gtk.Box(spacing=8, halign=Gtk.Align.CENTER)
-        self.enabled = Gtk.CheckButton(label='Straighten')
+        self.enabled = Gtk.CheckButton(label='Apply straighten', css_classes=['tool-enable'])
         self.enabled.connect('toggled', lambda w: self.change(straighten_enabled=w.get_active()))
         row.append(self.enabled)
         self.mode = Choice({'rotation': 'Single-line rotation', 'perspective': 'Two-line perspective'})

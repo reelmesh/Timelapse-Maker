@@ -5,7 +5,7 @@ from gi.repository import GLib, Gtk
 
 from .deflicker import ExposureSession
 from .engine import TimingMap
-from .framing import drag_rect, fit_image, hit_test
+from .framing import drag_rect, hit_test
 from .runner import FFmpegRunner
 
 
@@ -33,7 +33,7 @@ class DeflickerEditor(Gtk.Box):
         panel.append(Gtk.Separator(margin_top=4, margin_bottom=4))
         under_image = Gtk.Box(spacing=16)
         buttons = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, halign=Gtk.Align.START)
-        self.enabled = Gtk.ToggleButton(label='Turn on Deflicker', css_classes=['deflicker-enable'])
+        self.enabled = Gtk.CheckButton(label='Apply deflicker', css_classes=['tool-enable'])
         self.enabled.connect('toggled', lambda *_: self._change(deflicker_enabled=self.enabled.get_active()))
         buttons.append(self.enabled)
         full = Gtk.Button(label='Use full frame')
@@ -42,7 +42,7 @@ class DeflickerEditor(Gtk.Box):
         self.coordinates = Gtk.Grid(row_spacing=8, column_spacing=8, hexpand=True, halign=Gtk.Align.END)
         self.fields = []
         for i, label in enumerate(('X', 'Y', 'Width', 'Height')):
-            field = Gtk.SpinButton.new_with_range(0 if i<2 else 2, 32768, 1); field.set_width_chars(4)
+            field = Gtk.SpinButton.new_with_range(0 if i<2 else 2, 32768, 1); field.set_width_chars(5)
             field.update_property([Gtk.AccessibleProperty.LABEL], [f'Reference area {label.lower()} in source pixels'])
             field.connect('value-changed', self._numeric_region)
             self.coordinates.attach(Gtk.Label(label=label, mnemonic_widget=field), (i%2)*2, i//2, 1, 1)
@@ -85,9 +85,6 @@ class DeflickerEditor(Gtk.Box):
             self._context = context; self._syncing = True
             try:
                 self.enabled.set_active(settings.deflicker_enabled)
-                self.enabled.set_label('Turn off Deflicker' if settings.deflicker_enabled else 'Turn on Deflicker')
-                if settings.deflicker_enabled: self.enabled.add_css_class('suggested-action')
-                else: self.enabled.remove_css_class('suggested-action')
                 self.strength.set_value(settings.deflicker_strength*100)
                 self.percent.set_label(f'{settings.deflicker_strength*100:.0f}%')
                 self.window.set_value(settings.deflicker_window)
@@ -226,7 +223,7 @@ class DeflickerEditor(Gtk.Box):
         self._drag = None
         if self.compare.get_active() or not self.owner._preview_size: return
         area = self.owner.preview_area; bounds = self.owner._preview_size
-        ox,oy,scale = fit_image(area.get_width(),area.get_height(),*bounds)
+        ox,oy,scale = self.owner._viewer_geometry(area,area.get_width(),area.get_height(),*bounds)
         point = (round((x-ox)/scale),round((y-oy)/scale))
         if not (0<=point[0]<bounds[0] and 0<=point[1]<bounds[1]): return
         region=self.settings.deflicker_region
@@ -250,7 +247,7 @@ class DeflickerEditor(Gtk.Box):
         if not self.settings or not self.owner._preview_size or self.compare.get_active(): return
         region=self._draft if self._drag else self.settings.deflicker_region
         if region:
-            ox,oy,scale=fit_image(width,height,*self.owner._preview_size)
+            ox,oy,scale=self.owner._viewer_geometry(self.owner.preview_area,width,height,*self.owner._preview_size)
             x,y,w,h=region
             ctx.set_source_rgb(.77,.93,.57);ctx.set_line_width(1.5)
             ctx.rectangle(ox+x*scale,oy+y*scale,w*scale,h*scale);ctx.stroke()

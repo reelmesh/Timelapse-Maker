@@ -106,7 +106,6 @@ gridview > child { padding: 0; border-radius: 5px; }
 .framing-settings { border-top: 1px solid @border; padding-top: 12px; }
 .timeline-panel { border: 1px solid @border_strong; border-radius: 6px; padding: 0 8px; margin-bottom: 5px; }
 .hold-card { background: @selected_bg; color: @accent; padding: 14px; border-radius: 5px; }
-.deflicker-enable { border: 2px solid @accent; }
 switch.deflicker-switch:checked { background: @accent; color: @on_accent; }
 switch.deflicker-switch:checked slider { background: @on_accent; }
 

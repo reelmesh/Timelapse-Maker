@@ -46,18 +46,20 @@ class TrimEditor(Gtk.Box):
         self.speed.connect('value-changed', self._edited)
         self.speed_percent = Gtk.SpinButton.new_with_range(10, 800, 1); self.speed_percent.set_digits(1)
         self.duration = Gtk.SpinButton.new_with_range(.001, 1_000_000_000, .1); self.duration.set_digits(3)
-        for title, widget, group in (('First', self.first, trim_group), ('Last', self.last, trim_group),
-                                    ('Speed %', self.speed_percent, speed_fields), ('Duration s', self.duration, speed_fields)):
+        # Widths fit realistic maxima: 6-digit frames, '400.0' %, '1234.567' s.
+        for title, widget, group, chars in (('First', self.first, trim_group, 6), ('Last', self.last, trim_group, 6),
+                                            ('Speed %', self.speed_percent, speed_fields, 5),
+                                            ('Duration s', self.duration, speed_fields, 8)):
             column = Gtk.Box(spacing=4, valign=Gtk.Align.CENTER)
             column.append(Gtk.Label(label=title, xalign=0, mnemonic_widget=widget, css_classes=['dim-label']))
-            widget.set_width_chars(4); widget.set_numeric(True); widget.add_css_class('compact-spin')
+            widget.set_width_chars(chars); widget.set_numeric(True); widget.add_css_class('compact-spin')
             widget.connect('value-changed', self._edited)
             column.append(widget); group.append(column)
         hold_column = Gtk.Box(spacing=4, valign=Gtk.Align.CENTER)
         self.hold_enabled = Gtk.CheckButton(label='End hold')
         self.hold_enabled.connect('toggled', self._hold_toggled)
         self.hold = Gtk.SpinButton.new_with_range(0, 86400, .01); self.hold.set_digits(2)
-        self.hold.set_numeric(True); self.hold.set_width_chars(3); self.hold.add_css_class('compact-spin')
+        self.hold.set_numeric(True); self.hold.set_width_chars(4); self.hold.add_css_class('compact-spin')
         self.hold.connect('value-changed', self._edited)
         self.hold_units = Gtk.DropDown.new_from_strings(['s', 'frames'])
         self.hold_units.connect('notify::selected', self._hold_unit_changed)
@@ -71,9 +73,10 @@ class TrimEditor(Gtk.Box):
         fields.append(Gtk.Separator(orientation=Gtk.Orientation.VERTICAL))
         speed_group.append(speed_fields)
         controls = Gtk.Box(spacing=4)
-        controls.append(Gtk.Label(label='Presets', css_classes=['dim-label']))
+        # No 'Presets' caption: its width is what lets the widened fields fit at 1180 px.
         for percent in (50, 100, 200, 400):
-            button = Gtk.Button(label=f'{percent}%', tooltip_text='100% is normal speed', css_classes=['compact-button'])
+            button = Gtk.Button(label=f'{percent}%', tooltip_text=f'Speed preset {percent}% (100% is normal speed)',
+                                css_classes=['compact-button'])
             button.connect('clicked', lambda _, p=percent: self._constant_speed(p / 100))
             controls.append(button)
         speed_group.append(controls); fields.append(speed_group)
@@ -229,6 +232,10 @@ class TrimEditor(Gtk.Box):
         for i in range(first, last):
             path = self.sequence.frames[min(count - 1, int((i + .5) * count / cells))]
             pixbuf = self.owner._get_thumbnail(area, path)
+            if pixbuf is None:  # not loaded yet (or failed): keep the strip continuous
+                ctx.set_source_rgb(.141, .161, .153); ctx.rectangle(i * cell, 24, cell - 3, 64); ctx.fill()
+                ctx.set_source_rgb(.259, .306, .263); ctx.set_line_width(1)
+                ctx.rectangle(i * cell + .5, 24.5, cell - 4, 63); ctx.stroke(); continue
             ctx.save(); ctx.rectangle(i * cell, 24, cell - 3, 64); ctx.clip(); ctx.translate(i * cell, 24)
             self.owner._draw_thumbnail(ctx, cell - 3, 64, pixbuf); ctx.restore()
         left = self.settings.trim_start / count * width

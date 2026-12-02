@@ -24,6 +24,9 @@ gi.require_version("Adw", "1")
 gi.require_version("GdkPixbuf", "2.0")
 gi.require_version("Graphene", "1.0")
 from gi.repository import Adw, GdkPixbuf, Gio, GLib, GObject, Graphene, Gtk, Pango
+import locale
+# GTK adopts the user locale; labels and project files use a decimal point, so number fields do too.
+locale.setlocale(locale.LC_NUMERIC, "C")
 
 from . import APP_ID, APP_NAME, VERSION
 from .engine import CODECS, CODEC_FAMILIES, RETIME_PRESETS, RenderSettings, Sequence, TimingMap, retime_source_position, trimmed_sequence
@@ -306,7 +309,7 @@ class MainWindow(Adw.ApplicationWindow):
         if key in (Gdk.KEY_Left, Gdk.KEY_Right) and self.play_button.get_mapped() and self.play_button.get_sensitive():
             self._step_preview(-1 if key == Gdk.KEY_Left else 1); return True
         zoom = {Gdk.KEY_f: 'fit', Gdk.KEY_F: 'fit', Gdk.KEY_plus: 2, Gdk.KEY_equal: 2, Gdk.KEY_minus: .5, Gdk.KEY_1: 'actual'}
-        if key in zoom and self._viewer_enabled():
+        if key in zoom and self._viewer_zoomable():
             areas = [self.preview_area] + ([self.output_area] if self.tabs['Framing'].get_active() and key != Gdk.KEY_1 else [])
             for area in areas: self._viewer_zoom(area, zoom[key])
             return True
@@ -709,7 +712,7 @@ class MainWindow(Adw.ApplicationWindow):
         self._crop_ratio = None
         self._selected_crop_preset = self._removed_crop_preset = None
         self._syncing_crop = self._draw_crop = False
-        self.crop_enabled = Gtk.CheckButton(label="Crop")
+        self.crop_enabled = Gtk.CheckButton(label="Apply crop", css_classes=["tool-enable"])
         self.crop_x = Gtk.SpinButton.new_with_range(0, 32768, 1)
         self.crop_y = Gtk.SpinButton.new_with_range(0, 32768, 1)
         for field in (self.crop_x, self.crop_y):
@@ -720,7 +723,7 @@ class MainWindow(Adw.ApplicationWindow):
                 child = child.get_next_sibling()
         self.crop_width = _entry("Crop width")
         self.crop_height = _entry("Crop height")
-        self.retime_enabled = Gtk.CheckButton(label="Retime")
+        self.retime_enabled = Gtk.CheckButton(label="Apply retime", css_classes=["tool-enable"])
         self.retime_speed = Gtk.SpinButton.new_with_range(0.1, 8, 0.1)
         self.retime_speed.set_value(1)
         self.retime_preset = Gtk.ComboBoxText()
@@ -1195,7 +1198,7 @@ class MainWindow(Adw.ApplicationWindow):
         self.viewer.set_vexpand(name != 'Timing')
         self.viewer.set_valign(Gtk.Align.START if name == 'Timing' else Gtk.Align.FILL)
         self.viewer_pair.set_vexpand(name != 'Timing')
-        self.source_view_controls.set_visible(name in ("Sequences", "Framing"))
+        self.source_view_controls.set_visible(name in ("Sequences", "Framing", "Timing"))
         self.preview_area.set_size_request(220, 90 if name == 'Sequences' else 120 if name == 'Framing' else 140)
         self._cancel_detail()
         self._update_preview()
@@ -2969,9 +2972,13 @@ class MainWindow(Adw.ApplicationWindow):
     def _viewer_enabled(self):
         return self.tabs['Sequences'].get_active() or self.tabs['Framing'].get_active()
 
+    def _viewer_zoomable(self):
+        # Timing previews zoom and pan too, but never load 1:1 source tiles: they show corrected output.
+        return self._viewer_enabled() or (self.tabs['Timing'].get_active() and not self.trim_tool.get_active())
+
     def _viewer_geometry(self, area, width, height, image_width, image_height):
         framing = self.tabs['Framing'].get_active()
-        if not self._viewer_enabled():
+        if not self._viewer_zoomable():
             return fit_image(width, height, image_width, image_height)
         return self._viewports.get(area, Viewport()).transform(width, height, image_width, image_height)
 
@@ -2980,7 +2987,7 @@ class MainWindow(Adw.ApplicationWindow):
         for area in (self.preview_area, self.output_area):
             view = self._viewports.get(area, Viewport())
             label = 'Fit' if not view.scale else f'{view.scale * 100:.0f}%'
-            if area is self.preview_area and view.scale >= 1:
+            if area is self.preview_area and view.scale >= 1 and self._viewer_enabled():
                 label += ' · ' + ('Reduced corrected preview' if self._corrected_source() else self._detail_error or ('Source pixels' if self._detail_tiles else 'Loading detail…'))
             if area.view_label.get_text() != label:
                 area.view_label.set_label(label)
@@ -2993,7 +3000,7 @@ class MainWindow(Adw.ApplicationWindow):
         return self._preview_size
 
     def _viewer_zoom(self, area, action):
-        if self.preview_pixbuf is None or not self._viewer_enabled(): return
+        if self.preview_pixbuf is None or not self._viewer_zoomable(): return
         self.play_button.set_active(False)
         self._cancel_detail()
         view = self._viewports.setdefault(area, Viewport())
@@ -3008,7 +3015,7 @@ class MainWindow(Adw.ApplicationWindow):
         self.play_button.set_active(False)
 
     def _viewer_pan(self, area, dx, dy):
-        if self.preview_pixbuf is None or not self._viewer_enabled(): return
+        if self.preview_pixbuf is None or not self._viewer_zoomable(): return
         previous = getattr(self, '_pan_last', (0, 0)); self._pan_last = (dx, dy)
         view = self._viewports.setdefault(area, Viewport())
         view.pan(dx - previous[0], dy - previous[1], area.get_width(), area.get_height(), *self._viewer_bounds(area))
@@ -3017,7 +3024,7 @@ class MainWindow(Adw.ApplicationWindow):
     def _viewer_key(self, area, key):
         if area is self.output_area and self.warp_editor.visible() and self.warp_editor.key(key): return True
         if area is self.preview_area and self.straighten_editor.visible() and self.straighten_editor.key(key): return True
-        if not self._viewer_enabled(): return False
+        if not self._viewer_zoomable(): return False
         actions = {Gdk.KEY_f: 'fit', Gdk.KEY_F: 'fit', Gdk.KEY_plus: 2, Gdk.KEY_equal: 2, Gdk.KEY_minus: .5}
         if key in actions: self._viewer_zoom(area, actions[key]); return True
         moves = {Gdk.KEY_Left: (40, 0), Gdk.KEY_Right: (-40, 0), Gdk.KEY_Up: (0, 40), Gdk.KEY_Down: (0, -40)}

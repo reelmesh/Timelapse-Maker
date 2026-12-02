@@ -40,10 +40,7 @@ class RetimeEditor(Gtk.Box):
         self._drag = None
         self._context = None
         self.playhead = None
-        title = Gtk.Box(spacing=12)
-        title.append(Gtk.Label(label='Playback speed', xalign=0, hexpand=True, css_classes=['section-title']))
-        title.append(owner.retime_enabled)
-        self.append(title)
+        self.append(Gtk.Label(label='Playback speed', xalign=0, css_classes=['section-title']))
         presets = Gtk.Box(spacing=6)
         presets.append(Gtk.Label(label='Presets', css_classes=['dim-label']))
         self.preset_buttons = {}
@@ -70,8 +67,8 @@ class RetimeEditor(Gtk.Box):
             self.modes[name] = button; modes.append(button)
         self.append(modes)
         fields = Gtk.Box(spacing=6)
-        self.frame = Gtk.SpinButton.new_with_range(1, 1_000_000_000, 1); self.frame.set_width_chars(4)
-        self.speed = Gtk.SpinButton.new_with_range(MIN_SPEED, MAX_SPEED, .05); self.speed.set_digits(2); self.speed.set_width_chars(4)
+        self.frame = Gtk.SpinButton.new_with_range(1, 1_000_000_000, 1); self.frame.set_width_chars(6)
+        self.speed = Gtk.SpinButton.new_with_range(MIN_SPEED, MAX_SPEED, .05); self.speed.set_digits(2); self.speed.set_width_chars(5)
         for label, widget in (('Source frame', self.frame), ('Speed ×', self.speed)):
             widget.add_css_class('compact-spin')
             fields.append(Gtk.Label(label=label, mnemonic_widget=widget)); fields.append(widget)
@@ -92,6 +89,9 @@ class RetimeEditor(Gtk.Box):
             widget.update_property([Gtk.AccessibleProperty.LABEL], [label]); node_actions.append(widget)
         fields.append(node_actions)
         controls = Gtk.Box(spacing=8)
+        controls.append(owner.retime_enabled)
+        owner.retime_speed.set_width_chars(4)  # "8.0" at one decimal
+        for widget in (owner.retime_speed, owner.input_fps): widget.add_css_class('compact-spin')
         controls.append(Gtk.Label(label='Overall speed ×', mnemonic_widget=owner.retime_speed)); controls.append(owner.retime_speed)
         controls.append(Gtk.Label(label='Input FPS', mnemonic_widget=owner.input_fps)); controls.append(owner.input_fps)
         self.sequence_controls = Gtk.Box(spacing=8, halign=Gtk.Align.START)
@@ -100,7 +100,7 @@ class RetimeEditor(Gtk.Box):
         self.handle_fields = {}
         grid = Gtk.Grid(row_spacing=8, column_spacing=8)
         for row, side in enumerate(('in', 'out')):
-            frame = Gtk.SpinButton.new_with_range(1, 1_000_000_000, .1); frame.set_digits(2); frame.set_width_chars(5)
+            frame = Gtk.SpinButton.new_with_range(1, 1_000_000_000, .1); frame.set_digits(2); frame.set_width_chars(8)
             speed = Gtk.SpinButton.new_with_range(MIN_SPEED, MAX_SPEED, .05); speed.set_digits(2); speed.set_width_chars(5)
             frame.add_css_class('compact-spin'); speed.add_css_class('compact-spin')
             grid.attach(Gtk.Label(label=f'{side.title()} handle frame'), 0,row,1,1); grid.attach(frame,1,row,1,1)
