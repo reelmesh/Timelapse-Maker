@@ -20,6 +20,7 @@ DEFAULTS = {
     "guide-thirds": False,
     "guide-safe-area": False,
     "open-folder-after-export": False,
+    "lens-auto-apply": True,
 }
 FOLDER_KEYS = ("last-input-folder", "last-output-folder")
 _LOCK = threading.RLock()

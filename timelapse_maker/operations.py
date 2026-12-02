@@ -42,7 +42,7 @@ def with_lens_selection(metadata, selection=None):
         raise ValueError("Camera and lens must be catalog names.")
     from .lens import select_lens_profile
     profile = select_lens_profile(selection["camera"], selection["lens"], selection["focal"],
-        (metadata.get("width"), metadata.get("height")), manual=True)
+        (metadata.get("width"), metadata.get("height")), manual=True, aperture=metadata.get("aperture"))
     return {**metadata, "selected_lens_profile": asdict(profile)}
 
 
@@ -160,7 +160,33 @@ def import_folder(project: Project, root: Path | str, cancelled=None):
                       active_sequence=None, crops=(), timings=(), pan_zooms=(), straightens=(), warps=(), lenses=(), clips=()).with_clips(map(SequenceRef.of, sequences))
     for sequence in sequences:
         TimingMap(project.settings, sequence.frame_count).output_frames
-    return project, sequences
+    return _auto_lens_profiles(project, sequences, cancelled), sequences
+
+
+def _auto_lens_profiles(project: Project, sequences, cancelled=None) -> Project:
+    """Apply an unambiguous detected lens profile to each new clip, like darktable; a preference turns this off."""
+    from .preferences import runtime_values
+    if not runtime_values().get("lens-auto-apply", True):
+        return project
+    from .lens import detected_lens_profile
+    from .metadata import inspect_file
+    lenses = []
+    for sequence in sequences:
+        if cancelled and cancelled():
+            raise CancelledError()
+        try:
+            metadata = inspect_file(sequence.frames[0])
+            last = inspect_file(sequence.frames[-1]) if len(sequence.frames) > 1 else metadata
+            profile = detected_lens_profile(metadata, (metadata["width"], metadata["height"]))
+        except (OSError, ValueError, KeyError):
+            continue  # detection is a convenience; unreadable metadata never blocks an import
+        identity = ("camera_make", "camera_model", "lens", "focal_length_mm", "width", "height")
+        if profile is None or any(metadata.get(key) != last.get(key) for key in identity):
+            continue  # zooming or changing lens during the shoot: export validation would reject one profile
+        if metadata.get("aperture") != last.get("aperture"):
+            profile = replace(profile, vignetting=None, aperture=None)  # vignetting depends on the f-number
+        lenses.append((SequenceRef.of(sequence), replace(Lens.of(project.settings), lens_profile=profile)))
+    return replace(project, lenses=tuple(lenses)) if lenses else project
 
 
 def project_from_editor(base: Project, settings: RenderSettings, known_refs, checked_refs,

@@ -52,5 +52,9 @@
       <default>false</default>
       <summary>Open the output folder after a successful export</summary>
     </key>
+    <key name="lens-auto-apply" type="b">
+      <default>true</default>
+      <summary>Apply a detected lens profile to newly imported sequences</summary>
+    </key>
   </schema>
 </schemalist>

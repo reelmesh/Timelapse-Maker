@@ -104,7 +104,7 @@ class AutomationService:
                 "pan_zoom": "per-clip source-pixel Start/End boxes; project_edit pan_zoom fields or exclusive swap:true; linear/ease_in_out motion",
                 "straighten": "per-clip rotation/horizon, opposing perspective guides and horizontal/vertical flips; project_edit straighten fields; bypass retains guides",
                 "warp": "per-clip smooth pinned-edge mesh; project_edit warp fields; normalized anchors retained across grid changes; source-aware fold validation",
-                "lens": "per-clip selected calibration snapshot plus independent manual radial correction; frame_inspect discovers compatible profiles; lens_catalog plus frame_inspect lens_selection creates explicit portable overrides with centered sensor-crop geometry; no automatic guessing",
+                "lens": "per-clip selected calibration snapshot plus independent manual radial correction; frame_inspect discovers compatible profiles; lens_catalog plus frame_inspect lens_selection creates explicit portable overrides with centered sensor-crop geometry; folder import applies an unambiguous detected profile when the lens-auto-apply preference is on (interpolated between calibrated focal lengths; skipped when camera, lens or focal changes within a clip); vignetting, colour-fringing, strength and auto-scale fields",
                 "read_roots": list(map(str, self.scope.read_roots)),
                 "write_roots": list(map(str, self.scope.write_roots))}
 

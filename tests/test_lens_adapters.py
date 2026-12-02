@@ -18,7 +18,9 @@ from test_warp_adapters import MESH
 from timelapse_maker.project import PROJECT_VERSION
 
 
-MANUAL = {'lens_profile': None, 'lens_manual_enabled': True, 'lens_manual_amount': .11}
+MANUAL = {'lens_profile': None, 'lens_manual_enabled': True, 'lens_manual_amount': .11,
+          'lens_distortion_strength': 1., 'lens_vignetting_enabled': True, 'lens_vignetting_strength': 1.,
+          'lens_tca_enabled': True, 'lens_tca_strength': 1., 'lens_auto_scale': False}
 
 
 def lens_values(settings):

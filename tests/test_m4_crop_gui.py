@@ -1,4 +1,5 @@
 """Ratio/preset acceptance on the actual GTK surface, in the guarded queue."""
+import time
 import hashlib
 import os
 from pathlib import Path
@@ -195,6 +196,9 @@ def test_real_photo_saved_presets_and_three_size_layout(tmp_path, monkeypatch):
         long_name = 'Wide name ' + 'W' * 54
         crop_presets.save_crop_preset(long_name, expected)
         window.unmaximize(); window.set_default_size(1180, 760)
+        # Wait for the compositor to apply the restore; a busy preview (e.g. lens correction) can delay it.
+        deadline = time.monotonic() + 5
+        while window.is_maximized() and time.monotonic() < deadline: settle()
         window._apply_crop_preset(long_name); settle()
         assert window.get_width() <= 1180
         window.crop_preset_popover.popup(); settle()

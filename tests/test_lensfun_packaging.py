@@ -25,7 +25,7 @@ def test_pinned_sources_reproduce_shipped_bytes():
     result = recipe.extract(original / 'xml', provenance)
     assert result == (data / 'distortion.json').read_bytes()
     parsed = json.loads(result)
-    assert (len(parsed['cameras']), len(parsed['lenses'])) == (1051, 1492)
+    assert (len(parsed['cameras']), len(parsed['lenses'])) == (1051, 1533)
 
 
 def fixture(tmp_path):

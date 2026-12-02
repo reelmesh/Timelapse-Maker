@@ -327,6 +327,138 @@ struct LensMap {
     }
 };
 
+// Radial vignetting gain on the full source raster, in linear light, before any geometry sampling.
+// Centers use the --lens-stages edge convention: pixel (x,y) has its center at (x+.5,y+.5).
+struct LensVignetting {
+    double cx, cy, norm, k1, k2, k3, strength;
+    int loaded = -1;
+    std::vector<double> decode;   // 16-bit code -> linear light, strictly increasing
+    std::vector<uint32_t> start;  // first code whose linear value reaches bucket j/65536
+
+    LensVignetting(const std::string &text, int width, int height) {
+        std::vector<double> v;
+        try { v = WarpMap::numbers(text, 7); }
+        catch (const std::exception &) { throw std::runtime_error("Lens vignetting requires cx,cy,norm,k1,k2,k3,strength as finite numbers"); }
+        cx=v[0]; cy=v[1]; norm=v[2]; k1=v[3]; k2=v[4]; k3=v[5]; strength=v[6];
+        if (cx < 0 || cx > 32768 || cy < 0 || cy > 32768 || norm <= 0 || norm > 16 || strength < 0 || strength > 2 ||
+            std::abs(k1) > 16 || std::abs(k2) > 16 || std::abs(k3) > 16)
+            throw std::runtime_error("Lens vignetting has unsupported center, scale, coefficients or strength");
+        double radius = 0;
+        for (double x : {0., double(width)}) for (double y : {0., double(height)})
+            radius = std::max(radius, std::hypot(x-cx, y-cy)*norm);
+        const double extent = radius*radius;
+        // Interval bound of 1+k1*s+k2*s^2+k3*s^3 over every squared radius s in the image.
+        for (int interval = 0; interval < 256; ++interval) {
+            double low = extent*interval/256., high = extent*(interval+1)/256., lp = 1, hp = 1, minimum = 1;
+            for (double k : {k1, k2, k3}) { lp *= low; hp *= high; minimum += std::min(k*lp, k*hp); }
+            if (!std::isfinite(minimum) || minimum <= 0)
+                throw std::runtime_error("Lens vignetting model is not positive over the image; reduce correction");
+        }
+    }
+
+    static double linear(int transfer, double v) {
+        switch (transfer) {
+        case AVCOL_TRC_UNSPECIFIED:  // Untagged input keeps the deflicker assumption: sRGB.
+        case AVCOL_TRC_IEC61966_2_1: return v <= .04045 ? v/12.92 : std::pow((v+.055)/1.055, 2.4);
+        case AVCOL_TRC_LINEAR: return v;
+        case AVCOL_TRC_GAMMA22: return std::pow(v, 2.2);
+        case AVCOL_TRC_GAMMA28: return std::pow(v, 2.8);
+        case AVCOL_TRC_BT709: case AVCOL_TRC_SMPTE170M: case AVCOL_TRC_BT2020_10: case AVCOL_TRC_BT2020_12:
+            return std::pow(v, 2.4);  // BT.1886 display EOTF with a zero black level.
+        default: throw std::runtime_error("Lens vignetting does not support this source transfer characteristic");
+        }
+    }
+
+    void load(int transfer) {
+        if (transfer == loaded) return;
+        decode.resize(65536); start.resize(65537);
+        for (size_t i = 0; i < decode.size(); ++i) {
+            decode[i] = linear(transfer, double(i)/65535);
+            if (i && !(decode[i] > decode[i-1])) throw std::logic_error("vignetting transfer is not strictly increasing");
+        }
+        size_t code = 0;
+        for (size_t j = 0; j < start.size(); ++j) {
+            while (code < decode.size() && decode[code] < double(j)/65536) ++code;
+            start[j] = uint32_t(code);
+        }
+        loaded = transfer;
+    }
+
+    // Nearest code in linear light; an unchanged linear value returns its own code exactly.
+    uint16_t encode(double target) const {
+        if (target <= 0) return 0;
+        if (target >= decode.back()) return 65535;
+        size_t j = std::min<size_t>(size_t(target*65536), 65535);
+        auto first = decode.begin()+start[j], last = decode.begin()+std::min<size_t>(start[j+1], 65535)+1;
+        size_t i = std::lower_bound(first, last, target)-decode.begin();
+        return uint16_t(target-decode[i-1] < decode[i]-target ? i-1 : i);
+    }
+
+    void apply(AVFrame *frame) {
+        if (strength == 0 || (k1 == 0 && k2 == 0 && k3 == 0)) return;
+        if (frame->format != AV_PIX_FMT_GBRP16LE) throw std::runtime_error("Lens vignetting requires planar RGB16 input");
+        load(frame->color_trc);
+        check(av_frame_make_writable(frame), "prepare lens vignetting frame");
+        const double scale = norm*norm;
+        // shortcut: one single-threaded pass with pow() per pixel unless strength is 1; thread rows if export time matters.
+        for (int y = 0; y < frame->height; ++y) {
+            if (interrupt(nullptr)) throw std::runtime_error("cancelled");
+            uint16_t *rows[3];
+            for (int c = 0; c < 3; ++c) rows[c] = reinterpret_cast<uint16_t *>(frame->data[c] + size_t(y)*frame->linesize[c]);
+            const double dy = y+.5-cy;
+            for (int x = 0; x < frame->width; ++x) {
+                const double dx = x+.5-cx, s = (dx*dx+dy*dy)*scale;
+                const double denominator = 1+s*(k1+s*(k2+s*k3));
+                if (!(denominator > 0)) throw std::runtime_error("Lens vignetting model is not positive at the requested pixel");
+                const double gain = strength == 1 ? 1/denominator : std::pow(denominator, -strength);
+                if (gain == 1) continue;
+                for (int c = 0; c < 3; ++c) rows[c][x] = encode(decode[rows[c][x]]*gain);
+            }
+        }
+    }
+};
+
+// Lateral colour: red/blue source points scale radially about the optical center (edge convention).
+struct LensTCA {
+    double cx, cy, norm, radius = 0;
+    std::array<double, 3> red{}, blue{};  // v + c*r + b*r^2
+
+    LensTCA(const std::string &text, int width, int height) {
+        std::vector<double> v;
+        try { v = WarpMap::numbers(text, 9); }
+        catch (const std::exception &) { throw std::runtime_error("Lens colour fringing requires cx,cy,norm,vr,cr,br,vb,cb,bb as finite numbers"); }
+        cx=v[0]; cy=v[1]; norm=v[2];
+        red={v[3],v[4],v[5]}; blue={v[6],v[7],v[8]};
+        if (cx < 0 || cx > 32768 || cy < 0 || cy > 32768 || norm <= 0 || norm > 16)
+            throw std::runtime_error("Lens colour fringing has unsupported center or scale");
+        for (double x : {0., double(width)}) for (double y : {0., double(height)})
+            radius = std::max(radius, std::hypot(x-cx, y-cy)*norm);
+        for (const auto &k : {red, blue}) {
+            for (double value : k) if (std::abs(value) > 16)
+                throw std::runtime_error("Lens colour fringing coefficients exceed supported bounds");
+            // Scale and radial derivative v+2cr+3br^2 must stay positive and bounded over the source.
+            for (int interval = 0; interval < 256; ++interval) {
+                double lo = radius*interval/256., hi = radius*(interval+1)/256.;
+                double low = k[0]+std::min(k[1]*lo, k[1]*hi)+std::min(k[2]*lo*lo, k[2]*hi*hi);
+                double high = k[0]+std::max(k[1]*lo, k[1]*hi)+std::max(k[2]*lo*lo, k[2]*hi*hi);
+                double slope = k[0]+std::min(2*k[1]*lo, 2*k[1]*hi)+std::min(3*k[2]*lo*lo, 3*k[2]*hi*hi);
+                if (!std::isfinite(low) || !std::isfinite(high) || !std::isfinite(slope) || low < .5 || high > 2 || slope < .5)
+                    throw std::runtime_error("Lens colour fringing correction is unstable over the image; reduce correction");
+            }
+        }
+    }
+
+    // u,v are pixel-index sample coordinates (center at integers), as SpatialMap::sample uses.
+    std::array<double, 2> point(const std::array<double, 3> &k, double u, double v) const {
+        const double dx = u+.5-cx, dy = v+.5-cy;
+        // Hold the scale beyond the validated source-corner radius; such points lie outside the source.
+        const double r = std::min(std::hypot(dx, dy)*norm, radius);
+        const double s = k[0]+r*(k[1]+r*k[2]);
+        if (s == 1) return {u, v};  // Identity coefficients stay bit-exact.
+        return {cx+dx*s-.5, cy+dy*s-.5};
+    }
+};
+
 struct SpatialMap {
     std::array<double, 9> inverse{};
     int width = 0, height = 0;
@@ -334,6 +466,8 @@ struct SpatialMap {
     bool clamp_border = false;
     std::unique_ptr<WarpMap> warp;
     std::unique_ptr<LensMap> lens;
+    std::unique_ptr<LensVignetting> vignetting;
+    std::unique_ptr<LensTCA> tca;
     static constexpr int max_taps = 256;
 
     SpatialMap(const std::string &matrix, const std::string &size, const std::string &border,
@@ -472,40 +606,50 @@ struct SpatialMap {
                 if (!std::isfinite(u) || !std::isfinite(v) || !std::isfinite(sx) || !std::isfinite(sy) ||
                     sx > (max_taps - 2) / 6. || sy > (max_taps - 2) / 6.)
                     throw std::runtime_error("Straighten minification exceeds the supported 256-tap Lanczos footprint; use a larger output or milder correction");
-                // Black outside the source; avoid converting far-off projective coordinates to integers.
-                if (clamp_border) {
-                    u = std::clamp(u, -3*sx, width-1+3*sx);
-                    v = std::clamp(v, -3*sy, height-1+3*sy);
-                } else if (u + 3*sx < 0 || v + 3*sy < 0 || u - 3*sx >= width || v - 3*sy >= height) {
-                    for (int c = 0; c < 3; ++c) destination[c][x] = 0;
-                    continue;
-                }
-                if (sx <= 1.000000001 && sy <= 1.000000001 && std::abs(u - std::round(u)) < 1e-9 && std::abs(v - std::round(v)) < 1e-9) {
-                    int ix = int(std::round(u)), iy = int(std::round(v));
-                    if (clamp_border) { ix = std::clamp(ix, left, right); iy = std::clamp(iy, top, bottom); }
-                    for (int c = 0; c < 3; ++c)
-                        destination[c][x] = ix >= left && ix <= right && iy >= top && iy <= bottom
-                            ? reinterpret_cast<const uint16_t *>(input->data[c] + size_t(iy) * input->linesize[c])[ix] : 0;
-                    continue;
-                }
-                int first_x = 0, first_y = 0;
-                int nx = weights(u, sx, wx, first_x), ny = weights(v, sy, wy, first_y);
-                double value[3]{};
-                for (int j = 0; j < ny; ++j) {
-                    int iy = first_y + j;
-                    if (clamp_border) iy = std::clamp(iy, top, bottom);
-                    if (iy < top || iy > bottom || wy[j] == 0.) continue;
-                    const uint16_t *rows[3];
-                    for (int c = 0; c < 3; ++c) rows[c] = reinterpret_cast<const uint16_t *>(input->data[c] + size_t(iy) * input->linesize[c]);
-                    for (int i = 0; i < nx; ++i) {
-                        int ix = first_x + i;
-                        if (clamp_border) ix = std::clamp(ix, left, right);
-                        if (ix < left || ix > right) continue;
-                        double weight = wx[i] * wy[j];
-                        for (int c = 0; c < 3; ++c) value[c] += rows[c][ix] * weight;
+                // Sample planes [c0,c1) at (u,v); every channel shares the border and crop-tap rules.
+                auto put = [&](double u, double v, int c0, int c1) {
+                    // Black outside the source; avoid converting far-off projective coordinates to integers.
+                    if (clamp_border) {
+                        u = std::clamp(u, -3*sx, width-1+3*sx);
+                        v = std::clamp(v, -3*sy, height-1+3*sy);
+                    } else if (u + 3*sx < 0 || v + 3*sy < 0 || u - 3*sx >= width || v - 3*sy >= height) {
+                        for (int c = c0; c < c1; ++c) destination[c][x] = 0;
+                        return;
                     }
-                }
-                for (int c = 0; c < 3; ++c) destination[c][x] = uint16_t(std::clamp(value[c], 0., 65535.) + .5);
+                    if (sx <= 1.000000001 && sy <= 1.000000001 && std::abs(u - std::round(u)) < 1e-9 && std::abs(v - std::round(v)) < 1e-9) {
+                        int ix = int(std::round(u)), iy = int(std::round(v));
+                        if (clamp_border) { ix = std::clamp(ix, left, right); iy = std::clamp(iy, top, bottom); }
+                        for (int c = c0; c < c1; ++c)
+                            destination[c][x] = ix >= left && ix <= right && iy >= top && iy <= bottom
+                                ? reinterpret_cast<const uint16_t *>(input->data[c] + size_t(iy) * input->linesize[c])[ix] : 0;
+                        return;
+                    }
+                    int first_x = 0, first_y = 0;
+                    int nx = weights(u, sx, wx, first_x), ny = weights(v, sy, wy, first_y);
+                    double value[3]{};
+                    for (int j = 0; j < ny; ++j) {
+                        int iy = first_y + j;
+                        if (clamp_border) iy = std::clamp(iy, top, bottom);
+                        if (iy < top || iy > bottom || wy[j] == 0.) continue;
+                        const uint16_t *rows[3]{};
+                        for (int c = c0; c < c1; ++c) rows[c] = reinterpret_cast<const uint16_t *>(input->data[c] + size_t(iy) * input->linesize[c]);
+                        for (int i = 0; i < nx; ++i) {
+                            int ix = first_x + i;
+                            if (clamp_border) ix = std::clamp(ix, left, right);
+                            if (ix < left || ix > right) continue;
+                            double weight = wx[i] * wy[j];
+                            for (int c = c0; c < c1; ++c) value[c] += rows[c][ix] * weight;
+                        }
+                    }
+                    for (int c = c0; c < c1; ++c) destination[c][x] = uint16_t(std::clamp(value[c], 0., 65535.) + .5);
+                };
+                if (!tca) { put(u, v, 0, 3); continue; }
+                // GBRP planes are 0 green, 1 blue, 2 red. Red/blue reuse green's footprint: TCA scales stay
+                // within [.5,2] (typically 1±0.1%), so their Jacobians differ from green's only by that factor.
+                auto blue = tca->point(tca->blue, u, v), red = tca->point(tca->red, u, v);
+                put(u, v, 0, 1);
+                put(blue[0], blue[1], 1, 2);
+                put(red[0], red[1], 2, 3);
             }
         }
     }
@@ -551,7 +695,7 @@ struct PanZoom {
         return {x, y, edge(start[0] + start[2], end[0] + end[2]) - x,
                       edge(start[1] + start[3], end[1] + end[3]) - y};
     }
-    AVFrame *process(const AVFrame *input, int tick, int width, int height) {
+    AVFrame *process(AVFrame *input, int tick, int width, int height) {
         if (input->format != AV_PIX_FMT_GBRP16LE)
             throw std::runtime_error("Pan & Zoom requires planar RGB16 input");
         auto box = at(preview_frame >= 0 ? preview_frame : tick);
@@ -562,6 +706,7 @@ struct PanZoom {
         check(av_frame_get_buffer(frame.p, 32), "allocate Pan & Zoom frame");
         check(av_frame_copy_props(frame.p, input), "copy Pan & Zoom metadata");
         if (spatial) {
+            if (spatial->vignetting) spatial->vignetting->apply(input);
             spatial->sample(input, frame.p, box);
             return frame.p;
         }
@@ -866,7 +1011,7 @@ void caps() {
     }
     std::cout << "},\"combined_export\":true,\"preflight\":true,\"icc_sdr\":true,\"still_preview\":"
               << (avcodec_find_encoder_by_name("png") && av_guess_format("image2pipe", nullptr, nullptr) ? "true" : "false")
-              << ",\"preview_cache\":true,\"exposure_analysis\":true,\"pan_zoom\":true,\"pan_zoom_backend\":\"cpu-rgb16-lanczos\",\"straighten\":true,\"straighten_backend\":\"cpu-rgb16-projective-lanczos\",\"warp\":true,\"warp_max_controls\":256,\"lens_correction\":true,\"lens_models\":[\"poly3\",\"poly5\",\"ptlens\",\"manual-radial\"],\"geometry_max_axis_taps\":256,\"gpu_memory_policy\":\"cgroup-v2-required\",\"lcms_"
+              << ",\"preview_cache\":true,\"exposure_analysis\":true,\"pan_zoom\":true,\"pan_zoom_backend\":\"cpu-rgb16-lanczos\",\"straighten\":true,\"straighten_backend\":\"cpu-rgb16-projective-lanczos\",\"warp\":true,\"warp_max_controls\":256,\"lens_correction\":true,\"lens_models\":[\"poly3\",\"poly5\",\"ptlens\",\"manual-radial\"],\"lens_vignetting\":true,\"lens_tca\":true,\"geometry_max_axis_taps\":256,\"gpu_memory_policy\":\"cgroup-v2-required\",\"lcms_"
                  "version\":"
               << cmsGetEncodedCMMversion() << "}\n";
 }
@@ -946,7 +1091,8 @@ int render(int argc, char **argv, GPU *retained = nullptr,
                 pair.first != "--geometry-inverse" && pair.first != "--geometry-source" &&
                 pair.first != "--geometry-border" &&
                 pair.first != "--warp-grid" && pair.first != "--warp-strength" && pair.first != "--warp-points" &&
-                pair.first != "--lens-stages" && pair.first != "--comment" &&
+                pair.first != "--lens-stages" && pair.first != "--lens-vignetting" && pair.first != "--lens-tca" &&
+                pair.first != "--comment" &&
                 pair.first != "--analyze-luminance" && pair.first != "--exposure-file" && pair.first != "--exposure-start")
                 throw std::runtime_error("unknown argument: " + pair.first);
         auto value = [&](const std::string &key) -> const std::string & {
@@ -983,6 +1129,8 @@ int render(int argc, char **argv, GPU *retained = nullptr,
                         args.count("--pan-moving") || args.count("--pan-frame");
         bool warping = args.count("--warp-grid") || args.count("--warp-strength") || args.count("--warp-points");
         bool lensing=args.count("--lens-stages");
+        if (!lensing && (args.count("--lens-vignetting") || args.count("--lens-tca")))
+            throw std::runtime_error("Lens vignetting and colour fringing correction require --lens-stages");
         if (animated || warping || lensing || args.count("--geometry-inverse") || args.count("--geometry-source") || args.count("--geometry-border")) {
             if (cache || analyze || retained || (value("--backend") != "cpu" && value("--backend") != "auto"))
                 throw std::runtime_error("Pan & Zoom requires CPU export or still-preview processing");
@@ -1007,6 +1155,11 @@ int render(int argc, char **argv, GPU *retained = nullptr,
             if (lensing) {
                 motion->spatial->lens=std::make_unique<LensMap>(value("--lens-stages"));
                 motion->spatial->clamp_border=false;
+                if (args.count("--lens-vignetting"))
+                    motion->spatial->vignetting=std::make_unique<LensVignetting>(value("--lens-vignetting"),
+                        motion->spatial->width, motion->spatial->height);
+                if (args.count("--lens-tca"))
+                    motion->spatial->tca=std::make_unique<LensTCA>(value("--lens-tca"), motion->spatial->width, motion->spatial->height);
             }
             if (args.count("--pan-frame")) {
                 if (!preview) throw std::runtime_error("Pan & Zoom frame selection requires still-preview mode");

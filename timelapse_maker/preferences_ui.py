@@ -120,6 +120,8 @@ class PreferencesWindow(Adw.Window):
         row('Overlay guides', 'Default guides on the Output preview.', guides)
         row('Open folder after export', 'Show the finished files when an export completes.',
             switch('open-folder-after-export', 'Open folder after export'))
+        row('Detect lens profiles', 'Apply a matching lens profile when importing photos.',
+            switch('lens-auto-apply', 'Detect lens profiles'))
 
         self.template = Gtk.Entry(width_chars=14, css_classes=['monospace'])
         self.template.update_property([Gtk.AccessibleProperty.LABEL], ['Export file name template'])

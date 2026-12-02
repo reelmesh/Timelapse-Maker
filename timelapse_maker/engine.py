@@ -97,6 +97,12 @@ class RenderSettings:
     lens_profile: LensProfile | None = None
     lens_manual_enabled: bool = False
     lens_manual_amount: float = 0.
+    lens_distortion_strength: float = 1.
+    lens_vignetting_enabled: bool = True
+    lens_vignetting_strength: float = 1.
+    lens_tca_enabled: bool = True
+    lens_tca_strength: float = 1.
+    lens_auto_scale: bool = False
 
     def __post_init__(self):
         object.__setattr__(self, "lens_profile", normalize_lens(self))

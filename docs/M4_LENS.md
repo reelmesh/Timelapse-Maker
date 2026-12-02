@@ -1,5 +1,7 @@
 # M4 Lens Correction — 28 November 2026
 
+> **Update 2 December 2026:** focal interpolation, Lensfun crop rules, vignetting and colour-fringing correction, strengths, auto scale and automatic detection supersede the exact-focal, explicit-only rules below. See [darktable/Lensfun parity](M4_LENS_DARKTABLE_PARITY_2026-12-02.md).
+
 This continuation follows [Warp source acceptance](M4_WARP.md). It implements explicit compatible profile selection, independent manual distortion and the alignment grid through the existing GUI, CLI and MCP operations. Source-level Linux/CPU acceptance passes within the scope below. The installed application and release artifacts are unchanged.
 
 ## Editing and profile selection

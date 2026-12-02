@@ -117,8 +117,15 @@ def straighten_arguments(settings, source):
     if getattr(settings, 'lens_profile', None) is not None or getattr(settings, 'lens_manual_enabled', False):
         from .lens import compile_lens
         lens = compile_lens(settings, size, metadata=metadata)
-        if lens.active:
-            lens_arguments = ['--lens-stages', ';'.join(','.join(repr(value) for value in stage) for stage in lens.stages)]
+        if lens.active or lens.vignetting or lens.tca:
+            import math
+            width, height = size
+            # The worker accepts vignetting/TCA only with stages; an identity stage maps nothing.
+            stages = lens.stages or ((width/2, height/2, 2/math.hypot(width, height), 1., 0., 0., 0., 0.),)
+            lens_arguments = ['--lens-stages', ';'.join(','.join(repr(value) for value in stage) for stage in stages)]
+            for flag, values in (('--lens-vignetting', lens.vignetting), ('--lens-tca', lens.tca)):
+                if values:
+                    lens_arguments += [flag, ','.join(repr(float(value)) for value in values)]
     warp_arguments = []
     if getattr(settings, 'warp_enabled', False):
         from .warp import compile_warp

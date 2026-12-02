@@ -461,3 +461,51 @@ def test_import_new_folder_resets_registry_but_preserves_undo_identity(tmp_path)
     assert session.current.known_refs() == (SequenceRef.of(new),)
     session.undo()
     assert session.clip_id(SequenceRef.of(old)) == identifier
+
+
+
+def test_import_applies_detected_lens_profiles_unless_turned_off(tmp_path, monkeypatch):
+    """darktable-style: an unambiguous detected profile is applied to new clips on import; a preference turns it off."""
+    from timelapse_maker import lens as lens_module, operations, preferences
+    from timelapse_maker.project import Project
+    folder = tmp_path / "shoot"; folder.mkdir()
+    for index in range(3):
+        (folder / f"IMG_{index:04}.png").write_bytes(b"")
+    profile = lens_module.LensProfile("Synthetic Camera", "Synthetic Lens", 35., 1.5, 1.5, (96, 64), "poly3", (.01,), "lensfun:synthetic.xml:" + "0" * 64)
+    seen = []
+    monkeypatch.setattr("timelapse_maker.metadata.inspect_file", lambda path: {"width": 96, "height": 64})
+    monkeypatch.setattr(lens_module, "detected_lens_profile", lambda metadata, size: seen.append(size) or profile)
+    monkeypatch.setattr(preferences, "runtime_values", lambda: {"lens-auto-apply": True})
+    project, sequences = operations.import_folder(Project(), folder)
+    (ref, lens), = project.lenses
+    assert ref == SequenceRef.of(sequences[0]) and lens.lens_profile == profile and seen == [(96, 64)]
+    monkeypatch.setattr(preferences, "runtime_values", lambda: {"lens-auto-apply": False})
+    assert operations.import_folder(Project(), folder)[0].lenses == ()
+    # Unreadable metadata never blocks an import.
+    monkeypatch.setattr(preferences, "runtime_values", lambda: {"lens-auto-apply": True})
+    monkeypatch.setattr("timelapse_maker.metadata.inspect_file", lambda path: (_ for _ in ()).throw(OSError("gone")))
+    assert operations.import_folder(Project(), folder)[0].lenses == ()
+
+
+def test_auto_lens_skips_zoom_during_shoot_and_drops_vignetting_on_aperture_change(tmp_path, monkeypatch):
+    """Review fix: detection must look at the whole clip, not only its first frame."""
+    from dataclasses import replace as dc_replace
+    from timelapse_maker import lens as lens_module, operations, preferences
+    from timelapse_maker.project import Project, RenderSettings
+    folder = tmp_path / "shoot"; folder.mkdir()
+    for index in range(3):
+        (folder / f"IMG_{index:04}.png").write_bytes(b"")
+    profile = lens_module.LensProfile("Synthetic Camera", "Synthetic Lens", 35., 1.5, 1.5, (96, 64), "poly3", (.01,),
+                                      "lensfun:synthetic.xml:" + "0" * 64, aperture=5., vignetting=(-.1, 0., 0.))
+    monkeypatch.setattr(lens_module, "detected_lens_profile", lambda metadata, size: profile)
+    monkeypatch.setattr(preferences, "runtime_values", lambda: {"lens-auto-apply": True})
+    base = {"width": 96, "height": 64, "camera_make": "Synthetic", "lens": "Synthetic Lens", "focal_length_mm": 35., "aperture": "5"}
+    frames = {}
+    monkeypatch.setattr("timelapse_maker.metadata.inspect_file", lambda path: frames.get(path.name, base))
+    frames["IMG_0002.png"] = {**base, "focal_length_mm": 50.}
+    assert operations.import_folder(Project(), folder)[0].lenses == ()  # zoomed mid-shoot: leave it to the user
+    frames["IMG_0002.png"] = {**base, "aperture": "8"}
+    project = Project(settings=RenderSettings(lens_tca_strength=.5))
+    (_, lens), = operations.import_folder(project, folder)[0].lenses
+    assert lens.lens_profile.vignetting is None and lens.lens_profile.aperture is None
+    assert lens.lens_tca_strength == .5  # project-level lens settings are kept

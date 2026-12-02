@@ -23,8 +23,9 @@ def test_catalog_browsing_retains_calibration_constraints():
     metadata = dict(camera_make='Panasonic', camera_model='DMC-G7', lens=lens, focal_length_mm=45)
     profile, = lens_choices(metadata, (640, 480))
     validate_lens(RenderSettings(lens_profile=profile), (640, 480), metadata)
-    assert not lens_choices(metadata, (4592, 2584))
-    assert not lens_choices(metadata | {'focal_length_mm': 44.9}, (640, 480))
+    # Lensfun parity: any raster aspect (diagonal normalization) and interpolated focal lengths.
+    assert lens_choices(metadata, (4592, 2584))[0].geometry == 'full_sensor'
+    assert len(lens_choices(metadata | {'focal_length_mm': 44.9}, (640, 480))[0].calibrated_focals) > 1
     with pytest.raises(ValueError, match='metadata'):
         validate_lens(RenderSettings(lens_profile=profile), (640, 480), {k:v for k,v in metadata.items() if k != 'lens'})
     assert not camera_lenses(camera | {'mount': 'Unknown'})

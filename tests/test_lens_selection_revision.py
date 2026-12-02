@@ -48,8 +48,10 @@ def test_manual_profile_overrides_identity_but_not_raster_and_roundtrips():
     for metadata in ({},{'camera_make':'Different','lens':'Different'}):
         validate_lens(settings,profile.size,metadata)
     with pytest.raises(ValueError,match='raster'):validate_lens(settings,(640,480),{})
-    with pytest.raises(ValueError,match='centered'):select_lens_profile(CAMERA,LENS,61,(4592,2584),manual=False)
-    with pytest.raises(ValueError,match='focal'):select_lens_profile(CAMERA,LENS,60,(640,480))
+    # Metadata-mode selection follows Lensfun's raster-diagonal normalization at any aspect.
+    assert select_lens_profile(CAMERA,LENS,61,(4592,2584),manual=False).geometry=='full_sensor'
+    # Between calibrated focal lengths Lensfun interpolates rather than refusing.
+    assert len(select_lens_profile(CAMERA,LENS,60,(640,480)).calibrated_focals)>1
     with pytest.raises(ValueError):RenderSettings(lens_profile=asdict(profile)|{'selection':'guessed'})
     legacy=asdict(select_lens_profile(CAMERA,LENS,61,(640,480),manual=False))
     legacy.pop('selection');legacy.pop('geometry')

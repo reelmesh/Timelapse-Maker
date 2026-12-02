@@ -46,6 +46,29 @@ class LensEditor(Gtk.Box):
         self.grid.connect('toggled',lambda *_:owner._redraw_viewers());row.append(self.grid)
         self.append(row)
         self.append(details)
+        # darktable-style corrections from the applied profile: each switchable, each with a 0–200 % strength.
+        corrections=Gtk.Box(spacing=8,halign=Gtk.Align.CENTER)
+        self.strengths={}
+        for field,label,toggle,tip in (
+                ('lens_distortion_strength','Distortion',None,'Strength of the profile distortion correction'),
+                ('lens_vignetting_strength','Vignetting','lens_vignetting_enabled','Brightens dark corners using the profile vignetting calibration'),
+                ('lens_tca_strength','Colour fringing','lens_tca_enabled','Aligns red and blue edges using the profile chromatic-aberration calibration')):
+            if toggle:
+                check=Gtk.CheckButton(label=label,tooltip_text=tip)
+                check.connect('toggled',lambda w,t=toggle:self.change(**{t:w.get_active()}))
+                setattr(self,toggle.removeprefix('lens_'),check);corrections.append(check)
+            else:corrections.append(Gtk.Label(label=label,tooltip_text=tip))
+            scale=Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL,0,2,.05)
+            scale.set_size_request(96,-1);scale.set_draw_value(False);scale.add_mark(1,Gtk.PositionType.BOTTOM,None)
+            scale.set_tooltip_text(tip+' (100 % = calibrated)')
+            scale.update_property([Gtk.AccessibleProperty.LABEL],[label+' strength'])
+            scale.connect('value-changed',lambda w,f=field:self.change(**{f:round(w.get_value(),2)}))
+            self.strengths[field]=scale;corrections.append(scale)
+        self.auto_scale=Gtk.CheckButton(label='Auto scale',margin_start=8,
+            tooltip_text='Enlarges the corrected image just enough to hide empty borders')
+        self.auto_scale.connect('toggled',lambda w:self.change(lens_auto_scale=w.get_active()))
+        corrections.append(self.auto_scale)
+        self.append(corrections)
         self.camera=Gtk.Label(css_classes=['dim-label'],wrap=True);self.append(self.camera)
         self.notice=Gtk.Label(wrap=True);self.append(self.notice)
 
@@ -96,12 +119,9 @@ class LensEditor(Gtk.Box):
         if camera and previous:previous=matched_lens_name(camera,previous) or previous
         names=camera_lenses(camera) if camera else ()
         self.profile_names={str(i):name for i,name in enumerate(names)}
-        self.profiles={}
-        if camera and self._focal and self.owner.preview_pixbuf is not None:
-            for key,name in self.profile_names.items():
-                try:
-                    self.profiles[key]=select_lens_profile(f"{camera['maker']} {camera['model']}",name,self._focal,self.owner._preview_size)
-                except ValueError:pass
+        # Profiles are resolved lazily for the chosen lens only: interpolation makes each one ~2 ms,
+        # and a camera can list ~180 lenses, which stalled playback when all were resolved per frame.
+        self.profiles=_LazyProfiles(self,camera)
         syncing=self._syncing;self._syncing=True
         try:
             self.profile.set_choices({'none':'No lens profile',**self.profile_names})
@@ -151,7 +171,7 @@ class LensEditor(Gtk.Box):
         try:
             model=self.owner._lens;metadata=self.owner._preview_metadata or {};size=self.owner._preview_size
             available=self.owner.preview_pixbuf is not None and self.owner.active_ref is not None
-            key=id(self.owner._preview_metadata),size,model.lens_profile
+            key=tuple(metadata.get(k) for k in ('camera_make','camera_model','lens','focal_length_mm','aperture')),size,model.lens_profile
             if key!=self._metadata_key:
                 saved=model.lens_profile
                 camera=next((k for k,c in self.cameras.items() if
@@ -169,6 +189,23 @@ class LensEditor(Gtk.Box):
             self.enabled.set_active(model.lens_manual_enabled);self.enabled.set_sensitive(available)
             self.slider.set_value(model.lens_manual_amount);self.slider.set_sensitive(available)
             self.amount.set_text(f'{model.lens_manual_amount:+.3f}');self.amount.set_sensitive(available)
+            profile=model.lens_profile
+            has={'lens_distortion_strength':profile is not None,
+                 'lens_vignetting_strength':getattr(profile,'vignetting',None) is not None,
+                 'lens_tca_strength':getattr(profile,'tca',None) is not None}
+            for field,scale in self.strengths.items():
+                scale.set_value(getattr(model,field,1.))
+            self.vignetting_enabled.set_active(model.lens_vignetting_enabled)
+            self.tca_enabled.set_active(model.lens_tca_enabled)
+            self.vignetting_enabled.set_sensitive(available and has['lens_vignetting_strength'])
+            self.tca_enabled.set_sensitive(available and has['lens_tca_strength'])
+            self.strengths['lens_distortion_strength'].set_sensitive(available and has['lens_distortion_strength'])
+            self.strengths['lens_vignetting_strength'].set_sensitive(available and has['lens_vignetting_strength'] and model.lens_vignetting_enabled)
+            self.strengths['lens_tca_strength'].set_sensitive(available and has['lens_tca_strength'] and model.lens_tca_enabled)
+            for check,key,what in ((self.vignetting_enabled,'lens_vignetting_strength','vignetting'),(self.tca_enabled,'lens_tca_strength','chromatic-aberration')):
+                if not has[key]:check.set_tooltip_text(f'The applied profile has no {what} calibration' if profile else 'Apply a lens profile first')
+            self.auto_scale.set_active(model.lens_auto_scale)
+            self.auto_scale.set_sensitive(available and (profile is not None or model.lens_manual_enabled))
             self.camera.set_label(' · '.join(str(metadata[k]) for k in ('camera','focal_length') if metadata.get(k)) or 'Camera and focal length unavailable')
         finally:self._syncing=False
         self.selection_changed()
@@ -180,3 +217,31 @@ class LensEditor(Gtk.Box):
             ctx.move_to(x+w*n/8,y);ctx.line_to(x+w*n/8,y+h)
             ctx.move_to(x,y+h*n/8);ctx.line_to(x+w,y+h*n/8)
         ctx.stroke()
+
+
+class _LazyProfiles(dict):
+    """Dict of lens-choice key -> resolved LensProfile, filled on first lookup; missing calibrations stay absent."""
+    def __init__(self,editor,camera):
+        super().__init__();self.editor,self.camera,self.failed=editor,camera,set()
+
+    def _resolve(self,key):
+        editor,camera=self.editor,self.camera
+        name=editor.profile_names.get(key)
+        if dict.__contains__(self,key) or key in self.failed or not (camera and name and editor._focal) or editor.owner.preview_pixbuf is None:
+            return
+        try:
+            self[key]=select_lens_profile(f"{camera['maker']} {camera['model']}",name,editor._focal,editor.owner._preview_size,
+                                          aperture=(editor.owner._preview_metadata or {}).get('aperture'))
+        except ValueError:self.failed.add(key)
+
+    def get(self,key,default=None):
+        self._resolve(key);return dict.get(self,key,default)
+
+    def __getitem__(self,key):
+        self._resolve(key);return dict.__getitem__(self,key)
+
+    def __contains__(self,key):
+        self._resolve(key);return dict.__contains__(self,key)
+
+    def __bool__(self):
+        self._resolve(self.editor.profile.get_active_id());return dict.__len__(self)>0

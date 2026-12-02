@@ -29,7 +29,8 @@ def test_manual_center_crop_native_preview_export_and_independent_coordinates(rg
     sequence,original=rgb16_sequence
     profile=select_lens_profile(CAMERA,LENS,61,(96,64))
     assert profile.geometry=='center_crop' and profile.selection=='manual'
-    edited=RenderSettings(codec_id='ffv1_mkv',lens_profile=profile,
+    # This test checks centre-crop distortion geometry only; colour corrections have their own native tests.
+    edited=RenderSettings(codec_id='ffv1_mkv',lens_profile=profile,lens_tca_enabled=False,lens_vignetting_enabled=False,
                           scale='custom',custom_width=24,custom_height=16)
     destination=tmp_path/'lens.mkv';logs=[]
     assert FFmpegRunner().run(native_command(sequence,edited,destination,[]),on_log=logs.append)==0,logs

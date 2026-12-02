@@ -84,8 +84,15 @@ def test_manual_numeric_bypass_pending_save_history_and_reopen(tmp_path,monkeypa
     finally:window._stop_background_work();window.destroy();settle()
 
 
+def explicit_selection_only(monkeypatch):
+    """These tests cover explicit selection; import-time auto-detection is tested in test_operations."""
+    import timelapse_maker.preferences as preferences
+    current = preferences.runtime_values
+    monkeypatch.setattr(preferences, 'runtime_values', lambda: {**current(), 'lens-auto-apply': False})
+
+
 def test_explicit_real_profile_manual_independence_and_saved_snapshot(tmp_path,monkeypatch):
-    source=source_image(tmp_path,True);monkeypatch.setenv('XDG_CONFIG_HOME',str(tmp_path/'config'))
+    source=source_image(tmp_path,True);monkeypatch.setenv('XDG_CONFIG_HOME',str(tmp_path/'config'));explicit_selection_only(monkeypatch)
     window=window_for_test(full=True);monkeypatch.setattr(window,'_preview_cache_root',lambda:tmp_path/'cache')
     try:
         editor=open_tool(window,source)
@@ -164,10 +171,15 @@ def test_real_photo_manual_lens_three_size_layout_and_original_unchanged(tmp_pat
     if not root:pytest.skip('requires read-only local photo source')
     original=next(Path(root).rglob('P1290001.JPG'));digest=hashlib.sha256(original.read_bytes()).hexdigest()
     source=tmp_path/'copy';source.mkdir();shutil.copyfile(original,source/original.name)
-    monkeypatch.setenv('XDG_CONFIG_HOME',str(tmp_path/'config'))
+    monkeypatch.setenv('XDG_CONFIG_HOME',str(tmp_path/'config'));explicit_selection_only(monkeypatch)
     window=window_for_test(full=True);monkeypatch.setattr(window,'_preview_cache_root',lambda:tmp_path/'cache')
     try:
-        editor=open_tool(window,source);editor.amount.set_text('.11');editor.amount.emit('activate');editor.enabled.set_active(True)
+        editor=open_tool(window,source)
+        # darktable-style detection interpolates this zoom between its calibrated focal lengths.
+        from timelapse_maker.lens import detected_lens_profile
+        detected=detected_lens_profile(window._preview_metadata,window._preview_size)
+        assert detected is not None and '45-200' in detected.lens and detected.focal==51 and len(detected.calibrated_focals)>1
+        editor.amount.set_text('.11');editor.amount.emit('activate');editor.enabled.set_active(True)
         assert model(window).lens_profile is None  # No guessed profile on this uncalibrated raster/metadata.
         before,revision=window.history.current,window.history.revision
         for name,width,height in [('normal',1440,960),('compact',1180,760),('maximized',1440,960)]:

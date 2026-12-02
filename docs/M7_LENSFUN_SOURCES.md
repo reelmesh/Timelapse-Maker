@@ -21,17 +21,22 @@ python packaging/extract-lensfun.py --check timelapse_maker/data/lensfun/distort
 The output command refuses existing files. The recipe verifies every selected
 XML hash before writing output; changed inputs, symlinks or unsafe filenames
 fail. It uses filename order and original XML order, preserves untranslated
-identity text including whitespace, and retains rectilinear poly3/poly5/ptlens
-calibrations with all required coefficients present. Explicit centers,
-nonrectilinear lenses, translated aliases, TCA/vignetting and incomplete
-coefficient sets are omitted. Missing aspect ratio uses 3:2. No coefficients are
-inferred or interpolated. UTF-8 compact JSON and its trailing newline are fixed.
+identity text including whitespace, and retains, for rectilinear lenses without
+an explicit center: poly3/poly5/ptlens distortion with all required
+coefficients; poly3/linear TCA (poly3 stored in Lensfun Terms order
+`vr, vb, cr, cb, br, bb`, missing attributes take Lensfun's defaults v=1,
+c=b=0); pa vignetting rows `[focal, aperture, distance, k1, k2, k3]` with
+focal/aperture/distance present; the lens `focal_range` Lensfun's
+GuessParameters derives (explicit range, name pattern, widened by every
+calibration focal); and mount compatibility lists. Missing aspect ratio uses
+3:2. No coefficients are inferred or interpolated at extraction time.
 
 The result is byte-identical to the shipped `distortion.json`: **1,051 cameras,
-1,492 lens groups**, SHA256
-`257924e1b98c30fe39180a0f9d4a46b19bbed70d963cc41621d78f134773d493`.
-Six focused checks cover full reproduction, selection/identity boundaries,
-modified and unsafe input rejection, overwrite refusal and read-only checking.
+1,533 lens groups**, 2,504,853 bytes (was 892,156 bytes distortion-only), SHA256
+`d4cc71cd022384ecd05d81b8817e69a69bce4ec6965dd2cc0354b74d0f756c5a`.
+`tests/test_lens_lensfun_parity.py` checks the derived focal ranges and the
+application's interpolation against the read-only Lensfun 0.3.4 library for
+the whole catalog.
 
 This closes the original-XML/extraction-recipe gap for this exact subset. It does
 not add calibration coverage or qualify new camera/lens combinations. Dependency
