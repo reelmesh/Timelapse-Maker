@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-02",
+  "branch": "codex/ui-polish",
+  "commit": "9115c653d8d1881eb3cab3de730feacf7b10ca7c",
+  "base_payload": "functional-fixes (verified identical to tag pre-ui-polish-2026-12-02 app sources and schema)",
+  "source_sha256": {
+    "app.py": "dd126089ecb6f936b6e56cc7265123bb824fd306e1532b35c5dbf7106c98c72f",
+    "automation.py": "d69d6aec7741d8b71e02d06c4bfe0abf96ad7ac30e312dde45af6086a1de6236",
+    "cli.py": "31eaa3e62c67d5523b5114b4e96886790ee5a8d4c2302d2dbe7f9f11e1d4a39a",
+    "combined.py": "fbd3147505da64c6049c92e5b63d41c6bd6a9df7bdf6e8e50bc83304481a9d8f",
+    "deflicker_ui.py": "7d184c732f90d84eb6db9ac9389439ce178336cb4a2bc5952c738b5e26e33629",
+    "engine.py": "4d13aa88c480b40ba335fd592c3debfe414847cd9ff00f951c010aa18bb25fa1",
+    "export_ui.py": "4eb43d0939a5d9d01acb97a912de5cacbee0d9c098da0fb08cb62da64588acd2",
+    "jobs.py": "be0fbaec8776a5bc596374caf594f08650b74fcba2d5daeddb00e1daffe782ed",
+    "lens_ui.py": "e35731b4e2f29ddeb0a03f17ba6f984654fdc919d0d8078ed02f810c23a7aaef",
+    "mcp_server.py": "f55ed21e03d2a486092fa1dd2c559f05ecab6607f74fb80d2ce9b874cfea618d",
+    "naming.py": "996181a3eead6308c4d2e1e1c7a8c7423592c98001a7670421b7241d5eef21e7",
+    "pan_zoom_ui.py": "3421587c3ddb89390a3748c80dcecb23b393a41b1f1258c47f2e0a5cd6c2e453",
+    "preferences.py": "d200b994945e7b838f2f016bdf2acd70d81f686ebdeccf2d7c5c5f1eda6e5dd5",
+    "preferences_ui.py": "4cb6535db018081530093a3630739040a8e346d20add5c3e5a1503e6718ad243",
+    "rendering.py": "19c070326c2935109192bd9abdb380297230465d027d8773b7efd12b4ef3f790",
+    "retime_ui.py": "7ca9a02b01b35ac5d8363a8eb08704dee03acc8b75ba961c0dcb37e8a8cab395",
+    "shortcuts_ui.py": "299068c895f21929c625b54f13c7e3e7935312369a6016aee556b8063a1fcda4",
+    "straighten_ui.py": "be837242d5ec6460c1409d2a8b994054771e79b8e2d52aef8133fb991740a2b2",
+    "timeline.py": "8bb8ba09032c47b91d175d2202c471f50febbe52abd059f93597a100e5a65947",
+    "timeline_ui.py": "34109390eea3e8ff9791a121114daa2ffb0da17b255f118210a26bda75667b2a",
+    "timing_ui.py": "d1d4ab761a9c8b1764cbb3d0b9d8225c513e1620abd40b04834e08b311093913",
+    "warp_ui.py": "c3cafd27f645af5f17539f11a3938a79b9872d1806416158dd1ad231d1b50879",
+    "workspace.css": "22fa05171a9d48e33441fe9a9045f1525851603790fb6173790ad2902987010e"
+  },
+  "schema_sha256": "ed4ba70287a85d53550eed72a5e69647bc49941b159ac8926cad20305d86011f",
+  "native_changes": "none",
+  "source_checks": {
+    "fast": "347 passed",
+    "gui_batches": "22 + 20 (1 skipped) + 131 passed, peak RSS < 800 MiB"
+  },
+  "installed": {
+    "branch": "ui-features",
+    "commit": "c3934a257653357d6bca359bf87dc8a58e2414916914bb89a1d190efa7ef321e",
+    "payload_entries": 5175,
+    "all_payload_hashes_match": true,
+    "bundle": "build-native-ui-features/TimelapseMaker-ui-features-2026-12-02.flatpak",
+    "bundle_sha256": "8b4046194033386520cff799c8dc9a33457d37bd907b241f941f195a5efb59f1",
+    "preserved_branches_unchanged": true,
+    "current_default": "x86_64/foundation"
+  },
+  "installed_checks": {
+    "capture": "installed-capture: 40 screens + Preferences, imports from /app, peak 530 MiB, no OOM events"
+  },
+  "limits": [
+    "No installed export/render run",
+    "Hardware meters unavailable in the runtime (no psutil)",
+    "No human walkthrough"
+  ]
+}
