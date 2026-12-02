@@ -1,11 +1,14 @@
 """Shared sequential export operations for the desktop and headless adapters."""
 from __future__ import annotations
 
+from contextlib import contextmanager
 from dataclasses import asdict, dataclass, replace
+import fcntl
 import hashlib
 import os
 from pathlib import Path
 
+from . import APP_ID
 from ._scratch import scratch_directory
 from ._storage import check_output_storage
 from .preferences import freeze_runtime_preferences
@@ -159,9 +162,49 @@ def _run_separate(runner, command, destination, total, overwrite, progress, log)
         return 0
 
 
+def _export_lock_path() -> Path:
+    # /run/user/UID/app/APP_ID is the same directory inside and outside the Flatpak sandbox,
+    # so the GUI, a host CLI and an MCP server all contend for one lock.
+    runtime = Path(os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}")
+    return runtime / "app" / APP_ID / "export.lock"
+
+
+@contextmanager
+def _export_lock():
+    """Yield True while this process holds the machine-wide export lock, False if another export does."""
+    path = _export_lock_path()
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        descriptor = os.open(path, os.O_RDWR | os.O_CREAT | os.O_CLOEXEC, 0o600)
+    except OSError:
+        # shortcut: without a writable runtime dir there is no cross-process lock; per-process guards still apply.
+        yield True
+        return
+    try:
+        try:
+            fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            yield False
+            return
+        yield True
+    finally:
+        os.close(descriptor)
+
+
 @freeze_runtime_preferences
-def render_project(project, sequences, output_dir, runner, cache_root, *, overwrite=False, status=None, log=None,
-                   validate_only=False, name_template=None):
+def render_project(project, sequences, output_dir, runner, cache_root, *, validate_only=False, **options):
+    """Only one export may run on this machine at a time; validation needs no lock."""
+    if validate_only is not True:
+        with _export_lock() as acquired:
+            if not acquired:
+                return RenderResult((), None, False, "Another export is running. Wait for it to finish, then export again.",
+                                    success=False)
+            return _render_project(project, sequences, output_dir, runner, cache_root, validate_only=validate_only, **options)
+    return _render_project(project, sequences, output_dir, runner, cache_root, validate_only=validate_only, **options)
+
+
+def _render_project(project, sequences, output_dir, runner, cache_root, *, overwrite=False, status=None, log=None,
+                    validate_only=False, name_template=None):
     """Check or render one snapshot; validation never analyzes or publishes media."""
     completed = []
     outputs = ()

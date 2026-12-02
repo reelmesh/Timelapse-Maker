@@ -265,3 +265,24 @@ def test_copied_real_photo_geometry_motion_and_preview(native_binary,tmp_path):
         assert np.array_equal(pixels(path,dw,dh)[0],actual[tick])
     assert {path:signature(path) for path in originals}==before
     assert not list((tmp_path/'preview').iterdir()) and not list(tmp_path.glob('.ptm-job-*'))
+
+
+@guarded
+@pytest.mark.parametrize('auto_fill',[False,True])
+def test_cropped_geometry_taps_never_sample_outside_crop(native_binary,tmp_path,auto_fill):
+    # Audit finding 5: a wide downscale kernel at the crop edge must not reach cropped-out pixels.
+    np=pytest.importorskip('numpy')
+    from test_metadata import chunk
+    source=np.empty((64,96,3),dtype='>u2'); source[:]=(65535,0,0)
+    source[8:56,16:80]=30000
+    payload=b''.join(b'\0'+row.tobytes() for row in source)
+    path=tmp_path/'R001.png'
+    path.write_bytes(b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('>IIBBBBB',96,64,16,2,0,0,0))+
+                     chunk(b'IDAT',zlib.compress(payload))+chunk(b'IEND',b''))
+    sequence=Sequence(tmp_path,'R','.png',1,3,(path,))
+    edited=settings(straighten_angle=.5,straighten_auto_fill=auto_fill,crop_enabled=True,
+        crop_x=16,crop_y=8,crop_width=64,crop_height=48,scale='custom',custom_width=16,custom_height=12)
+    actual=pixels(export(sequence,edited,tmp_path/'crop-edge.mkv'),16,12).astype('int32')
+    # Grey and black both have R == G; any cropped-out red raises R above G.
+    assert np.max(np.abs(actual[...,0]-actual[...,1]))<=1
+    assert actual[...,1].max()>20000

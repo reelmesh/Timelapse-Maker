@@ -347,3 +347,25 @@ def test_validation_mode_requires_boolean(snapshot, tmp_path, value):
     assert not result.planned and not runner.commands and not result.unchecked
     with pytest.raises(ValueError, match='Validation mode must be true or false'):
         combined.render_combined(project, sequences, tmp_path, runner, tmp_path / 'cache', validate_only=value)
+
+
+def test_only_one_export_runs_per_machine(tmp_path, monkeypatch):
+    """Audit 2026-12-02 #3: GUI, CLI and MCP exports share one cross-process lock; validation does not need it."""
+    import fcntl, os
+    from types import SimpleNamespace
+    import threading
+    monkeypatch.setenv("XDG_RUNTIME_DIR", str(tmp_path))
+    calls = []
+    monkeypatch.setattr(rendering, "_render_project", lambda *a, **k: calls.append(k.get("validate_only")) or "rendered")
+    lock = rendering._export_lock_path(); lock.parent.mkdir(parents=True)
+    other = os.open(lock, os.O_RDWR | os.O_CREAT)  # another process's export holds the lock
+    fcntl.flock(other, fcntl.LOCK_EX)
+    runner = SimpleNamespace(_cancelled=threading.Event())
+    try:
+        blocked = rendering.render_project(None, [], tmp_path, runner, tmp_path)
+        assert not blocked.success and "Another export is running" in blocked.message and calls == []
+        assert rendering.render_project(None, [], tmp_path, runner, tmp_path, validate_only=True) == "rendered"
+    finally:
+        os.close(other)
+    assert rendering.render_project(None, [], tmp_path, runner, tmp_path) == "rendered"
+    assert calls == [True, False]

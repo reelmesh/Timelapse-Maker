@@ -727,7 +727,7 @@ def test_loading_legacy_preset_preserves_both_clips_and_project_paths(tmp_path, 
 def test_export_admission_waits_for_resource_release(monkeypatch, tmp_path):
     starts, released = [], []
     snapshot = Project(output_folder=str(tmp_path))
-    window = SimpleNamespace(_pending_export=(['sequence'], tmp_path, snapshot, False), _playing=True,
+    window = SimpleNamespace(_pending_export=(['sequence'], tmp_path, snapshot, False, ('sequence',)), _playing=True,
                              _still_runner=None, _playback_building=False, _playback_closing=0,
                              progress=Widget(), _render_worker=lambda *_: None)
     def clear():
@@ -745,7 +745,7 @@ def test_export_admission_waits_for_resource_release(monkeypatch, tmp_path):
     assert not starts and released[-1] == 'inspection cancelled'
     window._detail_runner = None
     assert MainWindow._start_queued_export(window) is False
-    assert len(starts)==1 and starts[0]['args']==(['sequence'], tmp_path, snapshot, False)
+    assert len(starts)==1 and starts[0]['args']==(['sequence'], tmp_path, snapshot, False, ('sequence',))
     assert window._pending_export is None
     assert MainWindow._start_queued_export(window) is False
     assert len(starts)==1
@@ -942,7 +942,7 @@ def test_export_overwrite_dialog_defaults_to_cancel_and_passes_permission(tmp_pa
     assert window._rendering == (response == 'replace')
     assert len(queued) == (1 if response == 'replace' else 0)
     if response == 'replace':
-        assert window._pending_export == ([sequence], tmp_path, project, True)
+        assert window._pending_export == ([sequence], tmp_path, project, True, (sequence,))
         assert not window.play_button.get_active() and not window.play_button.sensitive
     assert output.read_bytes() == b'original export'
 
@@ -1077,3 +1077,18 @@ def test_pan_zoom_spatial_edit_keeps_source_preview_and_clock(tmp_path):
     assert window._preview_timing == TimingMap(changed, sequence.frame_count)
     MainWindow._resolve_preview(window, sequence, replace(changed, output_fps=12))
     assert invalidations == ['still']
+
+
+def test_render_worker_names_outputs_against_the_whole_catalog(tmp_path, monkeypatch):
+    """Audit 2026-12-02 #1: GUI export must plan names like CLI/MCP, from every scanned sequence."""
+    seen = []
+    selected = Sequence(tmp_path / "day1", "IMG_", ".jpg", 1, 4, (tmp_path / "day1/IMG_0001.jpg",))
+    other = Sequence(tmp_path / "day2", "IMG_", ".jpg", 1, 4, (tmp_path / "day2/IMG_0001.jpg",))
+    window = SimpleNamespace(runner=None, _preview_cache_root=lambda: tmp_path / "cache",
+                             _render_finished=lambda *args: False)
+    monkeypatch.setattr(app, "_validate_source_crops", lambda *_: None)
+    monkeypatch.setattr(app, "render_project",
+                        lambda project, sequences, *a, **k: seen.append(list(sequences)) or SimpleNamespace(message="done"))
+    monkeypatch.setattr(app.GLib, "idle_add", lambda callback, *args: callback(*args))
+    MainWindow._render_worker(window, [selected], tmp_path, Project(), False, (selected, other))
+    assert seen == [[selected, other]]

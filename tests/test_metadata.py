@@ -173,3 +173,21 @@ def test_frame_inspection_uses_clip_identity_and_preserves_project(tmp_path):
         inspect_frame(project, [], clip_id)
     with pytest.raises(ValueError, match='Unknown'):
         inspect_frame(project, [sequence], 'unknown')
+
+
+def test_png_with_thousands_of_pixel_chunks_is_inspected(tmp_path):
+    """Audit 2026-12-02 #2: large PNGs store pixels in many 8 KiB IDAT chunks."""
+    import struct, zlib
+    from timelapse_maker.metadata import inspect_file
+
+    def chunk(kind, data):
+        return struct.pack('>I', len(data)) + kind + data + struct.pack('>I', zlib.crc32(kind + data) & 0xffffffff)
+
+    width = height = 64
+    pixels = zlib.compress(b''.join(b'\0' + b'\x80' * width * 6 for _ in range(height)))
+    parts = [pixels[i:i + 1] for i in range(len(pixels))] + [b''] * 5000
+    path = tmp_path / 'many.png'
+    path.write_bytes(b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', width, height, 16, 2, 0, 0, 0))
+                     + b''.join(chunk(b'IDAT', part) for part in parts) + chunk(b'IEND', b''))
+    info = inspect_file(path)
+    assert (info['width'], info['height'], info['bit_depth']) == (64, 64, 16)

@@ -444,6 +444,11 @@ struct SpatialMap {
                 double hx = (m[0]*denominator-m[6]*nu)/square, hy = (m[1]*denominator-m[7]*nu)/square;
                 double vx = (m[3]*denominator-m[6]*nv)/square, vy = (m[4]*denominator-m[7]*nv)/square;
                 bool cropped = crop_x || crop_y || crop_width != width || crop_height != height;
+                // Without Lens, taps must stay inside the crop; Lens maps the crop to uncropped source pixels.
+                const bool tap_crop = cropped && !lens;
+                const int left = tap_crop ? crop_x : 0, top = tap_crop ? crop_y : 0;
+                const int right = tap_crop ? crop_x + crop_width - 1 : width - 1;
+                const int bottom = tap_crop ? crop_y + crop_height - 1 : height - 1;
                 if (cropped && !clamp_border && (u+.5 < crop_x || v+.5 < crop_y ||
                         u+.5 > crop_x+crop_width || v+.5 > crop_y+crop_height)) {
                     for (int c=0;c<3;++c) destination[c][x]=0;
@@ -477,9 +482,9 @@ struct SpatialMap {
                 }
                 if (sx <= 1.000000001 && sy <= 1.000000001 && std::abs(u - std::round(u)) < 1e-9 && std::abs(v - std::round(v)) < 1e-9) {
                     int ix = int(std::round(u)), iy = int(std::round(v));
-                    if (clamp_border) { ix = std::clamp(ix, 0, width-1); iy = std::clamp(iy, 0, height-1); }
+                    if (clamp_border) { ix = std::clamp(ix, left, right); iy = std::clamp(iy, top, bottom); }
                     for (int c = 0; c < 3; ++c)
-                        destination[c][x] = ix >= 0 && ix < width && iy >= 0 && iy < height
+                        destination[c][x] = ix >= left && ix <= right && iy >= top && iy <= bottom
                             ? reinterpret_cast<const uint16_t *>(input->data[c] + size_t(iy) * input->linesize[c])[ix] : 0;
                     continue;
                 }
@@ -488,14 +493,14 @@ struct SpatialMap {
                 double value[3]{};
                 for (int j = 0; j < ny; ++j) {
                     int iy = first_y + j;
-                    if (clamp_border) iy = std::clamp(iy, 0, height-1);
-                    if (iy < 0 || iy >= height || wy[j] == 0.) continue;
+                    if (clamp_border) iy = std::clamp(iy, top, bottom);
+                    if (iy < top || iy > bottom || wy[j] == 0.) continue;
                     const uint16_t *rows[3];
                     for (int c = 0; c < 3; ++c) rows[c] = reinterpret_cast<const uint16_t *>(input->data[c] + size_t(iy) * input->linesize[c]);
                     for (int i = 0; i < nx; ++i) {
                         int ix = first_x + i;
-                        if (clamp_border) ix = std::clamp(ix, 0, width-1);
-                        if (ix < 0 || ix >= width) continue;
+                        if (clamp_border) ix = std::clamp(ix, left, right);
+                        if (ix < left || ix > right) continue;
                         double weight = wx[i] * wy[j];
                         for (int c = 0; c < 3; ++c) value[c] += rows[c][ix] * weight;
                     }
@@ -1270,6 +1275,8 @@ int render(int argc, char **argv, GPU *retained = nullptr,
             // Saved crops use the stored raster; do not forward an unapplied display rotation.
             av_frame_remove_side_data(decoded.p, AV_FRAME_DATA_DISPLAYMATRIX);
             AVFrame *working = color.apply(decoded.p);
+            // Record colour management before the deflicker frame replaces the working pointer.
+            const bool managed = working != decoded.p;
             auto ready = std::make_unique<PreparedFrame>();
             if (exposure_pixels) {
                 exposure::validate_color(working);
@@ -1289,7 +1296,7 @@ int render(int argc, char **argv, GPU *retained = nullptr,
                 }
             }
             ready->depth = description->comp[0].depth;
-            ready->managed = working != decoded.p;
+            ready->managed = managed;
             check(av_frame_ref(ready->frame.p, working), "retain prepared frame");
             av_frame_unref(decoded.p); av_frame_unref(exposure_frame.p);
             return ready;

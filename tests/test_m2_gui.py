@@ -94,8 +94,9 @@ def test_queued_gui_export_keeps_project_order_and_destination_after_edits(tmp_p
     window.sequences.reverse()
     window._playback_closing = 0
     assert callbacks[0]() is False
-    selected, destination, captured, overwrite = starts[0]['args']
+    selected, destination, captured, overwrite, catalog = starts[0]['args']
     assert selected == [b, a] and destination == output
+    assert set(catalog) >= {a, b}  # names are planned against every scanned sequence, like CLI/MCP
     assert captured == original and captured != session.current and overwrite is False
     assert window._pending_export is None
 

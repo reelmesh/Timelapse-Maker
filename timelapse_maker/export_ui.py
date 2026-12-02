@@ -162,13 +162,13 @@ class PlannedFiles(Gtk.ScrolledWindow):
         self.closed = False
         self.executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix='delivery-metadata')
 
-    def refresh(self, project, sequences):
+    def refresh(self, project, sequences, catalog=None):
         self.revision += 1
         self.pending.clear(); self.cache.clear()
         self.project = project
         entries = [tuple(sequences)] if project.combine_sequences and sequences else sequences
         try:  # The same disambiguated names the render will write.
-            planned = planned_outputs(project, sequences, project.output_folder)
+            planned = planned_outputs(project, sequences if catalog is None else catalog, project.output_folder)
             self.paths = dict(zip(entries if project.combine_sequences else project.ordered_sequences(sequences), planned))
         except (ValueError, OSError):
             self.paths = {}

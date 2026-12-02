@@ -1937,7 +1937,8 @@ class MainWindow(Adw.ApplicationWindow):
             output_dir = Path(output_text).expanduser()
             project = self._project_from_ui()
             selected = project.ordered_sequences(self.sequences)
-            existing = [path for path in planned_outputs(project, selected, output_dir) if path.exists()]
+            # All scanned sequences: names that collide anywhere get the same stable id the CLI/MCP use.
+            existing = [path for path in planned_outputs(project, self.sequences, output_dir) if path.exists()]
             if existing and not overwrite:
                 if completion:
                     failed('Output already exists; explicitly allow overwrite.')
@@ -1963,7 +1964,7 @@ class MainWindow(Adw.ApplicationWindow):
         self._peak_cpu = self._peak_mem = self._peak_gpu = None
         self.runner = FFmpegRunner()
         self.render_button.set_sensitive(False)
-        self._pending_export = (selected, output_dir, project, overwrite)
+        self._pending_export = (selected, output_dir, project, overwrite, tuple(self.sequences))
         if hasattr(self, "sequence_mode"):
             self.sequence_mode.set_sensitive(False)
             self.order_button.set_sensitive(False)
@@ -1999,23 +2000,23 @@ class MainWindow(Adw.ApplicationWindow):
             return True
         if self._playback_building or self._still_runner or self._playback_closing:
             return True
-        selected, output_dir, project, overwrite = self._pending_export
+        selected, output_dir, project, overwrite, catalog = self._pending_export
         self._pending_export = None
         self.progress.set_text("Starting export…")
         self.progress.set_show_text(True)
         try:
-            threading.Thread(target=self._render_worker, args=(selected, output_dir, project, overwrite), daemon=True).start()
+            threading.Thread(target=self._render_worker, args=(selected, output_dir, project, overwrite, catalog), daemon=True).start()
         except RuntimeError as error:
             self._render_finished(f"Cannot start render: {error}")
         return False
 
-    def _render_worker(self, selected: list[Sequence], output_dir: Path, project: Project, overwrite=False) -> None:
+    def _render_worker(self, selected: list[Sequence], output_dir: Path, project: Project, overwrite=False, catalog=None) -> None:
         message = "Render queue finished."
         result = None
         try:
             _validate_source_crops(project, selected)
             result = render_project(
-                project, selected, output_dir, self.runner, self._preview_cache_root() / 'export-analysis',
+                project, list(catalog if catalog is not None else selected), output_dir, self.runner, self._preview_cache_root() / 'export-analysis',
                 overwrite=overwrite,
                 status=lambda *args: GLib.idle_add(self._export_status, *args),
                 log=lambda text: GLib.idle_add(self._append_log, text),
@@ -2151,7 +2152,7 @@ class MainWindow(Adw.ApplicationWindow):
         signature = (project, tuple(id(sequence) for sequence in selected))
         if signature != self._delivery_project:
             self._delivery_project = signature
-            self.planned_files.refresh(project, selected)
+            self.planned_files.refresh(project, selected, self.sequences)
 
     def _export_status(self, phase, index, count, name, value=0, total=None) -> bool:
         fraction = min(max(value / total, 0), 1) if total else 0

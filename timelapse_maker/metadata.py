@@ -227,8 +227,10 @@ def _jpeg(reader, result):
 
 
 def _png(reader, result):
-    offset = 8
-    for index in range(MAX_RECORDS):
+    offset, index, records = 8, 0, 0
+    # Encoders split pixel data into many small IDAT chunks (8 KiB each in libpng), so only
+    # metadata chunks count toward the limit; every chunk advances, so the walk still ends.
+    while records < MAX_RECORDS:
         size, kind = struct.unpack('>I4s', reader.read(offset, 8))
         offset += 8
         if offset + size + 4 > reader.size:
@@ -256,6 +258,8 @@ def _png(reader, result):
         elif kind == b'IEND':
             return
         offset += size + 4
+        index += 1
+        records += kind != b'IDAT'
     raise ValueError("Too many PNG metadata chunks.")
 
 

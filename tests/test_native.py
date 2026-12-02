@@ -305,7 +305,7 @@ def test_app_worker_renders_saved_project_crop(rgb16_sequence, tmp_path, monkeyp
     path = tmp_path / 'saved.tlmaker'; save_project(project, path)
     finished = []; logs = []
     window = SimpleNamespace(_cancel_requested=False, runner=FFmpegRunner(), _append_log=logs.append,
-                             _export_status=lambda *_: None, _render_finished=finished.append,
+                             _export_status=lambda *_: None, _render_finished=lambda message, result=None: finished.append(message),
                              _preview_cache_root=lambda: tmp_path / "cache")
     monkeypatch.setattr(GLib, 'idle_add', lambda callback, *args: callback(*args))
     MainWindow._render_worker(window, [seq], tmp_path, load_project(path))
@@ -463,7 +463,7 @@ def test_app_preflights_whole_queue_before_replacing_any_export(rgb16_sequence, 
     first_output.write_bytes(b'first export remains untouched')
     finished = []; logs = []
     window = SimpleNamespace(_cancel_requested=False, runner=FFmpegRunner(), _append_log=logs.append,
-                             _export_status=lambda *_: None, _render_finished=finished.append,
+                             _export_status=lambda *_: None, _render_finished=lambda message, result=None: finished.append(message),
                              _preview_cache_root=lambda: tmp_path / "cache")
     monkeypatch.setattr(GLib, 'idle_add', lambda callback, *args: callback(*args))
     MainWindow._render_worker(window, [seq, second], tmp_path,

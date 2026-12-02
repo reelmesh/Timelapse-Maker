@@ -303,3 +303,22 @@ def test_correction_preserves_all_16bit_values(native_binary, tmp_path, stops):
     expected=np.floor(np.where(linear<=.0031308,linear*12.92,1.055*linear**(1/2.4)-.055)*65535+.5).astype('int32')
     actual=pixels(output,256,256)[0].astype('int32')
     assert np.array_equal(actual,expected)
+
+
+def test_deflicker_keeps_untagged_source_colour_tags(tmp_path,native_binary):
+    # Audit finding 4: the deflicker frame swap must not mark untagged sources as managed sRGB.
+    import json,subprocess
+    image=pytest.importorskip('PIL.Image');folder=tmp_path/'photos';folder.mkdir()
+    image.new('RGB',(32,24),(70,100,140)).save(folder/'A001.png')
+    sequence=find_sequences(folder)[0];settings=RenderSettings(codec_id='ffv1_mkv')
+    curve=tmp_path/'curve';curve.write_bytes(HEADER.pack(b'PTMEXPO1',1,8)+GAIN.pack(0))
+    tags={}
+    for corrected in (False,True):
+        fallback,output=ffmpeg_command(sequence,tmp_path/str(corrected),settings);output.parent.mkdir()
+        command=native_command(sequence,settings,output,fallback)
+        if corrected: command=with_exposure(command,curve)
+        logs=[];assert FFmpegRunner().run(command,on_log=logs.append)==0,logs
+        assert 'managed_srgb=0' in ''.join(logs),logs
+        stream=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-of','json',str(output)]))['streams'][0]
+        tags[corrected]=tuple(stream.get(key) for key in ('color_space','color_primaries','color_transfer'))
+    assert tags[True]==tags[False]
