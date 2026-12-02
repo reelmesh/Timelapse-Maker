@@ -96,15 +96,18 @@ def reference_sample(source, edited, forward, box, size):
     """Finite-difference Jacobian and NumPy Lanczos; black extension retains normalization."""
     np=pytest.importorskip('numpy')
     inverse=np.linalg.inv(forward); width,height=size
-    sh,sw=source.shape[:2]; step=np.array([box[2]/width,box[3]/height])
+    sh,sw=source.shape[:2]; step=np.array([sw/width,sh/height])
     output=np.zeros((height,width,3),dtype='uint16')
     def mapped(point):
+        # Chain order Lens -> Crop -> Straighten -> Pan & Zoom -> Warp: un-warp in the output frame first,
+        # then place the frame in the Pan & Zoom box, then undo Straighten and Lens.
         if edited.warp_enabled: point=reference_inverse(point,edited,sw,sh)
-        homogeneous=inverse@np.append(point,1.)
+        pan=np.array(box[:2])+point*np.array(box[2:])/np.array([sw,sh])
+        homogeneous=inverse@np.append(pan,1.)
         return reference_radial(homogeneous[:2]/homogeneous[2],edited,sw,sh)-.5
     for y in range(height):
         for x in range(width):
-            point=np.array(box[:2])+(np.array([x,y])+.5)*step
+            point=(np.array([x,y])+.5)*step
             u,v=mapped(point); epsilon=1e-4
             derivative=np.column_stack(((mapped(point+[epsilon,0])-mapped(point-[epsilon,0]))/(2*epsilon),
                                          (mapped(point+[0,epsilon])-mapped(point-[0,epsilon]))/(2*epsilon)))
