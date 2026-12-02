@@ -150,7 +150,7 @@ def test_missing_frame_and_protected_input_fail_without_launch(snapshot, tmp_pat
     project, sequences = snapshot
     runner = Runner()
     target = sequences[0].frames[0]
-    monkeypatch.setattr(rendering, "output_path", lambda seq, directory, settings: target if seq == sequences[0] else tmp_path / "second.mp4")
+    monkeypatch.setattr(rendering, "output_path", lambda seq, directory, settings, *_: target if seq == sequences[0] else tmp_path / "second.mp4")
     result = rendering.render_project(project, sequences, tmp_path, runner, tmp_path / "cache", overwrite=True)
     assert not result.success and "overwrite a source frame" in result.message and not runner.commands
     target.unlink()
@@ -162,12 +162,12 @@ def test_source_hardlink_cannot_be_overwritten(snapshot, tmp_path, monkeypatch):
     project, sequences = snapshot
     destination = tmp_path / "target.mp4"
     destination.hardlink_to(sequences[0].frames[0])
-    monkeypatch.setattr(rendering, "output_path", lambda seq, directory, settings: destination if seq == sequences[0] else tmp_path / "second.mp4")
+    monkeypatch.setattr(rendering, "output_path", lambda seq, directory, settings, *_: destination if seq == sequences[0] else tmp_path / "second.mp4")
     result = rendering.render_project(project, sequences, tmp_path, Runner(), tmp_path / "cache", overwrite=True)
     assert not result.success and "overwrite a source frame" in result.message
 
 
-def test_planning_is_pure_and_rejects_missing_selection_or_duplicate_paths(snapshot, tmp_path, monkeypatch):
+def test_planning_is_pure_and_rejects_missing_selection_and_disambiguates_duplicate_paths(snapshot, tmp_path, monkeypatch):
     project, sequences = snapshot
     monkeypatch.setattr(Path, "stat", lambda *args, **kwargs: pytest.fail("Planning touched disk"))
     paths = rendering.planned_outputs(project, sequences, tmp_path)
@@ -175,8 +175,8 @@ def test_planning_is_pure_and_rejects_missing_selection_or_duplicate_paths(snaps
     with pytest.raises(ValueError, match="missing"):
         rendering.planned_outputs(project, sequences[:1], tmp_path)
     monkeypatch.setattr(rendering, "output_path", lambda *args: tmp_path / "same.mp4")
-    with pytest.raises(ValueError, match="same output"):
-        rendering.planned_outputs(project, sequences, tmp_path)
+    same = rendering.planned_outputs(project, sequences, tmp_path)
+    assert len(set(same)) == 2 and all(path.name.startswith("same (") for path in same)
 
 
 def test_geometry_callback_checks_crop_and_reference_region(snapshot):

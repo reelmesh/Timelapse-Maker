@@ -44,15 +44,19 @@ def delivery_comment(project, sequences):
         ensure_ascii=True, separators=(',', ':'))
 
 
-def combined_path(project, directory):
+def combined_path(project, directory, name_template=None):
+    """One master file named by the prefix (or "Combined"); LEGACY_TEMPLATE keeps the old name."""
+    from .naming import LEGACY_TEMPLATE, resolve_template, _render
     settings = project.settings
+    if resolve_template(name_template) != LEGACY_TEMPLATE:
+        return Path(directory) / f"{_render('{prefix}', {'prefix': settings.output_basename}, 'Combined')}{CODECS[settings.codec_id].extension}"
     name = _safe_slug(settings.output_basename or Path(project.input_folder).name or 'timelapse')
     return Path(directory) / f'{name}_combined_{settings.codec_id}_{settings.output_fps:g}fps{CODECS[settings.codec_id].extension}'
 
 
 @freeze_runtime_preferences
 def render_combined(project, sequences, directory, runner, cache_root, *, status=None, log=None, overwrite=True,
-                    validate_only=False):
+                    validate_only=False, name_template=None):
     if type(validate_only) is not bool:
         raise ValueError('Validation mode must be true or false.')
     if type(overwrite) is not bool:
@@ -64,7 +68,7 @@ def render_combined(project, sequences, directory, runner, cache_root, *, status
     if total_output > 10000000:
         raise ValueError('Combined export supports at most ten million output frames.')
     total_input = sum(TimingMap(project.settings_for(SequenceRef.of(seq)), seq.frame_count).trimmed_count for seq in ordered)
-    destination = combined_path(project, directory)
+    destination = combined_path(project, directory, name_template)
     destination.parent.mkdir(parents=True, exist_ok=True)
     root = Path(cache_root); root.mkdir(parents=True, exist_ok=True)
     def check_cancel():

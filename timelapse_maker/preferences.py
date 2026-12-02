@@ -16,7 +16,12 @@ DEFAULTS = {
     "toolbar-labels": False,
     "preview-cache-mib": 5120,
     "processing-backend": "cpu",
+    "export-name-template": "{prefix} – {sequence}",
+    "guide-thirds": False,
+    "guide-safe-area": False,
+    "open-folder-after-export": False,
 }
+FOLDER_KEYS = ("last-input-folder", "last-output-folder")
 _LOCK = threading.RLock()
 _RUNTIME_VALUES = ContextVar("runtime_preferences", default=None)
 
@@ -52,6 +57,19 @@ def _validate(patch):
             raise ValueError("Preview cache must be between 128 and 5120 MiB.")
         if key == "processing-backend" and value not in {"cpu", "auto", "cuda", "hip"}:
             raise ValueError("Processing backend must be cpu, auto, cuda or hip.")
+        if key == "export-name-template":
+            _validate_template(value)
+
+
+def _validate_template(value):
+    try:
+        from .naming import validate_template
+    except ImportError:
+        # shortcut: structural check only until timelapse_maker/naming.py is present.
+        if not value or len(value) > 200 or "/" in value:
+            raise ValueError("Export file name template must be 1-200 characters without '/'.") from None
+        return
+    validate_template(value)
 
 
 def read_preferences(settings=None):
@@ -99,6 +117,16 @@ def update_preferences(patch, expected_revision=None, settings=None):
             settings.revert()
             raise
         return read_preferences(settings)
+
+
+def reset_preferences(settings=None, expected_revision=None):
+    """Restore defaults through the guarded update path; remembered folders are user data, not settings."""
+    settings = store() if settings is None else settings
+    schema = settings.props.settings_schema if settings is not None else None
+    # An older installed schema lacks newer keys; reset what it has instead of failing entirely.
+    patch = {key: value for key, value in DEFAULTS.items()
+             if key not in FOLDER_KEYS and (schema is None or schema.has_key(key))}
+    return update_preferences(patch, expected_revision=expected_revision, settings=settings)
 
 
 def runtime_values():

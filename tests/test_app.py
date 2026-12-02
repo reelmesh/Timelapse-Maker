@@ -52,6 +52,9 @@ class Widget:
     def set_show_text(self, value):
         self.show_text = value
 
+    def set_visible(self, value):
+        self.visible = value
+
     def set_fraction(self, value):
         self.value = value
 
@@ -427,7 +430,7 @@ def test_monitoring_recovers_when_gpu_thread_cannot_start(monkeypatch) -> None:
 
     assert starts == [True]
     assert not window._gpu_probe_active
-    assert window.monitor_label.value == "CPU 10%, Memory 20%, GPU - -"
+    assert window.monitor_label.value == "CPU 10% · Memory 20%"
 
 
 @pytest.mark.parametrize("initialized", [False, True])

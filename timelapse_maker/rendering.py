@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass, replace
+import hashlib
 import os
 from pathlib import Path
 
@@ -18,6 +19,7 @@ from .pan_zoom import validate_pan_zoom
 from .straighten import validate_straighten
 from .warp import validate_warp
 from .lens import validate_lens
+from .naming import disambiguate, resolve_template
 
 
 @dataclass(frozen=True)
@@ -73,8 +75,14 @@ def validate_project_sources(project, sequences, dimensions=None, *, check_files
                 raise ValueError(f"The crop for {sequence.frames[0].name} extends beyond its {width} × {height} frame.")
 
 
-def planned_outputs(project, sequences, output_dir):
-    """Return the ordered output paths without starting any decoding or writing."""
+def planned_outputs(project, sequences, output_dir, name_template=None):
+    """Return the ordered output paths without starting any decoding or writing.
+
+    name_template None reads the export-name-template preference. A name shared by
+    several scanned sequences gets a short stable source id; any remaining repeat
+    gets " (2)", " (3)"… in order. Existing files are not renamed.
+    """
+    name_template = resolve_template(name_template)
     if not str(output_dir).strip():
         raise ValueError("Choose an output folder.")
     if type(project.combine_sequences) is not bool:
@@ -87,12 +95,27 @@ def planned_outputs(project, sequences, output_dir):
         render_settings_from_dict(asdict(settings))
         TimingMap(settings, sequence.frame_count).output_frames
     directory = Path(output_dir).expanduser()
-    paths = ((combined_path(project, directory),) if project.combine_sequences else
-             tuple(output_path(sequence, directory, project.settings_for(SequenceRef.of(sequence)))
-                   for sequence in ordered))
+    if project.combine_sequences:
+        paths = (combined_path(project, directory, name_template),)
+    else:
+        name = lambda sequence: output_path(sequence, directory, project.settings_for(SequenceRef.of(sequence)), name_template)
+        planned = [(sequence, name(sequence)) for sequence in ordered]
+        # A name shared by any scanned sequence gets a short source id, so it doesn't depend on what is selected.
+        counts = {}
+        for sequence in sequences:
+            key = str(name(sequence)).casefold()
+            counts[key] = counts.get(key, 0) + 1
+        paths = tuple(_with_source_id(path, sequence) if counts.get(str(path).casefold(), 0) > 1 else path
+                      for sequence, path in planned)
+    paths = disambiguate(paths)
     if len(set(paths)) != len(paths):
         raise ValueError("Selected sequences would write the same output file.")
     return paths
+
+
+def _with_source_id(path, sequence):
+    digest = hashlib.sha1(repr(SequenceRef.of(sequence)).encode("utf-8")).hexdigest()[:6]
+    return path.with_name(f"{path.stem} ({digest}){path.suffix}")
 
 
 def _validate_destinations(paths, sequences):
@@ -138,7 +161,7 @@ def _run_separate(runner, command, destination, total, overwrite, progress, log)
 
 @freeze_runtime_preferences
 def render_project(project, sequences, output_dir, runner, cache_root, *, overwrite=False, status=None, log=None,
-                   validate_only=False):
+                   validate_only=False, name_template=None):
     """Check or render one snapshot; validation never analyzes or publishes media."""
     completed = []
     outputs = ()
@@ -167,7 +190,8 @@ def render_project(project, sequences, output_dir, runner, cache_root, *, overwr
             raise ValueError("Overwrite permission must be true or false.")
         if runner._cancelled.is_set():
             return result("Render cancelled.")
-        outputs = planned_outputs(project, sequences, output_dir)
+        name_template = resolve_template(name_template)
+        outputs = planned_outputs(project, sequences, output_dir, name_template)
         selected = project.ordered_sequences(sequences)
         validate_project_sources(project, selected, check_files=True, cancelled=runner._cancelled.is_set)
         _validate_destinations(outputs, selected)
@@ -180,7 +204,7 @@ def render_project(project, sequences, output_dir, runner, cache_root, *, overwr
         if project.combine_sequences:
             code = render_combined(project, selected, directory, runner, cache_root, overwrite=overwrite,
                 status=lambda phase, name, frame, total: report(phase, 1, 1, name, frame, total), log=log,
-                validate_only=validate_only)
+                validate_only=validate_only, name_template=name_template)
             if code or (validate_only and runner._cancelled.is_set()):
                 return result("Combined export checks failed; see the log." if validate_only else "Combined export failed; see the log.")
             if validate_only:

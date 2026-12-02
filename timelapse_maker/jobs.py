@@ -116,14 +116,15 @@ class JobManager:
             job.update(state=state, result=result, image=image)
             self._active = self._runner = None
 
-    def start_render(self, project, sequences, output_dir, *, overwrite=False, validate_only=False):
+    def start_render(self, project, sequences, output_dir, *, overwrite=False, validate_only=False, name_template=None):
         if type(validate_only) is not bool:
             raise ValueError("Validation mode must be true or false.")
         sequences = tuple(sequences)
         destination = Path(output_dir).expanduser()
         def work(directory, runner, progress, log):
             result = asdict(render_project(project, sequences, destination, runner, directory,
-                                          overwrite=overwrite, validate_only=validate_only, status=progress, log=log))
+                                          overwrite=overwrite, validate_only=validate_only, status=progress, log=log,
+                                          name_template=name_template))
             result["completed"] = [str(path) for path in result["completed"]]
             result["planned"] = [str(path) for path in result["planned"]]
             result["failed"] = str(result["failed"]) if result["failed"] is not None else None

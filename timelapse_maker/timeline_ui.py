@@ -4,6 +4,10 @@ from dataclasses import replace
 from gi.repository import Gdk, GLib, Gtk
 
 from .operations import project_timeline
+from .timeline import EDIT_KINDS, edit_kinds
+
+BADGES = {'lens': 'Lens', 'crop': 'Crop', 'straighten': 'Level', 'pan_zoom': 'Pan', 'warp': 'Warp',
+          'trim': 'Trim', 'retime': 'Speed', 'deflicker': 'Deflicker'}
 
 
 class TimelineEditor(Gtk.Box):
@@ -242,6 +246,25 @@ class TimelineEditor(Gtk.Box):
         if key not in values: return False
         self.seek(values[key]); return True
 
+    def _badges(self, ctx, settings, frame_count, limit, right):
+        """Draw edit pills right-aligned in the bottom row; returns (kinds, left edge)."""
+        kinds = edit_kinds(settings, frame_count=frame_count)
+        ctx.set_font_size(9)
+        pills = [(kind, ctx.text_extents(BADGES[kind]).x_advance + 10) for kind in EDIT_KINDS if kind in kinds]
+        # Drop trailing pills until the row fits beside a minimum of subtitle text.
+        while pills and right - sum(w + 3 for _, w in pills) < limit:
+            pills.pop()
+        x = right - sum(w + 3 for _, w in pills) + 3
+        left = x if pills else right
+        for kind, w in pills:
+            ctx.set_source_rgb(.208, .255, .184)  # #35412f
+            ctx.new_sub_path(); ctx.arc(x + 6, 35, 6, 1.5708, 4.7124); ctx.arc(x + w - 6, 35, 6, -1.5708, 1.5708)
+            ctx.close_path(); ctx.fill()
+            ctx.set_source_rgb(.784, .937, .588)  # #c8ef96
+            ctx.move_to(x + 5, 38); ctx.show_text(BADGES[kind])
+            x += w + 3
+        return kinds, left
+
     def _draw(self, _area, ctx, width, height):
         ctx.set_source_rgb(.10, .12, .12); ctx.paint()
         if self.timeline is None: return
@@ -257,11 +280,18 @@ class TimelineEditor(Gtk.Box):
             hold = (span.start_frame + span.timing.moving_frames) * scale
             ctx.set_source_rgba(.77,.93,.57,.22)
             ctx.rectangle(hold, 25, end-hold, height-27); ctx.fill()
-            ctx.save(); ctx.rectangle(x+5, 0, max(0,end-x-10), height); ctx.clip()
+            # Inset past a frame-0 playhead (half a frame plus its stroke) so it never covers text.
+            text_x = x + max(8, .5 * scale + 6)
+            settings = span.timing.settings
+            badges, badge_x = self._badges(ctx, settings, span.sequence.frame_count, text_x + 40, end - 6)
+            ctx.save(); ctx.rectangle(text_x, 0, max(0, end - 6 - text_x), height); ctx.clip()
             ctx.set_source_rgb(.86,.9,.86); ctx.set_font_size(12)
-            ctx.move_to(x+7, 19); ctx.show_text(f'{index+1}. {span.sequence.frames[0].stem}')
-            ctx.set_font_size(10); ctx.move_to(x+7, 40)
-            ctx.show_text(f'{span.timing.duration:.2f}s · {span.timing.output_frames - span.timing.moving_frames} held')
+            ctx.move_to(text_x, 19); ctx.show_text(f'{index+1}. {span.sequence.frames[0].stem}')
+            ctx.restore()
+            ctx.save(); ctx.rectangle(text_x, 0, max(0, badge_x - 4 - text_x), height); ctx.clip()
+            speed = f' · {settings.retime_speed:g}×' if 'retime' in badges and settings.retime_speed != 1 else ''
+            ctx.set_source_rgb(.86,.9,.86); ctx.set_font_size(10); ctx.move_to(text_x, 38)
+            ctx.show_text(f'{span.timing.duration:.2f} s · {span.timing.output_frames - span.timing.moving_frames} held{speed}')
             ctx.restore()
         x = (self.position + .5) * scale
         ctx.set_source_rgb(.77,.93,.57); ctx.set_line_width(2)

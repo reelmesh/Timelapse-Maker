@@ -122,6 +122,10 @@ def _parser() -> argparse.ArgumentParser:
             command.add_argument("--overwrite", action="store_true",
                                  help="Check with replacement allowed; validation never replaces files." if name == "validate"
                                  else "Explicitly allow replacing existing files.")
+        if name in {"render", "validate"}:
+            command.add_argument("--name-template", help="Export file name template for this run, e.g. \"{prefix} – {sequence}\" "
+                                 "(tokens: {prefix} {sequence} {folder} {codec} {fps} {size}) or \"legacy\". "
+                                 "Combined exports use only {prefix}. Default: the export-name-template preference.")
         if name == "edit":
             command.add_argument("--patch", required=True, help="JSON edit file, or - to read stdin. Exclusive framing_transfer object accepts source (clip selector), targets (array of selectors) and tools (unique array: crop, pan_zoom, straighten, warp, lens). All selected targets update atomically; geometry requires matching source dimensions. Per-clip pan_zoom accepts pan_zoom_enabled, pan_zoom_start/end [x,y,width,height], pan_zoom_motion, or exclusively {\"swap\":true}. Per-clip straighten accepts straighten_enabled/mode/angle/horizon/edge_a/edge_b/auto_fill/flip_horizontal/flip_vertical; guides are [x1,y1,x2,y2] in source pixels. Per-clip warp accepts warp_enabled/columns/rows/influence/diffusion/points; points are normalized [u,v,dx,dy], and [] resets the mesh. Per-clip lens accepts lens_profile (snapshot from frame-inspect or null), lens_manual_enabled and lens_manual_amount (-0.25..0.25).")
         if name == "frame-inspect":
@@ -445,7 +449,7 @@ def main(argv=None) -> int:
         previous = signal.signal(signal.SIGINT, lambda *_args: runner.cancel())
         try:
             result = render_project(session.current, session.sequences, output, runner, cache.expanduser().resolve(),
-                                    overwrite=args.overwrite, validate_only=args.command == "validate",
+                                    overwrite=args.overwrite, validate_only=args.command == "validate", name_template=args.name_template,
                                     status=status, log=lambda text: print(text, file=sys.stderr))
         finally:
             signal.signal(signal.SIGINT, previous)

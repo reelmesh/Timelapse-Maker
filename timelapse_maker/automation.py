@@ -18,6 +18,7 @@ from .preferences import read_preferences, update_preferences
 from .preview import validate_region
 from .relink import apply_relink, capture_sources, review_relink
 from .rendering import planned_outputs
+from .naming import resolve_template
 
 
 MAX_SESSIONS = 8
@@ -324,22 +325,25 @@ class AutomationService:
         path = restore_export_preset(name, contents, directory, check_path=self.scope.write)
         return {"name": name, "path": str(path)}
 
-    def render_start(self, session_id, expected_revision, output_folder=None, overwrite=False):
-        return self._render_request(session_id, expected_revision, output_folder, overwrite, False)
+    def render_start(self, session_id, expected_revision, output_folder=None, overwrite=False, name_template=None):
+        return self._render_request(session_id, expected_revision, output_folder, overwrite, False, name_template)
 
-    def render_validate(self, session_id, expected_revision, output_folder=None, overwrite=False):
-        return self._render_request(session_id, expected_revision, output_folder, overwrite, True)
+    def render_validate(self, session_id, expected_revision, output_folder=None, overwrite=False, name_template=None):
+        return self._render_request(session_id, expected_revision, output_folder, overwrite, True, name_template)
 
-    def _render_request(self, session_id, expected_revision, output_folder, overwrite, validate_only):
+    def _render_request(self, session_id, expected_revision, output_folder, overwrite, validate_only, name_template=None):
         session = self._session(session_id, expected_revision)
         project = session.current
         directory = self.scope.write(output_folder if output_folder is not None else project.output_folder)
         self.scope.project(project)
         self.scope.sequences(session.sequences)
-        for destination in planned_outputs(project, session.sequences, directory):
+        # Resolve once so the scope check and the job write the same names even if the preference changes.
+        name_template = resolve_template(name_template)
+        for destination in planned_outputs(project, session.sequences, directory, name_template):
             self.scope.write(destination)
         self.scope.write(self.cache_root)
-        return self.jobs.start_render(project, session.sequences, directory, overwrite=overwrite, validate_only=validate_only)
+        return self.jobs.start_render(project, session.sequences, directory, overwrite=overwrite, validate_only=validate_only,
+                                      name_template=name_template)
 
     def timeline_inspect(self, session_id, expected_revision, clip_id=None, output_frame=None):
         session = self._session(session_id, expected_revision)

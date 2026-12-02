@@ -15,7 +15,7 @@ class FakeJobs:
         self.calls = []
         self.closed = False
 
-    def start_render(self, project, sequences, directory, *, overwrite=False, validate_only=False):
+    def start_render(self, project, sequences, directory, *, overwrite=False, validate_only=False, name_template=None):
         kind = 'validation' if validate_only else 'render'
         self.calls.append((kind, project, tuple(sequences), directory, overwrite))
         return {'id': kind + '-job', 'state': 'running'}

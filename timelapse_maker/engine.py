@@ -542,10 +542,30 @@ def video_filters(settings: RenderSettings, pix_fmt: str, retime: str = "") -> l
     return filters
 
 
-def output_path(sequence: Sequence, output_dir: Path | str, settings: RenderSettings) -> Path:
+def _scale_tag(settings: RenderSettings) -> str:
+    return settings.scale if settings.scale != "custom" or not settings.custom_width or not settings.custom_height else f"{settings.custom_width}x{settings.custom_height}"
+
+
+def output_path(sequence: Sequence, output_dir: Path | str, settings: RenderSettings, name_template: str | None = None) -> Path:
+    """Readable per-sequence name; None reads the export-name-template preference."""
+    from .naming import LEGACY_TEMPLATE, render_name, resolve_template
+    template = resolve_template(name_template)
+    if template == LEGACY_TEMPLATE:
+        return legacy_output_path(sequence, output_dir, settings)
+    codec = CODECS.get(settings.codec_id, CODECS["h264_mp4"])
+    stem = render_name(template, prefix=settings.output_basename.strip() or sequence.directory.name,
+                       sequence=sequence.frames[0].stem,
+                       folder=sequence.directory.name, codec=codec.id.split("_")[0], fps=f"{settings.output_fps:g}fps",
+                       # shortcut: "original"/"4k" for preset scales; exact pixels would need a header probe here.
+                       size=_scale_tag(settings))
+    return Path(output_dir) / f"{stem}{codec.extension}"
+
+
+def legacy_output_path(sequence: Sequence, output_dir: Path | str, settings: RenderSettings) -> Path:
+    """The pre-template, hash-based name (LEGACY_TEMPLATE); kept byte-for-byte."""
     codec = CODECS.get(settings.codec_id, CODECS["h264_mp4"])
     base = _safe_slug(settings.output_basename or sequence.directory.name)
-    scale_tag = settings.scale if settings.scale != "custom" or not settings.custom_width or not settings.custom_height else f"{settings.custom_width}x{settings.custom_height}"
+    scale_tag = _scale_tag(settings)
     name = f"{base}_src{_source_id(sequence)}_seq{sequence.first_number:0{sequence.digits}d}_{codec.id}_{settings.input_fps:g}in-{settings.output_fps:g}out_{scale_tag}"
     if settings.retime_enabled and (settings.retime_preset != "linear" or settings.retime_speed != 1.0):
         tag = settings.retime_preset if settings.retime_preset != "linear" else f"{settings.retime_speed:g}"

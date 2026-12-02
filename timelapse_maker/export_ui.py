@@ -8,6 +8,28 @@ from gi.repository import GObject, Gtk, GLib, GdkPixbuf, Gio
 from .engine import CODECS, CODEC_FAMILIES, CODEC_PROFILES, TimingMap, output_path, scale_filter, crop_filter
 from .project import SequenceRef
 from .combined import combined_path
+from .rendering import planned_outputs
+
+
+def format_duration(seconds):
+    """Short human duration: "40 s", "2 min", "1 h 05 min"."""
+    seconds = max(0, round(seconds))
+    if seconds < 60:
+        return f"{seconds} s"
+    minutes = round(seconds / 60)
+    return f"{minutes} min" if minutes < 60 else f"{minutes // 60} h {minutes % 60:02d} min"
+
+
+def eta_text(started, fraction, now):
+    """Remaining-time estimate, or None until it is meaningful (≥ 2 % done and ≥ 3 s elapsed)."""
+    elapsed = now - started
+    if not 0.02 <= fraction <= 1 or elapsed < 3:
+        return None
+    remaining = elapsed * (1 - fraction) / fraction
+    if remaining < 10:
+        return "Less than 10 s left"
+    # Round coarsely so the label does not flicker every update.
+    return f"About {format_duration(round(remaining / 5) * 5 if remaining < 60 else round(remaining / 60) * 60)} left"
 
 
 class Choice(Gtk.MenuButton):
@@ -20,7 +42,7 @@ class Choice(Gtk.MenuButton):
         face = Gtk.Box(spacing=12)
         self.caption = Gtk.Label(xalign=0, hexpand=True, ellipsize=3)
         face.append(self.caption)
-        face.append(Gtk.Image(icon_name='view-list-symbolic'))
+        face.append(Gtk.Image(icon_name='pan-down-symbolic'))
         self.set_child(face)
         self.menu = Gtk.Popover()
         self.set_popover(self.menu)
@@ -131,6 +153,7 @@ class PlannedFiles(Gtk.ScrolledWindow):
         factory.connect('unbind', self._unbind)
         self.set_child(Gtk.ListView(model=Gtk.NoSelection.new(self.model), factory=factory, css_classes=['delivery-files']))
         self.project = None
+        self.paths = {}
         self.bound = set()
         self.pending = OrderedDict()
         self.cache = OrderedDict()
@@ -144,6 +167,11 @@ class PlannedFiles(Gtk.ScrolledWindow):
         self.pending.clear(); self.cache.clear()
         self.project = project
         entries = [tuple(sequences)] if project.combine_sequences and sequences else sequences
+        try:  # The same disambiguated names the render will write.
+            planned = planned_outputs(project, sequences, project.output_folder)
+            self.paths = dict(zip(entries if project.combine_sequences else project.ordered_sequences(sequences), planned))
+        except (ValueError, OSError):
+            self.paths = {}
         self.model.splice(0, self.model.get_n_items(), [_File(seq) for seq in entries])
 
     def _setup(self, _factory, item):
@@ -159,7 +187,7 @@ class PlannedFiles(Gtk.ScrolledWindow):
         combined = isinstance(seq, tuple)
         ref = None if combined else SequenceRef.of(seq)
         settings = self.project if combined else self.project.settings_for(ref)
-        path = combined_path(self.project, Path(self.project.output_folder).expanduser()) if combined else output_path(seq, Path(self.project.output_folder).expanduser(), settings)
+        path = self.paths.get(seq) or (combined_path(self.project, Path(self.project.output_folder).expanduser()) if combined else output_path(seq, Path(self.project.output_folder).expanduser(), settings))
         item.filename.set_label(path.name)
         item.filename.set_tooltip_text(str(path))
         item.token = (self.revision, ref)

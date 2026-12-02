@@ -17,7 +17,7 @@ class DeflickerEditor(Gtk.Box):
         self.session = ExposureSession()
         self.graph_points = ()
         self._context = self._wanted = self._result_key = self._failed_key = None
-        self._pending = self._runner = self._drag = None
+        self._pending = self._runner = self._drag = self._error = None
         self._generation = 0; self._syncing = False
         pair = Gtk.Box(spacing=36, homogeneous=True, vexpand=True)
         self.left = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10, hexpand=True)
@@ -101,27 +101,32 @@ class DeflickerEditor(Gtk.Box):
             count = TimingMap(settings, sequence.frame_count).trimmed_count
             self.caption.set_label(f'Reference brightness across {count:,} included source frames')
         else: self.caption.set_label('Choose a sequence')
-        needed = sequence is not None and settings.deflicker_enabled and self.owner.tabs['Timing'].get_active()
+        # Source brightness is analyzed while the tool is visible, even bypassed; elsewhere only when enabled.
+        needed = sequence is not None and self.owner.tabs['Timing'].get_active() and (
+            settings.deflicker_enabled or self.owner._deflicker_visible())
         wanted = (ExposureSession.analysis_key(sequence, settings), settings.deflicker_strength, settings.deflicker_window) if needed else None
         if wanted != self._wanted:
             self.graph_points = ()
-            self._generation += 1; self._wanted = wanted; self._pending = None; self._failed_key = None
+            self._generation += 1; self._wanted = wanted; self._pending = None; self._failed_key = self._error = None
             if self._runner: self._runner.cancel()
         if wanted is None:
             self.status.set_label('Deflicker is bypassed.' if sequence else 'Choose a sequence')
             self.progress.set_visible(False)
-        elif not self.ready and self._failed_key != wanted:
+        elif self.ready:
+            self._ready_status()
+        elif self._failed_key != wanted:
             self._schedule()
         self.graph.queue_draw()
 
     def _schedule(self, force=False):
         if self._wanted is None: return
         if force:
-            self._generation += 1; self._result_key = self._failed_key = None
+            self._generation += 1; self._result_key = self._failed_key = self._error = None
             if self._runner: self._runner.cancel()
         force = force or bool(self._pending and self._pending[0] == self._generation and self._pending[3])
         self._pending = (self._generation, self.sequence, self.settings, force)
-        self.status.set_label('Analyzing source brightness…'); self.progress.set_visible(True)
+        self.status.set_label('Analyzing source brightness…'); self.progress.set_visible(True); self.progress.set_fraction(0)
+        self.graph.queue_draw()
         self._start()
 
     def _start(self):
@@ -146,6 +151,7 @@ class DeflickerEditor(Gtk.Box):
     def _progress(self, generation, value, total):
         if generation == self._generation and self._wanted is not None:
             self.progress.set_fraction(value/max(1,total)); self.progress.set_text(f'{value:,} / {total:,} source frames')
+            self.graph.queue_draw()
         return False
 
     def _done(self, generation, error):
@@ -154,19 +160,28 @@ class DeflickerEditor(Gtk.Box):
             self._pending = None
             self.progress.set_visible(False)
             if error:
-                self._failed_key = self._wanted; self.graph_points = ()
+                self._failed_key = self._wanted; self.graph_points = (); self._error = error
                 self.status.set_label(f'Analysis unavailable: {error}')
             else:
                 self._result_key = self._wanted; self.graph_points = self.session.graph
-                s = self.session.summary
-                self.status.set_label(f"Ready · {s['unreliable_frames']:,} unreliable frames · {s['limited_frames']:,} corrections limited to 1 EV")
+                self._ready_status()
             self.graph.queue_draw()
             self.owner._cancel_still_preview(); self.owner._update_preview()
         self._start()
         return False
 
+    def _ready_status(self):
+        if not self.settings.deflicker_enabled:
+            self.status.set_label('Deflicker is bypassed.'); return
+        s = self.session.summary
+        self.status.set_label(f"Ready · {s['unreliable_frames']:,} unreliable frames · {s['limited_frames']:,} corrections limited to 1 EV")
+
+    def set_compare(self, active: bool):
+        """Drive the before/after comparison from outside (replaces the checkbox)."""
+        self.compare.set_active(active)
+
     def cancel(self, clear=False):
-        self._generation += 1; self._pending = self._wanted = self._result_key = self._failed_key = None
+        self._generation += 1; self._pending = self._wanted = self._result_key = self._failed_key = self._error = None
         if self._runner: self._runner.cancel()
         if clear:
             previous, self.session = self.session, ExposureSession()
@@ -255,14 +270,16 @@ class DeflickerEditor(Gtk.Box):
         for i in range(4):
             y=top+(bottom-top)*i/3;ctx.move_to(left,y);ctx.line_to(right,y);ctx.stroke()
         points=[p for p in self.graph_points if p[3]]
-        if not points: return
-        low=min(min(p[1:3]) for p in points);high=max(max(p[1:3]) for p in points)
+        if not points:
+            self._draw_empty(ctx,width,(top+bottom)/2); return
+        columns=((1,(.66,.7,.68)),(2,(.77,.93,.57))) if self.settings.deflicker_enabled else ((1,(.66,.7,.68)),)
+        low=min(p[c] for p in points for c,_ in columns);high=max(p[c] for p in points for c,_ in columns)
         pad=max(.05,(high-low)*.1);low-=pad;high+=pad
         count=max(1,self.graph_points[-1][0])
-        for column,color in ((1,(.66,.7,.68)),(2,(.77,.93,.57))):
+        for column,color in columns:
             ctx.set_source_rgb(*color);ctx.set_line_width(1.5)
             for j,p in enumerate(points):
-                value=p[column] if self.settings.deflicker_enabled else p[1]
+                value=p[column]
                 x=left+p[0]/count*(right-left);y=bottom-(value-low)/(high-low)*(bottom-top)
                 (ctx.move_to if j==0 else ctx.line_to)(x,y)
             ctx.stroke()
@@ -271,3 +288,16 @@ class DeflickerEditor(Gtk.Box):
         for fraction in (0,.5,1):
             label=f'{first+round(count*fraction):03}'
             ctx.move_to(left+(right-left)*fraction-(len(label)*6 if fraction==1 else 0),height-8);ctx.show_text(label)
+
+    def _draw_empty(self, ctx, width, middle):
+        if self.sequence is None: lines = ('Choose a sequence',)
+        elif self._error: lines = (f'Analysis unavailable: {self._error}', 'Use Analyze again to retry.')
+        elif self.ready: lines = ('No reliable brightness samples in this reference area.', 'Drag a smaller area over a steady, mid-tone surface.')
+        elif self._wanted is not None:
+            lines = (f'Analyzing brightness… {self.progress.get_fraction()*100:.0f}%',)
+        else: return
+        ctx.set_source_rgb(.66,.7,.68)
+        for i,(text,size) in enumerate(zip(lines,(13,11))):
+            ctx.set_font_size(size)
+            extents=ctx.text_extents(text)
+            ctx.move_to(max(16,(width-extents.x_advance)/2),middle+i*20);ctx.show_text(text)

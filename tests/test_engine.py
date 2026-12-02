@@ -4,6 +4,7 @@ import subprocess
 
 import pytest
 
+from timelapse_maker.naming import LEGACY_TEMPLATE
 from timelapse_maker.engine import RenderSettings, crop_filter, ffmpeg_command, find_sequences, output_path, render_settings_from_dict, retime_filter, retime_source_position, scale_filter, video_filters
 
 
@@ -48,7 +49,7 @@ def test_output_filename_generation(tmp_path: Path, codec_id: str, suffix: str) 
     touch(tmp_path / "P0001.JPG")
     sequence = find_sequences(tmp_path)[0]
 
-    path = output_path(sequence, tmp_path / "out", RenderSettings(codec_id=codec_id))
+    path = output_path(sequence, tmp_path / "out", RenderSettings(codec_id=codec_id), LEGACY_TEMPLATE)
 
     assert path.name.endswith(suffix)
     assert codec_id in path.name
@@ -63,8 +64,8 @@ def test_output_paths_distinguish_source_directories_with_a_shared_basename(tmp_
     touch(second_dir / "P0001.JPG")
     settings = RenderSettings(output_basename="batch")
 
-    first = output_path(find_sequences(first_dir)[0], tmp_path / "out", settings)
-    second = output_path(find_sequences(second_dir)[0], tmp_path / "out", settings)
+    first = output_path(find_sequences(first_dir)[0], tmp_path / "out", settings, LEGACY_TEMPLATE)
+    second = output_path(find_sequences(second_dir)[0], tmp_path / "out", settings, LEGACY_TEMPLATE)
 
     assert first != second
 
@@ -74,7 +75,7 @@ def test_output_paths_distinguish_prefixes_with_the_same_start_frame(tmp_path: P
     touch(tmp_path / "B0001.JPG")
     sequences = find_sequences(tmp_path)
 
-    paths = {output_path(sequence, tmp_path / "out", RenderSettings(output_basename="batch")) for sequence in sequences}
+    paths = {output_path(sequence, tmp_path / "out", RenderSettings(output_basename="batch"), LEGACY_TEMPLATE) for sequence in sequences}
 
     assert len(paths) == 2
 
@@ -261,9 +262,9 @@ def test_output_path_adds_retime_tag(tmp_path: Path) -> None:
     touch(tmp_path / "P0001.JPG")
     sequence = find_sequences(tmp_path)[0]
 
-    plain = output_path(sequence, tmp_path / "out", RenderSettings())
-    retimed = output_path(sequence, tmp_path / "out", RenderSettings(retime_enabled=True, retime_speed=3.0))
-    curved = output_path(sequence, tmp_path / "out", RenderSettings(retime_enabled=True, retime_preset="bullet_time"))
+    plain = output_path(sequence, tmp_path / "out", RenderSettings(), LEGACY_TEMPLATE)
+    retimed = output_path(sequence, tmp_path / "out", RenderSettings(retime_enabled=True, retime_speed=3.0), LEGACY_TEMPLATE)
+    curved = output_path(sequence, tmp_path / "out", RenderSettings(retime_enabled=True, retime_preset="bullet_time"), LEGACY_TEMPLATE)
 
     assert "_rt3" in retimed.name
     assert "_rtbullet_time" in curved.name

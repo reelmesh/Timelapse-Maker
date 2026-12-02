@@ -6,6 +6,38 @@ from .engine import Sequence, TimingMap
 from .project import Project, SequenceRef
 
 
+EDIT_KINDS = ('lens', 'crop', 'straighten', 'pan_zoom', 'warp', 'trim', 'retime', 'deflicker')
+
+
+def edit_kinds(settings, *, frame_count: int | None = None, size: tuple[int, int] | None = None) -> frozenset[str]:
+    """Edits on RenderSettings that change output versus defaults.
+
+    Without ``frame_count`` an explicit trim end counts as a trim; without ``size``
+    any enabled crop rectangle counts as a crop.
+    """
+    s, kinds = settings, set()
+    if s.lens_profile is not None or (s.lens_manual_enabled and s.lens_manual_amount):
+        kinds.add('lens')
+    if s.crop_enabled and s.crop_width and s.crop_height and (
+            size is None or (s.crop_x, s.crop_y, s.crop_width, s.crop_height) != (0, 0, *size)):
+        kinds.add('crop')
+    if s.straighten_enabled and (s.straighten_mode != 'rotation' or s.straighten_angle
+                                 or s.straighten_flip_horizontal or s.straighten_flip_vertical):
+        kinds.add('straighten')
+    if s.pan_zoom_enabled:
+        kinds.add('pan_zoom')
+    if s.warp_enabled and s.warp_influence and s.warp_points:
+        kinds.add('warp')
+    if s.trim_start or s.hold_seconds > 0 or (
+            s.trim_end is not None and (frame_count is None or s.trim_end < frame_count - 1)):
+        kinds.add('trim')
+    if s.retime_enabled and (s.retime_preset != 'linear' or s.retime_speed != 1.0 or s.retime_nodes):
+        kinds.add('retime')
+    if s.deflicker_enabled and s.deflicker_strength > 0:
+        kinds.add('deflicker')
+    return frozenset(kinds)
+
+
 @dataclass(frozen=True)
 class TimelineSpan:
     clip_id: str

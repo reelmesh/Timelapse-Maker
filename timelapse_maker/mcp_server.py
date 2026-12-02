@@ -84,9 +84,9 @@ def argument_models():
         "delivery_preset_restore": ("Restore a delivery-preset removal receipt without replacing any later preset. Library requires write scope.", {
             **_PRESET, "contents": (Annotated[StrictStr, Field(max_length=65536)], ...)}),
         "render_validate": ("Check a snapshot's sources, output paths and native first-frame/output contracts without rendering. Poll job_status; full source decoding is not validated.", {
-            **_EDIT, "output_folder": (StrictStr | None, None), "overwrite": (StrictBool, False)}),
+            **_EDIT, "output_folder": (StrictStr | None, None), "overwrite": (StrictBool, False), "name_template": (Annotated[StrictStr, Field(max_length=200)] | None, Field(None, description="Export file name template for this run only, e.g. \"{prefix} – {sequence}\" (tokens: prefix, sequence, folder, codec, fps, size) or \"legacy\". Combined exports use only {prefix}. Omit to use the export-name-template preference."))}),
         "render_start": ("Start an export snapshot; poll job_status and use job_cancel to cancel.", {
-            **_EDIT, "output_folder": (StrictStr | None, None), "overwrite": (StrictBool, False)}),
+            **_EDIT, "output_folder": (StrictStr | None, None), "overwrite": (StrictBool, False), "name_template": (Annotated[StrictStr, Field(max_length=200)] | None, Field(None, description="Export file name template for this run only, e.g. \"{prefix} – {sequence}\" (tokens: prefix, sequence, folder, codec, fps, size) or \"legacy\". Combined exports use only {prefix}. Omit to use the export-name-template preference."))}),
         "timeline_inspect": ("Inspect checked clip boundaries/counts including holds in the project's timeline mode. Optional clip_id inspects one checked clip; output_frame resolves a zero-based timeline tick without changing selection or project state.", {
             **_EDIT, "clip_id": (StrictStr | None, None),
             "output_frame": (Annotated[StrictInt, Field(ge=0)] | None, None)}),

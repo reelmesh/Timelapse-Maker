@@ -124,3 +124,37 @@ def test_schema_defaults_and_cache_bounds_match_shared_operations():
         assert value == default
     assert keys['preview-cache-mib'].find('range').attrib == {'min': '128', 'max': '5120'}
     assert {choice.attrib['value'] for choice in keys['processing-backend'].findall('./choices/choice')} == {'cpu', 'auto', 'cuda', 'hip'}
+
+
+def test_new_keys_roundtrip_and_reset_keeps_remembered_folders(settings):
+    assert preferences.DEFAULTS['export-name-template'] == '{prefix} – {sequence}'
+    patch = {'export-name-template': '{sequence}', 'guide-thirds': True, 'guide-safe-area': True,
+             'open-folder-after-export': True, 'toolbar-labels': True, 'preview-cache-mib': 256,
+             'last-input-folder': '/photos', 'last-output-folder': '/videos'}
+    changed = preferences.update_preferences(patch)
+    assert changed['values'] == {**preferences.DEFAULTS, **patch}
+    with pytest.raises(ConflictError):
+        preferences.reset_preferences(expected_revision='stale')
+    reset = preferences.reset_preferences(expected_revision=changed['revision'])
+    assert reset['values'] == {**preferences.DEFAULTS, 'last-input-folder': '/photos', 'last-output-folder': '/videos'}
+
+
+@pytest.mark.parametrize('value', ['', 'a/b', 'x' * 201, 'a\0b', 7])
+def test_template_fallback_validation_without_naming_module(settings, monkeypatch, value):
+    import sys
+    monkeypatch.setitem(sys.modules, 'timelapse_maker.naming', None)  # makes the lazy import raise ImportError
+    with pytest.raises(ValueError):
+        preferences.update_preferences({'export-name-template': value})
+    assert preferences.update_preferences({'export-name-template': 'legacy'})['values']['export-name-template'] == 'legacy'
+
+
+def test_template_validation_delegates_to_naming(settings, monkeypatch):
+    import sys
+    def validate_template(template):
+        if '{bad}' in template:
+            raise ValueError('Unknown field: bad')
+    monkeypatch.setitem(sys.modules, 'timelapse_maker.naming', SimpleNamespace(validate_template=validate_template))
+    with pytest.raises(ValueError, match='Unknown field'):
+        preferences.update_preferences({'export-name-template': '{bad}'})
+    assert settings.calls == []
+    preferences.update_preferences({'export-name-template': '{prefix}_{codec}'})

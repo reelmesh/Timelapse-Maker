@@ -23,15 +23,16 @@ class TrimEditor(Gtk.Box):
         self._preview_key = None
         pair = Gtk.Box(spacing=24, homogeneous=True, vexpand=True)
         self.pictures, self.captions = [], []
-        for title in ('FIRST INCLUDED FRAME', 'LAST INCLUDED FRAME'):
+        for title in ('First included frame', 'Last included frame'):
             column = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, vexpand=True)
-            column.append(Gtk.Label(label=title, xalign=0, css_classes=['dim-label', 'monospace']))
+            header = Gtk.Box(spacing=6, css_classes=['viewer-header'])
+            header.append(Gtk.Label(label=title, xalign=0, css_classes=['heading']))
+            caption = Gtk.Label(xalign=1, hexpand=True, ellipsize=Pango.EllipsizeMode.MIDDLE, max_width_chars=30,
+                                css_classes=['dim-label', 'monospace'])
+            header.append(caption); column.append(header)
             picture = Gtk.Picture(can_shrink=True, content_fit=Gtk.ContentFit.CONTAIN, vexpand=True,
                                   height_request=140, css_classes=['trim-preview'])
-            column.append(picture)
-            caption = Gtk.Label(xalign=0, ellipsize=Pango.EllipsizeMode.MIDDLE, max_width_chars=30,
-                                css_classes=['dim-label', 'monospace'])
-            column.append(caption); pair.append(column)
+            column.append(picture); pair.append(column)
             self.pictures.append(picture); self.captions.append(caption)
         self.append(pair)
         fields = Gtk.Box(spacing=6, halign=Gtk.Align.CENTER)

@@ -35,5 +35,22 @@
       <default>'cpu'</default>
       <summary>Preferred native processing backend</summary>
     </key>
+    <key name="export-name-template" type="s">
+      <default>'{prefix} – {sequence}'</default>
+      <summary>Export file name template</summary>
+      <description>Fields {prefix}, {sequence} and {codec}; "legacy" keeps the unique-ID naming.</description>
+    </key>
+    <key name="guide-thirds" type="b">
+      <default>false</default>
+      <summary>Show rule-of-thirds guides on the Output preview</summary>
+    </key>
+    <key name="guide-safe-area" type="b">
+      <default>false</default>
+      <summary>Show safe-area guides on the Output preview</summary>
+    </key>
+    <key name="open-folder-after-export" type="b">
+      <default>false</default>
+      <summary>Open the output folder after a successful export</summary>
+    </key>
   </schema>
 </schemalist>

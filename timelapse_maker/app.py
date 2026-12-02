@@ -7,6 +7,7 @@ from pathlib import Path
 import threading
 import os
 import re
+import shutil
 import tempfile
 import sys
 
@@ -214,6 +215,10 @@ class MainWindow(Adw.ApplicationWindow):
         self._gpu_value: float | None = None
         self._gpu_probe_active = False
         self.settings_store = _settings_store()
+        self._compare_hold = False
+        self._deflicker_compare_saved = None
+        self._guides = {"thirds": _settings_get_bool(self.settings_store, "guide-thirds", False),
+                        "safe": _settings_get_bool(self.settings_store, "guide-safe-area", False)}
         self._build_actions()
         self._build_ui()
         self._preferences_window = None
@@ -260,6 +265,133 @@ class MainWindow(Adw.ApplicationWindow):
         cancel = Gio.SimpleAction.new("cancel", None)
         cancel.connect("activate", lambda *_: self._cancel())
         self.add_action(cancel)
+
+        shortcuts = Gio.SimpleAction.new("shortcuts", None)
+        shortcuts.connect("activate", lambda *_: self._show_shortcuts())
+        self.add_action(shortcuts)
+        app = self.get_application()
+        if app is not None:
+            for action, accels in (("win.new-project", ["<Primary>n"]), ("win.open-project", ["<Primary>o"]),
+                                   ("win.save-project", ["<Primary>s"]), ("win.save-as", ["<Primary><Shift>s"]),
+                                   ("win.undo", ["<Primary>z"]), ("win.redo", ["<Primary><Shift>z", "<Primary>y"]),
+                                   ("win.preferences", ["<Primary>comma"]), ("win.shortcuts", ["<Primary>question"])):
+                app.set_accels_for_action(action, accels)
+        keys = Gtk.EventControllerKey()
+        keys.connect("key-pressed", self._window_key)
+        keys.connect("key-released", self._window_key_released)
+        self.add_controller(keys)
+        # A held key released elsewhere never reaches us; drop the hold when the window loses focus.
+        self.connect("notify::is-active", lambda *_: None if self.is_active() else self._set_compare_hold(False))
+
+    def _show_shortcuts(self) -> None:
+        from .shortcuts_ui import build_shortcuts_window
+        window = build_shortcuts_window(self)
+        if hasattr(window, "present"):
+            try: window.present(self)
+            except TypeError: window.present()
+
+    def _typing(self) -> bool:
+        focus = self.get_focus()
+        return isinstance(focus, (Gtk.Editable, Gtk.Text, Gtk.TextView))
+
+    def _window_key(self, _controller, key, _code, state) -> bool:
+        if state & (Gdk.ModifierType.CONTROL_MASK | Gdk.ModifierType.ALT_MASK) or self._typing():
+            return False
+        if key == Gdk.KEY_backslash:
+            self._set_compare_hold(True); return True
+        if key == Gdk.KEY_space and self.play_button.get_mapped() and self.play_button.get_sensitive():
+            self.play_button.set_active(not self.play_button.get_active()); return True
+        if key == Gdk.KEY_Home and self.play_button.get_mapped():
+            self._preview_to_start(); return True
+        if key in (Gdk.KEY_Left, Gdk.KEY_Right) and self.play_button.get_mapped() and self.play_button.get_sensitive():
+            self._step_preview(-1 if key == Gdk.KEY_Left else 1); return True
+        zoom = {Gdk.KEY_f: 'fit', Gdk.KEY_F: 'fit', Gdk.KEY_plus: 2, Gdk.KEY_equal: 2, Gdk.KEY_minus: .5, Gdk.KEY_1: 'actual'}
+        if key in zoom and self._viewer_enabled():
+            areas = [self.preview_area] + ([self.output_area] if self.tabs['Framing'].get_active() and key != Gdk.KEY_1 else [])
+            for area in areas: self._viewer_zoom(area, zoom[key])
+            return True
+        if key in (Gdk.KEY_i, Gdk.KEY_o) and self.tabs["Timing"].get_active() and self.trim_tool.get_active():
+            timing = self._preview_timing
+            if timing is None or not self._preview_count(): return False
+            source = timing.source_index(min(self._preview_index, timing.output_frames - 1)) + 1
+            (self.trim_editor.first if key == Gdk.KEY_i else self.trim_editor.last).set_value(source)
+            return True
+        return False
+
+    def _window_key_released(self, _controller, key, _code, _state) -> None:
+        if key == Gdk.KEY_backslash: self._set_compare_hold(False)
+
+    def _comparing(self) -> bool:
+        return self._compare_hold or (hasattr(self, "compare_button") and self.compare_button.get_active())
+
+    def _set_compare_hold(self, active: bool) -> None:
+        if self._compare_hold == active: return
+        self._compare_hold = active
+        self._compare_changed()
+
+    def _compare_changed(self, *_args) -> None:
+        comparing = self._comparing()
+        if not comparing and self._deflicker_compare_saved is not None:
+            # Restore the user's own "show correction" state even if the tool changed while holding.
+            self.deflicker_editor.set_compare(self._deflicker_compare_saved)
+            self._deflicker_compare_saved = None
+        elif comparing and self._deflicker_visible() and self._deflicker_compare_saved is None:
+            self._deflicker_compare_saved = self.deflicker_editor.compare.get_active()
+            self.deflicker_editor.set_compare(False)  # Before = uncorrected source
+        if hasattr(self, "output_heading"):
+            self.output_heading.set_label("Before" if comparing and self.tabs["Framing"].get_active() else "Output")
+        self._redraw_viewers()
+
+    def _guides_changed(self, *_args) -> None:
+        self._guides = {"thirds": self.guide_thirds.get_active(), "safe": self.guide_safe.get_active()}
+        self._redraw_viewers()
+
+    def _draw_guides(self, ctx, x, y, w, h) -> None:
+        if w <= 0 or h <= 0: return
+        ctx.set_line_width(1)
+        if self._guides.get("thirds"):
+            ctx.set_source_rgba(0.93, 0.93, 0.91, 0.5)
+            for f in (1 / 3, 2 / 3):
+                gx, gy = round(x + w * f) + .5, round(y + h * f) + .5
+                ctx.move_to(gx, y); ctx.line_to(gx, y + h)
+                ctx.move_to(x, gy); ctx.line_to(x + w, gy)
+            ctx.stroke()
+        if self._guides.get("safe"):
+            ctx.set_source_rgba(0.78, 0.94, 0.59, 0.7); ctx.set_dash([4, 4])
+            for inset in (0.05, 0.1):  # 90% action safe, 80% title safe
+                ctx.rectangle(round(x + w * inset) + .5, round(y + h * inset) + .5, w * (1 - 2 * inset), h * (1 - 2 * inset))
+            ctx.stroke(); ctx.set_dash([])
+
+    def _edit_dot_buttons(self):
+        buttons = dict(self.framing_tool.buttons)
+        buttons.update(trim=self.trim_tool, retime=self.retime_tool, deflicker=self.deflicker_tool)
+        return buttons
+
+    def _refresh_edit_dots(self, sequence, settings) -> None:
+        from .timeline import edit_kinds
+        kinds = edit_kinds(settings, frame_count=sequence.frame_count, size=self._preview_size) if sequence else frozenset()
+        for kind, button in self._edit_dot_buttons().items():
+            edited = kind in kinds
+            (button.add_css_class if edited else button.remove_css_class)("edited")
+            button.set_tooltip_text(f"{button.get_label()} · edited" if edited else None)
+
+    def clear_preview_cache(self) -> None:
+        """Remove cached preview files; stops playback first so no session reads a deleted file."""
+        if self._rendering:
+            self._toast("Wait for the export to finish before clearing the preview cache."); return
+        self._clear_playback(); self._cancel_still_preview(); self._cancel_detail()
+        self.deflicker_editor.cancel(clear=True); self.trim_editor.cancel()
+        root = self._preview_cache_root()
+        if not root.is_dir():
+            self._toast("Preview cache is already empty."); return
+        # Rename first so new previews start in a fresh folder while the old one is deleted in the background.
+        trash = root.with_name(f"{root.name}.clearing-{os.getpid()}-{GLib.get_monotonic_time()}")
+        try: root.rename(trash)
+        except OSError as error:
+            self._toast(f"Could not clear the preview cache: {error}"); return
+        threading.Thread(target=shutil.rmtree, args=(trash,), kwargs={"ignore_errors": True}, daemon=True).start()
+        self._toast("Preview cache cleared.")
+        self._update_preview()
 
     def _build_ui(self) -> None:
         toolbar = Adw.ToolbarView()
@@ -483,7 +615,7 @@ class MainWindow(Adw.ApplicationWindow):
         self.clip_label = Gtk.Label(label="Choose sequence", ellipsize=3, max_width_chars=24, xalign=0, hexpand=True)
         chooser_face = Gtk.Box(spacing=8)
         chooser_face.append(self.clip_label)
-        chooser_face.append(Gtk.Image(icon_name="view-list-symbolic"))
+        chooser_face.append(Gtk.Image(icon_name="pan-down-symbolic"))
         self.clip_picker.set_child(chooser_face)
         choices_factory = Gtk.SignalListItemFactory()
         choices_factory.connect("setup", lambda _factory, item: item.set_child(
@@ -629,7 +761,7 @@ class MainWindow(Adw.ApplicationWindow):
         self.crop_preset_label = Gtk.Label(label="Free crop", xalign=0, hexpand=True,
                                           ellipsize=Pango.EllipsizeMode.END, max_width_chars=24)
         preset_face.append(self.crop_preset_label)
-        preset_face.append(Gtk.Image(icon_name="view-list-symbolic"))
+        preset_face.append(Gtk.Image(icon_name="pan-down-symbolic"))
         self.crop_presets.set_child(preset_face)
         self.crop_preset_popover = Gtk.Popover()
         self.crop_preset_popover.connect('notify::visible', lambda p, _: self._refresh_crop_presets() if p.get_visible() else None)
@@ -703,7 +835,7 @@ class MainWindow(Adw.ApplicationWindow):
         face = Gtk.Box(spacing=12)
         self.export_preset_label = Gtk.Label(label="Custom settings", xalign=0, hexpand=True)
         face.append(self.export_preset_label)
-        face.append(Gtk.Image(icon_name="view-list-symbolic"))
+        face.append(Gtk.Image(icon_name="pan-down-symbolic"))
         self.export_presets.set_child(face)
         self.export_preset_popover = Gtk.Popover()
         self.export_preset_popover.connect("notify::visible", lambda p, _: self._refresh_export_presets() if p.get_visible() else None)
@@ -786,7 +918,7 @@ class MainWindow(Adw.ApplicationWindow):
         self.export_cancel.connect("clicked", lambda *_: self._cancel())
         progress_heading.append(self.export_cancel)
         export.append(progress_heading)
-        self.monitor_label = Gtk.Label(label="CPU -, Memory -, GPU -", xalign=0, ellipsize=3, css_classes=["dim-label"])
+        self.monitor_label = Gtk.Label(xalign=0, ellipsize=3, visible=False, css_classes=["dim-label", "numeric"])
         export.append(self.monitor_label)
 
         right = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10, vexpand=True)
@@ -826,7 +958,7 @@ class MainWindow(Adw.ApplicationWindow):
         controls_row.append(right_spacer)
         self.viewer_pair = Gtk.Grid(column_spacing=24, column_homogeneous=True, vexpand=True)
         self.source_column = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, vexpand=True)
-        self.source_header = Gtk.Box(spacing=6)
+        self.source_header = Gtk.Box(spacing=6, css_classes=["viewer-header"])
         self.source_heading = Gtk.Label(label="Source", xalign=0, css_classes=["heading"])
         self.source_dimensions = Gtk.Label(xalign=0, css_classes=["dim-label", "monospace"])
         self.source_frame_info = Gtk.Label(xalign=1, hexpand=True, ellipsize=3, css_classes=["dim-label", "monospace"])
@@ -837,11 +969,22 @@ class MainWindow(Adw.ApplicationWindow):
         self.timing_preview = Gtk.AspectFrame(ratio=16/9, obey_child=False, valign=Gtk.Align.START, vexpand=False)
         self.viewer_pair.attach(self.source_column, 0, 0, 1, 1)
         self.output_column = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, vexpand=True)
-        self.output_header = Gtk.Box(spacing=6)
-        self.output_header.append(Gtk.Label(label="Output", xalign=0, css_classes=["heading"]))
+        self.output_header = Gtk.Box(spacing=6, css_classes=["viewer-header"])
+        self.output_heading = Gtk.Label(label="Output", xalign=0, css_classes=["heading"])
+        self.output_header.append(self.output_heading)
         self.output_dimensions = Gtk.Label(xalign=0, css_classes=["dim-label", "monospace"])
         self.output_frame_info = Gtk.Label(xalign=1, hexpand=True, ellipsize=3, css_classes=["dim-label", "monospace"])
         self.output_header.append(self.output_dimensions); self.output_header.append(self.output_frame_info)
+        self.compare_button = Gtk.ToggleButton(label="Before", css_classes=["flat", "compact-button"],
+                                               tooltip_text="Show the image before this tool (hold \\ to compare)")
+        self.compare_button.connect("toggled", self._compare_changed)
+        guides = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, margin_top=6, margin_bottom=6, margin_start=6, margin_end=6)
+        self.guide_thirds = Gtk.CheckButton(label="Rule of thirds", active=self._guides["thirds"])
+        self.guide_safe = Gtk.CheckButton(label="Safe areas (90% / 80%)", active=self._guides["safe"])
+        for check in (self.guide_thirds, self.guide_safe):
+            check.connect("toggled", self._guides_changed); guides.append(check)
+        self.guides_button = Gtk.MenuButton(icon_name="view-grid-symbolic", tooltip_text="Overlay guides",
+                                            popover=Gtk.Popover(child=guides), css_classes=["flat", "compact-button"])
         self.output_column.append(self.output_header)
         self.output_area = _PreviewArea(self._snapshot_preview, hexpand=True, vexpand=True, css_classes=["viewport"])
         self.output_column.append(self.output_area)
@@ -851,7 +994,10 @@ class MainWindow(Adw.ApplicationWindow):
         self.source_view_controls.set_halign(Gtk.Align.CENTER)
         self.source_controls_row.append(self.source_view_controls)
         self.source_column.append(self.source_controls_row)
-        self.output_column.append(self._viewer_controls(self.output_area))
+        output_controls = self._viewer_controls(self.output_area)
+        output_controls.append(Gtk.Separator(orientation=Gtk.Orientation.VERTICAL, margin_start=6, margin_end=6))
+        output_controls.append(self.compare_button); output_controls.append(self.guides_button)
+        self.output_column.append(output_controls)
         self.preview_label.connect('notify::label', lambda *_: self._sync_viewport_headers())
         self.viewer_pair.attach(self.output_column, 1, 0, 1, 1)
         right.append(self.viewer_pair)
@@ -952,6 +1098,7 @@ class MainWindow(Adw.ApplicationWindow):
         self.log = Gtk.TextView(editable=False, monospace=True, wrap_mode=Gtk.WrapMode.WORD_CHAR)
         self.log_scroll = Gtk.ScrolledWindow(child=self.log, height_request=110,
             vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER, css_classes=['render-log'])
+        self.delivery_left.append(Gtk.Label(label="Render log", xalign=0, css_classes=["dim-label"], mnemonic_widget=self.log))
         self.delivery_left.append(self.log_scroll)
         self._refresh_delivery()
         self.tabs["Import"].set_active(True)
@@ -1709,6 +1856,7 @@ class MainWindow(Adw.ApplicationWindow):
         self._export_completion = completion
         self._export_snapshot = project
         self._rendering = True
+        self._export_started = GLib.get_monotonic_time() / 1e6
         self._cancel_requested = False
         self._peak_cpu = self._peak_mem = self._peak_gpu = None
         self.runner = FFmpegRunner()
@@ -1907,7 +2055,12 @@ class MainWindow(Adw.ApplicationWindow):
         fraction = min(max(value / total, 0), 1) if total else 0
         overall = ((index - 1 + (fraction if phase == "Rendering" else 0)) / count) if phase != "Checking" else 0
         self.progress.set_fraction(overall)
-        self.progress.set_text(f"Overall · {min(index, count)} of {count} files · {overall:.0%}")
+        try:
+            from .export_ui import eta_text
+            eta = eta_text(self._export_started, overall, GLib.get_monotonic_time() / 1e6)
+        except (ImportError, AttributeError):
+            eta = None
+        self.progress.set_text(f"Overall · {min(index, count)} of {count} files · {overall:.0%}" + (f" · {eta}" if eta else ""))
         self.current_progress.set_fraction(fraction)
         detail = f" · {value} / {total} frames" if total else ""
         self.current_progress.set_text(f"{phase} · {name}{detail}")
@@ -2380,6 +2533,7 @@ class MainWindow(Adw.ApplicationWindow):
             self.preview_slider.set_value(0)
             return
         settings = self._settings()
+        self._refresh_edit_dots(sequence, settings)
         self.deflicker_editor.set_context(sequence, settings)
         if self.tabs["Timing"].get_active():
             self.timing_info.set_label(f"{sequence.frame_count:,} source frames  ·  {settings.input_fps:g} fps")
@@ -2761,8 +2915,8 @@ class MainWindow(Adw.ApplicationWindow):
         for key, title in fields:
             if not metadata or key not in metadata: continue
             value = metadata[key]
-            if isinstance(value, bool): value = 'Yes' if value else 'No'
-            box = Gtk.Box(spacing=8)
+            value = _display_metadata(key, value)
+            box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
             box.append(Gtk.Label(label=title, xalign=0, css_classes=['dim-label']))
             label = Gtk.Label(label=str(value), xalign=0, ellipsize=3, max_width_chars=28)
             label.set_tooltip_text(str(value)); box.append(label)
@@ -3275,6 +3429,9 @@ class MainWindow(Adw.ApplicationWindow):
         image_width, image_height = self._preview_size
         framing = self.tabs['Framing'].get_active()
         source = self.tabs['Sequences'].get_active() or (framing and area is self.preview_area) or self._deflicker_visible()
+        # "Before" shows the current tool's input in the Output viewer, without editing overlays.
+        comparing = framing and area is self.output_area and self._comparing()
+        source = source or comparing
         tool = self.framing_tool.get_active_id() if framing else None
         settings = self._settings()
         display_settings = stage_settings(settings, tool, output=not source) if framing else (
@@ -3306,6 +3463,8 @@ class MainWindow(Adw.ApplicationWindow):
                 snapshot.append_texture(texture, Graphene.Rect().init(x + (tx-ox) * scale, y + (ty-oy) * scale, tw * scale, th * scale))
             self._queue_detail()
         snapshot.pop()
+        if comparing:
+            snapshot.pop(); return
         if framing and source and self.straighten_editor.visible():
             self.straighten_editor.draw(snapshot.append_cairo(bounds), width, height)
         elif framing and source and self.pan_zoom_editor.visible():
@@ -3326,6 +3485,8 @@ class MainWindow(Adw.ApplicationWindow):
             self.lens_editor.draw_grid(snapshot.append_cairo(bounds), x,y,canvas_w*scale,canvas_h*scale)
         if framing and not source and self.straighten_editor.visible():
             self.straighten_editor.draw_grid(snapshot.append_cairo(bounds), x,y,canvas_w*scale,canvas_h*scale)
+        if not source and (framing or self.tabs['Timing'].get_active()) and any(self._guides.values()):
+            self._draw_guides(snapshot.append_cairo(bounds), x, y, canvas_w * scale, canvas_h * scale)
         snapshot.pop()
 
     def _draw_preview(self, _area, ctx: object, width: int, height: int) -> None:
@@ -3374,8 +3535,8 @@ class MainWindow(Adw.ApplicationWindow):
             self._draw_overlay(ctx, width, image_width, image_height, len(self._draw_times))
 
     def _draw_overlay(self, ctx: object, canvas_width: int, pixbuf_w: int, pixbuf_h: int, fps: int) -> None:
-        text = f"{fps} fps  |  {pixbuf_w}x{pixbuf_h}"
-        ctx.select_font_face("monospace")
+        text = f"{pixbuf_w} × {pixbuf_h} · {fps} fps"
+        ctx.select_font_face("Sans")
         ctx.set_font_size(13)
         extents = ctx.text_extents(text)
         pad = 6
@@ -3629,7 +3790,16 @@ class MainWindow(Adw.ApplicationWindow):
             self.export_cancel.set_sensitive(False)
             self.current_progress.set_text(message)
             self._refresh_delivery()
-        self._toast(message)
+        completed = [Path(path) for path in getattr(result, "completed", None) or ()]
+        if completed and not cancelled:
+            folder = completed[0].parent
+            toast = Adw.Toast(title=message, button_label="Show in folder")
+            toast.connect("button-clicked", lambda *_: self._open_folder(folder))
+            self.toast_overlay.add_toast(toast)
+            if read_preferences(settings=self.settings_store)["values"].get("open-folder-after-export"):
+                self._open_folder(folder)
+        else:
+            self._toast(message)
         self._start_still_preview()
         if completion:
             summary = asdict(result) if result is not None else {"success": False, "cancelled": cancelled, "message": message}
@@ -3644,7 +3814,12 @@ class MainWindow(Adw.ApplicationWindow):
                 button.set_label(label)
             elif button.get_child() is not symbol:
                 button.set_child(symbol)
-        self.monitor_label.set_visible(values['show-hardware-meters'])
+        if values['show-hardware-meters']: self._update_monitoring()  # reads now and shows only real values
+        else: self.monitor_label.set_visible(False)
+        for check, key in ((self.guide_thirds, 'guide-thirds'), (self.guide_safe, 'guide-safe-area')):
+            if key in values and values[key] != getattr(self, '_guide_defaults', {}).get(key):
+                check.set_active(values[key])  # a changed default applies now; session toggles otherwise stay
+        self._guide_defaults = {key: values.get(key) for key in ('guide-thirds', 'guide-safe-area')}
         self._redraw_viewers()
 
     def _show_preferences(self, *_: object) -> None:
@@ -3694,8 +3869,11 @@ class MainWindow(Adw.ApplicationWindow):
         self._peak_cpu = _peak(self._peak_cpu, cpu_value)
         self._peak_mem = _peak(self._peak_mem, mem_value)
         self._peak_gpu = _peak(self._peak_gpu, gpu_value)
-        peak = f" peaks CPU {_fmt(self._peak_cpu)}, Memory {_fmt(self._peak_mem)}, GPU {_fmt(self._peak_gpu)}" if self._rendering else ""
-        self.monitor_label.set_label(f"CPU {_fmt(cpu_value)}, Memory {_fmt(mem_value)}, GPU {gpu_name or '-'} {_fmt(gpu_value)}{peak}")
+        peak = f" · peaks CPU {_fmt(self._peak_cpu)}, Memory {_fmt(self._peak_mem)}, GPU {_fmt(self._peak_gpu)}" if self._rendering else ""
+        readings = [f"{name} {_fmt(value)}" for name, value in
+                    (("CPU", cpu_value), ("Memory", mem_value), (f"GPU {gpu_name}" if gpu_name else "GPU", gpu_value)) if value is not None]
+        self.monitor_label.set_label(" · ".join(readings) + peak if readings else "Hardware readings unavailable")
+        self.monitor_label.set_visible(show_hardware)
         return True
 
     def _probe_gpu(self) -> None:
@@ -3723,6 +3901,14 @@ class MainWindow(Adw.ApplicationWindow):
             self.log_scroll.set_tooltip_text("Render log · last 2,000 lines")
         return False
 
+    def _open_folder(self, folder: Path) -> None:
+        launcher = Gtk.FileLauncher.new(Gio.File.new_for_path(str(folder)))
+        launcher.launch(self, None, lambda source, result: self._folder_opened(source, result))
+
+    def _folder_opened(self, launcher, result) -> None:
+        try: launcher.launch_finish(result)
+        except GLib.Error as error: self._toast(f"Could not open the folder: {error.message}")
+
     def _toast(self, message: str) -> bool:
         self.toast_overlay.add_toast(Adw.Toast(title=message))
         return False
@@ -3746,6 +3932,22 @@ def _entry(placeholder: str) -> Gtk.Entry:
     return entry
 
 
+def _display_metadata(key: str, value) -> str:
+    """Presentation-only formatting; metadata values stay unchanged for CLI/MCP."""
+    if isinstance(value, bool): return 'Yes' if value else 'No'
+    text = str(value)
+    if key == 'captured_at' and re.fullmatch(r'\d{4}:\d{2}:\d{2} .*', text):
+        return text[:10].replace(':', '-') + text[10:]
+    if key == 'exposure_time' and text.endswith(' s'):
+        try: seconds = float(text[:-2])
+        except ValueError: return text
+        return f'1/{round(1 / seconds):g} s' if 0 < seconds < 0.5 else text
+    if key == 'aperture':
+        try: return f'f/{float(text):g}'
+        except ValueError: return text
+    return text
+
+
 def _fmt(value: float | None) -> str:
     return "-" if value is None else f"{value:.0f}%"
 
@@ -3767,7 +3969,8 @@ def _settings_store() -> Gio.Settings | None:
 
 def _settings_get_bool(settings: Gio.Settings | None, key: str, default: bool) -> bool:
     try:
-        return settings.get_boolean(key) if settings else default
+        # GSettings aborts on unknown keys, so an older installed schema must fall back to the default.
+        return settings.get_boolean(key) if settings and settings.props.settings_schema.has_key(key) else default
     except Exception:
         return default
 
