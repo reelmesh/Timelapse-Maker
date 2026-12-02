@@ -727,8 +727,10 @@ class MainWindow(Adw.ApplicationWindow):
         for pid, (label, _f) in RETIME_PRESETS.items():
             self.retime_preset.append(pid, label)
         self.retime_preset.set_active_id("linear")
-        for widget in (self.output_entry, self.custom_width, self.custom_height, self.basename_entry):
+        for widget in (self.output_entry, self.basename_entry):
             widget.connect("changed", lambda *_: self._commit_project_from_ui())
+        for widget in (self.custom_width, self.custom_height):
+            widget.connect("changed", lambda *_: self._custom_size_changed())
         for widget, axis in ((self.crop_width, "width"), (self.crop_height, "height")):
             widget.connect("changed", lambda *_: self._commit_project_from_ui() if not self._crop_ratio else self._refresh_document_state())
             widget.connect("activate", lambda _w, axis=axis: self._crop_numeric(axis))
@@ -1317,6 +1319,19 @@ class MainWindow(Adw.ApplicationWindow):
             self.sequence_mode.get_active_id() == "combined" if hasattr(self, "sequence_mode") else self.history.current.combine_sequences,
         )
 
+    def _custom_size_changed(self) -> None:
+        """Typing one dimension at a time must not be reverted; commit once the pair is usable."""
+        if not self._applying_project and self.scale_combo.get_active_id() == "custom":
+            texts = [entry.get_text().strip() for entry in (self.custom_width, self.custom_height)]
+            if any(texts) and not all(text.isdecimal() and int(text) >= 2 for text in texts):
+                self.export_issue.set_label("Enter a custom width and height of at least 2 pixels, or leave both blank.")
+                self.export_issue.set_visible(True)
+                self.render_button.set_sensitive(False)
+                self._delivery_project = None; self.planned_files.refresh(Project(), [])
+                return
+        self._commit_project_from_ui()
+        if hasattr(self, "delivery_settings"): self._refresh_delivery()
+
     def _commit_project_from_ui(self) -> None:
         if not self._applying_project:
             if hasattr(self, 'timeline_editor') and not self.timeline_editor._resuming:
@@ -1758,8 +1773,9 @@ class MainWindow(Adw.ApplicationWindow):
                 self._applying_project = True
                 try:
                     self.import_selection.set_selection(self.export_selection.get_selection(), Gtk.Bitset.new_range(0, len(self.sequences)))
+                    # Publishing a scan is not a user selection change: relink/history keep the Review confirmation.
+                    self._import_selection_changed()
                 finally: self._applying_project = False
-                self._import_selection_changed()
                 if request.kind == 'import':
                     self._import_confirmed = False
                     self._framing_confirmation = None
@@ -2972,7 +2988,8 @@ class MainWindow(Adw.ApplicationWindow):
     def _viewer_bounds(self, area):
         if self.tabs['Framing'].get_active():
             settings = stage_settings(self._settings(), self.framing_tool.get_active_id(), output=area is self.output_area)
-            return framing_domain(settings, self._preview_size)[2:]
+            try: return framing_domain(settings, self._preview_size)[2:]
+            except ValueError: pass  # an out-of-source crop is a valid edit; save/export report it
         return self._preview_size
 
     def _viewer_zoom(self, area, action):
@@ -3443,7 +3460,8 @@ class MainWindow(Adw.ApplicationWindow):
         if warped and self._warp_error(): return
         if straightened and self._straighten_error(): return
         if display_settings.pan_zoom_enabled and self._pan_zoom_error(): return
-        ox, oy, rw, rh = framing_domain(display_settings, self._preview_size)
+        try: ox, oy, rw, rh = framing_domain(display_settings, self._preview_size)
+        except ValueError: return  # out-of-source framing: nothing valid to draw, the edit itself stays
         rect = self._crop_rect() if framing and source and tool == 'crop' else None
         canvas_w, canvas_h = rw, rh
         x, y, scale = self._viewer_geometry(area, width, height, canvas_w, canvas_h)

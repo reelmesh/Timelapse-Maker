@@ -29,6 +29,15 @@ def wait_preview(window, success=True):
     assert window._still_runner is None
 
 
+def confirm_import(window, framing=True):
+    """Review sequences, then Open in Framing: other tabs stay blocked until a scan is confirmed."""
+    window._confirm_import(); wait_preview(window)
+    assert window.tabs['Sequences'].get_active()
+    if framing:
+        window._open_in_framing(); wait_preview(window)
+        assert window.workspace.get_visible_child_name() == 'Framing'
+
+
 @pytest.mark.skipif(Gdk.Display.get_default() is None, reason="requires a GTK display")
 def test_prepared_playback_reuses_cache_preserves_crop_and_cleans_up(tmp_path, monkeypatch):
     source = tmp_path / 'photos'; source.mkdir()
@@ -48,7 +57,7 @@ def test_prepared_playback_reuses_cache_preserves_crop_and_cleans_up(tmp_path, m
     try:
         window._drop_folder(None, Gio.File.new_for_path(str(source)), 0, 0)
         wait_preview(window)
-        window.tabs['Framing'].set_active(True);window._preset_crop(1, 1)
+        confirm_import(window);window._preset_crop(1, 1)
         crop = window._crop_rect()
         window.play_button.set_active(True);window.play_button.set_active(False);window.play_button.set_active(True)
         until(lambda: window._playback_cache is not None)
@@ -103,11 +112,11 @@ def test_native_import_crop_and_reopen(tmp_path: Path):
     try:
         assert window._drop_folder(None, Gio.File.new_for_path(str(root)), 0, 0)
         wait_io(window)
-        window._inspect_sample(1)
-        window.tabs["Framing"].set_active(True)
-        wait_preview(window)
-        window.export_selection.unselect_item(0)
+        window._inspect_sample(0)  # Leave A out of the import; B becomes the active clip.
+        assert window._included_indices() == [0, 1]  # Not committed before Review sequences.
+        confirm_import(window)
         assert window._included_indices() == [1]
+        assert window.active_ref == SequenceRef.of(window.sequences[1])
         assert window._catalog.get_item(1).ref == SequenceRef.of(window.sequences[1])
         window._preset_crop(1, 1)
         assert window._crop_rect() == (60, 0, 200, 200)
@@ -134,8 +143,9 @@ def test_native_import_crop_and_reopen(tmp_path: Path):
         window._save_project_file()
         wait_io(window)
         window._project_opened(SimpleNamespace(open_finish=lambda _: file), None)
-        wait_preview(window)
+        wait_preview(window, success=False)  # Nothing is included, so there is nothing to frame.
         assert window.export_selection.get_selection().is_empty()
+        window._inspect_sample(1); confirm_import(window)
         assert window._crop_rect() == (60, 0, 200, 200)
         window._free_crop()
         window.crop_width.set_text("400")
@@ -228,9 +238,8 @@ def test_managed_thumbnails_are_lazy_and_shared_with_filmstrip(tmp_path, monkeyp
         assert abs(pixbuf.get_pixels()[0] - expected) <= 1
         assert window._thumbnail_cache[bad][0] is None
         assert 'invalid embedded ICC profile' in window._thumbnail_cache[bad][1]
-        window.tabs['Sequences'].set_active(True)
-        settle(samples)
-        window.tabs['Framing'].set_active(True)
+        window._confirm_import()  # Sequences shows the active clip's filmstrip from the same cache.
+        assert window.filmstrip.get_visible()
         settle(set(source.glob('*.png')))
         counts = Counter(path for path, size in calls if size == 220)
         assert counts == Counter({path: 1 for path in source.glob('*.png')})
@@ -461,24 +470,32 @@ def test_large_catalog_recycles_cards_and_preserves_inclusion(tmp_path, monkeypa
         for position in (count - 1, count // 2, 0, count - 1):
             window.samples.scroll_to(position, Gtk.ListScrollFlags.NONE, None)
             settle()
-        window._inspect_sample(count - 1)
-        window.sequence_list.scroll_to(count - 1, Gtk.ListScrollFlags.NONE, None)
-        settle()
         item = next(item for item in window._bound_cards if item.check is not None and item.get_position() == count - 1)
-        assert item.title_label.get_label() == f'S{count - 1:05}_001'
-        assert abs(item.picture.get_height() - round(item.picture.get_width() * 9 / 16)) <= 1
+        assert item.title_label.get_label() == f'S{count - 1:05}_001.png'
+        assert abs(item.picture.get_height() - item.picture.thumbnail_height) <= 1
         item.check.set_active(False)
+        assert not window.import_selection.is_selected(count - 1)
+        assert window.export_selection.is_selected(count - 1)  # Inclusion is committed by Review sequences.
+        window._confirm_import(); settle()
         assert not window.export_selection.is_selected(count - 1)
-        assert window.sequence_selection.get_selected() == count - 1
         assert len(window.history.current.selected_sequences) == count - 1
-        assert window._included_items.get_n_items() == count - 1
-        window.sequence_list.scroll_to(0, Gtk.ListScrollFlags.NONE, None); settle()
-        window.sequence_list.scroll_to(count - 1, Gtk.ListScrollFlags.NONE, None); settle()
+        assert window._checked_catalog.get_n_items() == count - 1
+        assert window.order_model.get_n_items() == count - 1
+        window.sequence_list.scroll_to(count - 2, Gtk.ListScrollFlags.NONE, None); settle()
+        window.order_selection.set_selected(count - 2)
+        assert window.sequence_selection.get_selected() == count - 2
+        assert window.active_ref == SequenceRef.of(window.sequences[count - 2])
+        window.tabs['Import'].set_active(True)
+        window.samples.scroll_to(0, Gtk.ListScrollFlags.NONE, None); settle()
+        window.samples.scroll_to(count - 1, Gtk.ListScrollFlags.NONE, None); settle()
         item = next(item for item in window._bound_cards if item.check is not None and item.get_position() == count - 1)
         assert not item.check.get_active()
         item.check.set_active(True)
+        assert window.import_selection.is_selected(count - 1)
+        window._confirm_import(); settle()
         assert window.export_selection.is_selected(count - 1)
-        window.tabs['Framing'].set_active(True)
+        window._open_in_framing(); settle()
+        assert window.workspace.get_visible_child_name() == 'Framing'
         window.clip_picker.popup(); settle()
         window.clip_choices.scroll_to(count - 1, Gtk.ListScrollFlags.NONE, None); settle()
         labels = []
@@ -525,7 +542,7 @@ def test_native_timing_playback_seek_edit_and_reopen(tmp_path, monkeypatch):
             time.sleep(.002)
         assert predicate(), window.preview_label.get_text()
     try:
-        window._drop_folder(None, Gio.File.new_for_path(str(source)), 0, 0); wait_preview(window)
+        window._drop_folder(None, Gio.File.new_for_path(str(source)), 0, 0); wait_preview(window); confirm_import(window)
         window.tabs['Timing'].set_active(True)
         window.retime_tool.set_active(True)
         window.retime_enabled.set_active(True); window.retime_speed.set_value(.5)
@@ -595,11 +612,11 @@ def test_trim_endpoints_per_clip_persistence_and_relink(tmp_path, monkeypatch):
         assert not window.trim_editor._runner and not window.trim_editor._pending
         assert all(p.get_paintable() for p in window.trim_editor.pictures)
     try:
-        window._drop_folder(None, Gio.File.new_for_path(str(source)), 0, 0); wait_preview(window)
+        window._drop_folder(None, Gio.File.new_for_path(str(source)), 0, 0); wait_preview(window); confirm_import(window)
         window.tabs['Timing'].set_active(True); wait_trim()
         trim = window.trim_editor
         assert trim.get_visible() and not window.viewer.get_visible()
-        trim.first.set_value(2); trim.last.set_value(3); trim.hold.set_value(.125); wait_trim()
+        trim.first.set_value(2); trim.last.set_value(3); trim.hold_enabled.set_active(True); trim.hold.set_value(.125); wait_trim()
         assert trim._paths == (source / 'A001.png', source / 'A002.png')
         assert window._preview_timing.output_frames == 5
         assert '3 held frames' in trim.detail.get_text()
@@ -643,6 +660,7 @@ def test_trim_endpoints_per_clip_persistence_and_relink(tmp_path, monkeypatch):
         wait_io(window)
         assert window._relink_dialog.choices
         window._relink_dialog.emit('response', 'apply'); window._relink_dialog.close()
+        wait_io(window)
         wait_preview(window); window.tabs['Timing'].set_active(True); wait_trim()
         assert window._settings().trim_start == 1 and window._settings().trim_end == 2
         assert trim._paths == (moved / 'A001.png', moved / 'A002.png')
@@ -675,7 +693,7 @@ def test_retime_nodes_handles_history_and_project(tmp_path, monkeypatch):
     window = MainWindow(application); window.present()
     monkeypatch.setattr(window, '_preview_cache_root', lambda: tmp_path/'cache')
     try:
-        window._drop_folder(None, Gio.File.new_for_path(str(source)), 0, 0); wait_preview(window)
+        window._drop_folder(None, Gio.File.new_for_path(str(source)), 0, 0); wait_preview(window); confirm_import(window)
         window.tabs['Timing'].set_active(True); window.retime_tool.set_active(True); wait_preview(window)
         editor = window.retime_editor
         assert window.viewer.get_parent() is window.retime_workspace
@@ -721,6 +739,7 @@ def test_retime_nodes_handles_history_and_project(tmp_path, monkeypatch):
         wait_io(window)
         assert window._relink_dialog.choices
         window._relink_dialog.emit('response', 'apply'); window._relink_dialog.close()
+        wait_io(window)
         wait_preview(window)
         assert window._settings().retime_nodes == nodes
         window.tabs['Timing'].set_active(True); window.retime_tool.set_active(True); wait_preview(window)
@@ -759,7 +778,7 @@ def test_deflicker_reference_graph_preview_playback_and_project(tmp_path, monkey
         until(lambda:editor.ready and not window._still_runner and not window._still_pending)
         assert window.preview_pixbuf is not None
     try:
-        window._drop_folder(None,Gio.File.new_for_path(str(source)),0,0);wait_preview(window)
+        window._drop_folder(None,Gio.File.new_for_path(str(source)),0,0);wait_preview(window); confirm_import(window)
         window.tabs['Timing'].set_active(True);window.deflicker_tool.set_active(True);wait_preview(window)
         assert window.viewer.get_parent() is editor.left and window.filmstrip.get_parent() is editor.footer
         editor.enabled.set_active(True);ready()
@@ -818,7 +837,7 @@ def test_deflicker_reference_graph_preview_playback_and_project(tmp_path, monkey
         # Export uses the saved settings, independently of the comparison checkbox.
         editor.compare.set_active(False);ready()
         messages=[];window.runner=FFmpegRunner()
-        monkeypatch.setattr(window,'_render_finished',messages.append)
+        monkeypatch.setattr(window,'_render_finished',lambda message,result=None:messages.append(message))
         project=load_project(path)
         project=replace(project,settings=replace(project.settings,codec_id='ffv1_mkv'),selected_sequences=(a,))
         thread=threading.Thread(target=window._render_worker,args=([window.sequences[0]],tmp_path/'export',project))
@@ -835,6 +854,7 @@ def test_deflicker_reference_graph_preview_playback_and_project(tmp_path, monkey
         wait_io(window)
         assert window._relink_dialog.choices
         window._relink_dialog.emit('response', 'apply'); window._relink_dialog.close()
+        wait_io(window)
         wait_preview(window);window.tabs['Timing'].set_active(True);window.deflicker_tool.set_active(True);ready()
         assert window._settings()==settings
         editor.strength.set_value(15);window._reset_project()
@@ -866,7 +886,7 @@ def test_export_preset_controls_and_project_reopen(tmp_path, monkeypatch):
     window = MainWindow(application); window.present()
     try:
         window._drop_folder(None, Gio.File.new_for_path(str(source)), 0, 0)
-        wait_preview(window)
+        wait_preview(window); confirm_import(window, framing=False)
         a, b = [SequenceRef.of(seq) for seq in window.sequences]
         project = Project(str(source), str(destination), replace(window.history.current.settings, output_basename='Moon'),
                           (a, b), ((a, Crop(True, 10, 10, 200, 100)),), a,
@@ -944,7 +964,7 @@ def test_export_preset_controls_and_project_reopen(tmp_path, monkeypatch):
 @pytest.mark.parametrize("combined", [False, True])
 def test_delivery_render_success_cancel_failure_and_bounded_logs(tmp_path, monkeypatch, combined):
     from timelapse_maker.app import Gtk
-    from timelapse_maker.engine import output_path
+    from timelapse_maker.rendering import planned_outputs
     source = tmp_path/'photos'; source.mkdir()
     destination = tmp_path/'output'; destination.mkdir()
     image = GdkPixbuf.Pixbuf.new(GdkPixbuf.Colorspace.RGB, False, 8, 320, 200)
@@ -962,9 +982,8 @@ def test_delivery_render_success_cancel_failure_and_bounded_logs(tmp_path, monke
         assert predicate(), window.progress.get_text()
     try:
         window._drop_folder(None,Gio.File.new_for_path(str(source)),0,0);wait_preview(window)
-        window.export_selection.select_all()
+        window.import_selection.select_all();confirm_import(window,framing=False)
         window.output_entry.set_text(str(destination))
-        window.tabs['Sequences'].set_active(True)
         if combined:
             window.sequence_mode.set_active_id('combined')
             refs=window.history.current.selected_sequences
@@ -979,20 +998,27 @@ def test_delivery_render_success_cancel_failure_and_bounded_logs(tmp_path, monke
             window._request_scan(_ScanRequest('open',path=project_file));wait_preview(window)
             assert window.sequence_mode.get_active_id()=='combined'
             assert window.history.current.selected_sequences==refs[::-1]
-            assert window.order_model.get_item(0).ref==refs[1]
             window.tabs['Sequences'].set_active(True)
-            window.order_button.popup()
-            until(lambda: window.order_button.get_popover().get_width()>=440)
-            view=window.order_button.get_popover().get_child().get_child()
-            first=view.get_first_child().get_first_child()
-            assert first.get_first_child().get_label().startswith('1. ')
-            assert not first.get_first_child().get_next_sibling().get_sensitive()
+            assert window.order_model.get_item(0).ref==refs[1]
+            stem=lambda ref: window.sequences[window._sequence_indices[ref]].frames[0].stem
+            def first_row():
+                # The ordered list is shown inline on Sequences: number, picture, labels, move up, move down.
+                child=window.sequence_list.get_first_child()
+                while child is not None:
+                    card=getattr(child.get_first_child(),'card',None)
+                    if card is not None and card.get_first_child().get_label()=='1': return card
+                    child=child.get_next_sibling()
+            def shows_first(ref):
+                row=first_row()
+                if row is None: return False
+                number=row.get_first_child(); text=number.get_next_sibling().get_next_sibling(); up=text.get_next_sibling()
+                return text.get_first_child().get_label()==stem(ref) and not up.get_sensitive()
+            until(lambda: shows_first(refs[1]))
             window._move_sequence(refs[1],1)
-            until(lambda: view.get_first_child().get_first_child().get_first_child().get_label().startswith('1. '))
+            until(lambda: shows_first(refs[0]))
             assert window.order_model.get_item(0).ref==refs[0]
-            assert not view.get_first_child().get_first_child().get_first_child().get_next_sibling().get_sensitive()
             window._move_sequence(refs[1],-1)
-            window.order_button.popdown()
+            assert window.order_model.get_item(0).ref==refs[1]
         window.tabs['Export'].set_active(True)
         window._load_preset('ProRes master')
         until(lambda: len(window.planned_files.cache)==(1 if combined else 2))
@@ -1002,6 +1028,7 @@ def test_delivery_render_success_cancel_failure_and_bounded_logs(tmp_path, monke
         assert window.codec_combo.get_active_id()=='h264_mp4' and window.crf.get_sensitive()
         window.scale_combo.set_active_id('custom')
         window.custom_width.set_text('640')
+        window.custom_width.set_text('640')
         assert not window.render_button.get_sensitive() and window.planned_files.model.get_n_items()==0
         assert window.export_issue.get_visible()
         window.custom_height.set_text('360')
@@ -1009,10 +1036,8 @@ def test_delivery_render_success_cancel_failure_and_bounded_logs(tmp_path, monke
         window._load_preset('ProRes master')
         snapshot=window._project_from_ui()
         assert not window.export_cancel.get_sensitive()
-        paths=[output_path(seq,destination,snapshot.settings_for(SequenceRef.of(seq))) for seq in window.sequences]
-        if combined:
-            from timelapse_maker.combined import combined_path
-            paths=[combined_path(snapshot,destination)]
+        paths=list(planned_outputs(snapshot,window.sequences,destination))
+        assert len(paths)==(1 if combined else 2)
         window._render_selected()
         assert not window.delivery_settings.get_sensitive() and not window.play_button.get_sensitive()
         until(lambda: not window._rendering)
@@ -1027,7 +1052,9 @@ def test_delivery_render_success_cancel_failure_and_bounded_logs(tmp_path, monke
         source.joinpath('A000.png').unlink()
         window._render_selected(overwrite=True);until(lambda:not window._rendering)
         assert 'failed' in window.progress.get_text().lower()
-        assert window.log_expander.get_expanded()
+        log=window.log.get_buffer()
+        assert window.log_scroll.get_visible()  # The render log is always shown now, not in an expander.
+        assert window.progress.get_text() in log.get_text(log.get_start_iter(),log.get_end_iter(),False)
         assert [p.read_bytes() for p in paths]==before
         window._append_log('line\n'*3000)
         assert window.log.get_buffer().get_line_count()<=2000
@@ -1121,3 +1148,31 @@ def test_persisted_clip_identity_survives_live_history_and_reopen(tmp_path, monk
     finally:
         window._stop_background_work()
         window.destroy()
+
+
+@pytest.mark.skipif(Gdk.Display.get_default() is None, reason="requires a GTK display")
+def test_relink_keeps_review_confirmation(tmp_path, monkeypatch):
+    source = tmp_path / 'photos'; source.mkdir()
+    image = GdkPixbuf.Pixbuf.new(GdkPixbuf.Colorspace.RGB, False, 8, 32, 32)
+    image.fill(0x507090ff)
+    for prefix in ('A', 'B'): image.savev(str(source / f'{prefix}001.png'), 'png', [], [])
+    application = Adw.Application(application_id='org.example.RelinkReviewTest', flags=Gio.ApplicationFlags.NON_UNIQUE)
+    application.register(None)
+    window = MainWindow(application); window.present()
+    monkeypatch.setattr(window, '_preview_cache_root', lambda: tmp_path / 'cache')
+    monkeypatch.setattr(window, '_show_missing_paths', lambda paths: setattr(window, '_missing_paths', paths))
+    try:
+        window._drop_folder(None, Gio.File.new_for_path(str(source)), 0, 0); wait_preview(window); confirm_import(window)
+        path = tmp_path / 'relink.tlmaker'; window._write_project(path); wait_io(window)
+        moved = tmp_path / 'moved'; source.rename(moved)
+        window._project_opened(SimpleNamespace(open_finish=lambda _: Gio.File.new_for_path(str(path))), None); wait_io(window)
+        assert window._missing_paths == [str(source)]
+        window._replacement_folder_chosen(SimpleNamespace(select_folder_finish=lambda _: Gio.File.new_for_path(str(moved))), None)
+        wait_io(window)
+        window._relink_dialog.emit('response', 'apply'); window._relink_dialog.close(); wait_io(window)
+        assert window.active_ref.directory == str(moved)
+        # The saved project was already reviewed; relinking only replaces its paths.
+        window.tabs['Timing'].set_active(True)
+        assert window.tabs['Timing'].get_active() and window.workspace.get_visible_child_name() == 'Timing'
+    finally:
+        window._stop_background_work(); window.destroy()

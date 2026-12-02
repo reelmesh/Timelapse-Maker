@@ -19,7 +19,7 @@ pytestmark=pytest.mark.skipif(Gdk.Display.get_default() is None,reason='requires
 
 def open_tool(window,source):
     window._drop_folder(None,Gio.File.new_for_path(str(source)),0,0); wait_preview(window)
-    window.tabs['Framing'].set_active(True); window.framing_tool.set_active_id('warp'); settle()
+    window._confirm_import(); window._open_in_framing(); window.framing_tool.set_active_id('warp'); settle()
     editor=window.warp_editor
     editor.enabled.set_active(True)
     return editor
@@ -30,7 +30,7 @@ def model(window):return Warp.of(window.history.current.settings_for(window.acti
 
 def drag(editor,anchor,delta):
     editor.selected=anchor
-    tx,ty,sx,sy=editor.transform(); w,h=editor.owner._preview_size
+    tx,ty,sx,sy=editor.transform(); w,h=editor.canvas_size()
     x,y=editor.position(anchor)
     editor.begin(tx+x*w*sx,ty+y*h*sy)
     assert editor._drag is not None
@@ -52,7 +52,8 @@ def test_output_handles_grid_retention_history_save_and_reopen(tmp_path,monkeypa
         editor.counts['columns'].set_text('2'); editor.counts['rows'].set_text('2'); assert editor.finish_entry()
         assert editor.handles()==[(.5,.5)]
         assert not editor.key(Gdk.KEY_Tab) and not editor.key(Gdk.KEY_ISO_Left_Tab)
-        assert window._viewer_bounds(window.output_area)==(1800,1200)
+        # Warp follows Crop, so its full edit canvas is the crop domain.
+        assert window._viewer_bounds(window.output_area)==editor.canvas_size()==(200,200)
         revision=window.history.revision
         drag(editor,(.5,.5),(.045,-.02))
         assert window.history.revision==revision+1
@@ -74,7 +75,7 @@ def test_output_handles_grid_retention_history_save_and_reopen(tmp_path,monkeypa
         # A retained point beyond the denser grid's default limit does not jump back.
         editor.selected=(.5,.5); old=editor.position(editor.selected)
         editor.key(Gdk.KEY_Left)
-        assert editor.position(editor.selected)[0]==pytest.approx(old[0]-1/1800)
+        assert editor.position(editor.selected)[0]==pytest.approx(old[0]-1/200)
         editor.counts['columns'].set_text('2'); editor.counts['rows'].set_text('2'); editor.finish_entry()
         before=model(window)
         for view in ('actual','fit'):
@@ -151,10 +152,11 @@ def test_actual_warp_pixels_source_bypass_strength_and_seam_free_constant(tmp_pa
         assert window._warp.warp_points==edited.warp_points
         editor.sliders['influence'].set_value(30); editor.sliders['diffusion'].set_value(80)
         window.framing_tool.set_active_id('crop');settle()
-        assert window.source_heading.get_label()=='Corrected source'
-        corrected=capture_area(window,window.preview_area,tmp_path/'corrected.png')
-        red=rgb(corrected,x+306*scale,y+200*scale)
-        assert red[0]>180 and max(red[1:])<80
+        # Warp is the last stage: the Crop Source viewer shows the unwarped source.
+        assert window.source_heading.get_label()=='Source'
+        unwarped=capture_area(window,window.preview_area,tmp_path/'crop-source.png')
+        green=rgb(unwarped,x+306*scale,y+200*scale)
+        assert green[1]>180 and max(green[0],green[2])<80
         window.framing_tool.set_active_id('warp');settle()
         # Constant texture exposes dark antialias seams across the whole display mesh.
         constant=GdkPixbuf.Pixbuf.new(GdkPixbuf.Colorspace.RGB,False,8,600,400);constant.fill(0xe6a05aff)

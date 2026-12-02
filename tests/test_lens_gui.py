@@ -32,7 +32,7 @@ def source_image(tmp_path,profile=False):
 
 def open_tool(window,source):
     window._drop_folder(None,Gio.File.new_for_path(str(source)),0,0);wait_preview(window)
-    window.tabs['Framing'].set_active(True);window.framing_tool.set_active_id('lens');settle()
+    window._confirm_import();window._open_in_framing();window.framing_tool.set_active_id('lens');settle()
     return window.lens_editor
 
 
@@ -89,18 +89,24 @@ def test_explicit_real_profile_manual_independence_and_saved_snapshot(tmp_path,m
     window=window_for_test(full=True);monkeypatch.setattr(window,'_preview_cache_root',lambda:tmp_path/'cache')
     try:
         editor=open_tool(window,source)
+        # Calibrated choices are offered and the metadata lens is preselected, but nothing is applied implicitly.
         assert editor.profiles and model(window).lens_profile is None
         profiles=lens_choices(window._preview_metadata,window._preview_size)
-        assert tuple(editor.profiles.values())==profiles
-        editor.profile.set_active_id(next(iter(editor.profiles)))
-        chosen=model(window).lens_profile;assert chosen in profiles
+        key=editor.profile.get_active_id()
+        assert key!='none' and editor.profile_names[key] in {p.lens for p in profiles}
+        chosen=editor.profiles[key]
+        assert chosen.selection=='manual' and replace(chosen,selection='metadata') in profiles
         assert '14 mm' in editor.camera.get_label()
+        assert editor.apply_profile.get_sensitive()
+        editor.apply_profile.emit('clicked')
+        assert model(window).lens_profile==chosen and not editor.apply_profile.get_sensitive()
         editor.enabled.set_active(True);editor.amount.set_text('.02');editor.amount.emit('activate')
         assert model(window).lens_profile==chosen
         editor.enabled.set_active(False)
         assert model(window).lens_profile==chosen and model(window).lens_manual_amount==.02
         snapshot(window,tmp_path/'profile-selected.png')
-        editor.profile.set_active_id('none');assert model(window).lens_profile is None
+        editor.profile.set_active_id('none');assert model(window).lens_profile==chosen  # Choosing alone never applies.
+        editor.apply_profile.emit('clicked');assert model(window).lens_profile is None
         window._undo_project();wait_preview(window);assert model(window).lens_profile==chosen
         path=tmp_path/'profile.tlmaker';file=Gio.File.new_for_path(str(path))
         window._project_saved(SimpleNamespace(save_finish=lambda _:file),None);wait_io(window)
@@ -109,12 +115,16 @@ def test_explicit_real_profile_manual_independence_and_saved_snapshot(tmp_path,m
         assert window.history.current==saved
         window.tabs['Framing'].set_active(True);window.framing_tool.set_active_id('lens');settle()
         assert model(window).lens_profile==chosen and window._lens_error() is None
+        assert editor.profile_names[editor.profile.get_active_id()]==chosen.lens  # Saved snapshot shown as selected.
+        # An explicit selection survives missing/different metadata, but stays bound to the raster size;
+        # a metadata-matched snapshot still requires compatible metadata.
         metadata=window._preview_metadata
-        window._preview_metadata=None;assert window._lens_error()
-        window._preview_metadata={**metadata,'focal_length_mm':51.,'focal_length':'51 mm'}
-        window._redraw_viewers();assert window._lens_error()
-        assert 'saved' in editor.profiles and model(window).lens_profile==chosen
-        editor.profile.set_active_id('none')
+        for changed in (None,{**metadata,'focal_length_mm':51.,'focal_length':'51 mm'}):
+            window._preview_metadata=changed;window._redraw_viewers()
+            assert window._lens_error() is None and model(window).lens_profile==chosen
+            assert window._lens_error(replace(window._settings(),lens_profile=replace(chosen,selection='metadata')))
+        assert window._lens_error(replace(window._settings(),lens_profile=replace(chosen,size=(800,600))))
+        editor.profile.set_active_id('none');editor.apply_profile.emit('clicked')
         assert model(window).lens_profile is None and not window._lens_error()
         editor.enabled.set_active(True);assert model(window).lens_manual_amount==.02
     finally:window._stop_background_work();window.destroy();settle()
@@ -134,7 +144,7 @@ def test_actual_lens_pixels_bypass_and_corrected_guides(tmp_path,monkeypatch):
         green=sample(window.output_area,'manual');assert green[1]>180 and green[0]<80,green
         red=sample(window.preview_area,'source');assert red[0]>180 and red[1]<80
         window.framing_tool.set_active_id('straighten');settle()
-        assert window.source_heading.get_label()=='Corrected source'
+        assert window.source_heading.get_label()=='Source'  # Straighten Source = Lens-corrected stage.
         green=sample(window.preview_area,'straighten-source');assert green[1]>180 and green[0]<80
         window.framing_tool.set_active_id('warp');settle()
         green=sample(window.preview_area,'warp-source');assert green[1]>180 and green[0]<80

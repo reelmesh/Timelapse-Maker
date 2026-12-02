@@ -35,7 +35,9 @@ def live(tmp_path, monkeypatch):
                 pixbuf.fill(color); pixbuf.savev(str(source / f'{prefix}{index:03}.png'), 'png', [], [])
         window._drop_folder(None, Gio.File.new_for_path(str(source)), 0, 0)
         wait_preview(window)
-        window.tabs['Sequences'].set_active(True); settle()
+        # Other workspaces stay blocked until the scan is confirmed; this opens Sequences.
+        window._confirm_import(); settle(); wait_preview(window)
+        assert window.tabs['Sequences'].get_active() and window.viewer.get_mapped()
         scope = FileScope([tmp_path], [tmp_path])
         pool = ThreadPoolExecutor(max_workers=1)
         def background(callback):
@@ -118,7 +120,9 @@ def test_gui_scope_busy_and_replaced_session_fail_closed(live, tmp_path):
             call('history', {**args_for(state), 'action': 'undo'})
     finally:
         window._rendering = False
+    # Two included clips: Framing shows its setup page, which still changes the requested view.
     window.tabs['Framing'].set_active(True); settle()
+    assert window.workspace.get_visible_child_name() == 'Framing setup'
     with pytest.raises(Exception, match='viewer changed'):
         call('viewer', {**args_for(state, view=True), 'patch': {'frame': 0}})
     window._reset_project(); settle()

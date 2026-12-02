@@ -29,11 +29,16 @@ def test_crop_drag_commits_once_after_all_widget_signals(tmp_path):
     window._refresh_control_sensitivity = window._refresh_document_state = window._redraw_viewers = lambda: None
     window._toast = lambda text: (_ for _ in ()).throw(AssertionError(text))
     window._deflicker_visible = lambda: False
+    hidden = SimpleNamespace(visible=lambda: False, finish_entry=lambda: True)
+    window.pan_zoom_editor = window.straighten_editor = window.warp_editor = window.lens_editor = hidden
+    window._finish_crop_entry = lambda: MainWindow._finish_crop_entry(window)
+    window._pending_crop_axis = lambda: None
+    window._draw_crop = False
     window.tabs = {'Framing': Widget(True)}
     window.preview_pixbuf = object()
     window._preview_size = (40, 24)
     window._viewer_geometry = lambda area, width, height, iw, ih: (0, 0, 1)
-    window.preview_area = SimpleNamespace(get_width=lambda: 40, get_height=lambda: 24)
+    window.preview_area = SimpleNamespace(get_width=lambda: 40, get_height=lambda: 24, grab_focus=lambda: True)
     window.play_button = Widget(True)
     window._crop_rect = lambda: MainWindow._crop_rect(window)
     window._set_crop = lambda rect: MainWindow._set_crop(window, rect)

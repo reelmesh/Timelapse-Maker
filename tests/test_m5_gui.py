@@ -111,6 +111,12 @@ def test_timeline_seek_reorder_modes_history_reopen_and_three_size_layout(tmp_pa
         editor.seek(held); ready_preview(window)
         for tab in ('Framing', 'Timing', 'Sequences', 'Timing'):
             window.tabs[tab].set_active(True); ready_preview(window)
+            if tab == 'Framing':
+                # Switching to combined mode invalidated the earlier Open in Framing confirmation.
+                assert window.workspace.get_visible_child_name() == 'Framing setup'
+                assert not window.preview_area.get_mapped()
+                window._open_in_framing(); ready_preview(window)
+                assert window.workspace.get_visible_child_name() == 'Framing'
             assert window.active_ref == active
             if tab != 'Sequences': assert editor.position == held
             if tab == 'Framing': assert window.viewer.get_mapped() and window.preview_area.get_mapped()

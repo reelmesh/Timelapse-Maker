@@ -56,7 +56,8 @@ def test_inspector_and_viewer_layout_normal_compact_maximized(tmp_path, monkeypa
     monkeypatch.setattr(window, '_preview_cache_root', lambda: tmp_path / 'cache')
     try:
         window._drop_folder(None, Gio.File.new_for_path(str(source)), 0, 0); wait_preview(window)
-        window.tabs['Sequences'].set_active(True); settle()
+        window._confirm_import(); settle(); wait_preview(window)
+        assert window.tabs['Sequences'].get_active()
         assert window._preview_metadata['format'] == 'PNG'
         assert window.detail_values[0].get_text() == 'PNG'
         window.export_selection.unselect_all()
@@ -69,7 +70,7 @@ def test_inspector_and_viewer_layout_normal_compact_maximized(tmp_path, monkeypa
         assert 'Camera' not in set(labels(window.metadata_grid))
         # Optional fields exercise the approved inspector's densest real shape.
         metadata = dict(window._preview_metadata, camera='Studio camera', lens='50 mm lens',
-                        captured_at='2026:11:28 09:30:00', exposure_time='1/125', aperture='5.6',
+                        captured_at='2026:11:28 09:30:00', exposure_time='0.008 s', aperture='5.6',
                         iso=100, focal_length='50 mm', icc_profile='sRGB', orientation=1)
         for name, width, height in [('normal', 1440, 960), ('compact', 1180, 760), ('maximized', 1440, 960)]:
             window.set_default_size(width, height)
@@ -79,6 +80,8 @@ def test_inspector_and_viewer_layout_normal_compact_maximized(tmp_path, monkeypa
             if name != 'maximized':
                 assert window.get_height() <= height, (name, window.get_height())
             assert {'Camera', 'Lens', 'Captured', 'ICC profile'} <= set(labels(window.metadata_grid))
+            # Display-only formatting; the raw metadata stays unchanged for CLI/MCP.
+            assert {'2026-11-28 09:30:00', '1/125 s', 'f/5.6'} <= set(labels(window.metadata_grid))
             assert window.source_view_controls.get_mapped()
             valid, bounds = window.source_view_controls.compute_bounds(window)
             assert valid and bounds.get_y() >= 0 and bounds.get_y() + bounds.get_height() <= window.get_height()
@@ -108,7 +111,10 @@ def test_source_actual_pixels_pan_and_fit_preserve_crop_and_history(tmp_path, mo
     monkeypatch.setattr(window, '_preview_cache_root', lambda: tmp_path / 'cache')
     try:
         window._drop_folder(None, Gio.File.new_for_path(str(source)), 0, 0); wait_preview(window)
-        window.tabs['Framing'].set_active(True); settle()
+        window._confirm_import(); wait_preview(window)
+        # A single included clip enters Framing directly, without the setup page.
+        window.tabs['Framing'].set_active(True); settle(); wait_preview(window)
+        assert window.workspace.get_visible_child_name() == 'Framing'
         window._set_crop((300, 200, 800, 600)); window._commit_project_from_ui()
         original, revision = window.history.current, window.history.revision
         assert window.preview_pixbuf.get_width() < window._preview_size[0]

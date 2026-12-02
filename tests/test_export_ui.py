@@ -19,7 +19,8 @@ def test_delivery_details_include_crop_scale_timing_and_hold(tmp_path):
     seq = Sequence(tmp_path, 'A', '.png', 0, 3, (path,)*48)
     settings = RenderSettings(crop_enabled=True, crop_x=10, crop_y=10, crop_width=200, crop_height=100,
                               scale='1080p', trim_start=0, trim_end=23, hold_seconds=1)
-    assert delivery_details(seq, settings) == '1920 × 960 · 24 fps · 48 frames · 2.00 s'
+    assert delivery_details(seq, settings) == '1920 × 960 · 24 fps · 48 frames · 2.00 s\nMP4 · 8-bit 4:2:0 · Crop'
+    assert delivery_details(seq, replace(settings, crop_enabled=False, crop_width=0, codec_id='prores_mov')).endswith('\nMOV · 422 HQ · 10-bit')
     assert delivery_details(seq, replace(settings, scale='custom',custom_width=640,custom_height=360)).startswith('640 × 360')
     with pytest.raises(ValueError, match='Crop extends'):
         delivery_details(seq, replace(settings,crop_width=500))

@@ -20,6 +20,11 @@ from test_workspace import wait_io, wait_preview
 pytestmark = pytest.mark.skipif(Gdk.Display.get_default() is None, reason='requires guarded GTK display')
 
 
+def _open(window, source):
+    window._drop_folder(None, Gio.File.new_for_path(str(source)), 0, 0); wait_preview(window)
+    window._confirm_import(); window._open_in_framing(); wait_preview(window)
+
+
 def test_locked_numeric_gestures_history_clip_switch_and_reopen(tmp_path, monkeypatch):
     source = image_sequence(tmp_path)
     shutil.copyfile(source / 'A001.png', source / 'B001.png')
@@ -34,8 +39,7 @@ def test_locked_numeric_gestures_history_clip_switch_and_reopen(tmp_path, monkey
         assert window._settings() == large
         window._applying_project = False
         window._reset_project()
-        window._drop_folder(None, Gio.File.new_for_path(str(source)), 0, 0); wait_preview(window)
-        window.tabs['Framing'].set_active(True); settle()
+        _open(window, source)
         window._preset_crop(16, 9)
         assert window._crop_ratio == (16, 9) and window.crop_lock.get_active()
         before = window.history.current
@@ -105,14 +109,7 @@ def test_locked_numeric_gestures_history_clip_switch_and_reopen(tmp_path, monkey
         window._save_project_file(); wait_io(window)
         assert load_project(path).settings_for(first).crop_width == 800
         before = path.read_bytes()
-        semantic = ProjectSession(window.history.current)
-        apply_edit(semantic, {'clip': semantic.clip_id(first), 'crop': {'crop_width': 2000}})
-        window.crop_width.set_text('2000'); window.crop_width.emit('activate')
-        assert window.history.current == semantic.current
-        assert window._crop_rect() is None
-        window._save_project_file(); wait_io(window)
-        assert path.read_bytes() == before
-        window._undo_project()
+        # An out-of-source width is covered by test_out_of_source_locked_width_matches_shared_operation.
         window.crop_width.set_text('unfinished')
         window._save_project_file(); wait_io(window)
         assert path.read_bytes() == before
@@ -137,8 +134,7 @@ def test_real_photo_saved_presets_and_three_size_layout(tmp_path, monkeypatch):
     window = window_for_test(full=True)
     monkeypatch.setattr(window, '_preview_cache_root', lambda: tmp_path / 'cache')
     try:
-        window._drop_folder(None, Gio.File.new_for_path(str(source)), 0, 0); wait_preview(window)
-        window.tabs['Framing'].set_active(True); wait_preview(window)
+        _open(window, source)
         window._preset_crop(9, 16); settle()
         expected = Crop.of(window.history.current.settings_for(window.active_ref))
         assert expected.crop_enabled and expected.crop_ratio == (9, 16)
@@ -205,5 +201,31 @@ def test_real_photo_saved_presets_and_three_size_layout(tmp_path, monkeypatch):
         assert window.get_width() <= 1180
         window.crop_preset_popover.popdown()
         assert hashlib.sha256(original.read_bytes()).hexdigest() == digest
+    finally:
+        window._stop_background_work(); window.destroy(); settle()
+
+
+def test_out_of_source_locked_width_matches_shared_operation(tmp_path, monkeypatch):
+    source = image_sequence(tmp_path)
+    monkeypatch.setenv('XDG_CONFIG_HOME', str(tmp_path / 'config'))
+    window = window_for_test(full=True)
+    monkeypatch.setattr(window, '_preview_cache_root', lambda: tmp_path / 'cache')
+    try:
+        _open(window, source)
+        window._preset_crop(16, 9); window._set_crop((300, 300, 800, 450)); window._commit_project_from_ui()
+        assert window._crop_ratio == (16, 9)
+        first = window.active_ref
+        path = tmp_path / 'framing.tlmaker'; file = Gio.File.new_for_path(str(path))
+        window._project_saved(SimpleNamespace(save_finish=lambda _: file), None); wait_io(window)
+        before = path.read_bytes()
+        semantic = ProjectSession(window.history.current)
+        apply_edit(semantic, {'clip': semantic.clip_id(first), 'crop': {'crop_width': 2000}})
+        window.crop_width.set_text('2000'); window.crop_width.emit('activate')
+        assert window.history.current == semantic.current
+        assert window._crop_rect() is None
+        window._save_project_file(); wait_io(window)
+        assert path.read_bytes() == before
+        window._undo_project()
+        assert Crop.of(window.history.current.settings_for(first)).crop_width == 800
     finally:
         window._stop_background_work(); window.destroy(); settle()

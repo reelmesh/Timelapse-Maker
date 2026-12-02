@@ -83,7 +83,7 @@ class StraightenEditor(Gtk.Box):
         if not self.pending: return True
         text = self.pending.pop('angle')
         try:
-            value = float(text)
+            value = float(text.strip().replace(',', '.'))  # locale decimal comma or point
             if not isfinite(value) or not -45 <= value <= 45: raise ValueError('Rotation must be between −45° and 45°.')
             return self.apply(replace(self.owner._straighten, straighten_angle=value, straighten_horizon=None))
         except ValueError as error:

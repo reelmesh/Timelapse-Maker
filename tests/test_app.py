@@ -178,6 +178,7 @@ def test_render_selected_rejects_blank_output(tmp_path: Path) -> None:
         _included_indices=lambda: [0],
         output_entry=Widget("   "),
         _toast=toasts.append,
+        export_issue=Widget(), progress=Widget(), _append_log=lambda _message: None,
     )
 
     MainWindow._render_selected(window)
@@ -212,6 +213,7 @@ def test_render_selected_starts_only_one_worker(tmp_path: Path, monkeypatch, pla
         _project_from_ui=lambda: Project(selected_sequences=tuple(app.SequenceRef.of(seq) for seq in window.sequences)),
         _render_worker=lambda *_: None,
         _toast=lambda _message: None,
+        export_issue=Widget(), _append_log=lambda _message: None,
     )
     monkeypatch.setattr(app.threading, "Thread", Thread)
 
@@ -241,6 +243,7 @@ def test_render_selected_reports_output_expansion_errors(tmp_path: Path, monkeyp
         _included_indices=lambda: [0],
         output_entry=Widget("~/out"),
         _toast=messages.append,
+        export_issue=Widget(), progress=Widget(), _append_log=lambda _message: None,
     )
     monkeypatch.setattr(app.Path, "expanduser", lambda _path: (_ for _ in ()).throw(RuntimeError("unknown home")))
 
@@ -992,9 +995,12 @@ def test_history_scan_does_not_readmit_clips_or_discard_redo(tmp_path):
     window = SimpleNamespace(
         _scan_active=object(), _scan_generation=2, _set_scan_busy=lambda _: None,
         history=history, _applying_project=False,
-        _populate_sequences=lambda root, sequences: published.append(sequences),
+        _populate_sequences=lambda root, sequences: (published.append(sequences), setattr(window, 'sequences', sequences)),
         _restore_selection=lambda project: None, _apply_project=lambda project: None,
         _start_scan=lambda: None,
+        import_selection=SimpleNamespace(set_selection=lambda *_: None),
+        export_selection=SimpleNamespace(get_selection=lambda: None),
+        _import_selection_changed=lambda: None,
     )
     request = app._ScanRequest('apply', project=original)
     result = str(tmp_path), original, [first, new], [], None, original

@@ -24,7 +24,8 @@ pytestmark = pytest.mark.skipif(Gdk.Display.get_default() is None, reason='requi
 
 def _source_point(window, x, y):
     area = window.preview_area
-    ox, oy, scale = window._viewer_geometry(area, area.get_width(), area.get_height(), *window._preview_size)
+    # The Pan & Zoom Source viewer shows the preceding stage, i.e. the crop domain.
+    ox, oy, scale = window._framing_source_geometry(area, area.get_width(), area.get_height())
     return ox + x * scale, oy + y * scale, scale
 
 
@@ -35,7 +36,7 @@ def _model(window):
 def _open(window, source):
     window._drop_folder(None, Gio.File.new_for_path(str(source)), 0, 0)
     wait_preview(window)
-    window.tabs['Framing'].set_active(True)
+    window._confirm_import(); window._open_in_framing()
     window.framing_tool.set_active_id('pan_zoom')
     settle()
     assert window.pan_zoom_editor.get_mapped()
@@ -143,7 +144,8 @@ def test_start_end_gestures_numeric_controls_history_and_reopen(tmp_path, monkey
         assert editor.fields['width'].get_text() == '400'
         window._save_project_file(); wait_io(window)
         assert load_project(path).settings_for(first).pan_zoom_end[2:] == (400, 300)
-        editor.zoom.set_text('2.00')
+        # A whole number is valid input in every numeric locale (see the decimal-separator case below).
+        editor.zoom.set_text('2'); assert editor.pending == {'zoom': '2'}
         window._save_project_file(); wait_io(window)
         assert load_project(path).settings_for(first).pan_zoom_end[2:] == (320, 240)
         previous = path.read_bytes()
@@ -234,3 +236,22 @@ def test_real_photo_output_clock_playback_hold_and_three_size_layout(tmp_path, m
     finally:
         window._stop_background_work(); window.destroy(); settle()
         (tmp_path / 'pan-zoom-real-gui.json').write_text(json.dumps(report, indent=2))
+
+
+def test_typed_decimal_zoom_uses_the_locale_separator(tmp_path, monkeypatch):
+    source = image_sequence(tmp_path)
+    monkeypatch.setenv('XDG_CONFIG_HOME', str(tmp_path / 'config'))
+    window = window_for_test(full=True)
+    monkeypatch.setattr(window, '_preview_cache_root', lambda: tmp_path / 'cache')
+    try:
+        _open(window, source)
+        editor = window.pan_zoom_editor
+        editor.enabled.set_active(True); wait_preview(window)
+        editor.ends['end'].set_active(True); wait_preview(window)
+        editor.zoom.set_value(2.5); typed = editor.zoom.get_text()  # GTK's own locale formatting, e.g. 2,50
+        if '.' in typed: pytest.skip('decimal-point locale cannot reproduce the separator mismatch')
+        editor.zoom.set_value(1); editor.zoom.set_text(typed)
+        assert editor.finish_entry()
+        assert _model(window).pan_zoom_end[2] == 720  # 1800 / 2.5
+    finally:
+        window._stop_background_work(); window.destroy(); settle()

@@ -82,7 +82,8 @@ class PanZoomEditor(Gtk.Box):
         entries, self.pending = self.pending, {}
         try:
             for axis, text in entries.items():
-                value = float(text) if axis == 'zoom' else int(text)
+                # GTK shows decimals in the user's locale (e.g. 2,50); accept either separator.
+                value = float(text.strip().replace(',', '.')) if axis == 'zoom' else int(text)
                 widget = self.zoom if axis == 'zoom' else self.fields[axis]
                 limits = widget.get_adjustment()
                 if not isfinite(value) or not limits.get_lower() <= value <= limits.get_upper():

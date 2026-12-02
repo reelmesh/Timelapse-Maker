@@ -10,6 +10,7 @@ from types import SimpleNamespace
 import pytest
 
 from timelapse_maker.app import Gdk, Gio
+from timelapse_maker.framing_pipeline import stage_settings
 from timelapse_maker.project import Crop, PanZoom, Straighten, load_project
 from timelapse_maker.straighten import horizon_angle, straighten_matrix
 from test_m3_viewer import image_sequence, snapshot
@@ -21,7 +22,7 @@ pytestmark = pytest.mark.skipif(Gdk.Display.get_default() is None, reason='requi
 
 def open_tool(window, source):
     window._drop_folder(None, Gio.File.new_for_path(str(source)), 0, 0); wait_preview(window)
-    window.tabs['Framing'].set_active(True); window.framing_tool.set_active_id('straighten'); settle()
+    window._confirm_import(); window._open_in_framing(); window.framing_tool.set_active_id('straighten'); settle()
     editor = window.straighten_editor
     editor.enabled.set_active(True)
     return editor
@@ -29,7 +30,8 @@ def open_tool(window, source):
 
 def draw(window, start, end):
     area = window.preview_area
-    ox,oy,scale = window._viewer_geometry(area, area.get_width(), area.get_height(), *window._preview_size)
+    # Straighten guides are drawn on the preceding stage (Lens → Crop), in source coordinates.
+    ox,oy,scale = window._framing_source_geometry(area, area.get_width(), area.get_height())
     window._crop_begin(None, ox+start[0]*scale, oy+start[1]*scale)
     window._crop_update(None, (end[0]-start[0])*scale, (end[1]-start[1])*scale)
     window._crop_end(None, (end[0]-start[0])*scale, (end[1]-start[1])*scale)
@@ -46,7 +48,8 @@ def test_horizon_perspective_corners_flip_pending_save_and_reopen(tmp_path, monk
     monkeypatch.setattr(window, '_preview_cache_root', lambda: tmp_path/'cache')
     try:
         editor = open_tool(window, source)
-        window._set_crop((300,300,640,480)); window._commit_project_from_ui()
+        # Crop precedes Straighten, so guides must lie inside this crop domain.
+        window._set_crop((100,100,1600,1000)); window._commit_project_from_ui()
         crop = Crop.of(window._settings()); motion = PanZoom.of(window._settings())
         revision = window.history.revision
         draw(window, (300,400), (1000,450))
@@ -84,10 +87,11 @@ def test_horizon_perspective_corners_flip_pending_save_and_reopen(tmp_path, monk
         assert model(window).straighten_edge_a is None and model(window).straighten_edge_b is None
         assert model(window).straighten_flip_horizontal and model(window).straighten_flip_vertical
         window._undo_project(); assert model(window) == kept
-        window.framing_tool.set_active_id('crop'); settle()
-        assert window.source_heading.get_label() == 'Corrected source'
-        window.framing_tool.set_active_id('straighten'); settle()
-        assert window.source_heading.get_label() == 'Source'
+        # Lens → Crop → Straighten → Pan & Zoom → Warp: each Source shows the preceding stages only.
+        for tool, straightened in (('crop', False), ('pan_zoom', True), ('straighten', False)):
+            window.framing_tool.set_active_id(tool); settle()
+            assert window.source_heading.get_label() == 'Source'
+            assert stage_settings(window._settings(), tool).straighten_enabled is straightened
         path = tmp_path/'geometry.tlmaker'; file = Gio.File.new_for_path(str(path))
         window._project_saved(SimpleNamespace(save_finish=lambda _: file), None); wait_io(window)
         editor.mode.set_active_id('rotation'); editor.angle.set_text('7.25')
@@ -189,9 +193,9 @@ def test_actual_output_flip_pixels_and_corrected_source_remain_visible(tmp_path,
         editor.flips['vertical'].set_active(True)
         yellow = sample(window.output_area,'both')
         assert min(yellow[:2]) > 180 and yellow[2] < 80
-        window._pan_zoom = PanZoom(True,(0,0,600,400),(150,100,300,200))
+        # End extends beyond the source frame, so the motion is invalid; Straighten precedes it.
+        window._pan_zoom = PanZoom(True,(0,0,600,400),(400,300,300,200))
         window._commit_project_from_ui()
-        window._set_crop((0,0,300,200)); window._commit_project_from_ui()
         window.framing_tool.set_active_id('pan_zoom'); wait_preview(window)
         assert window._framing_error() and window._straighten_error() is None
         corrected = sample(window.preview_area,'corrected-invalid-motion')
