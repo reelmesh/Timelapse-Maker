@@ -1,5 +1,7 @@
 # Code audit: 2 December 2026
 
+Remediation status: must-fix findings 1–5 are fixed on `codex/ui-polish` (commit `a523c5c`), each with a regression test; the native tests for 4 and 5 fail on the previous renderer and pass on the fixed one. Installed in `ui-features`. Findings 6–20 remain open.
+
 Branch `codex/ui-polish` at `68b6fa4` (after the UI polish, workflow features and installed `ui-features` build). This is a read-only review: nothing was changed, built or rendered for it.
 
 **What this repo does:** Timelapse Maker is a GTK desktop app that turns folders of numbered photos into timelapse videos, using a C++ worker built on FFmpeg for 16-bit processing. A CLI and a local MCP server (a connection that lets an AI assistant drive the app) share the same project code and can attach to the running app.
