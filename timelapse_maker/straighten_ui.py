@@ -89,7 +89,10 @@ class StraightenEditor(Gtk.Box):
         except ValueError as error:
             self.owner._toast(str(error)); self.sync(); return False
 
-    def rotation_event(self, _controller, event):
+    def rotation_event(self, controller, event):
+        # PyGObject can pass None for the legacy event argument; the controller still knows the event.
+        event = event if event is not None else controller.get_current_event()
+        if event is None: return False
         kind = event.get_event_type()
         if kind in (Gdk.EventType.BUTTON_PRESS, Gdk.EventType.TOUCH_BEGIN):
             self.begin_rotation()
