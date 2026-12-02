@@ -1,0 +1,50 @@
+{
+  "branch": "ui-polish",
+  "commit": "42a7ca9709bfbb9643dd9a80cc94469fb235de4955426bd9c42e637df7a8e265",
+  "location": "/home/carlosm/.local/share/flatpak/app/io.github.reelmesh.PyTimelapseMaker/x86_64/ui-polish/42a7ca9709bfbb9643dd9a80cc94469fb235de4955426bd9c42e637df7a8e265",
+  "payload_entries": 5192,
+  "all_payload_hashes_match": true,
+  "changes_from_preferences": [
+    "lib/python3.14/site-packages/timelapse_maker/__pycache__/app.cpython-314.pyc",
+    "lib/python3.14/site-packages/timelapse_maker/__pycache__/lens_ui.cpython-314.pyc",
+    "lib/python3.14/site-packages/timelapse_maker/__pycache__/pan_zoom_ui.cpython-314.pyc",
+    "lib/python3.14/site-packages/timelapse_maker/__pycache__/straighten_ui.cpython-314.pyc",
+    "lib/python3.14/site-packages/timelapse_maker/__pycache__/warp_ui.cpython-314.pyc",
+    "lib/python3.14/site-packages/timelapse_maker/app.py",
+    "lib/python3.14/site-packages/timelapse_maker/lens_ui.py",
+    "lib/python3.14/site-packages/timelapse_maker/pan_zoom_ui.py",
+    "lib/python3.14/site-packages/timelapse_maker/straighten_ui.py",
+    "lib/python3.14/site-packages/timelapse_maker/warp_ui.py",
+    "lib/python3.14/site-packages/timelapse_maker/workspace.css"
+  ],
+  "preserved": {
+    "foundation": "95857d612ff7f82aa1dcfcaea7c90034a68b81e1037dc47b453a09e8b7750c62",
+    "m6-qualification": "f801d69f06386c408ead7d0d468cd8e658c15a56214b772dfb9dbc8b96966ccc",
+    "m7-clean": "86e08f60a355777ba5cabf689cbec8606430d7b8f21dccb2157bf68a52c84913",
+    "master": "412e964ff380e7ca6b3afdf5daa2120e9a9002cb5294861101c2ad7b3c363753",
+    "current": "x86_64/foundation",
+    "user_config": {
+      "glib-2.0/settings/keyfile": "f6ed12bdd9c6c118ca2f71134de4973e81f5822e3497646102f5d6352330840e",
+      "user-dirs.dirs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "m7-preferences": "ea17256827f7247677e91eb7730d7a8459220292143b7ba1c4b15b60e03687c1"
+  },
+  "bundle": "build-native-ui-candidate/TimelapseMaker-ui-polish-2026-11-30.flatpak",
+  "bundle_sha256": "dd89553ff017152f99c536b685aac9566715ece8a227e8914880193e1751ee19",
+  "date": "2026-11-30",
+  "checks_passed": 4,
+  "checks": [
+    "installed UI hashes/layout",
+    "GUI/CLI/MCP preference persistence",
+    "installed MCP/GUI/external CLI bridge",
+    "atomic saves and stale-save protection"
+  ],
+  "existing_builds_and_user_settings_preserved": true,
+  "qualification": "build-native-ui-candidate/qualification",
+  "prior_failures": "Two test-isolation failures retained; remembered-folder cleanup needed GSettings.apply(). No application change.",
+  "limitations": [
+    "Human acceptance open",
+    "Broad renderer/hardware suites not repeated",
+    "M3 limitations retained"
+  ]
+}

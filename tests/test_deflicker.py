@@ -225,18 +225,20 @@ def test_invalid_saved_deflicker_settings(values):
 def test_deflicker_project_versions_presets_and_validation(tmp_path, monkeypatch):
     import json
     from timelapse_maker.engine import render_settings_from_dict
-    from timelapse_maker.project import Project, SequenceRef, Timing, load_project, save_project
+    from timelapse_maker.project import PROJECT_VERSION, Project, SequenceRef, Timing, load_project, save_project
     settings = render_settings_from_dict(dict(deflicker_enabled=True, deflicker_region=[2,3,40,30],
                                              deflicker_strength=.8, deflicker_window=51))
     from timelapse_maker import presets
     monkeypatch.setattr(presets, 'preset_dir', lambda: tmp_path)
-    assert presets.load_preset(presets.save_preset('Deflicker',settings)) == settings
+    path = presets.save_export_preset('Deflicker', settings)
+    loaded_preset = presets.load_export_preset(path.stem, path.parent)
+    assert presets.apply_export_preset(settings, loaded_preset) == settings
     ref = SequenceRef(str(tmp_path/'photos'), 'A', '.png', 0, 3)
     project = Project(input_folder=str(tmp_path/'photos'), settings=settings, timings=((ref, Timing.of(settings)),))
     path = tmp_path/'saved.tlmaker'; save_project(project,path)
     loaded = load_project(path)
     assert loaded == project and loaded.settings_for(ref).deflicker_region == (2,3,40,30)
-    payload = json.loads(path.read_text()); assert payload['version'] == 7
+    payload = json.loads(path.read_text()); assert payload['version'] == PROJECT_VERSION
     for version in range(1,6):
         path.write_text(json.dumps({'version':version,'settings':{}}))
         legacy=load_project(path).settings
@@ -284,16 +286,6 @@ def test_exposure_session_reuses_samples_invalidates_source_and_bounds_graph(tmp
     assert len(graph)==1024 and graph[0][0]==0 and graph[-1][0]==11999
 
 
-def test_legacy_proxy_rejects_correction_before_creating_files(tmp_path):
-    from timelapse_maker.engine import Sequence
-    from timelapse_maker.proxy import preview_spec, build_preview
-    photo=tmp_path/'A001.png';photo.write_bytes(b'fixture')
-    sequence=Sequence(tmp_path,'A','.png',1,3,(photo,))
-    settings=RenderSettings(deflicker_enabled=True)
-    with pytest.raises(ValueError,match='native playback'): preview_spec(sequence,settings,tmp_path/'cache')
-    spec=preview_spec(sequence,replace(settings,deflicker_strength=0),tmp_path/'cache')
-    with pytest.raises(ValueError,match='native playback'): build_preview(spec,sequence,settings)
-    assert not (tmp_path/'cache').exists()
 
 
 @pytest.mark.parametrize('stops', [-1, -.17, .03125, 1])

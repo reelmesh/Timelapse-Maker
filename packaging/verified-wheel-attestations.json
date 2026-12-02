@@ -1,0 +1,61 @@
+{
+  "verifier": "pypi-attestations==0.0.32",
+  "sigstore": "4.6.0",
+  "scope": "Publisher identity and artifact attestation verification, not wheel build reproduction",
+  "results": [
+    {
+      "name": "cryptography",
+      "repository": "pyca/cryptography",
+      "wheel_sha256": "9dab55f57c74c3cad24c323bacbbd04be4705ba6eb0d92e920b1fc4837ed5079",
+      "provenance_sha256": "37a220722a9af4b46bbfd400d2c59bc3ac575855b768e871144140cf76be0d47",
+      "returncode": 0,
+      "verified": true,
+      "command": [
+        "/home/carlosm/.codex/worktrees/6638/Py-Timelapse-Maker/build-native-m7-source-gaps/verifier-env/bin/pypi-attestations",
+        "verify",
+        "pypi",
+        "--repository",
+        "https://github.com/pyca/cryptography",
+        "--provenance-file",
+        "/home/carlosm/.codex/worktrees/6638/Py-Timelapse-Maker/build-native-m7-sources/wheel-provenance/cryptography.json",
+        "/home/carlosm/.codex/worktrees/6638/Py-Timelapse-Maker/build-native-m7-sources/inputs/cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl"
+      ],
+      "log": "build-native-m7-sources/verified-attestations/cryptography.log"
+    },
+    {
+      "name": "rpds-py",
+      "repository": "crate-py/rpds",
+      "wheel_sha256": "eac2f5dbafd585dfe31f86a23ebf0d3ba480a9d49ebc87947267b5608d4ea0cd",
+      "provenance_sha256": "b58d10edb025dd2fbc71a741f9021e897e8e0b5d39780ee168b4c29da4e362bf",
+      "returncode": 0,
+      "verified": true,
+      "command": [
+        "/home/carlosm/.codex/worktrees/6638/Py-Timelapse-Maker/build-native-m7-source-gaps/verifier-env/bin/pypi-attestations",
+        "verify",
+        "pypi",
+        "--repository",
+        "https://github.com/crate-py/rpds",
+        "--provenance-file",
+        "/home/carlosm/.codex/worktrees/6638/Py-Timelapse-Maker/build-native-m7-sources/wheel-provenance/rpds-py.json",
+        "/home/carlosm/.codex/worktrees/6638/Py-Timelapse-Maker/build-native-m7-sources/inputs/rpds_py-2026.9.1-cp314-cp314-manylinux_2_17_x86_64.manylinux2014_x86_64.whl"
+      ],
+      "log": "build-native-m7-sources/verified-attestations/rpds-py.log"
+    }
+  ],
+  "negative_checks": [
+    {
+      "case": "wrong-publisher",
+      "returncode": 1,
+      "rejected": true,
+      "log": "build-native-m7-sources/verified-attestations/wrong-publisher.log",
+      "expected_rejection_reason_verified": true
+    },
+    {
+      "case": "tampered-wheel",
+      "returncode": 1,
+      "rejected": true,
+      "log": "build-native-m7-sources/verified-attestations/tampered-wheel.log",
+      "expected_rejection_reason_verified": true
+    }
+  ]
+}

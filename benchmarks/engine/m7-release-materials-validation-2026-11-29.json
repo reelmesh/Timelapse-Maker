@@ -1,0 +1,218 @@
+{
+  "date": "2026-11-29",
+  "scope": "Dependency source and unpublished release-material kit; no installation/build change",
+  "kit": {
+    "path": "build-native-m7-release-materials/kit",
+    "files": 325,
+    "bytes": 254309921,
+    "current_source_files": 545,
+    "index_sha256": "85017534c5b1be942865069014d1ad200c1e2cc8f1d51dfd265f684103a24a70",
+    "checksums_sha256": "406dec26b599d10cc300b27b4015322b31f08cac99e3c64c6e024bffddef67e5",
+    "all_copied_files_hash_verified": true,
+    "installed_builds_and_config_unchanged": true,
+    "complete_corresponding_source": false,
+    "release_ready": false
+  },
+  "cargo": {
+    "archives": 147,
+    "bytes": 16366431,
+    "tests": {
+      "passed": 16,
+      "failed": 0
+    },
+    "offline_recheck": true
+  },
+  "runtime": {
+    "archives": 8,
+    "archive_bytes": 4565732,
+    "archive_members_inspected": 7395,
+    "exact_project_link_checks": 6,
+    "upstream_archive_checksum_matches": 2
+  },
+  "wheel_generators": [
+    {
+      "name": "maturin",
+      "version": "1.14.1",
+      "wheel_generators_for": [
+        "cryptography"
+      ],
+      "metadata_url": "https://pypi.org/pypi/maturin/1.14.1/json",
+      "rebuild_verified": false,
+      "status": "collected",
+      "source": {
+        "url": "https://files.pythonhosted.org/packages/e7/b3/addd877f871fb1860d46d3a4f206ecb10b946c85846805e6367631926fd3/maturin-1.14.1.tar.gz",
+        "sha256": "9d6577a62cd08e0ceba7a0db06fb098e0c9b1b3429bad747a4f3a18215a1b3df",
+        "bytes": 369637,
+        "path": "build-native-m7-sources/wheel-generators/maturin-1.14.1.tar.gz"
+      },
+      "metadata_sha256": "f61a5a19f69fbd8b4fabe9efc6f338d5c0519819cb236ec12695a3825b5ff2a2"
+    },
+    {
+      "name": "maturin",
+      "version": "1.15.0",
+      "wheel_generators_for": [
+        "rpds-py"
+      ],
+      "metadata_url": "https://pypi.org/pypi/maturin/1.15.0/json",
+      "rebuild_verified": false,
+      "status": "collected",
+      "source": {
+        "url": "https://files.pythonhosted.org/packages/b9/c8/22e5e21b2679c9bce6415ca578034ca2cc9316be0642ae21e051a2d5198c/maturin-1.15.0.tar.gz",
+        "sha256": "94b26cc8e8aba61a5f2099715fe640e18c5f678e9a500408b38761263954228a",
+        "bytes": 385504,
+        "path": "build-native-m7-sources/wheel-generators/maturin-1.15.0.tar.gz"
+      },
+      "metadata_sha256": "6d6e764440ff8e3806e88d97db211ab16560d03a0f044d6c9c420384fa566617"
+    },
+    {
+      "name": "maturin",
+      "version": "1.16.0",
+      "wheel_generators_for": [
+        "pydantic-core"
+      ],
+      "metadata_url": "https://pypi.org/pypi/maturin/1.16.0/json",
+      "rebuild_verified": false,
+      "status": "collected",
+      "source": {
+        "url": "https://files.pythonhosted.org/packages/bd/71/eb078174335ff30bde1be2ad54fb6256db4b160eb3efa81163fa30f8c814/maturin-1.16.0.tar.gz",
+        "sha256": "13e69ca12542999d8c5467131de72a49bb76e4c284b9a45c5783df7c0fcb3a8a",
+        "bytes": 396641,
+        "path": "build-native-m7-sources/wheel-generators/maturin-1.16.0.tar.gz"
+      },
+      "metadata_sha256": "1fd616aae10522eb66cdd0f79cc391a0ec460ab8347ba2123b2fcb925b393275"
+    },
+    {
+      "name": "setuptools",
+      "version": "83.0.0",
+      "wheel_generators_for": [
+        "cffi"
+      ],
+      "metadata_url": "https://pypi.org/pypi/setuptools/83.0.0/json",
+      "rebuild_verified": false,
+      "status": "collected",
+      "source": {
+        "url": "https://files.pythonhosted.org/packages/34/26/f5d29e25ffdb535afef2d35cdb55b325298f96debd670da4c325e08d70f4/setuptools-83.0.0.tar.gz",
+        "sha256": "025bccbbf0fa05b6192bc64ae1e7b16e001fd6d6d4d5de03c97b1c1ade523bef",
+        "bytes": 1154254,
+        "path": "build-native-m7-sources/wheel-generators/setuptools-83.0.0.tar.gz"
+      },
+      "metadata_sha256": "1c509b89f744e798fb7c60d3c5236e293a397cc582cd8e2aed1a443ad1dc2e5c"
+    }
+  ],
+  "openssl": {
+    "version": "4.0.3",
+    "basis": "Version string in pinned cryptography wheel; original build configuration/provenance NOT proven",
+    "url": "https://github.com/openssl/openssl/releases/download/openssl-4.0.3/openssl-4.0.3.tar.gz",
+    "rebuild_verified": false,
+    "status": "collected-version-matched",
+    "sha256": "325b5c806167c13b40b1ffeadfe0248197c00eccc4cf123ec1e28d2d2fd216d9",
+    "bytes": 55235667,
+    "path": "build-native-m7-sources/openssl/openssl-4.0.3.tar.gz"
+  },
+  "wheel_provenance": [
+    {
+      "name": "cffi",
+      "version": "2.1.1",
+      "wheel_sha256": "b0431303acaea1089ad4b3e9ce4e6518193def1118d4073ca848635ee4ea2e96",
+      "url": "https://pypi.org/integrity/cffi/2.1.1/cffi-2.1.1-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl/provenance",
+      "signature_verified": false,
+      "status": "unresolved",
+      "error": "HTTP Error 404: Not Found"
+    },
+    {
+      "name": "cryptography",
+      "version": "50.0.2",
+      "wheel_sha256": "9dab55f57c74c3cad24c323bacbbd04be4705ba6eb0d92e920b1fc4837ed5079",
+      "url": "https://pypi.org/integrity/cryptography/50.0.2/cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl/provenance",
+      "signature_verified": false,
+      "status": "collected-subject-matched-not-signature-verified",
+      "sha256": "37a220722a9af4b46bbfd400d2c59bc3ac575855b768e871144140cf76be0d47",
+      "path": "build-native-m7-sources/wheel-provenance/cryptography.json"
+    },
+    {
+      "name": "pydantic-core",
+      "version": "2.50.4",
+      "wheel_sha256": "f1d62fb172db35c6478c9323da34ff37d1f3d37d7d44337a9d94ba8c583e5730",
+      "url": "https://pypi.org/integrity/pydantic-core/2.50.4/pydantic_core-2.50.4-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl/provenance",
+      "signature_verified": false,
+      "status": "unresolved",
+      "error": "HTTP Error 404: Not Found"
+    },
+    {
+      "name": "rpds-py",
+      "version": "2026.9.1",
+      "wheel_sha256": "eac2f5dbafd585dfe31f86a23ebf0d3ba480a9d49ebc87947267b5608d4ea0cd",
+      "url": "https://pypi.org/integrity/rpds-py/2026.9.1/rpds_py-2026.9.1-cp314-cp314-manylinux_2_17_x86_64.manylinux2014_x86_64.whl/provenance",
+      "signature_verified": false,
+      "status": "collected-subject-matched-not-signature-verified",
+      "sha256": "b58d10edb025dd2fbc71a741f9021e897e8e0b5d39780ee168b4c29da4e362bf",
+      "path": "build-native-m7-sources/wheel-provenance/rpds-py.json"
+    }
+  ],
+  "before": {
+    "foundation": "95857d612ff7f82aa1dcfcaea7c90034a68b81e1037dc47b453a09e8b7750c62",
+    "m6-qualification": "f801d69f06386c408ead7d0d468cd8e658c15a56214b772dfb9dbc8b96966ccc",
+    "m7-clean": "86e08f60a355777ba5cabf689cbec8606430d7b8f21dccb2157bf68a52c84913",
+    "master": "412e964ff380e7ca6b3afdf5daa2120e9a9002cb5294861101c2ad7b3c363753",
+    "current": "x86_64/foundation",
+    "user_config": {
+      "user-dirs.dirs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "m7-preferences": "ea17256827f7247677e91eb7730d7a8459220292143b7ba1c4b15b60e03687c1"
+  },
+  "after": {
+    "foundation": "95857d612ff7f82aa1dcfcaea7c90034a68b81e1037dc47b453a09e8b7750c62",
+    "m6-qualification": "f801d69f06386c408ead7d0d468cd8e658c15a56214b772dfb9dbc8b96966ccc",
+    "m7-clean": "86e08f60a355777ba5cabf689cbec8606430d7b8f21dccb2157bf68a52c84913",
+    "master": "412e964ff380e7ca6b3afdf5daa2120e9a9002cb5294861101c2ad7b3c363753",
+    "current": "x86_64/foundation",
+    "user_config": {
+      "user-dirs.dirs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "m7-preferences": "ea17256827f7247677e91eb7730d7a8459220292143b7ba1c4b15b60e03687c1"
+  },
+  "guards": {
+    "returncode": 0,
+    "seconds": 3.5720720700046513,
+    "kernel_peak_mib": 268.75,
+    "limits": {
+      "memory.high": "1342177280",
+      "memory.max": "2147483648",
+      "memory.swap.max": "0",
+      "memory.oom.group": "1"
+    },
+    "events_delta": {
+      "low": 0,
+      "high": 0,
+      "max": 0,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0,
+      "sock_throttled": 0
+    },
+    "stop_reason": null
+  },
+  "remaining": [
+    "Exact native-wheel build environments and transitive build-tool inputs; original OpenSSL configuration and Linux cffi libffi provenance.",
+    "Full runtime upstream source sets and OCI/bootstrap image layers/reproduction.",
+    "Independent signature verification of publisher attestations; available records are publish-only.",
+    "Tagged release source and final artifact, distribution review, M3/human/hardware acceptance."
+  ],
+  "review": "Independent Cargo review found normalized manifest alias bypass; fixed and regression added before final16-test/offline147-archive verification.",
+  "raw_sha256": {
+    "build-native-m7-release-materials/qualification/wheel-provenance.py": "0821b1ec9a860be8fafa39642ded33f91880a485babb537b156aa9c7556005be",
+    "build-native-m7-release-materials/qualification/collect-wheel-generators.py": "ec36d0c1e844f26b59c7fbb924e3a5f3ab262407b3289dcfbc9cc338b5a00742",
+    "build-native-m7-release-materials/qualification/openssl-source.py": "01026e2b12730de9589135b69aa6937a05a2a47bb8e3b715a01351b6a8683abf",
+    "build-native-m7-release-materials/qualification/before.json": "18a9d6dc420f40294935f50b3d4e1075a6285662af069eadc661158905c93d50",
+    "build-native-m7-release-materials/qualification/assemble.py": "8f497c7894ed53cea935a751e7dc3c2bd4dc8c58e30ad270e27fd309abe12732",
+    "build-native-m7-release-materials/qualification/outer-hardware.py": "557854abbcea8b437be786c8f175da0daa41d675cbdb3d986976242be9d53630",
+    "build-native-m7-release-materials/qualification/scope-hardware.py": "2b6ebbb4d805808085e79819191536dfcd43ea95188b9bafd966584a705e2922",
+    "build-native-m7-release-materials/qualification/assembly-command.json": "d43e1c98eae056b3eed2de85234cb6383a1959975962231db12f5618d0183cad",
+    "build-native-m7-release-materials/qualification/run-assembly.py": "d5f9eab39b09e0efb5d8c17432aeba14e60a4c7879a38ea9bba006f869f5d9e5",
+    "build-native-m7-release-materials/qualification/assembly.log": "de899515d4140abb4f2897ee4fb32014ada6108636f03f15f1c8a282bf64a14a",
+    "build-native-m7-release-materials/qualification/after.json": "18a9d6dc420f40294935f50b3d4e1075a6285662af069eadc661158905c93d50",
+    "build-native-m7-release-materials/qualification/assembly.json": "1dada8e674f538c8366a48498f733b66c921db26b2ca395af470ba8fd1337c3b",
+    "build-native-m7-release-materials/qualification/assembly-scope.json": "b881e969a250c0c3b2ae7d1fab90beee7cdc1abdfdd0777350254e6747c1ee29",
+    "build-native-m7-release-materials/qualification/assembly-outer.json": "0bb1a94b3924fa48befb42301ea77b44f11e93f8ea4d2f63ed78d8f409e6aede"
+  }
+}

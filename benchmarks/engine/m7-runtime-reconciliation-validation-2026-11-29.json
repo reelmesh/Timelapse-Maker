@@ -1,0 +1,248 @@
+{
+  "date": "2026-11-29",
+  "scope": "M7 runtime Git/local-source reconciliation and two bounded exact-commit acquisitions",
+  "complete_corresponding_source": false,
+  "git_configuration": {
+    "git_rows": 348,
+    "manifest_owner_associations": 653,
+    "statuses": {
+      "configuration-pin-matched": 348
+    },
+    "source_kinds": {
+      "git_repo": 291,
+      "git_module": 17,
+      "git": 2,
+      "go_module": 38
+    },
+    "rows_with_project_snapshot": 0,
+    "rows_with_inherited_pin": 31,
+    "rows_replacing_junction_elements": 10,
+    "configuration_files": 329
+  },
+  "local_materials": {
+    "source_types": {
+      "dir": 20,
+      "patch": 83
+    },
+    "sources": 103,
+    "statuses": {
+      "multiple-contexts-retained": 3,
+      "verified": 100
+    },
+    "contexts": 106,
+    "contexts_with_manifest_only_git": 7,
+    "member_occurrences": {
+      "directory": 14,
+      "symlink": 10,
+      "file": 145
+    },
+    "file_bytes_across_contexts": 301557,
+    "distinct_retained_blobs": 255,
+    "distinct_retained_bytes": 614966,
+    "project_archives_reverified": 8,
+    "rejected_context_occurrences": 6,
+    "previous_collection_blobs_preserved": 3
+  },
+  "git_object_qualification": {
+    "scope": "Two bounded real Git object acquisitions; not full348-source or history closure",
+    "sources": [
+      {
+        "url": "https://github.com/libffi/libffi.git",
+        "source_ref": "v3.8.0-0-g12ffd1f9dc56fcea79d2f742f424301ae668d663",
+        "commit": "12ffd1f9dc56fcea79d2f742f424301ae668d663",
+        "tree": "7af6129a956e9974dc20c89ae81f44579833752a",
+        "entries": 491,
+        "gitlinks": [],
+        "shallow_boundary": [
+          "12ffd1f9dc56fcea79d2f742f424301ae668d663"
+        ],
+        "objects_and_tree_verified": true,
+        "recursive_submodules_collected": true,
+        "repository": "build-native-m7-sources/runtime-git-objects/libffi-12ffd1f9dc56fcea79d2f742f424301ae668d663.git",
+        "archive": "build-native-m7-sources/runtime-git-objects/libffi-12ffd1f9dc56fcea79d2f742f424301ae668d663.tar",
+        "archive_sha256": "da7b98380ad8094c95a8c19db4f199e6666b34eef03be27162e79ccf17dfd455",
+        "archive_bytes": 3522560
+      },
+      {
+        "url": "https://github.com/zlib-ng/zlib-ng.git",
+        "source_ref": "2.3.3-0-g12731092979c6d07f42da27da673a9f6c7b13586",
+        "commit": "12731092979c6d07f42da27da673a9f6c7b13586",
+        "tree": "baa7e2050b51c3db4c88bc8f2daf93ca0ae88a98",
+        "entries": 373,
+        "gitlinks": [],
+        "shallow_boundary": [
+          "12731092979c6d07f42da27da673a9f6c7b13586"
+        ],
+        "objects_and_tree_verified": true,
+        "recursive_submodules_collected": true,
+        "repository": "build-native-m7-sources/runtime-git-objects/zlib-ng-12731092979c6d07f42da27da673a9f6c7b13586.git",
+        "archive": "build-native-m7-sources/runtime-git-objects/zlib-ng-12731092979c6d07f42da27da673a9f6c7b13586.tar",
+        "archive_sha256": "03c8d178f04e03d4ce13563f2bc2d768daf00bbfae2bb612247b3a672cb9496a",
+        "archive_bytes": 7669760
+      }
+    ]
+  },
+  "remaining_git_records_not_collected": 346,
+  "targeted_tests": {
+    "tests": 46,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "seconds": 0.16,
+    "log": {
+      "path": "build-native-m7-reconcile/qualification/tests.log",
+      "sha256": "9019a066f1b5016c2f335dd97a28fa2ce60e72d95e0ca4a9685e88cb80f9c0b0"
+    },
+    "junit": {
+      "path": "build-native-m7-reconcile/qualification/tests.xml",
+      "sha256": "5a92cd749f38e37767b58c9d8e05c0d2cc13b0ae04d065cd36e31a5285ea5a09"
+    }
+  },
+  "independent_review": {
+    "result": "No remaining actionable finding in focused recheck",
+    "fixed": [
+      "Missing/wrong Git repository identity now unresolved",
+      "Recursive YAML aliases rejected; loading/include/node traversal bounded"
+    ],
+    "scope": "Collectors and original negative fixtures only; broad application review excluded"
+  },
+  "guards": {
+    "git": {
+      "seconds": 2.42700330200023,
+      "kernel_peak_mib": 36.78125,
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      },
+      "returncode": 0,
+      "stop_reason": null,
+      "outer_receipt": {
+        "path": "build-native-m7-reconcile/qualification/git-outer.json",
+        "sha256": "dce7e8882e400725cea052d00ca2a16ff913b6f43f4836e5c320654a287efc4c"
+      }
+    },
+    "package": {
+      "seconds": 1.0072416340117343,
+      "kernel_peak_mib": 41.4296875,
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      },
+      "returncode": 0,
+      "stop_reason": null,
+      "outer_receipt": {
+        "path": "build-native-m7-reconcile/qualification/package-outer.json",
+        "sha256": "cc891047c858353e6651b846e947e29cdb97d1c06c738678e434562ce828c3ff"
+      }
+    }
+  },
+  "materials": {
+    "files": 628,
+    "bytes": 17377126,
+    "index_sha256": "3d403183bf3b41764c0578cbefbd5840917396989b538aa56739903da218d5b6",
+    "checksums_sha256": "f844b50b49a95d814c750a14cfaaab3197640d45ae104d36246d9bf6b04f6711",
+    "all_material_hashes_verified": true,
+    "installed_builds_and_config_unchanged": true
+  },
+  "material_directory": "build-native-m7-reconcile/materials",
+  "installed_builds_default_and_settings_unchanged": true,
+  "before": {
+    "foundation": "95857d612ff7f82aa1dcfcaea7c90034a68b81e1037dc47b453a09e8b7750c62",
+    "m6-qualification": "f801d69f06386c408ead7d0d468cd8e658c15a56214b772dfb9dbc8b96966ccc",
+    "m7-clean": "86e08f60a355777ba5cabf689cbec8606430d7b8f21dccb2157bf68a52c84913",
+    "master": "412e964ff380e7ca6b3afdf5daa2120e9a9002cb5294861101c2ad7b3c363753",
+    "current": "x86_64/foundation",
+    "user_config": {
+      "user-dirs.dirs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "m7-preferences": "ea17256827f7247677e91eb7730d7a8459220292143b7ba1c4b15b60e03687c1"
+  },
+  "after": {
+    "foundation": "95857d612ff7f82aa1dcfcaea7c90034a68b81e1037dc47b453a09e8b7750c62",
+    "m6-qualification": "f801d69f06386c408ead7d0d468cd8e658c15a56214b772dfb9dbc8b96966ccc",
+    "m7-clean": "86e08f60a355777ba5cabf689cbec8606430d7b8f21dccb2157bf68a52c84913",
+    "master": "412e964ff380e7ca6b3afdf5daa2120e9a9002cb5294861101c2ad7b3c363753",
+    "current": "x86_64/foundation",
+    "user_config": {
+      "user-dirs.dirs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "m7-preferences": "ea17256827f7247677e91eb7730d7a8459220292143b7ba1c4b15b60e03687c1"
+  },
+  "receipts": [
+    {
+      "path": "benchmarks/engine/m7-runtime-local-validation-2026-11-29.json",
+      "sha256": "78e46ce1af5fb71237b1cf6b4ca30ca5656edef1026af1fa612b12cdef30701f"
+    },
+    {
+      "path": "benchmarks/engine/m7-runtime-git-validation-2026-11-29.json",
+      "sha256": "2ec30865cf23caa7f7b53ffabbf5b7de3fb460f7fc4889d722ac27f0be5c2b54"
+    },
+    {
+      "path": "packaging/runtime-local-sources.json",
+      "sha256": "e30c8171af895788656008b3b36059372de671f7873f785a1c17053c2fd2f8ac"
+    },
+    {
+      "path": "packaging/runtime-git-sources.json",
+      "sha256": "07e6b355f76d34197529ced1f37a68df1ce5f522d76651b2630080b454fe52e2"
+    },
+    {
+      "path": "build-native-m7-reconcile/qualification/package-evidence.py",
+      "sha256": "16c5cf7f6458840a3c13dd822de5d0b2846442fac4d10cb5dc2ec5687a585178"
+    },
+    {
+      "path": "build-native-m7-reconcile/qualification/qualify-git.py",
+      "sha256": "91731875431567440a98a3c5372b39de7c071127ddd7c1a8e40149785f7c9a6e"
+    },
+    {
+      "path": "build-native-m7-reconcile/qualification/package-command.json",
+      "sha256": "6c94070c6a255a511aa9146506926f46019a9f6fd88e12df3bf2d76fb56b8094"
+    },
+    {
+      "path": "build-native-m7-reconcile/qualification/git-command.json",
+      "sha256": "72d01ea3549aa7690daa724d746e673901bd8baf2a6e43cf6d29a8de56ba2965"
+    },
+    {
+      "path": "build-native-m7-reconcile/qualification/package-scope.json",
+      "sha256": "bf80b3505f3bfc38217aa3a722e66e0e8eb4f01f6d45df8617eeab34beb5719c"
+    },
+    {
+      "path": "build-native-m7-reconcile/qualification/git-scope.json",
+      "sha256": "dd5c99ddfaddf94c6f8ba1e3a3d618381b1edf592fdf5d5e5a310265a3551125"
+    },
+    {
+      "path": "build-native-m7-reconcile/qualification/materials.json",
+      "sha256": "30b53309b02080ff76d22a007cd611c97bd2358593a018832e2681bbc79cec82"
+    }
+  ],
+  "limits": [
+    "Three local-source records retain multiple possible project contexts.",
+    "Seven local contexts contain extra manifest-only Git identities not validated by the local collector.",
+    "Configuration matching does not evaluate the complete BuildStream graph.",
+    "Only two shallow Git trees captured; no gitlinks in either. Remaining Git/submodule and runtime rebuild work open.",
+    "Original native-wheel compiler/container provenance remains incomplete.",
+    "No GUI/CLI/MCP behavior changed; no new app build/install or broad media regression suite. Existing atomic and stale-save protections untouched.",
+    "M3 storage/format/session, broader hardware/platform and human/release acceptance remain open."
+  ]
+}

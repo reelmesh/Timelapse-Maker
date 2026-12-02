@@ -1,0 +1,41 @@
+{
+  "date": "2026-11-29",
+  "archives": 8,
+  "archive_bytes": 4565732,
+  "archive_members_inspected": 7395,
+  "archive_paths_unique_and_relative": true,
+  "installed_runtime_commits_unchanged": true,
+  "runtime_inventory_hashes_match": true,
+  "exact_project_link_checks": 6,
+  "upstream_archive_checksum_matches": 2,
+  "no_archives_extracted_or_executed": true,
+  "manifest_sha256": "80559dc5bb051d70ddfaa8619fd7c33c7a10ceab5feef24965d7b054f8f7bf35",
+  "material_files": {
+    ".gitlab-ci.yml": "28b0a3c0362bdcb13efd32e46a9d7d7d427bee8c17f2afb55aaad684ec4cb471",
+    "additional-downloads.json": "67d25d1ce1665be95abc4c44ac58b20f6a4ca77d2e63224ba145c1aae8351a0a",
+    "buildstream-94f476e9fbb9a89094b6af59497fc5fcf73f6775.tar.gz": "0c386e358ea6091568dccf731ba7e8240eeb92b1a80cf0ec1a9997634f6a2ff4",
+    "buildstream-plugins-2681232038711d5c3d4ef1ecc962321c33ec72c1.tar.gz": "8390be8a7a99705859e6544db359a7f70db880ed12dce0d4782a3486c9c89051",
+    "buildstream_plugins-2.7.0.tar.gz": "489e7915f93d3e6b233463552b6b33e47919a7e1be2afdf9efebece7d336c201",
+    "buildstream_plugins_community-2.4.0.tar.gz": "6101ba093ed9a3c27f9faeefbcf08742b4c1e248e08c401df938bbeacbea0744",
+    "freedesktop-sdk-114ae909ec9881958bd507c8b4414aa33f758d2b.tar.gz": "9891c277bd329ba0ef7bc9ce117c83ba7690e26095ceecaa5d7ac857224c0f81",
+    "freedesktop-sdk-binary-seed-8ed60c4787dfae5972514f87b7f0d4f6e8e643fc.tar.gz": "ddee16706e60a8a63089034790e4eb88f8bcd61daac49daf84e861a1ae0327ff",
+    "freedesktop-sdk-docker-images-0fadcdcabdb66c7b6cd3721072fd41abe38f5c10.tar.gz": "61de0af6eb3c6e53905be8d96a0a18c53d9e5e6396b0b182ea8f72a21e93ad7e",
+    "freedesktop-sdk.bst": "2d6969c4c6f28a7e5a9478fce8450704fc018342129cfa20cd459d47e365eaff",
+    "gnome-build-meta-db69d872ba90a7bb96b53bbcc8a88ea8e9c6c9f0.tar.gz": "279adb6613f5c4c3e3cdd5ebdb0dae93ff40eb71ae9501caca62f0af44ff529a",
+    "gnome-commit.json": "0b2dcaedab09f4c82115178fedefd2d80c80707ffb7c6582f7ab24183018d1e6",
+    "org.gnome.Platform-commit.txt": "4f910dbb1769b8f9c8192945322c38b2d7560fedb1dac723685540efd78aeae1",
+    "org.gnome.Sdk-commit.txt": "dc5210b13729990d31c1f94f604d31c0d31d6a5fbe58725c094b2cac203d0612",
+    "project.conf": "48e8488096a1e1001b2a78cfb276271fc9114dc0ff2280a457dd0a41962a4b9d",
+    "record-materials.py": "9c449f6d8b55af4afb59d47eb0ef897ddbab78e2b2f0b45fc769d5e7c92956d0"
+  },
+  "network_notes": [
+    "Sandbox DNS unavailable; bounded official upstream downloads succeeded with authorized network access.",
+    "Browser access to GNOME commit page failed; exact official API response and archive retrieval succeeded."
+  ],
+  "limitations": [
+    "Runtime module source archives and their transitive sources are not all collected.",
+    "Bootstrap OCI layers/digest verification and recursive bootstrap source closure remain open.",
+    "CI builder image is referenced by tag/recipe commit, not a verified immutable image digest or fully mirrored transitive dependency set.",
+    "No BuildStream build, offline source checkout, runtime reproduction or legal distribution conclusion performed."
+  ]
+}

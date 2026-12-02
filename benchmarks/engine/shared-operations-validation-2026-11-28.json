@@ -1,0 +1,287 @@
+{
+  "date": "2026-11-28",
+  "baseline": "e0c8296",
+  "branch": "codex/shared-operations",
+  "installed_commit_unchanged": "95857d612ff7f82aa1dcfcaea7c90034a68b81e1037dc47b453a09e8b7750c62",
+  "qualification": "Candidate Python source with installed CPU native renderer/libraries, synthetic images; not a newly installed build",
+  "pure_tests": {
+    "name": "pytest",
+    "errors": "0",
+    "failures": "0",
+    "skipped": "0",
+    "tests": "231",
+    "time": "3.814",
+    "timestamp": "2026-11-28T11:43:24.884343+00:00",
+    "hostname": "nobara-pc"
+  },
+  "distinct_guarded_passes": 8,
+  "runs": [
+    {
+      "name": "gui-native-1",
+      "tests": [
+        {
+          "test": "tests.test_native.test_app_worker_renders_saved_project_crop",
+          "status": "passed"
+        },
+        {
+          "test": "tests.test_native.test_app_preflights_whole_queue_before_replacing_any_export",
+          "status": "passed"
+        },
+        {
+          "test": "tests.test_workspace.test_native_import_crop_and_reopen",
+          "status": "passed"
+        },
+        {
+          "test": "tests.test_workspace.test_scan_coalesces_cancels_and_keeps_the_document_on_failure",
+          "status": "passed"
+        }
+      ],
+      "scope_returncode": 0,
+      "scope_seconds": 2.573872591005056,
+      "charged_peak_mib": 197.015625,
+      "scope_stop_reason": null,
+      "memory_events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "outer_stop_reason": null,
+      "outer_events_unchanged": true,
+      "source_hashes": {
+        "timelapse_maker/__init__.py": "dd60d4013018b4ae6a569a445b13e013b1ccb97354999a40b0222453b19ccaf3",
+        "timelapse_maker/__main__.py": "ecfead1b2375bdc9017241962dff040692507d20fba6c530782708057fa10e7e",
+        "timelapse_maker/_storage.py": "8be5e07953123e8b83846868334462cce9d03154bf328bde0c1bc0e73dea0538",
+        "timelapse_maker/app.py": "a0c03d12176033c2a0bdae80e3af7c6bc1e0e676b565f93f5d9e5b742bdb03ce",
+        "timelapse_maker/cli.py": "6c25762392b99724a114d23773c5f4b6ab712e9addc295bea20f1e1ef46cc3c6",
+        "timelapse_maker/combined.py": "291983468bff70ac0941b8969c91935f45a17f971311be5f3c3e174e6872cdb1",
+        "timelapse_maker/deflicker.py": "602441b6a73e0ab91fd7ae95c7483f26de691de1f7bd434d6a7bf8d93cf2ed46",
+        "timelapse_maker/deflicker_ui.py": "831c9e4886ee5032486279e17f15d4b29a25aee80d7796c8351754c503eaf7ec",
+        "timelapse_maker/engine.py": "612be4dd8e19a6924fba1a5e72a7a14d86424945d5b64ca8ed17c2e923d05dad",
+        "timelapse_maker/export_ui.py": "d8f24a02b12268ff2db248c769e6cb4dbea2b7f70894c7b347cc1a4268c7be92",
+        "timelapse_maker/framing.py": "a1e0fed95f6fdbce00ed011776fd9c600029f6ea8bcb6ceb7d30adcbf7991211",
+        "timelapse_maker/monitoring.py": "8e29ebd2cb8b97bc19a539b5cd06b7ed1c4613329bc580005915b0e6927d4c19",
+        "timelapse_maker/native.py": "24b5a35b1a55f1ae79aa4a08d1b33089b4492595d6b841634869d45ffa455cc5",
+        "timelapse_maker/operations.py": "63f4387de619605461bb3a55148657c985e7e72aa1d40a7d173871f01ba2837a",
+        "timelapse_maker/playback.py": "0aae1d8fa94dd6d31733ad74a50695b45f167302bc25cccf07e23291f7df7d42",
+        "timelapse_maker/presets.py": "bc8dd7be51780f2de37de1ee7311fe3a293b899c4f9ff1f34c8b5d4616006aaf",
+        "timelapse_maker/project.py": "4a3199b5f32596fdfcc81ba34532dd0b555933853bd960cbc1c5553f28e327df",
+        "timelapse_maker/proxy.py": "ea5d9e594cd5efa3b5107793b3537ff75443343ef5d05b32bd34c8e0689a7037",
+        "timelapse_maker/rendering.py": "95dbf1f77414843486d765b6b911e5d03e5875be841a21597a098a682c48e0da",
+        "timelapse_maker/retime.py": "4368a9257960ed6389b5fac7fdbbea71b13d9a591d6d69b3034ad94dc6232ca4",
+        "timelapse_maker/retime_ui.py": "6cca244f40cf2dc11ac240733959a18f336f7ea4bdd3090c5dfc8453f59c319f",
+        "timelapse_maker/runner.py": "7519ce6585f8846adfb8ac9c0f83f3f96e9ae57281b65661d0d52993c0921cfb",
+        "timelapse_maker/timing_ui.py": "a31a9c58bdddd1756243cfa8c080e5ee151397ed77caf5b8ce55b788123873e6"
+      }
+    },
+    {
+      "name": "parity-visual-1",
+      "tests": [
+        {
+          "test": "tests.test_operations_integration.test_saved_edits_and_native_pixels_match_cli_and_gui",
+          "status": "passed"
+        },
+        {
+          "test": "tests.test_workspace.test_export_overwrite_confirmation_at_window_sizes",
+          "status": "failed"
+        }
+      ],
+      "scope_returncode": 1,
+      "scope_seconds": 2.9845483009994496,
+      "charged_peak_mib": 510.859375,
+      "scope_stop_reason": null,
+      "memory_events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "outer_stop_reason": null,
+      "outer_events_unchanged": true,
+      "source_hashes": {
+        "timelapse_maker/__init__.py": "dd60d4013018b4ae6a569a445b13e013b1ccb97354999a40b0222453b19ccaf3",
+        "timelapse_maker/__main__.py": "ecfead1b2375bdc9017241962dff040692507d20fba6c530782708057fa10e7e",
+        "timelapse_maker/_storage.py": "8be5e07953123e8b83846868334462cce9d03154bf328bde0c1bc0e73dea0538",
+        "timelapse_maker/app.py": "a0c03d12176033c2a0bdae80e3af7c6bc1e0e676b565f93f5d9e5b742bdb03ce",
+        "timelapse_maker/cli.py": "6c25762392b99724a114d23773c5f4b6ab712e9addc295bea20f1e1ef46cc3c6",
+        "timelapse_maker/combined.py": "291983468bff70ac0941b8969c91935f45a17f971311be5f3c3e174e6872cdb1",
+        "timelapse_maker/deflicker.py": "602441b6a73e0ab91fd7ae95c7483f26de691de1f7bd434d6a7bf8d93cf2ed46",
+        "timelapse_maker/deflicker_ui.py": "831c9e4886ee5032486279e17f15d4b29a25aee80d7796c8351754c503eaf7ec",
+        "timelapse_maker/engine.py": "612be4dd8e19a6924fba1a5e72a7a14d86424945d5b64ca8ed17c2e923d05dad",
+        "timelapse_maker/export_ui.py": "d8f24a02b12268ff2db248c769e6cb4dbea2b7f70894c7b347cc1a4268c7be92",
+        "timelapse_maker/framing.py": "a1e0fed95f6fdbce00ed011776fd9c600029f6ea8bcb6ceb7d30adcbf7991211",
+        "timelapse_maker/monitoring.py": "8e29ebd2cb8b97bc19a539b5cd06b7ed1c4613329bc580005915b0e6927d4c19",
+        "timelapse_maker/native.py": "24b5a35b1a55f1ae79aa4a08d1b33089b4492595d6b841634869d45ffa455cc5",
+        "timelapse_maker/operations.py": "2b12f26bc1aece252669884a3372bb088215cf256182c739f9433da9fa186a99",
+        "timelapse_maker/playback.py": "0aae1d8fa94dd6d31733ad74a50695b45f167302bc25cccf07e23291f7df7d42",
+        "timelapse_maker/presets.py": "bc8dd7be51780f2de37de1ee7311fe3a293b899c4f9ff1f34c8b5d4616006aaf",
+        "timelapse_maker/project.py": "4a3199b5f32596fdfcc81ba34532dd0b555933853bd960cbc1c5553f28e327df",
+        "timelapse_maker/proxy.py": "ea5d9e594cd5efa3b5107793b3537ff75443343ef5d05b32bd34c8e0689a7037",
+        "timelapse_maker/rendering.py": "95dbf1f77414843486d765b6b911e5d03e5875be841a21597a098a682c48e0da",
+        "timelapse_maker/retime.py": "4368a9257960ed6389b5fac7fdbbea71b13d9a591d6d69b3034ad94dc6232ca4",
+        "timelapse_maker/retime_ui.py": "6cca244f40cf2dc11ac240733959a18f336f7ea4bdd3090c5dfc8453f59c319f",
+        "timelapse_maker/runner.py": "7519ce6585f8846adfb8ac9c0f83f3f96e9ae57281b65661d0d52993c0921cfb",
+        "timelapse_maker/timing_ui.py": "a31a9c58bdddd1756243cfa8c080e5ee151397ed77caf5b8ce55b788123873e6"
+      }
+    },
+    {
+      "name": "visual-lifecycle-2",
+      "tests": [
+        {
+          "test": "tests.test_workspace.test_export_overwrite_confirmation_at_window_sizes",
+          "status": "passed"
+        },
+        {
+          "test": "tests.test_workspace.test_delivery_render_success_cancel_failure_and_bounded_logs[False]",
+          "status": "passed"
+        },
+        {
+          "test": "tests.test_workspace.test_delivery_render_success_cancel_failure_and_bounded_logs[True]",
+          "status": "passed"
+        }
+      ],
+      "scope_returncode": 0,
+      "scope_seconds": 6.431472978001693,
+      "charged_peak_mib": 223.76953125,
+      "scope_stop_reason": null,
+      "memory_events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "outer_stop_reason": null,
+      "outer_events_unchanged": true,
+      "source_hashes": {
+        "timelapse_maker/__init__.py": "dd60d4013018b4ae6a569a445b13e013b1ccb97354999a40b0222453b19ccaf3",
+        "timelapse_maker/__main__.py": "ecfead1b2375bdc9017241962dff040692507d20fba6c530782708057fa10e7e",
+        "timelapse_maker/_storage.py": "8be5e07953123e8b83846868334462cce9d03154bf328bde0c1bc0e73dea0538",
+        "timelapse_maker/app.py": "a0c03d12176033c2a0bdae80e3af7c6bc1e0e676b565f93f5d9e5b742bdb03ce",
+        "timelapse_maker/cli.py": "6c25762392b99724a114d23773c5f4b6ab712e9addc295bea20f1e1ef46cc3c6",
+        "timelapse_maker/combined.py": "291983468bff70ac0941b8969c91935f45a17f971311be5f3c3e174e6872cdb1",
+        "timelapse_maker/deflicker.py": "602441b6a73e0ab91fd7ae95c7483f26de691de1f7bd434d6a7bf8d93cf2ed46",
+        "timelapse_maker/deflicker_ui.py": "831c9e4886ee5032486279e17f15d4b29a25aee80d7796c8351754c503eaf7ec",
+        "timelapse_maker/engine.py": "612be4dd8e19a6924fba1a5e72a7a14d86424945d5b64ca8ed17c2e923d05dad",
+        "timelapse_maker/export_ui.py": "d8f24a02b12268ff2db248c769e6cb4dbea2b7f70894c7b347cc1a4268c7be92",
+        "timelapse_maker/framing.py": "a1e0fed95f6fdbce00ed011776fd9c600029f6ea8bcb6ceb7d30adcbf7991211",
+        "timelapse_maker/monitoring.py": "8e29ebd2cb8b97bc19a539b5cd06b7ed1c4613329bc580005915b0e6927d4c19",
+        "timelapse_maker/native.py": "24b5a35b1a55f1ae79aa4a08d1b33089b4492595d6b841634869d45ffa455cc5",
+        "timelapse_maker/operations.py": "2b12f26bc1aece252669884a3372bb088215cf256182c739f9433da9fa186a99",
+        "timelapse_maker/playback.py": "0aae1d8fa94dd6d31733ad74a50695b45f167302bc25cccf07e23291f7df7d42",
+        "timelapse_maker/presets.py": "bc8dd7be51780f2de37de1ee7311fe3a293b899c4f9ff1f34c8b5d4616006aaf",
+        "timelapse_maker/project.py": "4a3199b5f32596fdfcc81ba34532dd0b555933853bd960cbc1c5553f28e327df",
+        "timelapse_maker/proxy.py": "ea5d9e594cd5efa3b5107793b3537ff75443343ef5d05b32bd34c8e0689a7037",
+        "timelapse_maker/rendering.py": "95dbf1f77414843486d765b6b911e5d03e5875be841a21597a098a682c48e0da",
+        "timelapse_maker/retime.py": "4368a9257960ed6389b5fac7fdbbea71b13d9a591d6d69b3034ad94dc6232ca4",
+        "timelapse_maker/retime_ui.py": "6cca244f40cf2dc11ac240733959a18f336f7ea4bdd3090c5dfc8453f59c319f",
+        "timelapse_maker/runner.py": "7519ce6585f8846adfb8ac9c0f83f3f96e9ae57281b65661d0d52993c0921cfb",
+        "timelapse_maker/timing_ui.py": "a31a9c58bdddd1756243cfa8c080e5ee151397ed77caf5b8ce55b788123873e6"
+      }
+    },
+    {
+      "name": "final-confirmation",
+      "tests": [
+        {
+          "test": "tests.test_workspace.test_export_overwrite_confirmation_at_window_sizes",
+          "status": "passed"
+        }
+      ],
+      "scope_returncode": 0,
+      "scope_seconds": 4.5256473629997345,
+      "charged_peak_mib": 227.69921875,
+      "scope_stop_reason": null,
+      "memory_events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "outer_stop_reason": null,
+      "outer_events_unchanged": true,
+      "source_hashes": {
+        "timelapse_maker/__init__.py": "dd60d4013018b4ae6a569a445b13e013b1ccb97354999a40b0222453b19ccaf3",
+        "timelapse_maker/__main__.py": "ecfead1b2375bdc9017241962dff040692507d20fba6c530782708057fa10e7e",
+        "timelapse_maker/_storage.py": "8be5e07953123e8b83846868334462cce9d03154bf328bde0c1bc0e73dea0538",
+        "timelapse_maker/app.py": "1c93f7bd3cb544e8f1db7143216f5ee9c9cdd8fb64d5c89677725f3ab94cc6fd",
+        "timelapse_maker/cli.py": "6c25762392b99724a114d23773c5f4b6ab712e9addc295bea20f1e1ef46cc3c6",
+        "timelapse_maker/combined.py": "291983468bff70ac0941b8969c91935f45a17f971311be5f3c3e174e6872cdb1",
+        "timelapse_maker/deflicker.py": "602441b6a73e0ab91fd7ae95c7483f26de691de1f7bd434d6a7bf8d93cf2ed46",
+        "timelapse_maker/deflicker_ui.py": "831c9e4886ee5032486279e17f15d4b29a25aee80d7796c8351754c503eaf7ec",
+        "timelapse_maker/engine.py": "612be4dd8e19a6924fba1a5e72a7a14d86424945d5b64ca8ed17c2e923d05dad",
+        "timelapse_maker/export_ui.py": "d8f24a02b12268ff2db248c769e6cb4dbea2b7f70894c7b347cc1a4268c7be92",
+        "timelapse_maker/framing.py": "a1e0fed95f6fdbce00ed011776fd9c600029f6ea8bcb6ceb7d30adcbf7991211",
+        "timelapse_maker/monitoring.py": "8e29ebd2cb8b97bc19a539b5cd06b7ed1c4613329bc580005915b0e6927d4c19",
+        "timelapse_maker/native.py": "24b5a35b1a55f1ae79aa4a08d1b33089b4492595d6b841634869d45ffa455cc5",
+        "timelapse_maker/operations.py": "2b12f26bc1aece252669884a3372bb088215cf256182c739f9433da9fa186a99",
+        "timelapse_maker/playback.py": "0aae1d8fa94dd6d31733ad74a50695b45f167302bc25cccf07e23291f7df7d42",
+        "timelapse_maker/presets.py": "bc8dd7be51780f2de37de1ee7311fe3a293b899c4f9ff1f34c8b5d4616006aaf",
+        "timelapse_maker/project.py": "4a3199b5f32596fdfcc81ba34532dd0b555933853bd960cbc1c5553f28e327df",
+        "timelapse_maker/proxy.py": "ea5d9e594cd5efa3b5107793b3537ff75443343ef5d05b32bd34c8e0689a7037",
+        "timelapse_maker/rendering.py": "95dbf1f77414843486d765b6b911e5d03e5875be841a21597a098a682c48e0da",
+        "timelapse_maker/retime.py": "4368a9257960ed6389b5fac7fdbbea71b13d9a591d6d69b3034ad94dc6232ca4",
+        "timelapse_maker/retime_ui.py": "6cca244f40cf2dc11ac240733959a18f336f7ea4bdd3090c5dfc8453f59c319f",
+        "timelapse_maker/runner.py": "7519ce6585f8846adfb8ac9c0f83f3f96e9ae57281b65661d0d52993c0921cfb",
+        "timelapse_maker/timing_ui.py": "a31a9c58bdddd1756243cfa8c080e5ee151397ed77caf5b8ce55b788123873e6"
+      }
+    }
+  ],
+  "final_source_hashes": {
+    "timelapse_maker/__init__.py": "dd60d4013018b4ae6a569a445b13e013b1ccb97354999a40b0222453b19ccaf3",
+    "timelapse_maker/__main__.py": "ecfead1b2375bdc9017241962dff040692507d20fba6c530782708057fa10e7e",
+    "timelapse_maker/_storage.py": "8be5e07953123e8b83846868334462cce9d03154bf328bde0c1bc0e73dea0538",
+    "timelapse_maker/app.py": "1c93f7bd3cb544e8f1db7143216f5ee9c9cdd8fb64d5c89677725f3ab94cc6fd",
+    "timelapse_maker/cli.py": "6c25762392b99724a114d23773c5f4b6ab712e9addc295bea20f1e1ef46cc3c6",
+    "timelapse_maker/combined.py": "291983468bff70ac0941b8969c91935f45a17f971311be5f3c3e174e6872cdb1",
+    "timelapse_maker/deflicker.py": "602441b6a73e0ab91fd7ae95c7483f26de691de1f7bd434d6a7bf8d93cf2ed46",
+    "timelapse_maker/deflicker_ui.py": "831c9e4886ee5032486279e17f15d4b29a25aee80d7796c8351754c503eaf7ec",
+    "timelapse_maker/engine.py": "612be4dd8e19a6924fba1a5e72a7a14d86424945d5b64ca8ed17c2e923d05dad",
+    "timelapse_maker/export_ui.py": "d8f24a02b12268ff2db248c769e6cb4dbea2b7f70894c7b347cc1a4268c7be92",
+    "timelapse_maker/framing.py": "a1e0fed95f6fdbce00ed011776fd9c600029f6ea8bcb6ceb7d30adcbf7991211",
+    "timelapse_maker/monitoring.py": "8e29ebd2cb8b97bc19a539b5cd06b7ed1c4613329bc580005915b0e6927d4c19",
+    "timelapse_maker/native.py": "24b5a35b1a55f1ae79aa4a08d1b33089b4492595d6b841634869d45ffa455cc5",
+    "timelapse_maker/operations.py": "2b12f26bc1aece252669884a3372bb088215cf256182c739f9433da9fa186a99",
+    "timelapse_maker/playback.py": "0aae1d8fa94dd6d31733ad74a50695b45f167302bc25cccf07e23291f7df7d42",
+    "timelapse_maker/presets.py": "bc8dd7be51780f2de37de1ee7311fe3a293b899c4f9ff1f34c8b5d4616006aaf",
+    "timelapse_maker/project.py": "4a3199b5f32596fdfcc81ba34532dd0b555933853bd960cbc1c5553f28e327df",
+    "timelapse_maker/proxy.py": "ea5d9e594cd5efa3b5107793b3537ff75443343ef5d05b32bd34c8e0689a7037",
+    "timelapse_maker/rendering.py": "95dbf1f77414843486d765b6b911e5d03e5875be841a21597a098a682c48e0da",
+    "timelapse_maker/retime.py": "4368a9257960ed6389b5fac7fdbbea71b13d9a591d6d69b3034ad94dc6232ca4",
+    "timelapse_maker/retime_ui.py": "6cca244f40cf2dc11ac240733959a18f336f7ea4bdd3090c5dfc8453f59c319f",
+    "timelapse_maker/runner.py": "7519ce6585f8846adfb8ac9c0f83f3f96e9ae57281b65661d0d52993c0921cfb",
+    "timelapse_maker/timing_ui.py": "a31a9c58bdddd1756243cfa8c080e5ee151397ed77caf5b8ce55b788123873e6"
+  },
+  "temporary_jobs_remaining": 0,
+  "media_workers_remaining": [],
+  "limits": {
+    "memory_high_bytes": 1342177280,
+    "memory_max_bytes": 2147483648,
+    "swap_max_bytes": 0,
+    "charged_stop_mib": 1536,
+    "disk_reserve_gib": 5
+  },
+  "remaining": [
+    "MCP/preview inspection",
+    "persisted stable clip identity",
+    "complete CLI operation coverage",
+    "cross-platform locks",
+    "new package installation",
+    "GPU/long/large-format qualification"
+  ],
+  "visuals": {
+    "normal": "build-native-operations/qualification/pytest-final-confirmation/test_export_overwrite_confirma0/overwrite-normal.png",
+    "compact": "build-native-operations/qualification/pytest-final-confirmation/test_export_overwrite_confirma0/overwrite-compact.png",
+    "maximized": "build-native-operations/qualification/pytest-final-confirmation/test_export_overwrite_confirma0/overwrite-maximized.png"
+  }
+}

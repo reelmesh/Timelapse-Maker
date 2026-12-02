@@ -107,8 +107,8 @@ def test_native_import_crop_and_reopen(tmp_path: Path):
         window.tabs["Framing"].set_active(True)
         wait_preview(window)
         window.export_selection.unselect_item(0)
-        assert window._included_items.get_n_items() == 1
-        assert window._included_items.get_item(0).ref == SequenceRef.of(window.sequences[1])
+        assert window._included_indices() == [1]
+        assert window._catalog.get_item(1).ref == SequenceRef.of(window.sequences[1])
         window._preset_crop(1, 1)
         assert window._crop_rect() == (60, 0, 200, 200)
         window._pick_clip(0)
@@ -122,7 +122,7 @@ def test_native_import_crop_and_reopen(tmp_path: Path):
         wait_io(window)
         saved = load_project(project_path)
         assert saved.selected_sequences == (SequenceRef.of(window.sequences[1]),)
-        assert saved.crops == ((saved.active_sequence, Crop(True, 60, 0, 200, 200)),)
+        assert saved.crops == ((saved.active_sequence, Crop(True, 60, 0, 200, 200, (1, 1))),)
         window._new_project()
         window._project_opened(SimpleNamespace(open_finish=lambda _: file), None)
         wait_preview(window)
@@ -137,6 +137,7 @@ def test_native_import_crop_and_reopen(tmp_path: Path):
         wait_preview(window)
         assert window.export_selection.get_selection().is_empty()
         assert window._crop_rect() == (60, 0, 200, 200)
+        window._free_crop()
         window.crop_width.set_text("400")
         window._save_project_file()
         wait_io(window)
@@ -292,7 +293,8 @@ def test_scan_coalesces_cancels_and_keeps_the_document_on_failure(tmp_path, monk
     window = MainWindow(application)
     release, started = threading.Event(), threading.Event()
     scanned = []
-    original_scan = module.scan_tree
+    from timelapse_maker import operations
+    original_scan = operations.scan_tree
     def delayed_scan(root, cancelled=None):
         assert threading.current_thread() is not threading.main_thread()
         scanned.append(root)
@@ -305,7 +307,7 @@ def test_scan_coalesces_cancels_and_keeps_the_document_on_failure(tmp_path, monk
     try:
         request(folders[0]); wait_preview(window)
         previous = window.history.current
-        monkeypatch.setattr(module, 'scan_tree', delayed_scan)
+        monkeypatch.setattr(operations, 'scan_tree', delayed_scan)
         request(folders[1]); assert started.wait(5)
         for _ in range(20): request(folders[2])
         request(folders[3])
@@ -386,9 +388,17 @@ def test_background_metadata_save_and_manual_relink_preserve_crops(tmp_path, mon
         assert not window.sequences
         folder = Gio.File.new_for_path(str(moved))
         window._replacement_folder_chosen(SimpleNamespace(select_folder_finish=lambda _: folder), None)
+        wait_io(window)
+        assert window._relink_dialog.choices
+        window._relink_dialog.emit('response', 'apply'); window._relink_dialog.close()
         wait_preview(window)
         assert window._crop_rect() == (60, 0, 200, 200)
         assert window.active_ref.directory == str(moved) and not window._missing_paths
+        recovered = window.history.current
+        window._undo_project(); wait_preview(window, success=False)
+        assert window.history.current == saved and window.history.can_redo
+        window._redo_project(); wait_preview(window)
+        assert window.history.current == recovered and window._crop_rect() == (60, 0, 200, 200)
         window._save_project_file(); wait_io(window)
         reopened = load_project(path)
         assert reopened.active_sequence.directory == str(moved)
@@ -556,6 +566,8 @@ def test_native_timing_playback_seek_edit_and_reopen(tmp_path, monkeypatch):
         assert window._preview_count() == 2
         assert window._source_preview_index(1) == 2
         window.tabs['Framing'].set_active(True); wait_preview(window)
+        assert window._preview_count() == 2 and window._source_preview_index(1) == 2
+        window.tabs['Sequences'].set_active(True); wait_preview(window)
         assert window._preview_count() == 4 and window._source_preview_index(3) == 3
         window._reset_project(); until(lambda: cache.fd is None)
         assert not list((tmp_path / 'cache/playback').glob('session-*'))
@@ -628,6 +640,9 @@ def test_trim_endpoints_per_clip_persistence_and_relink(tmp_path, monkeypatch):
         window._project_opened(SimpleNamespace(open_finish=lambda _: Gio.File.new_for_path(str(path))), None); wait_io(window)
         assert window._missing_paths == [str(source)]
         window._replacement_folder_chosen(SimpleNamespace(select_folder_finish=lambda _: Gio.File.new_for_path(str(moved))), None)
+        wait_io(window)
+        assert window._relink_dialog.choices
+        window._relink_dialog.emit('response', 'apply'); window._relink_dialog.close()
         wait_preview(window); window.tabs['Timing'].set_active(True); wait_trim()
         assert window._settings().trim_start == 1 and window._settings().trim_end == 2
         assert trim._paths == (moved / 'A001.png', moved / 'A002.png')
@@ -703,12 +718,15 @@ def test_retime_nodes_handles_history_and_project(tmp_path, monkeypatch):
         monkeypatch.setattr(window, '_show_missing_paths', lambda paths: setattr(window, '_missing_paths', paths))
         window._project_opened(SimpleNamespace(open_finish=lambda _: Gio.File.new_for_path(str(path))), None); wait_io(window)
         window._replacement_folder_chosen(SimpleNamespace(select_folder_finish=lambda _: Gio.File.new_for_path(str(moved))), None)
+        wait_io(window)
+        assert window._relink_dialog.choices
+        window._relink_dialog.emit('response', 'apply'); window._relink_dialog.close()
         wait_preview(window)
         assert window._settings().retime_nodes == nodes
         window.tabs['Timing'].set_active(True); window.retime_tool.set_active(True); wait_preview(window)
         editor._legacy('ease_in'); wait_preview(window)
-        assert not window._settings().retime_nodes and not editor.add.get_sensitive()
-        assert 'Legacy preset' in editor.notice.get_text()
+        assert window._settings().retime_nodes == editor.nodes and editor.add.get_sensitive()
+        assert editor._preset_active('ease_in') and not editor._legacy_active()
         editor._example(); assert len(editor.nodes) == 4
     finally:
         window._stop_background_work(); window.destroy()
@@ -793,12 +811,16 @@ def test_deflicker_reference_graph_preview_playback_and_project(tmp_path, monkey
         assert load_project(path).settings_for(a)==settings
         window.export_selection.unselect_item(0)
         assert window.history.current.settings_for(a).deflicker_enabled
+        assert window.history.current.settings_for(a) == settings
+        assert window.preview_pixbuf is None and not window._playing
+        window.export_selection.select_item(0, False); ready()
+        assert window.history.current.settings_for(a) == settings
         # Export uses the saved settings, independently of the comparison checkbox.
         editor.compare.set_active(False);ready()
         messages=[];window.runner=FFmpegRunner()
         monkeypatch.setattr(window,'_render_finished',messages.append)
         project=load_project(path)
-        project=replace(project,settings=replace(project.settings,codec_id='ffv1_mkv'))
+        project=replace(project,settings=replace(project.settings,codec_id='ffv1_mkv'),selected_sequences=(a,))
         thread=threading.Thread(target=window._render_worker,args=([window.sequences[0]],tmp_path/'export',project))
         thread.start();until(lambda:bool(messages));thread.join(2)
         assert messages==['Render queue finished.']
@@ -810,6 +832,9 @@ def test_deflicker_reference_graph_preview_playback_and_project(tmp_path, monkey
         monkeypatch.setattr(window,'_show_missing_paths',lambda paths:setattr(window,'_missing_paths',paths))
         window._project_opened(SimpleNamespace(open_finish=lambda _:Gio.File.new_for_path(str(path))),None);wait_io(window)
         window._replacement_folder_chosen(SimpleNamespace(select_folder_finish=lambda _:Gio.File.new_for_path(str(moved))),None)
+        wait_io(window)
+        assert window._relink_dialog.choices
+        window._relink_dialog.emit('response', 'apply'); window._relink_dialog.close()
         wait_preview(window);window.tabs['Timing'].set_active(True);window.deflicker_tool.set_active(True);ready()
         assert window._settings()==settings
         editor.strength.set_value(15);window._reset_project()
@@ -864,7 +889,7 @@ def test_export_preset_controls_and_project_reopen(tmp_path, monkeypatch):
         window._edit_export_preset()
         assert window.save_preset_button.get_label() == 'Update preset'
         window.save_preset_button.emit('clicked')
-        assert presets.load_preset(saved_path).crf == 19
+        assert presets.load_export_preset(saved_path.stem, saved_path.parent).crf == 19
         window._load_preset('MP4 for sharing')
         assert window.codec_combo.get_active_id() == 'h264_mp4'
         assert window.scale_combo.get_active_id() == '1080p'
@@ -889,7 +914,7 @@ def test_export_preset_controls_and_project_reopen(tmp_path, monkeypatch):
         window.remove_preset_button.emit('clicked')
         presets.save_export_preset('My master', presets.EXPORT_BUILTINS['MP4 for sharing'])
         window.undo_preset_button.emit('clicked')
-        assert presets.load_preset(saved_path).codec_id == 'h264_mp4'
+        assert presets.load_export_preset(saved_path.stem, saved_path.parent).codec_id == 'h264_mp4'
         assert window.undo_preset_button.get_visible()
         saved_path.unlink(); window.undo_preset_button.emit('clicked')
         save_project(window._project_from_ui(), tmp_path / 'project.tlmaker')
@@ -996,11 +1021,11 @@ def test_delivery_render_success_cancel_failure_and_bounded_logs(tmp_path, monke
         assert window.delivery_settings.get_sensitive() and not window.export_cancel.get_sensitive()
         assert not window.play_button.get_active() and window.play_button.get_sensitive()
         before=[p.read_bytes() for p in paths]
-        window._render_selected();window._cancel()
+        window._render_selected(overwrite=True);window._cancel()
         assert not window._rendering and 'cancelled' in window.progress.get_text()
         assert [p.read_bytes() for p in paths]==before
         source.joinpath('A000.png').unlink()
-        window._render_selected();until(lambda:not window._rendering)
+        window._render_selected(overwrite=True);until(lambda:not window._rendering)
         assert 'failed' in window.progress.get_text().lower()
         assert window.log_expander.get_expanded()
         assert [p.read_bytes() for p in paths]==before
@@ -1009,3 +1034,90 @@ def test_delivery_render_success_cancel_failure_and_bounded_logs(tmp_path, monke
         assert window.delivery_settings.get_sensitive() and window.play_button.get_sensitive()
     finally:
         window._stop_background_work();window.destroy()
+
+
+@pytest.mark.skipif(Gdk.Display.get_default() is None, reason="requires a GTK display")
+def test_export_overwrite_confirmation_at_window_sizes(tmp_path):
+    from gi.repository import Gtk
+    from timelapse_maker.rendering import planned_outputs
+    source = tmp_path / "photos"; source.mkdir()
+    output = tmp_path / "output"; output.mkdir()
+    image = GdkPixbuf.Pixbuf.new(GdkPixbuf.Colorspace.RGB, False, 8, 320, 200)
+    image.fill(0x6688aaff)
+    image.savev(str(source / "A001.png"), "png", [], [])
+    application = Adw.Application(application_id="org.example.OverwriteReview", flags=Gio.ApplicationFlags.NON_UNIQUE)
+    application.register(None)
+    window = MainWindow(application); window.present()
+    def settle():
+        deadline = time.monotonic() + .3
+        while time.monotonic() < deadline:
+            while GLib.MainContext.default().pending(): GLib.MainContext.default().iteration(False)
+            time.sleep(.01)
+    try:
+        window._drop_folder(None, Gio.File.new_for_path(str(source)), 0, 0); wait_preview(window)
+        window.output_entry.set_text(str(output))
+        window.tabs['Export'].set_active(True)
+        path, = planned_outputs(window._project_from_ui(), window.sequences, output)
+        path.write_bytes(b'completed export')
+        for label, width, height in [('normal', 1440, 960), ('compact', 1180, 760), ('maximized', 1440, 960)]:
+            window.set_default_size(width, height)
+            if label == 'maximized': window.maximize()
+            settle()
+            window._render_selected(); settle()
+            dialog = window.get_visible_dialog()
+            assert dialog.get_heading() == "Replace existing exports?"
+            assert dialog.get_default_response() == 'cancel'
+            assert not window._rendering and window._pending_export is None
+            snapshot = Gtk.Snapshot()
+            Gtk.WidgetPaintable.new(window).snapshot(snapshot, window.get_width(), window.get_height())
+            texture = window.get_renderer().render_texture(snapshot.to_node(), None)
+            assert texture.save_to_png(str(tmp_path / f'overwrite-{label}.png'))
+            dialog.emit('response', 'cancel'); dialog.close(); settle()
+            assert path.read_bytes() == b'completed export' and not window._rendering
+    finally:
+        window._stop_background_work(); window.destroy()
+
+
+@pytest.mark.skipif(Gdk.Display.get_default() is None, reason="requires a GTK display")
+def test_persisted_clip_identity_survives_live_history_and_reopen(tmp_path, monkeypatch):
+    from timelapse_maker.app import _ScanRequest
+    source = tmp_path / 'photos'; source.mkdir()
+    image = GdkPixbuf.Pixbuf.new(GdkPixbuf.Colorspace.RGB, False, 8, 32, 32)
+    image.fill(0x507090ff)
+    image.savev(str(source / 'A001.png'), 'png', [], [])
+    application = Adw.Application(application_id='org.example.IdentityHistoryTest', flags=Gio.ApplicationFlags.NON_UNIQUE)
+    application.register(None)
+    window = MainWindow(application)
+    monkeypatch.setattr(window, '_preview_cache_root', lambda: tmp_path / 'cache')
+    window.present()
+    try:
+        window._drop_folder(None, Gio.File.new_for_path(str(source)), 0, 0)
+        wait_preview(window)
+        original = window.history.current
+        image.savev(str(source / 'B001.png'), 'png', [], [])
+        window._request_scan(_ScanRequest('import', root=str(source), project=window._project_from_ui()))
+        wait_preview(window)
+        discovered = window.history.current
+        assert len(discovered.clips) == 2
+        assert discovered.clips[0] == original.clips[0]
+        window._undo_project(); wait_preview(window)
+        assert window.history.current == original and window.history.can_redo
+        assert window._project_from_ui().clips == original.clips
+        assert len(window.sequences) == 1
+        window._redo_project(); wait_preview(window)
+        assert window.history.current == discovered
+        assert window._project_from_ui().clips == discovered.clips
+        assert len(window.sequences) == 2
+        path = tmp_path / 'identity.tlmaker'
+        window._write_project(path); wait_io(window)
+        saved = load_project(path)
+        assert saved.clips == discovered.clips
+        window._reset_project()
+        window._request_scan(_ScanRequest('open', path=path))
+        wait_preview(window)
+        assert window.history.current.clips == saved.clips
+        assert window._project_from_ui().clips == saved.clips
+        assert not window.history.can_undo
+    finally:
+        window._stop_background_work()
+        window.destroy()

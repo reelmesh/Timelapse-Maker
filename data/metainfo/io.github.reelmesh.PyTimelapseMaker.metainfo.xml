@@ -2,7 +2,7 @@
 <component type="desktop-application">
   <id>io.github.reelmesh.PyTimelapseMaker</id>
   <name>Timelapse Maker</name>
-  <summary>Render full-resolution photo sequences into flexible timelapse videos</summary>
+  <summary>Frame, retime and render photo sequences into timelapse videos</summary>
   <developer id="io.github.reelmesh">
     <name>reelmesh</name>
   </developer>
@@ -10,8 +10,10 @@
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>MIT</project_license>
   <description>
-    <p>Timelapse Maker scans numbered photo sequences and renders selected batches to video through FFmpeg.</p>
-    <p>It is designed to preserve the resolution of source photographs when desired, so artists and photographers can crop, zoom, pan, reframe, and control timelapse speed later in the editing process.</p>
+    <p>Timelapse Maker is a project-based timelapse editor for Linux Wayland. Organize numbered photo sequences, keep their original resolution when needed, and export separate clips or one ordered video.</p>
+    <p>Frame photographs with ratio-locked crops and saved presets, animate Pan &amp; Zoom, straighten horizons and perspective, flip, warp and apply lens correction. Trim clips, shape their speed, add holds and reduce exposure flicker while checking the output timeline.</p>
+    <p>The native renderer supports conventional SDR photographs, including supported JPEG, PNG, TIFF and still WebP inputs and 16-bit PNG/TIFF workflows. RAW development, HDR/float processing and BigTIFF pixel decoding are not supported.</p>
+    <p>Save projects, undo edits during the session, review missing-source replacements before relinking, and use the same editing and rendering operations through the desktop interface, command line and scoped local MCP automation. Export includes software delivery profiles and explicitly selected NVIDIA encoding on qualified systems.</p>
   </description>
   <launchable type="desktop-id">io.github.reelmesh.PyTimelapseMaker.desktop</launchable>
   <releases>

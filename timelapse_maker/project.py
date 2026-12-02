@@ -3,12 +3,18 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass, field, replace
 import json
 from pathlib import Path
+from uuid import UUID, uuid4
 
+from .framing import validate_crop_ratio
+from .pan_zoom import normalize_pan_zoom
+from .straighten import normalize_straighten
+from .warp import normalize_warp
+from .lens import LensProfile, normalize_lens, validate_lens
 from ._storage import atomic_write_text
 from .engine import RetimeNode, RenderSettings, Sequence, render_settings_from_dict
 
 
-PROJECT_VERSION = 7
+PROJECT_VERSION = 15
 
 
 @dataclass(frozen=True)
@@ -25,15 +31,140 @@ class SequenceRef:
 
 
 @dataclass(frozen=True)
+class SourceIdentity:
+    frames: tuple[tuple[str, int], ...]
+    samples: tuple[tuple[str, str], ...]
+
+    def __post_init__(self):
+        if not isinstance(self.frames, tuple) or not self.frames:
+            raise ValueError("Source identity must contain immutable frame metadata.")
+        names = []
+        for entry in self.frames:
+            if not isinstance(entry, tuple) or len(entry) != 2:
+                raise ValueError("Invalid source frame metadata.")
+            name, size = entry
+            if (not isinstance(name, str) or not name or name in {".", ".."}
+                    or "/" in name or "\\" in name or "\0" in name or len(name.encode("utf-8")) > 255
+                    or type(size) is not int or size < 0):
+                raise ValueError("Source frames require plain filenames and non-negative sizes.")
+            names.append(name)
+        if len(set(names)) != len(names):
+            raise ValueError("Duplicate source frame name.")
+        expected = tuple(names[index] for index in sorted({0, len(names) // 2, len(names) - 1}))
+        if not isinstance(self.samples, tuple) or len(self.samples) != len(expected):
+            raise ValueError("Source identity requires first, middle and last sample hashes.")
+        for entry, name in zip(self.samples, expected):
+            if (not isinstance(entry, tuple) or len(entry) != 2 or entry[0] != name
+                    or not isinstance(entry[1], str) or len(entry[1]) != 64
+                    or any(char not in "0123456789abcdef" for char in entry[1])):
+                raise ValueError("Invalid source sample hash.")
+
+
+@dataclass(frozen=True)
+class ClipIdentity:
+    id: str
+    reference: SequenceRef
+    source: SourceIdentity | None = None
+
+
+@dataclass(frozen=True)
 class Crop:
     crop_enabled: bool = False
     crop_x: int = 0
     crop_y: int = 0
     crop_width: int | None = None
     crop_height: int | None = None
+    crop_ratio: tuple[int, int] | None = None
+
+    def __post_init__(self):
+        object.__setattr__(self, "crop_ratio", validate_crop_ratio(
+            self.crop_enabled, self.crop_width, self.crop_height, self.crop_ratio))
 
     @classmethod
     def of(cls, settings: RenderSettings) -> Crop:
+        return cls(**{name: getattr(settings, name) for name in cls.__dataclass_fields__})
+
+    def apply(self, settings: RenderSettings) -> RenderSettings:
+        return replace(settings, **asdict(self))
+
+
+@dataclass(frozen=True)
+class PanZoom:
+    pan_zoom_enabled: bool = False
+    pan_zoom_start: tuple[int, int, int, int] | None = None
+    pan_zoom_end: tuple[int, int, int, int] | None = None
+    pan_zoom_motion: str = "ease_in_out"
+
+    def __post_init__(self):
+        start, end = normalize_pan_zoom(self.pan_zoom_enabled, self.pan_zoom_start,
+                                        self.pan_zoom_end, self.pan_zoom_motion)
+        object.__setattr__(self, "pan_zoom_start", start)
+        object.__setattr__(self, "pan_zoom_end", end)
+
+    @classmethod
+    def of(cls, settings: RenderSettings) -> PanZoom:
+        return cls(**{name: getattr(settings, name) for name in cls.__dataclass_fields__})
+
+    def apply(self, settings: RenderSettings) -> RenderSettings:
+        return replace(settings, **asdict(self))
+
+
+@dataclass(frozen=True)
+class Straighten:
+    straighten_enabled: bool = False
+    straighten_mode: str = "rotation"
+    straighten_angle: float = 0.
+    straighten_horizon: tuple[float, float, float, float] | None = None
+    straighten_edge_a: tuple[float, float, float, float] | None = None
+    straighten_edge_b: tuple[float, float, float, float] | None = None
+    straighten_auto_fill: bool = True
+    straighten_flip_horizontal: bool = False
+    straighten_flip_vertical: bool = False
+
+    def __post_init__(self):
+        for name, value in normalize_straighten(self).items():
+            object.__setattr__(self, name, value)
+
+    @classmethod
+    def of(cls, settings: RenderSettings) -> Straighten:
+        return cls(**{name: getattr(settings, name) for name in cls.__dataclass_fields__})
+
+    def apply(self, settings: RenderSettings) -> RenderSettings:
+        return replace(settings, **asdict(self))
+
+
+@dataclass(frozen=True)
+class Warp:
+    warp_enabled: bool = False
+    warp_columns: int = 4
+    warp_rows: int = 4
+    warp_influence: float = .3
+    warp_diffusion: float = .65
+    warp_points: tuple[tuple[float, float, float, float], ...] = ()
+
+    def __post_init__(self):
+        object.__setattr__(self, "warp_points", normalize_warp(self))
+
+    @classmethod
+    def of(cls, settings: RenderSettings) -> Warp:
+        return cls(**{name: getattr(settings, name) for name in cls.__dataclass_fields__})
+
+    def apply(self, settings: RenderSettings) -> RenderSettings:
+        return replace(settings, **asdict(self))
+
+
+@dataclass(frozen=True)
+class Lens:
+    lens_profile: LensProfile | None = None
+    lens_manual_enabled: bool = False
+    lens_manual_amount: float = 0.
+
+    def __post_init__(self):
+        object.__setattr__(self, "lens_profile", normalize_lens(self))
+        validate_lens(self)
+
+    @classmethod
+    def of(cls, settings: RenderSettings) -> Lens:
         return cls(**{name: getattr(settings, name) for name in cls.__dataclass_fields__})
 
     def apply(self, settings: RenderSettings) -> RenderSettings:
@@ -50,6 +181,7 @@ class Timing:
     trim_start: int = 0
     trim_end: int | None = None
     hold_seconds: float = 0.0
+    hold_saved_seconds: float = 1.0
     deflicker_enabled: bool = False
     deflicker_strength: float = .7
     deflicker_window: int = 25
@@ -74,6 +206,66 @@ class Project:
     timings: tuple[tuple[SequenceRef, Timing], ...] = ()
     combine_sequences: bool = False
 
+    clips: tuple[ClipIdentity, ...] = ()
+    pan_zooms: tuple[tuple[SequenceRef, PanZoom], ...] = ()
+    straightens: tuple[tuple[SequenceRef, Straighten], ...] = ()
+    warps: tuple[tuple[SequenceRef, Warp], ...] = ()
+    lenses: tuple[tuple[SequenceRef, Lens], ...] = ()
+
+    def __post_init__(self):
+        if not isinstance(self.clips, tuple):
+            raise ValueError("Clip identities must be an immutable tuple.")
+        ids, refs = set(), set()
+        for clip in self.clips:
+            if not isinstance(clip, ClipIdentity) or not isinstance(clip.id, str):
+                raise ValueError("Invalid clip identity.")
+            try:
+                valid_id = str(UUID(clip.id)) == clip.id
+            except ValueError:
+                valid_id = False
+            if not valid_id:
+                raise ValueError("Clip identity must be a canonical UUID.")
+            if not isinstance(clip.reference, SequenceRef):
+                raise ValueError("Invalid clip reference.")
+            _sequence_ref_from_dict(asdict(clip.reference))
+            if clip.source is not None:
+                if not isinstance(clip.source, SourceIdentity):
+                    raise ValueError("Invalid clip source identity.")
+                ref = clip.reference
+                if any(name != f"{ref.prefix}{ref.first_number + index:0{ref.digits}d}{ref.suffix}"
+                       for index, (name, _) in enumerate(clip.source.frames)):
+                    raise ValueError("Source filenames do not match their clip reference.")
+            if clip.id in ids or clip.reference in refs:
+                raise ValueError("Duplicate clip identity or reference; clips cannot be merged.")
+            ids.add(clip.id)
+            refs.add(clip.reference)
+        additions = []
+        for ref in self._referenced_clips():
+            if ref not in refs:
+                _sequence_ref_from_dict(asdict(ref))
+                additions.append(ClipIdentity(str(uuid4()), ref))
+                refs.add(ref)
+        if additions:
+            object.__setattr__(self, "clips", self.clips + tuple(additions))
+
+    def _referenced_clips(self):
+        return (*self.selected_sequences, *(ref for ref, _ in self.crops),
+                *(ref for ref, _ in self.timings), *(ref for ref, _ in self.pan_zooms), *(ref for ref, _ in self.straightens),
+                *(ref for ref, _ in self.warps), *(ref for ref, _ in self.lenses),
+                *((self.active_sequence,) if self.active_sequence is not None else ()))
+
+    def known_refs(self) -> tuple[SequenceRef, ...]:
+        return tuple(clip.reference for clip in self.clips)
+
+    def with_clips(self, refs) -> Project:
+        known = set(self.known_refs())
+        additions = []
+        for ref in refs:
+            if ref not in known:
+                additions.append(ClipIdentity(str(uuid4()), ref))
+                known.add(ref)
+        return replace(self, clips=self.clips + tuple(additions)) if additions else self
+
     def ordered_sequences(self, sequences) -> list[Sequence]:
         available = {SequenceRef.of(sequence): sequence for sequence in sequences}
         missing = [ref for ref in self.selected_sequences if ref not in available]
@@ -93,24 +285,24 @@ class Project:
         order[index], order[target] = order[target], order[index]
         return replace(self, selected_sequences=tuple(order))
 
-    def settings_for(self, ref: SequenceRef) -> RenderSettings:
-        crop = dict(self.crops).get(ref)
-        settings = crop.apply(self.settings) if crop else self.settings
-        timing = dict(self.timings).get(ref)
-        return timing.apply(settings) if timing else settings
+    def override_maps(self):
+        return tuple(map(dict, (self.crops, self.timings, self.pan_zooms,
+                               self.straightens, self.warps, self.lenses)))
 
-    def missing_paths(self) -> list[str]:
-        paths = [self.input_folder, self.output_folder]
-        paths.extend(ref.directory for ref in self.selected_sequences)
-        paths.extend(ref.directory for ref, _ in self.crops)
-        paths.extend(ref.directory for ref, _ in self.timings)
-        if self.active_sequence:
-            paths.append(self.active_sequence.directory)
-        return [path for path in dict.fromkeys(paths) if path and not Path(path).exists()]
+    def settings_for(self, ref: SequenceRef, *, overrides=None) -> RenderSettings:
+        settings = self.settings
+        for values in self.override_maps() if overrides is None else overrides:
+            override = values.get(ref)
+            if override is not None:
+                settings = override.apply(settings)
+        return settings
 
 
 class ProjectHistory:
-    def __init__(self, project: Project | None = None) -> None:
+    def __init__(self, project: Project | None = None, *, max_history: int = 100) -> None:
+        if type(max_history) is not int or max_history < 1:
+            raise ValueError("History limit must be a positive integer.")
+        self.max_history = max_history
         self._undo: list[Project] = []
         self._redo: list[Project] = []
         self.current = project or Project()
@@ -119,6 +311,7 @@ class ProjectHistory:
         if project == self.current:
             return
         self._undo.append(self.current)
+        del self._undo[:-self.max_history]
         self.current = project
         self._redo.clear()
 
@@ -143,7 +336,7 @@ class ProjectHistory:
         return bool(self._redo)
 
 
-def save_project(project: Project, path: Path | str) -> None:
+def serialized_project_text(project: Project) -> str:
     if type(project.combine_sequences) is not bool:
         raise ValueError("Combined output mode must be true or false.")
     settings = asdict(project.settings)
@@ -152,18 +345,35 @@ def save_project(project: Project, path: Path | str) -> None:
         render_settings_from_dict(asdict(crop))
     for _, timing in project.timings:
         render_settings_from_dict(asdict(timing))
+    for _, pan_zoom in project.pan_zooms:
+        render_settings_from_dict(asdict(pan_zoom))
+    for _, straighten in project.straightens:
+        render_settings_from_dict(asdict(straighten))
+    for _, lens in project.lenses:
+        render_settings_from_dict(asdict(lens))
+    for _, warp in project.warps:
+        render_settings_from_dict(asdict(warp))
     payload = {
         "version": PROJECT_VERSION,
+        "clips": [asdict(clip) for clip in project.clips],
         "combine_sequences": project.combine_sequences,
         "active_sequence": asdict(project.active_sequence) if project.active_sequence else None,
         "crops": [{"sequence": asdict(ref), "crop": asdict(crop)} for ref, crop in project.crops],
         "timings": [{"sequence": asdict(ref), "timing": asdict(timing)} for ref, timing in project.timings],
+        "pan_zooms": [{"sequence": asdict(ref), "pan_zoom": asdict(pan_zoom)} for ref, pan_zoom in project.pan_zooms],
+        "straightens": [{"sequence": asdict(ref), "straighten": asdict(straighten)} for ref, straighten in project.straightens],
+        "lenses": [{"sequence": asdict(ref), "lens": asdict(lens)} for ref, lens in project.lenses],
+        "warps": [{"sequence": asdict(ref), "warp": asdict(warp)} for ref, warp in project.warps],
         "input_folder": project.input_folder,
         "output_folder": project.output_folder,
         "settings": settings,
         "selected_sequences": [asdict(ref) for ref in project.selected_sequences],
     }
-    atomic_write_text(path, json.dumps(payload, indent=2))
+    return json.dumps(payload, indent=2)
+
+
+def save_project(project: Project, path: Path | str, *, overwrite: bool = True) -> None:
+    atomic_write_text(path, serialized_project_text(project), overwrite=overwrite)
 
 
 def load_project(path: Path | str) -> Project:
@@ -182,6 +392,22 @@ def load_project(path: Path | str) -> Project:
     if not isinstance(settings_data, dict):
         raise ValueError("Project settings must be a JSON object.")
     settings_data = dict(settings_data)
+    if version < 15:
+        settings_data.pop("hold_saved_seconds", None)
+    if version < 10:
+        settings_data.pop("crop_ratio", None)
+    if version < 11:
+        for name in PanZoom.__dataclass_fields__:
+            settings_data.pop(name, None)
+    if version < 12:
+        for name in Straighten.__dataclass_fields__:
+            settings_data.pop(name, None)
+    if version < 14:
+        for name in Lens.__dataclass_fields__:
+            settings_data.pop(name, None)
+    if version < 13:
+        for name in Warp.__dataclass_fields__:
+            settings_data.pop(name, None)
     if version < 2 and "retime_enabled" not in settings_data:
         # v1 stored retime at the top level; fold it into settings as a constant speed.
         settings_data["retime_enabled"] = payload.get("retime_enabled", False)
@@ -201,7 +427,12 @@ def load_project(path: Path | str) -> Project:
         if not isinstance(item, dict) or not isinstance(item.get("crop"), dict):
             raise ValueError("Invalid sequence crop.")
         ref = _sequence_ref_from_dict(item.get("sequence"))
-        crops[ref] = Crop.of(render_settings_from_dict(item["crop"]))
+        if ref in crops:
+            raise ValueError("Duplicate sequence crop settings.")
+        crop_data = dict(item["crop"])
+        if version < 10:
+            crop_data.pop("crop_ratio", None)
+        crops[ref] = Crop.of(render_settings_from_dict(crop_data))
     active = payload.get("active_sequence")
     entries = payload.get("timings", [])
     if not isinstance(entries, list):
@@ -211,17 +442,97 @@ def load_project(path: Path | str) -> Project:
         if not isinstance(item, dict) or not isinstance(item.get("timing"), dict):
             raise ValueError("Invalid sequence timing.")
         ref = _sequence_ref_from_dict(item.get("sequence"))
-        timings[ref] = Timing.of(render_settings_from_dict(item["timing"]))
+        if ref in timings:
+            raise ValueError("Duplicate sequence timing settings.")
+        timing_data = dict(item["timing"])
+        if version < 15:
+            timing_data.pop("hold_saved_seconds", None)
+        timings[ref] = Timing.of(render_settings_from_dict(timing_data))
+    entries = payload.get("pan_zooms", []) if version >= 11 else []
+    if not isinstance(entries, list):
+        raise ValueError("Sequence Pan & Zoom settings must be an array.")
+    pan_zooms = {}
+    for item in entries:
+        if not isinstance(item, dict) or set(item) != {"sequence", "pan_zoom"} or not isinstance(item["pan_zoom"], dict):
+            raise ValueError("Invalid sequence Pan & Zoom settings.")
+        ref = _sequence_ref_from_dict(item["sequence"])
+        if ref in pan_zooms or item["pan_zoom"].keys() - PanZoom.__dataclass_fields__.keys():
+            raise ValueError("Duplicate or invalid sequence Pan & Zoom settings.")
+        pan_zooms[ref] = PanZoom(**item["pan_zoom"])
+    entries = payload.get("straightens", []) if version >= 12 else []
+    if not isinstance(entries, list):
+        raise ValueError("Sequence Straighten settings must be an array.")
+    straightens = {}
+    for item in entries:
+        if not isinstance(item, dict) or set(item) != {"sequence", "straighten"} or not isinstance(item["straighten"], dict):
+            raise ValueError("Invalid sequence Straighten settings.")
+        ref = _sequence_ref_from_dict(item["sequence"])
+        if ref in straightens or item["straighten"].keys() - Straighten.__dataclass_fields__.keys():
+            raise ValueError("Duplicate or invalid sequence Straighten settings.")
+        straightens[ref] = Straighten(**item["straighten"])
+    entries = payload.get("warps", []) if version >= 13 else []
+    if not isinstance(entries, list):
+        raise ValueError("Sequence Warp settings must be an array.")
+    warps = {}
+    for item in entries:
+        if not isinstance(item, dict) or set(item) != {"sequence", "warp"} or not isinstance(item["warp"], dict):
+            raise ValueError("Invalid sequence Warp settings.")
+        ref = _sequence_ref_from_dict(item["sequence"])
+        if ref in warps or item["warp"].keys() - Warp.__dataclass_fields__.keys():
+            raise ValueError("Duplicate or invalid sequence Warp settings.")
+        warps[ref] = Warp(**item["warp"])
+    entries = payload.get("lenses", []) if version >= 14 else []
+    if not isinstance(entries, list):
+        raise ValueError("Sequence Lens settings must be an array.")
+    lenses = {}
+    for item in entries:
+        if not isinstance(item, dict) or set(item) != {"sequence", "lens"} or not isinstance(item["lens"], dict):
+            raise ValueError("Invalid sequence Lens settings.")
+        ref = _sequence_ref_from_dict(item["sequence"])
+        if ref in lenses or item["lens"].keys() - Lens.__dataclass_fields__.keys():
+            raise ValueError("Duplicate or invalid sequence Lens settings.")
+        lenses[ref] = Lens(**item["lens"])
     combined = payload.get("combine_sequences", False) if version >= 7 else False
     if type(combined) is not bool:
         raise ValueError("Combined output mode must be true or false.")
     if len(set(refs)) != len(refs):
         raise ValueError("Selected sequences must not contain duplicates.")
+    active_ref = _sequence_ref_from_dict(active) if active is not None else None
+    clips = ()
+    if version >= 8:
+        entries = payload.get("clips")
+        if not isinstance(entries, list):
+            raise ValueError("Clip identities must be an array.")
+        identities = []
+        for item in entries:
+            required_fields = {"id", "reference", "source"} if version >= 9 else {"id", "reference"}
+            if not isinstance(item, dict) or set(item) != required_fields:
+                raise ValueError("Invalid clip identity entry.")
+            source = item.get("source")
+            if source is not None:
+                if (not isinstance(source, dict) or set(source) != {"frames", "samples"}
+                        or not isinstance(source["frames"], list) or not isinstance(source["samples"], list)
+                        or any(not isinstance(entry, list) for entry in source["frames"] + source["samples"])):
+                    raise ValueError("Invalid source identity entry.")
+                source = SourceIdentity(tuple(map(tuple, source["frames"])), tuple(map(tuple, source["samples"])))
+            identities.append(ClipIdentity(item["id"], _sequence_ref_from_dict(item["reference"]), source))
+        clips = tuple(identities)
+        registered = {clip.reference for clip in clips}
+        required = {*refs, *crops, *timings, *pan_zooms, *straightens, *warps, *lenses}
+        if active_ref is not None:
+            required.add(active_ref)
+        if not required <= registered:
+            raise ValueError("Clip identities are missing project references.")
     return Project(
+        clips=clips,
         combine_sequences=combined,
-        active_sequence=_sequence_ref_from_dict(active) if active is not None else None,
+        active_sequence=active_ref,
         crops=tuple(crops.items()),
         timings=tuple(timings.items()),
+        pan_zooms=tuple(pan_zooms.items()),
+        straightens=tuple(straightens.items()),
+        warps=tuple(warps.items()),
+        lenses=tuple(lenses.items()),
         input_folder=payload.get("input_folder", ""),
         output_folder=payload.get("output_folder", ""),
         settings=settings,
@@ -238,21 +549,11 @@ def _sequence_ref_from_dict(item: object) -> SequenceRef:
         raise ValueError(f"Invalid selected sequence: {error}") from error
     if not all(isinstance(value, str) for value in (ref.directory, ref.prefix, ref.suffix)):
         raise ValueError("Sequence directory, prefix, and suffix must be text.")
-    if any(not isinstance(value, int) or isinstance(value, bool) for value in (ref.first_number, ref.digits)) or ref.digits < 1:
-        raise ValueError("Sequence numbers must be integers and digits must be positive.")
+    if any(type(value) is not int for value in (ref.first_number, ref.digits)) or not 1 <= ref.digits <= 255:
+        raise ValueError("Sequence numbers must be integers and digits must be between 1 and 255.")
+    if any(char in value for value in (ref.prefix, ref.suffix) for char in ("/", "\\", "\0")):
+        raise ValueError("Sequence filenames must not contain paths.")
+    filename_bytes = len(ref.prefix.encode("utf-8")) + len(ref.suffix.encode("utf-8"))
+    if filename_bytes + max(ref.digits, len(str(ref.first_number))) > 255:
+        raise ValueError("Sequence filenames exceed the 255-byte filename limit.")
     return ref
-
-
-def relink_path(project: Project, old_path: str, new_path: str) -> Project:
-    def relocated(ref: SequenceRef) -> SequenceRef:
-        return replace(ref, directory=new_path) if ref.directory == old_path else ref
-
-    return replace(
-        project,
-        input_folder=new_path if project.input_folder == old_path else project.input_folder,
-        output_folder=new_path if project.output_folder == old_path else project.output_folder,
-        selected_sequences=tuple(map(relocated, project.selected_sequences)),
-        active_sequence=relocated(project.active_sequence) if project.active_sequence else None,
-        crops=tuple((relocated(ref), crop) for ref, crop in project.crops),
-        timings=tuple((relocated(ref), timing) for ref, timing in project.timings),
-    )

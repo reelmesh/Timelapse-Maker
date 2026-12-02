@@ -19,6 +19,8 @@
 #include <unistd.h>
 #include <poll.h>
 #include <cerrno>
+#include <fcntl.h>
+#include <sys/syscall.h>
 extern "C" {
 #include <libavcodec/avcodec.h>
 #include <libavformat/avformat.h>
@@ -26,6 +28,7 @@ extern "C" {
 #include <libavfilter/buffersrc.h>
 #include <libavfilter/buffersink.h>
 #include <libavutil/error.h>
+#include <libavutil/avstring.h>
 #include <libavutil/imgutils.h>
 #include <libavutil/opt.h>
 #include <libavutil/pixdesc.h>
@@ -131,6 +134,441 @@ struct Graph {
         avfilter_inout_free(&outputs);
         check(code, "parse processing graph");
         check(avfilter_graph_config(graph, nullptr), "configure processing graph");
+    }
+};
+
+struct WarpMap {
+    struct Anchor { double x, y, dx, dy, left, right, up, down; };
+    int width, height, columns, rows;
+    double contraction = 0;
+    std::vector<Anchor> anchors;
+    std::vector<std::vector<size_t>> bins;
+
+    static std::vector<double> numbers(const std::string &text, size_t count) {
+        std::vector<double> result;
+        size_t offset = 0;
+        while (offset < text.size()) {
+            auto comma = text.find(',', offset);
+            auto item = text.substr(offset, comma == std::string::npos ? comma : comma-offset);
+            size_t end = 0;
+            double value = std::stod(item, &end);
+            if (end != item.size() || !std::isfinite(value)) throw std::runtime_error("Warp requires finite numbers");
+            result.push_back(value);
+            if (result.size() > count || comma == std::string::npos) break;
+            offset = comma + 1;
+            if (offset == text.size()) throw std::runtime_error("Incomplete Warp parameters");
+        }
+        if (result.size() != count) throw std::runtime_error("Incorrect Warp parameter count");
+        return result;
+    }
+
+    WarpMap(int w, int h, const std::string &grid, const std::string &strength, const std::string &points)
+        : width(w), height(h) {
+        auto shape = numbers(grid, 2), controls = numbers(strength, 2);
+        if (shape[0] != std::floor(shape[0]) || shape[1] != std::floor(shape[1]) ||
+            shape[0] < 2 || shape[0] > 16 || shape[1] < 2 || shape[1] > 16)
+            throw std::runtime_error("Warp grid must contain 2 to 16 cells per axis");
+        columns = int(shape[0]); rows = int(shape[1]);
+        if (controls[0] < 0 || controls[0] > 1 || controls[1] < 0 || controls[1] > 1)
+            throw std::runtime_error("Warp influence and diffusion must be between zero and one");
+        if (points.empty() || points.size() > 32768) throw std::runtime_error("Warp requires a bounded nonempty control field");
+        double radius = std::min(width, height) * (.15 + .85 * controls[1]);
+        constexpr double gradient = 96. / (25. * 2.2360679774997896964);
+        std::vector<std::array<double, 2>> unique;
+        for (size_t offset = 0; offset < points.size();) {
+            auto separator = points.find(';', offset);
+            auto point = numbers(points.substr(offset, separator == std::string::npos ? separator : separator-offset), 4);
+            if (point[0] <= 0 || point[0] >= 1 || point[1] <= 0 || point[1] >= 1 ||
+                std::abs(point[2]) > .5 || std::abs(point[3]) > .5 || unique.size() >= 256)
+                throw std::runtime_error("Warp controls must be unique interior anchors with bounded offsets");
+            std::array<double, 2> position{point[0], point[1]};
+            if (std::find(unique.begin(), unique.end(), position) != unique.end())
+                throw std::runtime_error("Repeated Warp anchor");
+            unique.push_back(position);
+            double x = point[0] * width, y = point[1] * height;
+            Anchor anchor{x, y, point[2] * width * controls[0], point[3] * height * controls[0],
+                          std::min(radius, x), std::min(radius, width-x), std::min(radius, y), std::min(radius, height-y)};
+            if (anchor.dx != 0 || anchor.dy != 0) {
+                contraction += std::hypot(anchor.dx, anchor.dy) * gradient /
+                    std::min({anchor.left, anchor.right, anchor.up, anchor.down});
+                anchors.push_back(anchor);
+            }
+            if (separator == std::string::npos) break;
+            offset = separator + 1;
+            if (offset == points.size()) throw std::runtime_error("Incomplete Warp control field");
+        }
+        if (!std::isfinite(contraction) || contraction > .5 + 1e-12)
+            throw std::runtime_error("Warp deformation exceeds the safe contraction limit; reduce influence or offsets");
+        bins.resize(size_t(columns) * rows);
+        for (size_t i = 0; i < anchors.size(); ++i) {
+            const auto &a = anchors[i];
+            int x0 = cell(a.x-a.left, width, columns), x1 = cell(a.x+a.right, width, columns);
+            int y0 = cell(a.y-a.up, height, rows), y1 = cell(a.y+a.down, height, rows);
+            for (int y = y0; y <= y1; ++y) for (int x = x0; x <= x1; ++x)
+                bins[size_t(y) * columns + x].push_back(i);
+        }
+    }
+
+    static int cell(double position, int size, int count) {
+        return int(std::clamp(std::floor(position / size * count), 0., double(count-1)));
+    }
+
+    std::array<double, 6> evaluate(double x, double y) const {
+        std::array<double, 6> result{};
+        if (x <= 0 || x >= width || y <= 0 || y >= height) return result;
+        for (auto index : bins[size_t(cell(y, height, rows)) * columns + cell(x, width, columns)]) {
+            const auto &a = anchors[index];
+            double rx = x < a.x ? a.left : a.right, ry = y < a.y ? a.up : a.down;
+            double u = (x-a.x)/rx, v = (y-a.y)/ry, remaining = 1-u*u-v*v;
+            if (remaining <= 0) continue;
+            double weight = remaining*remaining*remaining;
+            double gx = -6*u*remaining*remaining/rx, gy = -6*v*remaining*remaining/ry;
+            result[0] += a.dx*weight; result[1] += a.dy*weight;
+            result[2] += a.dx*gx; result[3] += a.dx*gy;
+            result[4] += a.dy*gx; result[5] += a.dy*gy;
+        }
+        return result;
+    }
+
+    std::array<double, 6> invert(double tx, double ty) const {
+        double x = tx, y = ty;
+        for (int iteration = 0; iteration < 48; ++iteration) {
+            auto field = evaluate(x, y);
+            if (std::hypot(x+field[0]-tx, y+field[1]-ty) <= 1e-7) {
+                double a = 1+field[2], b = field[3], c = field[4], d = 1+field[5], determinant = a*d-b*c;
+                if (!std::isfinite(determinant) || determinant < .25-1e-10)
+                    throw std::runtime_error("Warp inverse Jacobian is invalid");
+                return {x, y, d/determinant, -b/determinant, -c/determinant, a/determinant};
+            }
+            x = tx-field[0]; y = ty-field[1];
+        }
+        throw std::runtime_error("Warp inverse did not converge within its pixel tolerance");
+    }
+};
+
+struct LensMap {
+    // Edge-coordinate centers, radial normalization and coefficients c0..c4.
+    std::vector<std::array<double, 8>> stages;
+    explicit LensMap(const std::string &text) {
+        if (text.empty() || text.size() > 2048) throw std::runtime_error("Lens correction requires bounded radial stages");
+        for (size_t offset = 0; offset < text.size();) {
+            auto separator = text.find(';', offset);
+            auto values = WarpMap::numbers(text.substr(offset, separator == std::string::npos ? separator : separator-offset), 8);
+            if (stages.size() >= 2 || values[0] < 0 || values[0] > 32768 || values[1] < 0 || values[1] > 32768 ||
+                values[2] <= 0 || values[2] > 16)
+                throw std::runtime_error("Lens correction has unsupported center, scale or stage count");
+            std::array<double, 8> stage;
+            std::copy(values.begin(), values.end(), stage.begin());
+            for (int i = 3; i < 8; ++i) if (std::abs(stage[i]) > 16)
+                throw std::runtime_error("Lens correction coefficients exceed supported bounds");
+            stages.push_back(stage);
+            if (separator == std::string::npos) break;
+            offset = separator+1;
+            if (offset == text.size()) throw std::runtime_error("Incomplete lens correction stages");
+        }
+    }
+
+    double validate_domain(const std::array<std::array<double,2>,4> &corners) const {
+        double bound = 1., distance = 0., previous_x = 0., previous_y = 0.;
+        bool first = true;
+        for (const auto &stage : stages) {
+            if (first) {
+                for (const auto &point : corners)
+                    distance = std::max(distance, std::hypot(point[0]-stage[0],point[1]-stage[1]));
+                first = false;
+            } else distance += std::hypot(previous_x-stage[0],previous_y-stage[1]);
+            double radius = distance*stage[2], max_scale = 0, stage_bound = 0;
+            // Interval arithmetic, rather than sampled derivatives, bounds every radius between the corners.
+            for (int interval = 0; interval < 256; ++interval) {
+                double low = radius*interval/256., high = radius*(interval+1)/256.;
+                double flo = stage[3], fhi = stage[3], glo = stage[3], ghi = stage[3];
+                double lp = 1., hp = 1.;
+                for (int degree = 1; degree <= 4; ++degree) {
+                    lp *= low; hp *= high;
+                    double a = stage[3+degree]*lp, b = stage[3+degree]*hp;
+                    flo += std::min(a,b); fhi += std::max(a,b);
+                    glo += (degree+1)*std::min(a,b); ghi += (degree+1)*std::max(a,b);
+                }
+                if (!std::isfinite(flo) || !std::isfinite(fhi) || !std::isfinite(glo) || !std::isfinite(ghi) || flo <= .05 || glo <= .05)
+                    throw std::runtime_error("Lens correction folds or becomes unstable over the requested canvas; reduce correction");
+                max_scale = std::max(max_scale,fhi);
+                stage_bound = std::max({stage_bound,fhi,ghi});
+            }
+            bound *= stage_bound;
+            if (!std::isfinite(bound) || bound > 16.)
+                throw std::runtime_error("Lens correction exceeds the supported magnification bound");
+            // Radial mapping keeps directions about this stage's center. Bound the
+            // actual projected polygon's radius, not corners of its larger AABB.
+            distance *= max_scale;
+            previous_x=stage[0]; previous_y=stage[1];
+        }
+        return bound;
+    }
+
+    std::array<double, 6> map(double x, double y) const {
+        std::array<double,4> jacobian{1.,0.,0.,1.};
+        for (const auto &stage : stages) {
+            double dx=x-stage[0], dy=y-stage[1], r=std::hypot(dx,dy)*stage[2];
+            double scale=stage[7], derivative=0.;
+            for (int degree=3; degree>=0; --degree) {
+                derivative=derivative*r+scale;
+                scale=scale*r+stage[3+degree];
+            }
+            double radial=scale+r*derivative;
+            if (!std::isfinite(scale) || !std::isfinite(radial) || scale<=.05 || radial<=.05 || scale>16 || radial>16)
+                throw std::runtime_error("Lens correction is unstable at the requested sample");
+            double factor=r>0 ? derivative*stage[2]*stage[2]/r : 0.;
+            double a=scale+factor*dx*dx, b=factor*dx*dy, d=scale+factor*dy*dy;
+            jacobian={a*jacobian[0]+b*jacobian[2],a*jacobian[1]+b*jacobian[3],
+                      b*jacobian[0]+d*jacobian[2],b*jacobian[1]+d*jacobian[3]};
+            x=stage[0]+dx*scale; y=stage[1]+dy*scale;
+        }
+        return {x,y,jacobian[0],jacobian[1],jacobian[2],jacobian[3]};
+    }
+};
+
+struct SpatialMap {
+    std::array<double, 9> inverse{};
+    int width = 0, height = 0;
+    int crop_x = 0, crop_y = 0, crop_width = 0, crop_height = 0;
+    bool clamp_border = false;
+    std::unique_ptr<WarpMap> warp;
+    std::unique_ptr<LensMap> lens;
+    static constexpr int max_taps = 256;
+
+    SpatialMap(const std::string &matrix, const std::string &size, const std::string &border,
+               int x, int y, int cw, int ch) {
+        if (border != "clamp" && border != "black") throw std::runtime_error("Geometry border must be clamp or black");
+        clamp_border = border == "clamp";
+        size_t offset = 0;
+        for (int i = 0; i < 9; ++i) {
+            auto comma = matrix.find(',', offset);
+            if ((i < 8) != (comma != std::string::npos))
+                throw std::runtime_error("Geometry requires nine inverse matrix coefficients");
+            auto text = matrix.substr(offset, comma == std::string::npos ? comma : comma - offset);
+            size_t end = 0;
+            inverse[i] = std::stod(text, &end);
+            if (end != text.size() || !std::isfinite(inverse[i]) || std::abs(inverse[i]) > 1e12)
+                throw std::runtime_error("Geometry matrix must contain bounded finite coefficients");
+            offset = comma + 1;
+        }
+        auto comma = size.find(',');
+        if (comma == std::string::npos || size.find(',', comma + 1) != std::string::npos)
+            throw std::runtime_error("Geometry requires expected source width,height");
+        width = integer(size.substr(0, comma), 2, 32768);
+        height = integer(size.substr(comma + 1), 2, 32768);
+        crop_x=x; crop_y=y; crop_width=cw ? cw : width; crop_height=ch ? ch : height;
+        validate_geometry({width,height,crop_x,crop_y,crop_width,crop_height,2,2});
+        const auto &m = inverse;
+        double determinant = m[0] * (m[4]*m[8] - m[5]*m[7]) - m[1] * (m[3]*m[8] - m[5]*m[6]) + m[2] * (m[3]*m[7] - m[4]*m[6]);
+        if (!std::isfinite(determinant) || std::abs(determinant) < 1e-12)
+            throw std::runtime_error("Geometry matrix is singular");
+        bool positive = m[8] > 0;
+        for (double x : {double(crop_x), double(crop_x+crop_width)}) for (double y : {double(crop_y), double(crop_y+crop_height)}) {
+            double denominator = m[6] * x + m[7] * y + m[8];
+            if (std::abs(denominator) < 1e-9 || (denominator > 0) != positive)
+                throw std::runtime_error("Geometry has a projective pole inside the corrected canvas");
+        }
+    }
+
+    static double lanczos(double distance) {
+        constexpr double pi = 3.14159265358979323846;
+        distance = std::abs(distance);
+        if (distance < 1e-12) return 1.;
+        if (distance >= 3.) return 0.;
+        return std::sin(pi * distance) * std::sin(pi * distance / 3.) / (pi * pi * distance * distance / 3.);
+    }
+
+    void validate_footprint(const std::array<int, 4> &start, const std::array<int, 4> &end, int dw, int dh) const {
+        const auto &m = inverse;
+        double minimum = std::numeric_limits<double>::infinity(), ux = 0, uy = 0, vx = 0, vy = 0;
+        std::array<std::array<double,2>,4> projected{};
+        size_t corner = 0;
+        for (double x : {double(std::min(start[0], end[0])), double(std::max(start[0]+start[2], end[0]+end[2]))})
+            for (double y : {double(std::min(start[1], end[1])), double(std::max(start[1]+start[3], end[1]+end[3]))}) {
+                double denominator = m[6]*x + m[7]*y + m[8];
+                minimum = std::min(minimum, std::abs(denominator));
+                double nu = m[0]*x + m[1]*y + m[2], nv = m[3]*x + m[4]*y + m[5];
+                projected[corner++]={nu/denominator,nv/denominator};
+                ux = std::max(ux, std::abs(m[0]*denominator - m[6]*nu));
+                uy = std::max(uy, std::abs(m[1]*denominator - m[7]*nu));
+                vx = std::max(vx, std::abs(m[3]*denominator - m[6]*nv));
+                vy = std::max(vy, std::abs(m[4]*denominator - m[7]*nv));
+            }
+        double dx = double(std::max(start[2], end[2])) / dw, dy = double(std::max(start[3], end[3])) / dh;
+        double sx = warp ? std::hypot(ux,uy)*std::max(dx,dy)/(1-warp->contraction) : std::hypot(ux*dx,uy*dy);
+        double sy = warp ? std::hypot(vx,vy)*std::max(dx,dy)/(1-warp->contraction) : std::hypot(vx*dx,vy*dy);
+        if (lens) sx=sy=lens->validate_domain(projected)*std::hypot(sx,sy);
+        // Conservative bounds cover every tick and every output pixel before creating an output file.
+        if (sx / (minimum*minimum) > (max_taps-2)/6. || sy / (minimum*minimum) > (max_taps-2)/6.)
+            throw std::runtime_error("Straighten minification exceeds the supported 256-tap Lanczos footprint; use a larger output or milder correction");
+    }
+
+    static int weights(double center, double scale, std::array<double, max_taps> &values, int &first) {
+        if (!std::isfinite(center) || !std::isfinite(scale) || scale > (max_taps - 2) / 6.)
+            throw std::runtime_error("Straighten minification exceeds the supported 256-tap Lanczos footprint; use a larger output or milder correction");
+        first = int(std::ceil(center - 3 * scale));
+        int count = int(std::floor(center + 3 * scale)) - first + 1;
+        if (count < 1 || count > max_taps)
+            throw std::runtime_error("Invalid geometry resampling footprint");
+        double sum = 0;
+        for (int i = 0; i < count; ++i) sum += values[i] = lanczos((center - first - i) / scale);
+        if (std::abs(sum) < 1e-12) throw std::runtime_error("Invalid geometry resampling weights");
+        for (int i = 0; i < count; ++i) values[i] /= sum;
+        return count;
+    }
+
+    void sample(const AVFrame *input, AVFrame *output, const std::array<int, 4> &box) const {
+        if (input->width != width || input->height != height)
+            throw std::runtime_error("Geometry source dimensions changed after planning");
+        const auto &m = inverse;
+        const double dx = double(crop_width) / output->width, dy = double(crop_height) / output->height;
+        const double px = double(box[2])/crop_width, py = double(box[3])/crop_height;
+        std::array<double, max_taps> wx{}, wy{};
+        for (int y = 0; y < output->height; ++y) {
+            if (interrupt(nullptr)) throw std::runtime_error("cancelled");
+            uint16_t *destination[3];
+            for (int c = 0; c < 3; ++c) destination[c] = reinterpret_cast<uint16_t *>(output->data[c] + size_t(y) * output->linesize[c]);
+            double target_y = (y + .5) * dy;
+            for (int x = 0; x < output->width; ++x) {
+                double cx = (x + .5) * dx, cy = target_y;
+                std::array<double, 6> unwarped{cx,cy,1.,0.,0.,1.};
+                if (warp) unwarped = warp->invert(cx,cy);
+                // Reverse the agreed Lens → Crop → Straighten → Pan → Warp chain.
+                cx = box[0] + unwarped[0]*px; cy = box[1] + unwarped[1]*py;
+                unwarped[2]*=px; unwarped[3]*=px; unwarped[4]*=py; unwarped[5]*=py;
+                double denominator = m[6] * cx + m[7] * cy + m[8];
+                double nu = m[0] * cx + m[1] * cy + m[2], nv = m[3] * cx + m[4] * cy + m[5];
+                double u = nu / denominator - .5, v = nv / denominator - .5;
+                double square = denominator * denominator;
+                double hx = (m[0]*denominator-m[6]*nu)/square, hy = (m[1]*denominator-m[7]*nu)/square;
+                double vx = (m[3]*denominator-m[6]*nv)/square, vy = (m[4]*denominator-m[7]*nv)/square;
+                bool cropped = crop_x || crop_y || crop_width != width || crop_height != height;
+                if (cropped && !clamp_border && (u+.5 < crop_x || v+.5 < crop_y ||
+                        u+.5 > crop_x+crop_width || v+.5 > crop_y+crop_height)) {
+                    for (int c=0;c<3;++c) destination[c][x]=0;
+                    continue;
+                }
+                if (cropped && clamp_border) {
+                    u=std::clamp(u,double(crop_x),double(crop_x+crop_width-1));
+                    v=std::clamp(v,double(crop_y),double(crop_y+crop_height-1));
+                }
+                if (lens) {
+                    auto corrected=lens->map(u+.5,v+.5);
+                    u=corrected[0]-.5; v=corrected[1]-.5;
+                    double a=corrected[2]*hx+corrected[3]*vx, b=corrected[2]*hy+corrected[3]*vy;
+                    vx=corrected[4]*hx+corrected[5]*vx; vy=corrected[4]*hy+corrected[5]*vy;
+                    hx=a; hy=b;
+                }
+                double sx = std::max(1., std::hypot((hx*unwarped[2]+hy*unwarped[4])*dx,
+                                                  (hx*unwarped[3]+hy*unwarped[5])*dy));
+                double sy = std::max(1., std::hypot((vx*unwarped[2]+vy*unwarped[4])*dx,
+                                                  (vx*unwarped[3]+vy*unwarped[5])*dy));
+                if (!std::isfinite(u) || !std::isfinite(v) || !std::isfinite(sx) || !std::isfinite(sy) ||
+                    sx > (max_taps - 2) / 6. || sy > (max_taps - 2) / 6.)
+                    throw std::runtime_error("Straighten minification exceeds the supported 256-tap Lanczos footprint; use a larger output or milder correction");
+                // Black outside the source; avoid converting far-off projective coordinates to integers.
+                if (clamp_border) {
+                    u = std::clamp(u, -3*sx, width-1+3*sx);
+                    v = std::clamp(v, -3*sy, height-1+3*sy);
+                } else if (u + 3*sx < 0 || v + 3*sy < 0 || u - 3*sx >= width || v - 3*sy >= height) {
+                    for (int c = 0; c < 3; ++c) destination[c][x] = 0;
+                    continue;
+                }
+                if (sx <= 1.000000001 && sy <= 1.000000001 && std::abs(u - std::round(u)) < 1e-9 && std::abs(v - std::round(v)) < 1e-9) {
+                    int ix = int(std::round(u)), iy = int(std::round(v));
+                    if (clamp_border) { ix = std::clamp(ix, 0, width-1); iy = std::clamp(iy, 0, height-1); }
+                    for (int c = 0; c < 3; ++c)
+                        destination[c][x] = ix >= 0 && ix < width && iy >= 0 && iy < height
+                            ? reinterpret_cast<const uint16_t *>(input->data[c] + size_t(iy) * input->linesize[c])[ix] : 0;
+                    continue;
+                }
+                int first_x = 0, first_y = 0;
+                int nx = weights(u, sx, wx, first_x), ny = weights(v, sy, wy, first_y);
+                double value[3]{};
+                for (int j = 0; j < ny; ++j) {
+                    int iy = first_y + j;
+                    if (clamp_border) iy = std::clamp(iy, 0, height-1);
+                    if (iy < 0 || iy >= height || wy[j] == 0.) continue;
+                    const uint16_t *rows[3];
+                    for (int c = 0; c < 3; ++c) rows[c] = reinterpret_cast<const uint16_t *>(input->data[c] + size_t(iy) * input->linesize[c]);
+                    for (int i = 0; i < nx; ++i) {
+                        int ix = first_x + i;
+                        if (clamp_border) ix = std::clamp(ix, 0, width-1);
+                        if (ix < 0 || ix >= width) continue;
+                        double weight = wx[i] * wy[j];
+                        for (int c = 0; c < 3; ++c) value[c] += rows[c][ix] * weight;
+                    }
+                }
+                for (int c = 0; c < 3; ++c) destination[c][x] = uint16_t(std::clamp(value[c], 0., 65535.) + .5);
+            }
+        }
+    }
+};
+
+// Integer source edges match pan_zoom.py; the final delivery canvas stays fixed.
+struct PanZoom {
+    std::array<int, 4> start{}, end{};
+    int moving = 1, preview_frame = -1;
+    bool smooth = true;
+    bool animated = true;
+    std::unique_ptr<SpatialMap> spatial;
+    SwsContext *scaler = nullptr;
+    Frame frame;
+    ~PanZoom() { sws_freeContext(scaler); }
+
+    static std::array<int, 4> rectangle(const std::string &text) {
+        std::array<int, 4> result{};
+        size_t offset = 0;
+        for (int i = 0; i < 4; ++i) {
+            auto comma = text.find(',', offset);
+            if ((i < 3) != (comma != std::string::npos))
+                throw std::runtime_error("Pan & Zoom rectangles require x,y,width,height");
+            result[i] = integer(text.substr(offset, comma == std::string::npos ? comma : comma - offset), i < 2 ? 0 : 2, 32768);
+            offset = comma + 1;
+        }
+        return result;
+    }
+    void validate(const PtmGeometry &domain) const {
+        for (const auto &box : {start, end}) {
+            if (box[0] < domain.x || box[1] < domain.y ||
+                box[2] > domain.x + domain.cw - box[0] || box[3] > domain.y + domain.ch - box[1])
+                throw std::runtime_error("Pan & Zoom rectangle is outside the effective crop or source bounds");
+            if (2 * std::abs(int64_t(box[2]) * domain.ch - int64_t(box[3]) * domain.cw) > std::max(domain.cw, domain.ch))
+                throw std::runtime_error("Pan & Zoom rectangle must match the canvas aspect ratio to the nearest pixel");
+        }
+    }
+    std::array<int, 4> at(int tick) const {
+        double progress = moving <= 1 ? 1.0 : std::clamp(double(tick) / (moving - 1), 0.0, 1.0);
+        if (smooth) progress = progress * progress * (3 - 2 * progress);
+        auto edge = [&](int first, int last) { return int(std::floor(first + (last - first) * progress + .5)); };
+        int x = edge(start[0], end[0]), y = edge(start[1], end[1]);
+        return {x, y, edge(start[0] + start[2], end[0] + end[2]) - x,
+                      edge(start[1] + start[3], end[1] + end[3]) - y};
+    }
+    AVFrame *process(const AVFrame *input, int tick, int width, int height) {
+        if (input->format != AV_PIX_FMT_GBRP16LE)
+            throw std::runtime_error("Pan & Zoom requires planar RGB16 input");
+        auto box = at(preview_frame >= 0 ? preview_frame : tick);
+        validate_geometry({input->width, input->height, box[0], box[1], box[2], box[3], width, height});
+        av_frame_unref(frame.p);
+        frame.p->format = AV_PIX_FMT_GBRP16LE;
+        frame.p->width = width; frame.p->height = height;
+        check(av_frame_get_buffer(frame.p, 32), "allocate Pan & Zoom frame");
+        check(av_frame_copy_props(frame.p, input), "copy Pan & Zoom metadata");
+        if (spatial) {
+            spatial->sample(input, frame.p, box);
+            return frame.p;
+        }
+        scaler = sws_getCachedContext(scaler, box[2], box[3], AV_PIX_FMT_GBRP16LE, width, height,
+                                     AV_PIX_FMT_GBRP16LE, SWS_LANCZOS, nullptr, nullptr, nullptr);
+        if (!scaler) throw std::runtime_error("Cannot allocate Pan & Zoom RGB16 resampler");
+        const uint8_t *planes[4]{};
+        for (int channel = 0; channel < 3; ++channel)
+            planes[channel] = input->data[channel] + box[1] * input->linesize[channel] + box[0] * 2;
+        if (sws_scale(scaler, planes, input->linesize, 0, box[3], frame.p->data, frame.p->linesize) != height)
+            throw std::runtime_error("Pan & Zoom resampling failed");
+        return frame.p;
     }
 };
 struct GPU {
@@ -257,6 +695,16 @@ struct Output {
         if (overwrite)
             fs::rename(temporary, destination);
         else {
+#ifdef SYS_renameat2
+            if (::syscall(SYS_renameat2, AT_FDCWD, temporary.c_str(), AT_FDCWD,
+                          destination.c_str(), 1 /* RENAME_NOREPLACE */) == 0) {
+                owns = false;
+                return;
+            }
+            if (errno != ENOSYS && errno != EINVAL && errno != EOPNOTSUPP)
+                throw fs::filesystem_error("publish output", temporary, destination,
+                                           std::error_code(errno, std::generic_category()));
+#endif
             fs::create_hard_link(temporary, destination);
             fs::remove(temporary);
         }
@@ -413,7 +861,7 @@ void caps() {
     }
     std::cout << "},\"combined_export\":true,\"preflight\":true,\"icc_sdr\":true,\"still_preview\":"
               << (avcodec_find_encoder_by_name("png") && av_guess_format("image2pipe", nullptr, nullptr) ? "true" : "false")
-              << ",\"preview_cache\":true,\"exposure_analysis\":true,\"gpu_memory_policy\":\"cgroup-v2-required\",\"lcms_"
+              << ",\"preview_cache\":true,\"exposure_analysis\":true,\"pan_zoom\":true,\"pan_zoom_backend\":\"cpu-rgb16-lanczos\",\"straighten\":true,\"straighten_backend\":\"cpu-rgb16-projective-lanczos\",\"warp\":true,\"warp_max_controls\":256,\"lens_correction\":true,\"lens_models\":[\"poly3\",\"poly5\",\"ptlens\",\"manual-radial\"],\"geometry_max_axis_taps\":256,\"gpu_memory_policy\":\"cgroup-v2-required\",\"lcms_"
                  "version\":"
               << cmsGetEncodedCMMversion() << "}\n";
 }
@@ -488,6 +936,12 @@ int render(int argc, char **argv, GPU *retained = nullptr,
                 pair.first != "--memory-mib" && pair.first != "--vram-mib" && pair.first != "--overwrite" &&
                 pair.first != "--preflight" && pair.first != "--still-preview" &&
                 pair.first != "--preview-cache" && pair.first != "--cache-mib" && pair.first != "--preview-indices" &&
+                pair.first != "--pan-start" && pair.first != "--pan-end" && pair.first != "--pan-motion" &&
+                pair.first != "--pan-moving" && pair.first != "--pan-frame" &&
+                pair.first != "--geometry-inverse" && pair.first != "--geometry-source" &&
+                pair.first != "--geometry-border" &&
+                pair.first != "--warp-grid" && pair.first != "--warp-strength" && pair.first != "--warp-points" &&
+                pair.first != "--lens-stages" && pair.first != "--comment" &&
                 pair.first != "--analyze-luminance" && pair.first != "--exposure-file" && pair.first != "--exposure-start")
                 throw std::runtime_error("unknown argument: " + pair.first);
         auto value = [&](const std::string &key) -> const std::string & {
@@ -496,6 +950,17 @@ int render(int argc, char **argv, GPU *retained = nullptr,
                 throw std::runtime_error("missing argument: " + key);
             return it->second;
         };
+        args.try_emplace("--comment", combined && combined->configuration.count("--comment")
+            ? combined->configuration.at("--comment") : "");
+        const auto comment = value("--comment");
+        if (comment.size() > 65536) throw std::runtime_error("render comment exceeds 64 KiB");
+        const uint8_t *text = reinterpret_cast<const uint8_t *>(comment.data());
+        const uint8_t *end = text + comment.size();
+        while (text < end) {
+            int32_t codepoint;
+            if (av_utf8_decode(&codepoint,&text,end,0) < 0)
+                throw std::runtime_error("render comment must be valid UTF-8");
+        }
         if (retained) {
             for (const auto &[key, setting] : *configuration)
                 if (value(key) != setting) throw std::runtime_error("preview worker configuration changed");
@@ -508,10 +973,45 @@ int render(int argc, char **argv, GPU *retained = nullptr,
         bool cache = args.count("--preview-cache") && integer(value("--preview-cache"), 0, 1);
         bool analyze = args.count("--analyze-luminance") && integer(value("--analyze-luminance"), 0, 1);
         bool correct = args.count("--exposure-file");
+        std::unique_ptr<PanZoom> motion;
+        bool animated = args.count("--pan-start") || args.count("--pan-end") || args.count("--pan-motion") ||
+                        args.count("--pan-moving") || args.count("--pan-frame");
+        bool warping = args.count("--warp-grid") || args.count("--warp-strength") || args.count("--warp-points");
+        bool lensing=args.count("--lens-stages");
+        if (animated || warping || lensing || args.count("--geometry-inverse") || args.count("--geometry-source") || args.count("--geometry-border")) {
+            if (cache || analyze || retained || (value("--backend") != "cpu" && value("--backend") != "auto"))
+                throw std::runtime_error("Pan & Zoom requires CPU export or still-preview processing");
+            motion = std::make_unique<PanZoom>();
+            motion->animated = animated;
+            if (animated) {
+                motion->start = PanZoom::rectangle(value("--pan-start"));
+                motion->end = PanZoom::rectangle(value("--pan-end"));
+                motion->moving = integer(value("--pan-moving"), 1, 10000000);
+                auto easing = value("--pan-motion");
+                if (easing != "linear" && easing != "ease_in_out")
+                    throw std::runtime_error("Unknown Pan & Zoom motion");
+                motion->smooth = easing == "ease_in_out";
+            }
+            if (warping || lensing || args.count("--geometry-inverse") || args.count("--geometry-source") || args.count("--geometry-border"))
+                motion->spatial = std::make_unique<SpatialMap>(value("--geometry-inverse"), value("--geometry-source"), value("--geometry-border"),
+                    integer(value("--crop-x"),0,32768),integer(value("--crop-y"),0,32768),
+                    integer(value("--crop-width"),0,32768),integer(value("--crop-height"),0,32768));
+            if (warping)
+                motion->spatial->warp = std::make_unique<WarpMap>(motion->spatial->crop_width, motion->spatial->crop_height,
+                    value("--warp-grid"), value("--warp-strength"), value("--warp-points"));
+            if (lensing) {
+                motion->spatial->lens=std::make_unique<LensMap>(value("--lens-stages"));
+                motion->spatial->clamp_border=false;
+            }
+            if (args.count("--pan-frame")) {
+                if (!preview) throw std::runtime_error("Pan & Zoom frame selection requires still-preview mode");
+                motion->preview_frame = integer(value("--pan-frame"), 0, 9999999);
+            }
+        }
         if (combined) {
             if (preview || cache || analyze || retained)
                 throw std::runtime_error("combined output accepts export clips only");
-            for (const std::string key : {"--backend", "--memory-mib", "--vram-mib", "--gpu-dir", "--output", "--temporary", "--overwrite", "--encoder", "--pixel-format", "--output-fps"}) {
+            for (const std::string key : {"--backend", "--memory-mib", "--vram-mib", "--gpu-dir", "--output", "--temporary", "--overwrite", "--encoder", "--pixel-format", "--output-fps", "--comment"}) {
                 auto [it, inserted] = combined->configuration.emplace(key, value(key));
                 if (!inserted && it->second != value(key))
                     throw std::runtime_error("combined export configuration changed: " + key);
@@ -560,19 +1060,22 @@ int render(int argc, char **argv, GPU *retained = nullptr,
         av_max_alloc(size_t(std::min<uint64_t>(budget, SIZE_MAX)));
         uint64_t gpu_budget = uint64_t(integer(value("--vram-mib"), 1, 1048576)) * 1024 * 1024;
         std::string backend = value("--backend");
+        if (motion) backend = "cpu";
         if (backend != "cpu" && backend != "auto" && backend != "cuda" && backend != "hip")
             throw std::runtime_error("unknown processing backend");
-        if (backend != "cpu")
+        const bool hardware_encoder = value("--encoder") == "h264_nvenc" || value("--encoder") == "hevc_nvenc";
+        const auto memory_backend = hardware_encoder ? "cuda" : backend;
+        if (memory_backend != "cpu")
             require_gpu_memory_cgroup(budget);
         std::unique_ptr<MemoryBudget> memory;
-        if (!retained && !combined) memory = std::make_unique<MemoryBudget>(budget, backend);
+        if (!retained && !combined) memory = std::make_unique<MemoryBudget>(budget, memory_backend);
         exposure::Curve exposure_curve;
         if (correct)
             exposure_curve.open(value("--exposure-file"), integer(value("--exposure-start"), 0, 10000000), frames);
 #ifdef PTM_SANITIZED
         std::cerr << "memory_enforcement=rss-watchdog-only-sanitizer\n";
 #else
-        std::cerr << "memory_enforcement=" << (backend == "cpu" ? "address-space" : "data-segment")
+        std::cerr << "memory_enforcement=" << (memory_backend == "cpu" ? "address-space" : "data-segment")
                   << "+rss-watchdog budget=" << budget << "\n";
 #endif
         const AVCodec *codec = avcodec_find_encoder_by_name(value("--encoder").c_str());
@@ -675,7 +1178,7 @@ int render(int argc, char **argv, GPU *retained = nullptr,
                     return result;
             }
         };
-        Frame decoded, filtered, converted, gpu_frame, exposure_frame;
+        Frame decoded, filtered, converted, gpu_frame, exposure_frame, motion_input;
         Graph cpu, pre, post, exposure_graph;
         std::unique_ptr<exposure::Pixels> exposure_pixels;
         if (analyze || correct) exposure_pixels = std::make_unique<exposure::Pixels>();
@@ -688,6 +1191,8 @@ int render(int argc, char **argv, GPU *retained = nullptr,
         PtmGeometry geometry{};
         bool initialized = false;
         int input_count = 0, output_count = 0;
+        int motion_count = 0;
+        AVRational motion_aspect{1, 1};
         std::vector<uint8_t> cache_row;
         auto packets = [&]() { write_packets(out, compressed); };
         auto drain = [&]() {
@@ -720,6 +1225,23 @@ int render(int argc, char **argv, GPU *retained = nullptr,
                     throw std::runtime_error("output frame limit exceeded");
             }
         };
+        auto drain_motion = [&]() {
+            for (;;) {
+                if (interrupt(nullptr)) throw std::runtime_error("cancelled");
+                int result = av_buffersink_get_frame(cpu.sink, motion_input.p);
+                if (result == AVERROR(EAGAIN) || result == AVERROR_EOF) break;
+                check(result, "receive timed Pan & Zoom frame");
+                if (motion_count >= 10000000) throw std::runtime_error("Pan & Zoom output frame limit exceeded");
+                AVFrame *sampled = motion->process(motion_input.p, motion_count, geometry.dw, geometry.dh);
+                sampled->pts = motion_count;
+                sampled->sample_aspect_ratio = motion_aspect;
+                check(av_buffersrc_add_frame_flags(post.source, sampled, AV_BUFFERSRC_FLAG_KEEP_REF),
+                      "submit Pan & Zoom frame");
+                av_frame_unref(motion_input.p);
+                ++motion_count;
+                drain();
+            }
+        };
         struct PreparedFrame {
             Frame frame;
             int depth;
@@ -745,6 +1267,8 @@ int render(int argc, char **argv, GPU *retained = nullptr,
             source_width = decoded.p->width; source_height = decoded.p->height;
             decoded.p->pts = index;
             decoded.p->duration = 1;
+            // Saved crops use the stored raster; do not forward an unapplied display rotation.
+            av_frame_remove_side_data(decoded.p, AV_FRAME_DATA_DISPLAYMATRIX);
             AVFrame *working = color.apply(decoded.p);
             auto ready = std::make_unique<PreparedFrame>();
             if (exposure_pixels) {
@@ -818,11 +1342,38 @@ int render(int argc, char **argv, GPU *retained = nullptr,
                 if (!geometry.ch)
                     geometry.ch = geometry.sh;
                 validate_geometry(geometry);
-                cpu.init(working, input_tb, input_fps, value("--filter"), codec, output_space,
+                if (motion) {
+                    if (!motion->animated) motion->start = motion->end = {geometry.x, geometry.y, geometry.cw, geometry.ch};
+                    if (motion->spatial && (motion->spatial->width != geometry.sw || motion->spatial->height != geometry.sh))
+                        throw std::runtime_error("Geometry source dimensions changed after planning");
+                    motion->validate(geometry);
+                }
+                cpu.init(working, input_tb, input_fps, value("--filter"), motion ? nullptr : codec,
+                         motion ? AVCOL_SPC_RGB : output_space,
                          cache && correct ? std::clamp(std::thread::hardware_concurrency(), 2u, 6u) : 2);
                 geometry.dw = av_buffersink_get_w(cpu.sink);
                 geometry.dh = av_buffersink_get_h(cpu.sink);
+                if (motion) {
+                    // Resolve delivery dimensions on the fixed canvas, then combine both scales in one RGB16 pass.
+                    Frame canvas;
+                    check(av_frame_copy_props(canvas.p, working), "copy Pan & Zoom canvas metadata");
+                    canvas.p->format = AV_PIX_FMT_GBRP16LE;
+                    canvas.p->width = geometry.cw; canvas.p->height = geometry.ch;
+                    canvas.p->colorspace = AVCOL_SPC_RGB;
+                    canvas.p->color_range = AVCOL_RANGE_JPEG;
+                    Graph layout;
+                    layout.init(canvas.p, av_inv_q(output_fps), output_fps, value("--gpu-filter"), codec, output_space);
+                    geometry.dw = av_buffersink_get_w(layout.sink);
+                    geometry.dh = av_buffersink_get_h(layout.sink);
+                    motion_aspect = av_buffersink_get_sample_aspect_ratio(layout.sink);
+                    canvas.p->width = geometry.dw; canvas.p->height = geometry.dh;
+                    canvas.p->sample_aspect_ratio = motion_aspect;
+                    post.init(canvas.p, av_inv_q(output_fps), output_fps,
+                              "format=" + value("--pixel-format"), codec, output_space);
+                }
                 validate_geometry(geometry);
+                if (motion && motion->spatial)
+                    motion->spatial->validate_footprint(motion->start, motion->end, geometry.dw, geometry.dh);
                 // Reject impossible geometry before allocating the remaining processing buffers.
                 uint64_t estimated = uint64_t(geometry.sw) * geometry.sh * 64 +
                                      uint64_t(geometry.dw) * geometry.dh * 64 + 64 * 1024 * 1024;
@@ -841,7 +1392,7 @@ int render(int argc, char **argv, GPU *retained = nullptr,
                 std::cerr << "working_memory_estimate=" << estimated << " budget=" << budget
                           << " source_depth=" << ready.depth
                           << " managed_srgb=" << ready.managed << "\n";
-                active = &cpu;
+                active = motion ? &post : &cpu;
                 if (backend == "auto" && alpha) {
                     backend = "cpu";
                     std::cerr << "alpha input: using CPU processing\n";
@@ -940,6 +1491,7 @@ int render(int argc, char **argv, GPU *retained = nullptr,
                     out.stream->avg_frame_rate = output_fps;
                     check(avcodec_parameters_from_context(out.stream->codecpar, out.encoder),
                           "copy encoder parameters");
+                    if (!comment.empty()) check(av_dict_set(&out.format->metadata,"comment",comment.c_str(),0),"set render comment");
                     if (preflight) {
                         check(avio_open_dyn_buf(&out.probe_io), "create preflight buffer");
                         out.format->pb = out.probe_io;
@@ -1007,7 +1559,8 @@ int render(int argc, char **argv, GPU *retained = nullptr,
                 check(av_buffersrc_add_frame_flags(cpu.source, working, AV_BUFFERSRC_FLAG_KEEP_REF),
                       "submit source frame");
             ++input_count;
-            drain();
+            if (motion) drain_motion();
+            else drain();
             std::cout << "frame=" << (combined ? combined->inputs + input_count : input_count) << "\n" << std::flush;
         };
         if (parallel_decode) {
@@ -1080,7 +1633,11 @@ int render(int argc, char **argv, GPU *retained = nullptr,
             std::cout << "progress=end\n";
             return 0;
         }
-        check(av_buffersrc_close(active->source, input_count, AV_BUFFERSRC_FLAG_PUSH), "close filter input");
+        check(av_buffersrc_close(motion ? cpu.source : active->source, input_count, AV_BUFFERSRC_FLAG_PUSH), "close filter input");
+        if (motion) {
+            drain_motion();
+            check(av_buffersrc_close(post.source, motion_count, AV_BUFFERSRC_FLAG_PUSH), "close Pan & Zoom output");
+        }
         drain();
         if (!cache && !combined) {
             check(avcodec_send_frame(out.encoder, nullptr), "drain encoder");
@@ -1115,20 +1672,23 @@ int combine(int argc, char **argv) {
             std::string key = argv[i];
             if (key == "--ptm-native=1") continue;
             if ((key != "--combined" && key != "--backend" && key != "--memory-mib" && key != "--vram-mib" &&
-                 key != "--gpu-dir" && key != "--output" && key != "--temporary" && key != "--overwrite" && key != "--preflight") ||
+                 key != "--gpu-dir" && key != "--output" && key != "--temporary" && key != "--overwrite" && key != "--encoder" && key != "--preflight" && key != "--comment") ||
                 i + 1 >= argc || config.count(key)) throw std::runtime_error("invalid combined export configuration");
             config[key] = argv[++i];
         }
         const auto manifest = config.at("--combined");
         bool preflight = config.count("--preflight") && integer(config.at("--preflight"), 0, 1);
         config.erase("--combined"); config.erase("--preflight");
-        if (config.size() != 7) throw std::runtime_error("incomplete combined export configuration");
+        if (config.size() != 7u + config.count("--encoder") + config.count("--comment")) throw std::runtime_error("incomplete combined export configuration");
         auto backend = config.at("--backend");
         if (backend != "cpu" && backend != "cuda" && backend != "hip" && backend != "auto")
             throw std::runtime_error("invalid combined backend");
         auto budget = uint64_t(integer(config.at("--memory-mib"), 64, 1048576)) * 1024 * 1024;
-        if (backend != "cpu") require_gpu_memory_cgroup(budget);
-        MemoryBudget memory(budget, backend);
+        const bool hardware_encoder = config.count("--encoder") &&
+            (config.at("--encoder") == "h264_nvenc" || config.at("--encoder") == "hevc_nvenc");
+        const auto memory_backend = hardware_encoder ? "cuda" : backend;
+        if (memory_backend != "cpu") require_gpu_memory_cgroup(budget);
+        MemoryBudget memory(budget, memory_backend);
         std::signal(SIGTERM, stop); std::signal(SIGINT, stop);
         if (!fs::is_regular_file(manifest) || fs::file_size(manifest) > 64 * 1024 * 1024)
             throw std::runtime_error("combined manifest must be a regular file of at most 64 MiB");

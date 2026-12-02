@@ -13,6 +13,7 @@ import struct
 import tempfile
 
 from .native import playback_cache_command
+from .preferences import runtime_values
 
 
 CACHE_MAX_BYTES = 5 * 1024**3
@@ -111,9 +112,18 @@ def _prepare_chunk(sequence, start, root, runner, progress=None, indices=None, e
             from .deflicker import with_exposure
             command = with_exposure(command, exposure.curve, start=chunk.first_number - exposure.first_number)
         # Only one native preview decoder may allocate source buffers at a time.
-        with DECODE_LOCK:
+        while not runner._cancelled.is_set():
+            if DECODE_LOCK.acquire(timeout=0.1):
+                break
+        else:
+            raise ValueError('Playback preparation cancelled')
+        try:
+            if runner._cancelled.is_set():
+                raise ValueError('Playback preparation cancelled')
             code = runner.run(command, chunk.frame_count if indices is None else len(indices),
                               on_progress=progress, on_log=logs.append)
+        finally:
+            DECODE_LOCK.release()
         if code or runner._cancelled.is_set():
             raise ValueError('\n'.join(logs)[-500:] or 'Playback preparation cancelled')
         if before != signature():
@@ -136,7 +146,8 @@ class PlaybackSession:
         self.source_size, self.width, self.height = chunk.source_size, chunk.width, chunk.height
         self.frame_bytes = chunk.frame_bytes
         # Tiny images must not turn the disk allowance into unbounded descriptors/metadata.
-        self._slots = min(128, CACHE_MAX_BYTES // (HEADER.size + CHUNK_FRAMES * self.frame_bytes))
+        budget = min(CACHE_MAX_BYTES, runtime_values()["preview-cache-mib"] * 1024**2)
+        self._slots = min(128, budget // (HEADER.size + CHUNK_FRAMES * self.frame_bytes))
         if self._slots < 2:
             raise ValueError('Playback budget must fit the current and next window')
         self._chunks = OrderedDict([(start, chunk)])
@@ -147,10 +158,6 @@ class PlaybackSession:
     @property
     def fd(self):
         return next(iter(self._chunks.values())).fd if self._chunks else None
-
-    @property
-    def building(self):
-        return self._future is not None and not self._future.done()
 
     def _finish_pending(self, discard=False):
         if self._future is None:

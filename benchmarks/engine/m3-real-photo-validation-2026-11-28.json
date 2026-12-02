@@ -1,0 +1,2213 @@
+{
+  "date": "2026-11-28",
+  "scope": "M3 local Linux/CPU real MPO/JPEG metadata, browsing, playback, source inspection and GUI/CLI/MCP recovery acceptance",
+  "base": "e0c82960776c4b6c39e55660634342a1cfa7e13b",
+  "schema": 9,
+  "pure": {
+    "passed": 251,
+    "live_deselected": 1,
+    "xml": "build-native-m3-real/qualification/pure-final.xml",
+    "cases": [
+      {
+        "name": "tests.test_viewer.test_fit_zoom_pan_and_reset_never_change_source_geometry",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_viewer.test_inspection_tiles_cover_visible_source_without_one_pixel_edges",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_viewer.test_actual_size_does_not_upscale_a_small_source",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_viewer.test_detail_worker_launch_failure_and_stale_result_do_not_stick_or_publish",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_viewer.test_snapshot_geometry_does_not_change_labels_or_view_state",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_apply_render_settings_round_trips_every_field",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_load_preset_applies_only_export_settings_once",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_load_preset_reports_storage_errors",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_save_as_failure_keeps_project_untitled",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_render_selected_rejects_blank_output",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_render_selected_starts_only_one_worker[False]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_render_selected_starts_only_one_worker[True]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_render_selected_reports_output_expansion_errors",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_render_selected_unlocks_when_worker_thread_cannot_start",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_cancel_keeps_render_locked_until_worker_finishes",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_close_request_cancels_without_preventing_close",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_render_worker_recovers_from_invalid_settings",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_render_worker_reports_unexpected_failures",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_monitoring_does_not_run_overlapping_gpu_probes",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_monitoring_recovers_when_gpu_thread_cannot_start",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_linux_startup_reports_missing_wayland[False]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_linux_startup_reports_missing_wayland[True]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_still_preview_coalesces_scrubbing_and_discards_stale_results",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_playback_clock_replaces_tick_and_waits_without_catchup",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_cancelled_preparation_cannot_stop_new_play_request",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_thumbnails_share_worker_prioritize_viewer_and_bound_cache",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_save_snapshot_keeps_edits_made_during_write",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_loading_legacy_preset_preserves_both_clips_and_project_paths",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_export_admission_waits_for_resource_release",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_queued_export_cancellation_does_not_launch_worker[0]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_queued_export_cancellation_does_not_launch_worker[1]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_cleanup_failure_cancels_pending_export",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_native_preflight_uses_shared_decode_lock",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_shutdown_cancels_pending_export_and_prevents_preview_restart",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_playback_cannot_restart_during_export_preparation_or_render[None]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_playback_cannot_restart_during_export_preparation_or_render[pending1]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_export_end_restores_play_without_autoplay[Render queue finished.]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_export_end_restores_play_without_autoplay[Render cancelled.]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_export_end_restores_play_without_autoplay[Render failed: fixture]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_export_preset_outside_gui_fps_range_does_not_change_project",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_async_save_conflict_keeps_dirty_project_and_original_binding",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_gui_snapshot_matches_semantic_crop_timing_selection",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_export_overwrite_dialog_defaults_to_cancel_and_passes_permission[cancel]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_export_overwrite_dialog_defaults_to_cancel_and_passes_permission[replace]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_scan_rejects_invalid_relink_before_mutating_catalog[duplicate_catalog]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_scan_rejects_invalid_relink_before_mutating_catalog[stale_revision]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_history_scan_does_not_readmit_clips_or_discard_redo",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_gui_history_restores_catalog_with_unchanged_root[discovery]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_gui_history_restores_catalog_with_unchanged_root[external_relink]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_operations.test_scan_import_and_reopen_keep_offline_and_external_edits",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_operations.test_scan_empty_root_only_reads_referenced_folders",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_operations.test_import_cancelled_and_missing_root",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_operations.test_editor_and_semantic_edit_produce_same_project",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_operations.test_default_edit_removes_override_without_changing_other_clip",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_operations.test_revision_conflicts_even_on_noop_and_undo_redo",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_operations.test_clip_ids_survive_relink_history_and_reopen",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_operations.test_relink_rejects_merging_existing_clips",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_operations.test_relink_same_folder_preserves_catalog_and_still_checks_revision",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_operations.test_edit_validation_and_view_independence",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_operations.test_save_reopen_detects_competing_writer",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_operations.test_new_path_overwrite_is_explicit_and_save_failure_retains_binding",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_operations.test_external_deletion_and_stale_save_revision_are_conflicts",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_operations.test_load_rejects_file_changed_during_read",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_operations.test_new_project_race_does_not_replace_concurrent_file",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_operations.test_cooperating_process_waits_for_lock_then_rejects_stale_save",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_operations.test_apply_edit_is_one_undo_step_and_failed_patch_preserves_history",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_operations.test_apply_edit_noop_and_stale_revision",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_operations.test_apply_edit_selectors_use_initial_snapshot_and_keep_offline_target[index]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_operations.test_apply_edit_selectors_use_initial_snapshot_and_keep_offline_target[reference]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_operations.test_apply_edit_selectors_use_initial_snapshot_and_keep_offline_target[id]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_operations.test_apply_edit_rejects_entire_invalid_patch[patch0]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_operations.test_apply_edit_rejects_entire_invalid_patch[patch1]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_operations.test_apply_edit_rejects_entire_invalid_patch[patch2]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_operations.test_apply_edit_rejects_entire_invalid_patch[patch3]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_operations.test_apply_edit_rejects_entire_invalid_patch[patch4]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_operations.test_apply_edit_rejects_entire_invalid_patch[patch5]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_operations.test_apply_edit_rejects_entire_invalid_patch[patch6]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_operations.test_apply_edit_rejects_entire_invalid_patch[patch7]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_operations.test_apply_edit_rejects_entire_invalid_patch[patch8]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_operations.test_apply_edit_validates_final_timing_after_global_and_clip_edits",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_operations.test_apply_edit_serializes_competing_expected_revisions",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_operations.test_project_file_requires_boolean_overwrite[1]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_operations.test_project_file_requires_boolean_overwrite[false]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_operations.test_project_file_requires_boolean_overwrite[None]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_operations.test_catalog_registration_is_undoable_and_rescan_keeps_identity",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_operations.test_offline_last_override_reset_retains_identity_across_save_and_edits",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_operations.test_editor_keeps_unedited_offline_and_deselected_catalog_ids",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_operations.test_import_new_folder_resets_registry_but_preserves_undo_identity",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_relink.test_capture_only_hashes_three_samples_once_and_keeps_original_baseline",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_relink.test_verified_move_preserves_edits_ids_order_history_and_output",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_relink.test_partial_review_can_restore_only_complete_clips",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_relink.test_wrong_candidate_is_partial_and_cannot_apply[size]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_relink.test_wrong_candidate_is_partial_and_cannot_apply[hash]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_relink.test_wrong_candidate_is_partial_and_cannot_apply[extra]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_relink.test_ambiguous_copies_require_explicit_candidate_and_scope_is_shallow",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_relink.test_apply_rejects_stale_review_before_mutation[edit]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_relink.test_apply_rejects_stale_review_before_mutation[file]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_relink.test_apply_rejects_stale_review_before_mutation[new_copy]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_relink.test_apply_refuses_unknown_choices_and_clip_merges",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_relink.test_subtree_recovery_keeps_relative_clip_folders",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_relink.test_recovery_root_follows_consistent_chosen_layout_or_registered_folders[preserved]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_relink.test_recovery_root_follows_consistent_chosen_layout_or_registered_folders[renamed]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_relink.test_recovery_root_follows_consistent_chosen_layout_or_registered_folders[split]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_relink.test_recovery_root_follows_consistent_chosen_layout_or_registered_folders[rejected-complete]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_relink.test_recovery_root_follows_consistent_chosen_layout_or_registered_folders[rejected-partial]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_relink.test_recovery_root_follows_consistent_chosen_layout_or_registered_folders[rejected-in-chosen-folder]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_relink.test_recovery_updates_input_root_while_external_sibling_stays_offline[False]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_relink.test_recovery_updates_input_root_while_external_sibling_stays_offline[True]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_relink.test_inferred_root_never_escapes_explicit_replacement_search_folder",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_relink.test_legacy_without_baseline_is_unverified_not_silently_accepted",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_relink.test_scope_checks_precede_symlink_file_reads_and_cancel_is_atomic",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_relink.test_version_eight_preserves_identity_and_requires_new_baseline",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_relink.test_malformed_source_identity_is_rejected[path]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_relink.test_malformed_source_identity_is_rejected[size]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_relink.test_malformed_source_identity_is_rejected[duplicate]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_relink.test_malformed_source_identity_is_rejected[hash]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_relink.test_malformed_source_identity_is_rejected[missing_sample]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_relink.test_malformed_source_identity_is_rejected[wrong_reference]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_relink.test_malformed_source_identity_is_rejected[huge_digits]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_relink.test_malformed_source_identity_is_rejected[prefix_path]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_relink.test_malformed_source_identity_is_rejected[long_name]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_relink_adapters.test_cli_review_and_apply_preserve_edits_and_require_fresh_choices",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_relink_adapters.test_mcp_review_checks_revision_and_rechecks_media_before_one_undo_step",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_relink_adapters.test_mcp_review_refuses_candidate_symlink_escape_without_changing_session",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_relink_adapters.test_unverified_project_reports_without_rewriting_and_cannot_apply",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_relink_adapters.test_mcp_relink_schema_requires_review_and_string_choices",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_relink_adapters.test_mcp_save_size_limit_preserves_files_and_binding",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_recovery.test_incomplete_sequence_stays_offline_without_fragment_registration",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_recovery.test_changed_size_does_not_bless_new_baseline_or_extend_recorded_clip",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_recovery.test_missing_source_root_collapses_children_and_ignores_output",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_recovery.test_review_worker_does_not_commit_and_stale_apply_is_refused",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_recovery.test_gui_relink_does_not_register_unrelated_replacement_sequences",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_recovery.test_recorded_scan_checks_cancellation_between_frame_stats",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_recovery.test_open_worker_captures_legacy_baseline_without_marking_it_saved",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_m3_workspace.test_dirty_workspace_actions_wait_for_user_choice[cancel-new]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_m3_workspace.test_dirty_workspace_actions_wait_for_user_choice[cancel-open]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_m3_workspace.test_dirty_workspace_actions_wait_for_user_choice[cancel-close]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_m3_workspace.test_dirty_workspace_actions_wait_for_user_choice[discard-new]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_m3_workspace.test_dirty_workspace_actions_wait_for_user_choice[discard-open]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_m3_workspace.test_dirty_workspace_actions_wait_for_user_choice[discard-close]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_m3_workspace.test_dirty_workspace_actions_wait_for_user_choice[save-new]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_m3_workspace.test_dirty_workspace_actions_wait_for_user_choice[save-open]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_m3_workspace.test_dirty_workspace_actions_wait_for_user_choice[save-close]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_m3_workspace.test_cancelled_project_choosers_leave_binding_and_edits_untouched",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_m3_workspace.test_failed_or_superseded_open_preserves_current_workspace[False]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_m3_workspace.test_failed_or_superseded_open_preserves_current_workspace[True]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_m3_workspace.test_new_clears_external_catalog_even_when_input_root_is_empty",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_m3_workspace.test_excluding_every_clip_does_not_disable_viewing",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_cli.test_create_inspect_and_edit_roundtrip",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_cli.test_invalid_edit_does_not_change_file[patch0]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_cli.test_invalid_edit_does_not_change_file[patch1]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_cli.test_invalid_edit_does_not_change_file[patch2]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_cli.test_invalid_edit_does_not_change_file[patch3]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_cli.test_invalid_edit_does_not_change_file[patch4]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_cli.test_invalid_edit_does_not_change_file[patch5]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_cli.test_invalid_edit_does_not_change_file[patch6]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_cli.test_invalid_edit_does_not_change_file[patch7]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_cli.test_edit_by_complete_ref_and_stdin",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_cli.test_reference_numbers_reject_boolean_aliases",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_cli.test_create_requires_explicit_overwrite",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_cli.test_scan_and_help_are_display_independent",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_cli.test_render_result_status_and_cancellation[True-False-0]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_cli.test_render_result_status_and_cancellation[False-False-1]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_cli.test_render_result_status_and_cancellation[False-True-130]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_cli.test_render_overwrite_and_output_are_explicit_and_not_saved",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_cli.test_conflicting_edit_preserves_other_writer",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_cli.test_clip_id_survives_separate_cli_processes_and_offline_edit",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_cli.test_validate_reports_shared_preflight_and_preserves_project[True-False-0]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_cli.test_validate_reports_shared_preflight_and_preserves_project[False-False-1]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_cli.test_validate_reports_shared_preflight_and_preserves_project[False-True-130]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_cli.test_validate_text_labels_planned_outputs_and_defaults_to_no_overwrite",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_cli.test_validate_command_loads_without_display",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_automation.test_allowed_create_scan_edit_save_reopen_and_revision_checks",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_automation.test_startup_requires_explicit_existing_roots_and_writable_cache[no_write]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_automation.test_startup_requires_explicit_existing_roots_and_writable_cache[relative]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_automation.test_startup_requires_explicit_existing_roots_and_writable_cache[missing]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_automation.test_startup_requires_explicit_existing_roots_and_writable_cache[cache_outside]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_automation.test_project_embedded_paths_are_checked_before_scanning[input]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_automation.test_project_embedded_paths_are_checked_before_scanning[output]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_automation.test_project_embedded_paths_are_checked_before_scanning[selected]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_automation.test_project_embedded_paths_are_checked_before_scanning[active]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_automation.test_project_embedded_paths_are_checked_before_scanning[crop]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_automation.test_project_embedded_paths_are_checked_before_scanning[timing]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_automation.test_project_embedded_paths_are_checked_before_scanning[registry]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_automation.test_scan_refuses_symlink_escape_before_import[folder]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_automation.test_scan_refuses_symlink_escape_before_import[image]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_automation.test_scan_refuses_symlink_escape_before_import[nested_image]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_automation.test_nonexistent_write_targets_cannot_escape_through_symlink_parent",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_automation.test_session_capacity_close_and_shutdown",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_automation.test_render_forwards_immutable_snapshot_and_explicit_overwrite[False]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_automation.test_render_forwards_immutable_snapshot_and_explicit_overwrite[True]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_automation.test_preview_offline_rejection_and_status_cancel_routing",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_automation.test_failed_relink_preserves_project_catalog_ids_and_revision[outside]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_automation.test_failed_relink_preserves_project_catalog_ids_and_revision[collision]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_automation.test_failed_relink_preserves_project_catalog_ids_and_revision[scan_error]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_automation.test_write_root_is_readable_but_read_root_is_not_writable",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_automation.test_mutation_requires_explicit_integer_revision[None]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_automation.test_mutation_requires_explicit_integer_revision[True]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_automation.test_mutation_requires_explicit_integer_revision[-1]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_automation.test_mutation_requires_explicit_integer_revision[0]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_automation.test_relink_preserves_stored_symlink_alias_for_exact_replacement",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_automation.test_offline_references_count_toward_clip_capacity_before_scan",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_automation.test_scan_discovery_is_one_revision_and_undo_survives_noop_edit",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_automation.test_registry_only_offline_clip_counts_toward_limit",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_automation.test_validation_uses_scoped_revision_checked_snapshot",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_project_round_trip_keeps_settings_and_refs",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_save_project_preserves_existing_file_when_replace_fails",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_save_project_rejects_settings_it_cannot_reload",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_v1_project_migrates_retime_into_settings",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_missing_paths_reports_stale_references",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_project_history_undo_redo",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_project_history_discards_oldest_edits_and_keeps_redo_bounded",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_project_history_rejects_invalid_limit[0]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_project_history_rejects_invalid_limit[-1]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_project_history_rejects_invalid_limit[True]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_project_history_rejects_invalid_limit[2.5]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_project_save_no_overwrite_preserves_existing",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_relink_path_updates_project_refs",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_load_project_rejects_newer_version",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_load_project_rejects_non_object_json",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_load_project_rejects_wrong_field_types[payload0]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_load_project_rejects_wrong_field_types[payload1]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_load_project_rejects_wrong_field_types[payload2]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_load_project_drops_unknown_settings_keys",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_clip_crop_overrides_survive_relink_and_keep_legacy_default",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_legacy_timing_defaults_and_independent_clip_edits[1]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_legacy_timing_defaults_and_independent_clip_edits[2]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_legacy_timing_defaults_and_independent_clip_edits[3]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_legacy_timing_defaults_and_independent_clip_edits[4]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_project_rejects_invalid_clip_timings[entries0]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_project_rejects_invalid_clip_timings[entries1]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_project_rejects_invalid_clip_timings[entries2]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_project_rejects_invalid_clip_timings[entries3]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_combined_mode_order_roundtrip_history_and_relink",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_export_order_rejects_missing_or_duplicate_sequences",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_durable_clip_survives_last_override_reset_offline_and_reopen",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_catalog_identity_preserves_ids_across_order_relink_history_and_save_as",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_legacy_identity_migration_keeps_all_references_and_saved_identity[1]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_legacy_identity_migration_keeps_all_references_and_saved_identity[2]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_legacy_identity_migration_keeps_all_references_and_saved_identity[3]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_legacy_identity_migration_keeps_all_references_and_saved_identity[4]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_legacy_identity_migration_keeps_all_references_and_saved_identity[5]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_legacy_identity_migration_keeps_all_references_and_saved_identity[6]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_legacy_identity_migration_keeps_all_references_and_saved_identity[7]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_schema_eight_rejects_corrupt_identity_registry[missing]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_schema_eight_rejects_corrupt_identity_registry[incomplete]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_schema_eight_rejects_corrupt_identity_registry[duplicate_id]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_schema_eight_rejects_corrupt_identity_registry[duplicate_ref]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_schema_eight_rejects_corrupt_identity_registry[bad_id]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_schema_eight_rejects_corrupt_identity_registry[extra_field]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_relink_rejects_collision_even_for_unselected_offline_clips",
+        "result": "passed"
+      }
+    ]
+  },
+  "guarded_distinct_passed": 7,
+  "guarded_real_photo_passed": 5,
+  "guarded_existing_viewer_regressions_passed": 2,
+  "selected_passes": [
+    {
+      "name": "tests.test_m3_real_metadata.test_every_real_photo_has_bounded_read_only_metadata",
+      "result": "passed"
+    },
+    {
+      "name": "tests.test_m3_real_metadata.test_real_photo_representative_headers_match_independent_reader",
+      "result": "passed"
+    },
+    {
+      "name": "tests.test_m3_real_browsing.test_real_photo_detail_playback_and_saved_workspace",
+      "result": "passed"
+    },
+    {
+      "name": "tests.test_m3_real_recovery.test_real_photo_recovery_gui_cli_mcp_preserves_edits_and_pixels",
+      "result": "passed"
+    },
+    {
+      "name": "tests.test_m3_viewer.test_inspector_and_viewer_layout_normal_compact_maximized",
+      "result": "passed"
+    },
+    {
+      "name": "tests.test_m3_viewer.test_source_actual_pixels_pan_and_fit_preserve_crop_and_history",
+      "result": "passed"
+    },
+    {
+      "name": "tests.test_m3_real_browsing.test_entire_real_catalog_browsing_and_stale_requests",
+      "result": "passed"
+    }
+  ],
+  "campaigns": {
+    "metadata": {
+      "cases": [
+        {
+          "name": "tests.test_m3_real_metadata.test_every_real_photo_has_bounded_read_only_metadata",
+          "result": "passed"
+        },
+        {
+          "name": "tests.test_m3_real_metadata.test_real_photo_representative_headers_match_independent_reader",
+          "result": "passed"
+        }
+      ],
+      "scope": {
+        "returncode": 0,
+        "stop_reason": null,
+        "seconds": 9.939006116008386,
+        "limits": {
+          "memory.high": "1342177280",
+          "memory.max": "2147483648",
+          "memory.swap.max": "0",
+          "memory.oom.group": "1"
+        },
+        "kernel_peak_mib": 1280.5,
+        "events_delta": {
+          "low": 0,
+          "high": 8688,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0,
+          "sock_throttled": 0
+        }
+      },
+      "outer": {
+        "returncode": 0,
+        "stop_reason": null,
+        "limits": {
+          "memory.max": "2147483648",
+          "memory.swap.max": "0",
+          "memory.oom.group": "1"
+        },
+        "samples_summary": {
+          "count": 48,
+          "aggregate_rss_peak_mib": 116.03515625,
+          "minimum_host_available_mib": 16400.390625,
+          "gpu_global_used_min_mib": 709,
+          "gpu_global_used_max_mib": 709
+        }
+      },
+      "source_manifest": "build-native-m3-real/qualification/metadata-source.json",
+      "source_manifest_sha256": "3e2543f1d61aeb33ccf1fb79f94f0e4c87e9b1ce722c4d7b2c9cd64498d9cdc7"
+    },
+    "browsing": {
+      "cases": [
+        {
+          "name": "tests.test_m3_real_browsing.test_entire_real_catalog_browsing_and_stale_requests",
+          "result": "passed"
+        }
+      ],
+      "scope": {
+        "returncode": 0,
+        "stop_reason": null,
+        "seconds": 68.77544582699193,
+        "limits": {
+          "memory.high": "1342177280",
+          "memory.max": "2147483648",
+          "memory.swap.max": "0",
+          "memory.oom.group": "1"
+        },
+        "kernel_peak_mib": 1031.8125,
+        "events_delta": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0,
+          "sock_throttled": 0
+        }
+      },
+      "outer": {
+        "returncode": 0,
+        "stop_reason": null,
+        "limits": {
+          "memory.max": "2147483648",
+          "memory.swap.max": "0",
+          "memory.oom.group": "1"
+        },
+        "samples_summary": {
+          "count": 314,
+          "aggregate_rss_peak_mib": 398.48046875,
+          "minimum_host_available_mib": 16324.59375,
+          "gpu_global_used_min_mib": 930,
+          "gpu_global_used_max_mib": 932
+        }
+      },
+      "source_manifest": "build-native-m3-real/qualification/browsing-source.json",
+      "source_manifest_sha256": "db73efa326248b5d959fc6faf78cf139326b7e154fef522235fbdb9df031b44b"
+    },
+    "recovery-playback": {
+      "cases": [
+        {
+          "name": "tests.test_m3_real_recovery.test_real_photo_recovery_gui_cli_mcp_preserves_edits_and_pixels",
+          "result": "passed"
+        },
+        {
+          "name": "tests.test_m3_real_browsing.test_real_photo_detail_playback_and_saved_workspace",
+          "result": "passed"
+        }
+      ],
+      "scope": {
+        "returncode": 0,
+        "stop_reason": null,
+        "seconds": 17.0279466840002,
+        "limits": {
+          "memory.high": "1342177280",
+          "memory.max": "2147483648",
+          "memory.swap.max": "0",
+          "memory.oom.group": "1"
+        },
+        "kernel_peak_mib": 668.84375,
+        "events_delta": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0,
+          "sock_throttled": 0
+        }
+      },
+      "outer": {
+        "returncode": 0,
+        "stop_reason": null,
+        "limits": {
+          "memory.max": "2147483648",
+          "memory.swap.max": "0",
+          "memory.oom.group": "1"
+        },
+        "samples_summary": {
+          "count": 79,
+          "aggregate_rss_peak_mib": 501.02734375,
+          "minimum_host_available_mib": 16293.4375,
+          "gpu_global_used_min_mib": 930,
+          "gpu_global_used_max_mib": 932
+        }
+      },
+      "source_manifest": "build-native-m3-real/qualification/recovery-playback-source.json",
+      "source_manifest_sha256": "b591c35cd9b192633be6c4a1300620f22d20be61ec668fa883e1607ba70c4dee"
+    },
+    "browsing-painted": {
+      "cases": [
+        {
+          "name": "tests.test_m3_real_browsing.test_entire_real_catalog_browsing_and_stale_requests",
+          "result": "passed"
+        }
+      ],
+      "scope": {
+        "returncode": 0,
+        "stop_reason": null,
+        "seconds": 68.60009771298792,
+        "limits": {
+          "memory.high": "1342177280",
+          "memory.max": "2147483648",
+          "memory.swap.max": "0",
+          "memory.oom.group": "1"
+        },
+        "kernel_peak_mib": 408.984375,
+        "events_delta": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0,
+          "sock_throttled": 0
+        }
+      },
+      "outer": {
+        "returncode": 0,
+        "stop_reason": null,
+        "limits": {
+          "memory.max": "2147483648",
+          "memory.swap.max": "0",
+          "memory.oom.group": "1"
+        },
+        "samples_summary": {
+          "count": 313,
+          "aggregate_rss_peak_mib": 396.06640625,
+          "minimum_host_available_mib": 16391.87109375,
+          "gpu_global_used_min_mib": 930,
+          "gpu_global_used_max_mib": 932
+        }
+      },
+      "source_manifest": "build-native-m3-real/qualification/browsing-painted-source.json",
+      "source_manifest_sha256": "70ee1e0adb1dc6f1375e19cf31d6068a9ae7783dcba9d66f842b05651e6759d6"
+    },
+    "final-gui": {
+      "cases": [
+        {
+          "name": "tests.test_m3_real_browsing.test_entire_real_catalog_browsing_and_stale_requests",
+          "result": "failed"
+        },
+        {
+          "name": "tests.test_m3_real_browsing.test_real_photo_detail_playback_and_saved_workspace",
+          "result": "passed"
+        },
+        {
+          "name": "tests.test_m3_real_recovery.test_real_photo_recovery_gui_cli_mcp_preserves_edits_and_pixels",
+          "result": "passed"
+        },
+        {
+          "name": "tests.test_m3_viewer.test_inspector_and_viewer_layout_normal_compact_maximized",
+          "result": "passed"
+        },
+        {
+          "name": "tests.test_m3_viewer.test_source_actual_pixels_pan_and_fit_preserve_crop_and_history",
+          "result": "passed"
+        }
+      ],
+      "scope": {
+        "returncode": 1,
+        "stop_reason": null,
+        "seconds": 90.23504258700996,
+        "limits": {
+          "memory.high": "1342177280",
+          "memory.max": "2147483648",
+          "memory.swap.max": "0",
+          "memory.oom.group": "1"
+        },
+        "kernel_peak_mib": 636.37109375,
+        "events_delta": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0,
+          "sock_throttled": 0
+        }
+      },
+      "outer": {
+        "returncode": 1,
+        "stop_reason": null,
+        "limits": {
+          "memory.max": "2147483648",
+          "memory.swap.max": "0",
+          "memory.oom.group": "1"
+        },
+        "samples_summary": {
+          "count": 410,
+          "aggregate_rss_peak_mib": 544.390625,
+          "minimum_host_available_mib": 16231.76953125,
+          "gpu_global_used_min_mib": 930,
+          "gpu_global_used_max_mib": 932
+        }
+      },
+      "source_manifest": "build-native-m3-real/qualification/final-gui-source.json",
+      "source_manifest_sha256": "224371662f706b8978c27b007d14fe24c78a0c3f3d15a99362fbf22d6cbb15e7"
+    },
+    "final-browsing": {
+      "cases": [
+        {
+          "name": "tests.test_m3_real_browsing.test_entire_real_catalog_browsing_and_stale_requests",
+          "result": "passed"
+        }
+      ],
+      "scope": {
+        "returncode": 0,
+        "stop_reason": null,
+        "seconds": 69.95650164299877,
+        "limits": {
+          "memory.high": "1342177280",
+          "memory.max": "2147483648",
+          "memory.swap.max": "0",
+          "memory.oom.group": "1"
+        },
+        "kernel_peak_mib": 384.390625,
+        "events_delta": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0,
+          "sock_throttled": 0
+        }
+      },
+      "outer": {
+        "returncode": 0,
+        "stop_reason": null,
+        "limits": {
+          "memory.max": "2147483648",
+          "memory.swap.max": "0",
+          "memory.oom.group": "1"
+        },
+        "samples_summary": {
+          "count": 319,
+          "aggregate_rss_peak_mib": 399.61328125,
+          "minimum_host_available_mib": 16257.46484375,
+          "gpu_global_used_min_mib": 930,
+          "gpu_global_used_max_mib": 932
+        }
+      },
+      "source_manifest": "build-native-m3-real/qualification/final-browsing-source.json",
+      "source_manifest_sha256": "5a5e6b3ab76ad1c285ec7c9ae4773f118d5a2a832b98d0070d65ef603c4fffdb"
+    }
+  },
+  "metadata": {
+    "path": "build-native-m3-real/qualification/pytest-metadata/test_every_real_photo_has_boun0/real-photo-metadata.json",
+    "sha256": "9fcc8bacf35d0f1e6987e4c75093d79697984ea258ab266df49ed3ed950fa2bc",
+    "result": {
+      "root": "/home/carlosm/Documents/Dev/Py-Timelapse-Maker/timelapse_test_images",
+      "sequences": 19,
+      "photos": 11023,
+      "inspected": 11023,
+      "failures": 0,
+      "error_examples": [],
+      "source_bytes": 43962287616,
+      "seconds": 8.559488621991477,
+      "latency_ms": {
+        "median": 0.7545710104750469,
+        "p99": 1.1537190002854913,
+        "maximum": 8.972923998953775
+      },
+      "header_bytes_read": 9204205,
+      "maximum_header_bytes_per_photo": 835,
+      "formats": {
+        "MPO": 11023
+      },
+      "dimensions": {
+        "4592x2584": 11023
+      },
+      "bit_depths": {
+        "8": 11023
+      },
+      "optional_field_counts": {
+        "orientation": 11023,
+        "aperture": 11023,
+        "color_space": 11023,
+        "iso": 11023,
+        "exposure_time": 11023,
+        "focal_length": 11023,
+        "captured_at": 11023,
+        "camera": 11023,
+        "image_count": 11023,
+        "bit_depth": 11023
+      },
+      "inventory_before_sha256": "704603b96fad7e9d222a21d486e2e12d112819813afe1f069ec13e787638ccea",
+      "inventory_after_sha256": "704603b96fad7e9d222a21d486e2e12d112819813afe1f069ec13e787638ccea",
+      "changed_files": [],
+      "changed_count": 0,
+      "project_unchanged": true,
+      "limits": [
+        "Headers only; this does not decode every photo or qualify playback cadence.",
+        "Metadata byte totals exclude the additional representative inspect_frame reads."
+      ]
+    }
+  },
+  "independent_headers": {
+    "path": "build-native-m3-real/qualification/pytest-metadata/test_real_photo_representative0/real-photo-independent-headers.json",
+    "sha256": "1d7fc393e213a11dff1c8f35bef2c2c5c6f25303a668bfb7b53cccd534959e31",
+    "result": [
+      {
+        "file": "P1250061.JPG",
+        "format": "MPO",
+        "dimensions": [
+          4592,
+          2584
+        ],
+        "capture_tags_checked": 38
+      },
+      {
+        "file": "P1250530.JPG",
+        "format": "MPO",
+        "dimensions": [
+          4592,
+          2584
+        ],
+        "capture_tags_checked": 38
+      },
+      {
+        "file": "P1250999.JPG",
+        "format": "MPO",
+        "dimensions": [
+          4592,
+          2584
+        ],
+        "capture_tags_checked": 38
+      },
+      {
+        "file": "P1260001.JPG",
+        "format": "MPO",
+        "dimensions": [
+          4592,
+          2584
+        ],
+        "capture_tags_checked": 38
+      },
+      {
+        "file": "P1260206.JPG",
+        "format": "MPO",
+        "dimensions": [
+          4592,
+          2584
+        ],
+        "capture_tags_checked": 38
+      },
+      {
+        "file": "P1260410.JPG",
+        "format": "MPO",
+        "dimensions": [
+          4592,
+          2584
+        ],
+        "capture_tags_checked": 38
+      },
+      {
+        "file": "P1260412.JPG",
+        "format": "MPO",
+        "dimensions": [
+          4592,
+          2584
+        ],
+        "capture_tags_checked": 38
+      },
+      {
+        "file": "P1260706.JPG",
+        "format": "MPO",
+        "dimensions": [
+          4592,
+          2584
+        ],
+        "capture_tags_checked": 38
+      },
+      {
+        "file": "P1260999.JPG",
+        "format": "MPO",
+        "dimensions": [
+          4592,
+          2584
+        ],
+        "capture_tags_checked": 38
+      },
+      {
+        "file": "P1270001.JPG",
+        "format": "MPO",
+        "dimensions": [
+          4592,
+          2584
+        ],
+        "capture_tags_checked": 38
+      },
+      {
+        "file": "P1270380.JPG",
+        "format": "MPO",
+        "dimensions": [
+          4592,
+          2584
+        ],
+        "capture_tags_checked": 38
+      },
+      {
+        "file": "P1270758.JPG",
+        "format": "MPO",
+        "dimensions": [
+          4592,
+          2584
+        ],
+        "capture_tags_checked": 38
+      },
+      {
+        "file": "P1270764.JPG",
+        "format": "MPO",
+        "dimensions": [
+          4592,
+          2584
+        ],
+        "capture_tags_checked": 38
+      },
+      {
+        "file": "P1270882.JPG",
+        "format": "MPO",
+        "dimensions": [
+          4592,
+          2584
+        ],
+        "capture_tags_checked": 38
+      },
+      {
+        "file": "P1270999.JPG",
+        "format": "MPO",
+        "dimensions": [
+          4592,
+          2584
+        ],
+        "capture_tags_checked": 38
+      },
+      {
+        "file": "P1280001.JPG",
+        "format": "MPO",
+        "dimensions": [
+          4592,
+          2584
+        ],
+        "capture_tags_checked": 38
+      },
+      {
+        "file": "P1280500.JPG",
+        "format": "MPO",
+        "dimensions": [
+          4592,
+          2584
+        ],
+        "capture_tags_checked": 38
+      },
+      {
+        "file": "P1280999.JPG",
+        "format": "MPO",
+        "dimensions": [
+          4592,
+          2584
+        ],
+        "capture_tags_checked": 38
+      },
+      {
+        "file": "P1290001.JPG",
+        "format": "MPO",
+        "dimensions": [
+          4592,
+          2584
+        ],
+        "capture_tags_checked": 38
+      },
+      {
+        "file": "P1290058.JPG",
+        "format": "MPO",
+        "dimensions": [
+          4592,
+          2584
+        ],
+        "capture_tags_checked": 38
+      },
+      {
+        "file": "P1290115.JPG",
+        "format": "MPO",
+        "dimensions": [
+          4592,
+          2584
+        ],
+        "capture_tags_checked": 38
+      },
+      {
+        "file": "P1290117.JPG",
+        "format": "MPO",
+        "dimensions": [
+          4592,
+          2584
+        ],
+        "capture_tags_checked": 38
+      },
+      {
+        "file": "P1290558.JPG",
+        "format": "MPO",
+        "dimensions": [
+          4592,
+          2584
+        ],
+        "capture_tags_checked": 38
+      },
+      {
+        "file": "P1290999.JPG",
+        "format": "MPO",
+        "dimensions": [
+          4592,
+          2584
+        ],
+        "capture_tags_checked": 38
+      },
+      {
+        "file": "P1300001.JPG",
+        "format": "MPO",
+        "dimensions": [
+          4592,
+          2584
+        ],
+        "capture_tags_checked": 38
+      },
+      {
+        "file": "P1300217.JPG",
+        "format": "MPO",
+        "dimensions": [
+          4592,
+          2584
+        ],
+        "capture_tags_checked": 38
+      },
+      {
+        "file": "P1300432.JPG",
+        "format": "MPO",
+        "dimensions": [
+          4592,
+          2584
+        ],
+        "capture_tags_checked": 38
+      },
+      {
+        "file": "P1300434.JPG",
+        "format": "MPO",
+        "dimensions": [
+          4592,
+          2584
+        ],
+        "capture_tags_checked": 38
+      },
+      {
+        "file": "P1300717.JPG",
+        "format": "MPO",
+        "dimensions": [
+          4592,
+          2584
+        ],
+        "capture_tags_checked": 38
+      },
+      {
+        "file": "P1300999.JPG",
+        "format": "MPO",
+        "dimensions": [
+          4592,
+          2584
+        ],
+        "capture_tags_checked": 38
+      },
+      {
+        "file": "P1310001.JPG",
+        "format": "MPO",
+        "dimensions": [
+          4592,
+          2584
+        ],
+        "capture_tags_checked": 38
+      },
+      {
+        "file": "P1310306.JPG",
+        "format": "MPO",
+        "dimensions": [
+          4592,
+          2584
+        ],
+        "capture_tags_checked": 38
+      },
+      {
+        "file": "P1310610.JPG",
+        "format": "MPO",
+        "dimensions": [
+          4592,
+          2584
+        ],
+        "capture_tags_checked": 38
+      },
+      {
+        "file": "P1310612.JPG",
+        "format": "MPO",
+        "dimensions": [
+          4592,
+          2584
+        ],
+        "capture_tags_checked": 38
+      },
+      {
+        "file": "P1310806.JPG",
+        "format": "MPO",
+        "dimensions": [
+          4592,
+          2584
+        ],
+        "capture_tags_checked": 38
+      },
+      {
+        "file": "P1310999.JPG",
+        "format": "MPO",
+        "dimensions": [
+          4592,
+          2584
+        ],
+        "capture_tags_checked": 38
+      },
+      {
+        "file": "P1320001.JPG",
+        "format": "MPO",
+        "dimensions": [
+          4592,
+          2584
+        ],
+        "capture_tags_checked": 38
+      },
+      {
+        "file": "P1320482.JPG",
+        "format": "MPO",
+        "dimensions": [
+          4592,
+          2584
+        ],
+        "capture_tags_checked": 38
+      },
+      {
+        "file": "P1320962.JPG",
+        "format": "MPO",
+        "dimensions": [
+          4592,
+          2584
+        ],
+        "capture_tags_checked": 38
+      },
+      {
+        "file": "P1330002.JPG",
+        "format": "MPO",
+        "dimensions": [
+          4592,
+          2584
+        ],
+        "capture_tags_checked": 38
+      },
+      {
+        "file": "P1330501.JPG",
+        "format": "MPO",
+        "dimensions": [
+          4592,
+          2584
+        ],
+        "capture_tags_checked": 38
+      },
+      {
+        "file": "P1330999.JPG",
+        "format": "MPO",
+        "dimensions": [
+          4592,
+          2584
+        ],
+        "capture_tags_checked": 38
+      },
+      {
+        "file": "P1340001.JPG",
+        "format": "MPO",
+        "dimensions": [
+          4592,
+          2584
+        ],
+        "capture_tags_checked": 38
+      },
+      {
+        "file": "P1340177.JPG",
+        "format": "MPO",
+        "dimensions": [
+          4592,
+          2584
+        ],
+        "capture_tags_checked": 38
+      },
+      {
+        "file": "P1340352.JPG",
+        "format": "MPO",
+        "dimensions": [
+          4592,
+          2584
+        ],
+        "capture_tags_checked": 38
+      },
+      {
+        "file": "P1340354.JPG",
+        "format": "MPO",
+        "dimensions": [
+          4592,
+          2584
+        ],
+        "capture_tags_checked": 38
+      },
+      {
+        "file": "P1340572.JPG",
+        "format": "MPO",
+        "dimensions": [
+          4592,
+          2584
+        ],
+        "capture_tags_checked": 38
+      },
+      {
+        "file": "P1340790.JPG",
+        "format": "MPO",
+        "dimensions": [
+          4592,
+          2584
+        ],
+        "capture_tags_checked": 38
+      },
+      {
+        "file": "P1340792.JPG",
+        "format": "MPO",
+        "dimensions": [
+          4592,
+          2584
+        ],
+        "capture_tags_checked": 38
+      },
+      {
+        "file": "P1340896.JPG",
+        "format": "MPO",
+        "dimensions": [
+          4592,
+          2584
+        ],
+        "capture_tags_checked": 38
+      },
+      {
+        "file": "P1340999.JPG",
+        "format": "MPO",
+        "dimensions": [
+          4592,
+          2584
+        ],
+        "capture_tags_checked": 38
+      },
+      {
+        "file": "P1350001.JPG",
+        "format": "MPO",
+        "dimensions": [
+          4592,
+          2584
+        ],
+        "capture_tags_checked": 38
+      },
+      {
+        "file": "P1350500.JPG",
+        "format": "MPO",
+        "dimensions": [
+          4592,
+          2584
+        ],
+        "capture_tags_checked": 38
+      },
+      {
+        "file": "P1350999.JPG",
+        "format": "MPO",
+        "dimensions": [
+          4592,
+          2584
+        ],
+        "capture_tags_checked": 38
+      },
+      {
+        "file": "P1360001.JPG",
+        "format": "MPO",
+        "dimensions": [
+          4592,
+          2584
+        ],
+        "capture_tags_checked": 38
+      },
+      {
+        "file": "P1360072.JPG",
+        "format": "MPO",
+        "dimensions": [
+          4592,
+          2584
+        ],
+        "capture_tags_checked": 38
+      },
+      {
+        "file": "P1360143.JPG",
+        "format": "MPO",
+        "dimensions": [
+          4592,
+          2584
+        ],
+        "capture_tags_checked": 38
+      }
+    ]
+  },
+  "browsing": {
+    "path": "build-native-m3-real/qualification/pytest-final-browsing/test_entire_real_catalog_brows0/real-browsing-report.json",
+    "sha256": "9d90bbafb731c8c76bc18e573dc3aadfe611ed1bed14f353712ee3516a1f4c89",
+    "result": {
+      "source": "/home/carlosm/Documents/Dev/Py-Timelapse-Maker/timelapse_test_images",
+      "inventory_before": {
+        "files": 11023,
+        "bytes": 43962287616,
+        "suffixes": {
+          ".jpg": 11023
+        },
+        "metadata_sha256": "d97614605aba799232fb24f01909c428f4cbc0c74c577fd05af0a1018bbb41a4"
+      },
+      "errors": [],
+      "import_seconds": 1.1082905539951753,
+      "seconds": 67.32778276500176,
+      "inventory_after": {
+        "files": 11023,
+        "bytes": 43962287616,
+        "suffixes": {
+          ".jpg": 11023
+        },
+        "metadata_sha256": "d97614605aba799232fb24f01909c428f4cbc0c74c577fd05af0a1018bbb41a4"
+      },
+      "slider_submissions": 11081,
+      "checked_source_paints": 84,
+      "unique_painted_sources": 57,
+      "stale_results_discarded": 598,
+      "heartbeat_by_phase": {
+        "all-frame-rapid-scrub": {
+          "count": 1618,
+          "median_ms": 16.93,
+          "p95_ms": 19.39,
+          "p99_ms": 38.83,
+          "max_ms": 66.42
+        },
+        "catalog-scroll": {
+          "count": 29,
+          "median_ms": 17.18,
+          "p95_ms": 18.09,
+          "p99_ms": 18.09,
+          "max_ms": 18.09
+        },
+        "import": {
+          "count": 62,
+          "median_ms": 17.22,
+          "p95_ms": 23.74,
+          "p99_ms": 27.86,
+          "max_ms": 27.86
+        },
+        "settled-previews": {
+          "count": 1859,
+          "median_ms": 16.95,
+          "p95_ms": 18.33,
+          "p99_ms": 36.5,
+          "max_ms": 58.46
+        },
+        "real-layouts": {
+          "count": 168,
+          "median_ms": 17.9,
+          "p95_ms": 46.02,
+          "p99_ms": 179.46,
+          "max_ms": 192.53
+        }
+      },
+      "command_latency": {
+        "count": 11081,
+        "median_ms": 0.21,
+        "p95_ms": 0.6,
+        "p99_ms": 0.84,
+        "max_ms": 4.12
+      },
+      "catalog_commit_latency": {
+        "count": 2,
+        "median_ms": 13.11,
+        "p95_ms": 26.16,
+        "p99_ms": 26.16,
+        "max_ms": 26.16
+      },
+      "settled_checks_count": 57
+    }
+  },
+  "playback_workspace": {
+    "path": "build-native-m3-real/qualification/pytest-final-gui/test_real_photo_detail_playbac0/real-playback-workspace.json",
+    "sha256": "011535f212a20c8d3454dc1e0bb046f06a05a3b7439792a6928f09c1eaae5a4f",
+    "result": {
+      "source_frames": 115,
+      "linked_originals_read_only": true,
+      "distinct_playback_frames": 12,
+      "detail_tiles": [
+        [
+          1890,
+          1128,
+          812,
+          328
+        ]
+      ],
+      "saved_reopened_equal": true,
+      "seconds": 5.515765373987961,
+      "original_inventory_unchanged": true
+    }
+  },
+  "recovery": {
+    "path": "build-native-m3-real/qualification/pytest-final-gui/test_real_photo_recovery_gui_c0/real-recovery-evidence.json",
+    "sha256": "2598c5afc763b39edeab24db5122b2899b7fe45f6223976f4cc780b5469fd158",
+    "result": {
+      "originals": {
+        "/home/carlosm/Documents/Dev/Py-Timelapse-Maker/timelapse_test_images/P1250061.JPG": "7ae3bca2962bcfeecad62178014d366594428d8cf24c703817df5391c4e20217",
+        "/home/carlosm/Documents/Dev/Py-Timelapse-Maker/timelapse_test_images/P1250062.JPG": "65ac291a875e83192b3ff1a220e333e998692e46e9839356ce31e75b6afe958e",
+        "/home/carlosm/Documents/Dev/Py-Timelapse-Maker/timelapse_test_images/P1250063.JPG": "768f0cde57a2f1b4a36caa41c8600d2b70ba471c04afd0bf33e05b803b5a9aef"
+      },
+      "source_frames": 3,
+      "clip_id": "f5053541-f469-4982-a795-b62c6db8f026",
+      "source_format": "MPO",
+      "source_dimensions": [
+        4592,
+        2584
+      ],
+      "recovered_projects_equal": true,
+      "gui_preview_pixels_equal": true,
+      "cli_mcp_region_sha256": "79b2af2da182ff4617f22e7e21a53f768b41353fecd6b472fa1987c3f3e7eecc",
+      "region": [
+        100,
+        200,
+        64,
+        48
+      ],
+      "partial_rejected": true,
+      "ambiguous_explicit_choice": true,
+      "stale_review_rejected": true,
+      "stale_mcp_revision_rejected": true,
+      "originals_unchanged": true
+    }
+  },
+  "cleanup": {
+    "host_proc_checked": true,
+    "remaining_media_mcp_workers": [],
+    "nonempty_private_scratch": [],
+    "scratch_patterns": [
+      ".ptm-job-*",
+      "frame-*",
+      "detail-*",
+      "mcp-jobs-*",
+      "session-*"
+    ],
+    "native_candidate_sha256": "7b2621b5076816a1e527bf2e1b10c551b2833d9d4fee5246c56d1bab87c97310",
+    "installed_flatpak_commit": "95857d612ff7f82aa1dcfcaea7c90034a68b81e1037dc47b453a09e8b7750c62",
+    "remaining_playback_cache_files": []
+  },
+  "final_source_hashes": {
+    "timelapse_maker/__init__.py": "dd60d4013018b4ae6a569a445b13e013b1ccb97354999a40b0222453b19ccaf3",
+    "timelapse_maker/__main__.py": "ecfead1b2375bdc9017241962dff040692507d20fba6c530782708057fa10e7e",
+    "timelapse_maker/_storage.py": "567119540beaa0310c8bd4893f5e399cbfcff8fda59541378f729611353ca671",
+    "timelapse_maker/access.py": "ca1b9336d08766de071d04b19c255f024aade8ecdd671c842bb5ca807486a3b8",
+    "timelapse_maker/app.py": "88a05db3ab1cbc061abbe3df7a3e287eccbe98c7cceb1172e3a73c9ff56588cb",
+    "timelapse_maker/automation.py": "64689cfbab180e863393c560d3a78676bd3bc21551e8f784fd0d6efef8756d4c",
+    "timelapse_maker/cli.py": "836ebb1d714260831ca585a958775b5cb096c4fb6b81c7527a59d703a01c01ba",
+    "timelapse_maker/combined.py": "fb4a505084702afeb89eaf3b0485d294976f10701dac3253699083aa0fb5b4ba",
+    "timelapse_maker/deflicker.py": "602441b6a73e0ab91fd7ae95c7483f26de691de1f7bd434d6a7bf8d93cf2ed46",
+    "timelapse_maker/deflicker_ui.py": "831c9e4886ee5032486279e17f15d4b29a25aee80d7796c8351754c503eaf7ec",
+    "timelapse_maker/engine.py": "d1c4611b9f41bd43110a3350832c77ab043de17def05d7560daf94808f3c99e6",
+    "timelapse_maker/export_ui.py": "d8f24a02b12268ff2db248c769e6cb4dbea2b7f70894c7b347cc1a4268c7be92",
+    "timelapse_maker/framing.py": "a1e0fed95f6fdbce00ed011776fd9c600029f6ea8bcb6ceb7d30adcbf7991211",
+    "timelapse_maker/jobs.py": "b9f370b61bdd3d6216f782c978a11128c9554c7504736d9022d77f759ef17e80",
+    "timelapse_maker/mcp_server.py": "713cb471a3e0109823cac533258d0a8e4bc548c557a0167d6d607ac94d759a5d",
+    "timelapse_maker/metadata.py": "331635e3a0da6f875d89a6d9a92e57b4310e46bb18a621e56cf330ef420b6130",
+    "timelapse_maker/monitoring.py": "8e29ebd2cb8b97bc19a539b5cd06b7ed1c4613329bc580005915b0e6927d4c19",
+    "timelapse_maker/native.py": "24b5a35b1a55f1ae79aa4a08d1b33089b4492595d6b841634869d45ffa455cc5",
+    "timelapse_maker/operations.py": "4d812d7031d92e591ab6ec1b7fc0fc12a1c55f070983ddc4228aaa604d5786a6",
+    "timelapse_maker/playback.py": "0aae1d8fa94dd6d31733ad74a50695b45f167302bc25cccf07e23291f7df7d42",
+    "timelapse_maker/presets.py": "bc8dd7be51780f2de37de1ee7311fe3a293b899c4f9ff1f34c8b5d4616006aaf",
+    "timelapse_maker/preview.py": "41670ccadcc5db77ac8bd942b7434b972a7d70801c2e961f3b03ba39516cd55f",
+    "timelapse_maker/project.py": "eca5415fb704cbc500d3d8354169dece5677b81f3e50d89d27e9e53aa3d62e98",
+    "timelapse_maker/proxy.py": "be0aae4f48a12e039b7b259a9a9e2c0684cdfdf756d4589018c97803250939d9",
+    "timelapse_maker/relink.py": "6ca8505c707469ecd912cd0622febb14a8824217736a9d568739fd940bcf358c",
+    "timelapse_maker/relink_ui.py": "0e676a5e98ff8867d7c27521ed3910647fd0335270f10a793f98d65add0104f4",
+    "timelapse_maker/rendering.py": "aeda7068a690ddc3153d69fa987cb27b47b78dc852a765d38695b33c59afabf9",
+    "timelapse_maker/retime.py": "4368a9257960ed6389b5fac7fdbbea71b13d9a591d6d69b3034ad94dc6232ca4",
+    "timelapse_maker/retime_ui.py": "6cca244f40cf2dc11ac240733959a18f336f7ea4bdd3090c5dfc8453f59c319f",
+    "timelapse_maker/runner.py": "7519ce6585f8846adfb8ac9c0f83f3f96e9ae57281b65661d0d52993c0921cfb",
+    "timelapse_maker/timing_ui.py": "a31a9c58bdddd1756243cfa8c080e5ee151397ed77caf5b8ce55b788123873e6",
+    "timelapse_maker/viewer.py": "f1abeb7c94f3798510a74f9fea90a7dafd3528d404c238566688e7ba4a2471fa",
+    "native/color.hpp": "43fff8ce57723ebcab8f8e96a8943a83b666cb0f8bfbb80efc3c0f571e3f1c38",
+    "native/cuda_backend.cpp": "3495dfebb35ca027943942f4b35f17b1416872d8f17b83ec3e85e424bf368ad2",
+    "native/exposure.hpp": "274e9f2e95d344adb46df9b34c5d1a168c31bb01117dfe9ed882b0accb52a5d3",
+    "native/hip_backend.cpp": "3e13710a257b0bdc4dcee04c024a7f767f66104e0335c970290c16d7b8ea85c6",
+    "native/kernels.cu": "c58522d1f684cc4ed423830c027622e0bb8448a803cef4d123846354a8ec32c5",
+    "native/memory.hpp": "83cd3777cf5218e2e5789710600e19c5c467aa74ba6f06cc7b7850af5ec28af7",
+    "native/renderer.cpp": "6284e145a5e1c02a5d8d8e0ea459a6f2a1d9cf335f7ae62403d7894b8a1a6d04",
+    "native/resample.hpp": "609397bc80d67d27e6c602031d8b2c59c2638fad800c5769c573dc05d08dbcf2",
+    "tests/test_app.py": "7d5d96093cea7bec930c98446701c1d90103911dc190ee4df26e8abaca63f4b4",
+    "tests/test_automation.py": "5f55c62b12aabd16ea8f082d35c7790ae7efba7af5a2ef38823c8177834e0174",
+    "tests/test_cli.py": "c873ae43f7fc2c871c9c25f1dcb2e8d91511c564ec7592dcf974446e3dec94a4",
+    "tests/test_combined.py": "dcf04d0249296403172748bc31f3cd96d0aab5fdd4b4bbb606c0b1511184d049",
+    "tests/test_deflicker.py": "596e88e1e34ca9cdb2dc095f7c92417000a9cb509c4e262fae0d7ec8e76bb902",
+    "tests/test_engine.py": "82cdf6af4451e536aff79dae5c7a1b0bce84598b3b770ae05a09b1599d6fffb6",
+    "tests/test_exif_color.py": "8c90c7ea9c23e8a5bbacaa40bb19769f55c847e33c470a6b1d6fe6b7eab089f1",
+    "tests/test_export_ui.py": "705a77ca36f5b8b4e00479088e3f951476aee60137acc16e4571e92059b8c0bb",
+    "tests/test_flatpak_gpu.py": "114ebb17fca5b0752a8dccd7261cadb7809bf7109c1a50905d8af4e5facc0c47",
+    "tests/test_frame_preview.py": "12773213fcf23d7b1cc51752bc592ea2d7aed297216b1622bf18bbe0205c92d5",
+    "tests/test_gpu.py": "4f5c55f2b7abaf5658928311675f5bbd1f2548684b5cecb6fae989c401021ee6",
+    "tests/test_gpu_guard.py": "99fec99f7e309252babd2539d69927fd54236408ad02bc409d1fb05052f76f1d",
+    "tests/test_identity_workflow.py": "20de54e2dc63f465559d8b0a927e8ccc6b7f30c4b576a7deaff01ce4cba9445b",
+    "tests/test_jobs.py": "be46e846deaf7dd366c26211e638374e35942bc5bead55ceff30df8ad68a79f5",
+    "tests/test_m2_acceptance.py": "c00c9c8d2a864d280c33afb97fbc0c9595e6807b786b4d7889ac52f341a986e4",
+    "tests/test_m2_gui.py": "13e2afca9f941abefd93c27be26ddef0f19af69ef3a318c9fabf8db61f0432a3",
+    "tests/test_m2_integration.py": "b5d63af7d494140f65926a8aa33c0a4e0dfb2f1ed8401381442825c5ac96a5e9",
+    "tests/test_m3_adapters.py": "a4ed30d25116917d7344f998fe16ed6ad5fa759d0a2b3da52c6ed29390f15dcc",
+    "tests/test_m3_inspection_integration.py": "fb70d3c8683a750ac9f863efc781470912a9f8236ad81a65f73f8391d9c50e12",
+    "tests/test_m3_real_browsing.py": "a4839b91aa24ede70953bfc69db43b6e4d0bfe8a59525a3e475d6bb970a687df",
+    "tests/test_m3_real_metadata.py": "c6b131ba20dfdb54a941c5067037063687b274c1aeb38b1f504b7442729f8f14",
+    "tests/test_m3_real_recovery.py": "778de06c5db45a3f7721610ec97d9307d6a6d1daf6d30bf9d6c9c0747ff0b163",
+    "tests/test_m3_viewer.py": "6e2b92aac610713c5293b890849132894b4cb1fef372f44ddf68cf9228b7394f",
+    "tests/test_m3_workspace.py": "528e3152deb3a7c6c468a320682a8e6b4fd380bbbe213505f4009b32d6e8a3a8",
+    "tests/test_mcp_integration.py": "981ffcadf59825e0e66abd74547f967d808e2bc49d28d30929f5fbf3a573926c",
+    "tests/test_mcp_server.py": "a1247600fe5e4299aee60081d1619fd654028d384d610e3f98ed559cbee8e727",
+    "tests/test_memory_scope.py": "7146b94cfd44397ef5453aa9ba8da7c80ccc5aad731b2442594b37486434771d",
+    "tests/test_metadata.py": "b5674839a54be1da420b76f6e247d6137a578b0b386f1ec746fb6a228a450e20",
+    "tests/test_native.py": "8a5b0b772d3f1f6eaad74020a9f839ba907fd3f0938ef2bb64efb7bc0ce76685",
+    "tests/test_operations.py": "ffed826ee17bc0a753518cdc1df7452036da9469828b39cf9e34c1895b442030",
+    "tests/test_operations_integration.py": "4f478b8a92dfd6ac88bfdfa1305f9e56329c714a862e04b95527a94556a1eb67",
+    "tests/test_orientation.py": "055506eaa70d92c221da9c2380f9a9976e69387bbeccf97451be2ed675f32b71",
+    "tests/test_parallel_processing.py": "b229a97824e9ea0bc705ec4a6f236666555b46b56da69fdf98b71287eb775606",
+    "tests/test_playback.py": "9b7684590b1d59c89b81fe4f9973bc54c2e63d64c1c53239bd7600882188c919",
+    "tests/test_playback_benchmark.py": "220170e0a5c3c034f76fb513d9d730e8a452c08368f446330b4d7a37735390a6",
+    "tests/test_portable.py": "fbf7b0704407e5f29d77a0b3ba37ff8ff402116d01dbe5fcdecbabdf44703ebc",
+    "tests/test_presets.py": "26337f2ae5ef590c96ea2c906d55a83b294a8df2bfdfc20fbacc2df9624ac22f",
+    "tests/test_preview_worker.py": "0eb7922d6ab8a7d1261bbec9fc8226fa3e8fa0032a97fd91cb4dc5dac446bc61",
+    "tests/test_project.py": "10d77b5a0a0ed8a7ccc504eabe58649b8d8f959ef770886f9207153e3a20aded",
+    "tests/test_proxy.py": "c1099992aac0fef2e19c33cc559e3dbad8fdb05da303f91ec649cff1f3c0eb35",
+    "tests/test_recovery.py": "ed95e396c2168a59ea08e06114ddc356f645c4509222efe0518a094d692492b6",
+    "tests/test_relink.py": "5d28ce6f1a1b23d81928f47da17dd93337a028d9dacda2ed8acdaacc92e9ba77",
+    "tests/test_relink_adapters.py": "8465b76c0add84a4debdfb61a18451b2383eb136207e895a682fbe882803ae6c",
+    "tests/test_relink_integration.py": "a0b60140a0720cf60fc55bcaa58d6c20419df436c2c4593c5588782d32458f85",
+    "tests/test_relink_ui.py": "8515679bedc8eae95e14f547cca37f39ebfa72cd912ed37150ae29adb1c54555",
+    "tests/test_rendering.py": "86bd53b8cb10cdb511e49ffce330ebf4b6c6b126417896e793a7ab7787e65568",
+    "tests/test_retime.py": "26f64816197d5007823647782dde9726edd2b3a4f0ab68966e6a8799e59f204d",
+    "tests/test_runner.py": "8c7553d3dd26daab517b1d576956b5c57fca7814527795f1bcff82c25a08f616",
+    "tests/test_timing.py": "73138b8d29b74da2ff39fae7e6f717d14793b0ea0062681ef3661417c59ca92f",
+    "tests/test_validation_integration.py": "d870eaf644e753c47558ecde2812f27283b110f3d4f1d25db36e2c99424f47ba",
+    "tests/test_viewer.py": "aeb73d99863a03c7b79d306181a802b53139fb9c68535d8fd9d38c3896dec040",
+    "tests/test_workspace.py": "161d50c10b163e2f7dcbbd180f68f82db3cc602f2911665f9526fadc8fadb7e5"
+  },
+  "runner_hashes": {
+    "build-native-m3-real/qualification/run.py": "e4c8f1cfd7b4d3606bf916d5dd08d923e102b1315190030dee84c3080d6ca555",
+    "build-native-m3-real/qualification/scope-guard.py": "9221a47c624903d06d07b518e5a03253cec11b839d5f60559153c2f364a0b6f9"
+  },
+  "screenshots": [
+    "build-native-m3-real/qualification/pytest-final-browsing/test_entire_real_catalog_brows0/real-inspector-normal.png",
+    "build-native-m3-real/qualification/pytest-final-browsing/test_entire_real_catalog_brows0/real-details-normal.png",
+    "build-native-m3-real/qualification/pytest-final-browsing/test_entire_real_catalog_brows0/real-framing-normal.png",
+    "build-native-m3-real/qualification/pytest-final-browsing/test_entire_real_catalog_brows0/real-inspector-compact.png",
+    "build-native-m3-real/qualification/pytest-final-browsing/test_entire_real_catalog_brows0/real-details-compact.png",
+    "build-native-m3-real/qualification/pytest-final-browsing/test_entire_real_catalog_brows0/real-framing-compact.png",
+    "build-native-m3-real/qualification/pytest-final-browsing/test_entire_real_catalog_brows0/real-inspector-maximized.png",
+    "build-native-m3-real/qualification/pytest-final-browsing/test_entire_real_catalog_brows0/real-details-maximized.png",
+    "build-native-m3-real/qualification/pytest-final-browsing/test_entire_real_catalog_brows0/real-framing-maximized.png",
+    "build-native-m3-real/qualification/pytest-final-gui/test_entire_real_catalog_brows0/real-inspector-normal.png",
+    "build-native-m3-real/qualification/pytest-final-gui/test_entire_real_catalog_brows0/real-details-normal.png",
+    "build-native-m3-real/qualification/pytest-final-gui/test_entire_real_catalog_brows0/real-framing-normal.png",
+    "build-native-m3-real/qualification/pytest-final-gui/test_entire_real_catalog_brows0/real-inspector-compact.png",
+    "build-native-m3-real/qualification/pytest-final-gui/test_entire_real_catalog_brows0/real-details-compact.png",
+    "build-native-m3-real/qualification/pytest-final-gui/test_entire_real_catalog_brows0/real-framing-compact.png",
+    "build-native-m3-real/qualification/pytest-final-gui/test_entire_real_catalog_brows0/real-inspector-maximized.png",
+    "build-native-m3-real/qualification/pytest-final-gui/test_real_photo_detail_playbac0/real-source-controls.png",
+    "build-native-m3-real/qualification/pytest-final-gui/test_real_photo_detail_playbac0/real-source-detail.png",
+    "build-native-m3-real/qualification/pytest-final-gui/test_real_photo_recovery_gui_c0/real-recovery-offline.png",
+    "build-native-m3-real/qualification/pytest-final-gui/test_real_photo_recovery_gui_c0/real-recovery-review.png"
+  ],
+  "observed_fixes": [
+    "Relink import root follows chosen recovered folders and cannot admit rejected candidates on reopen; GUI/CLI/MCP share the fix.",
+    "Viewer geometry is read-only during GTK snapshot; source controls render at 1:1."
+  ],
+  "retained_attempts": [
+    "Initial successful campaigns preceded the Source controls rendering fix.",
+    "final-gui contains four passes and one failed screenshot capture after scroll (GTK had not finished allocating). Snapshot helper now waits up to two seconds for readiness; only the failed catalog test was rerun, passing in final-browsing.",
+    "Raw independent-header capture_tags_checked counts available tags; harness field renamed capture_tags_available after successful run. Independent assertions cover selected fields, not every available tag."
+  ],
+  "limits": [
+    "All 11023 headers and slider indices covered, 57 distinct settled/render-submitted sources; intermediate decode requests coalesce. Not a fresh full-catalog pixel decode/export.",
+    "Brief playback displays 12 distinct frames from a 115-frame real sequence; no sustained cadence claim.",
+    "Originals mounted read-only; recovery uses three copies. Inventory matches; only the three recovery originals have full hash checks.",
+    "Local MPO/JPEG family only; other real formats, removable/network storage, longer sessions and user visual acceptance remain.",
+    "No installed release, GUI-attached MCP, GPU or other-OS qualification. Installed foundation cannot open schema-9 saves."
+  ]
+}

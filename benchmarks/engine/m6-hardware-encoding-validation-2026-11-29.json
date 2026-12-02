@@ -1,0 +1,377 @@
+{
+  "date": "2026-11-29",
+  "milestone": "M6 local NVIDIA hardware encoding qualification",
+  "scope": "Quadro RTX 3000 (6144 MiB), NVIDIA driver620.70.06, Linux x86_64 Wayland; CPU image processing plus NVENC encoding",
+  "distinct_passing_guarded_checks": 48,
+  "source_sha256": {
+    "timelapse_maker/engine.py": "35f00dc4f97ef53174698904c4b781b74d6c86e171188f6a64ba20cab483e46b",
+    "timelapse_maker/app.py": "cc03a133479bcb473813dcf3c7a1d08dfd03e17c80c7b95fe6ed95eb265b5304",
+    "timelapse_maker/native.py": "d329630088b2a110dc530909cff431f8717dffbebd82d97cbc0b539bb50da603",
+    "timelapse_maker/combined.py": "ec595f5f6ad8ce8cab1a1e8d90fc818a2eb855e14c9b42e03e400e73cc9cb0a8",
+    "timelapse_maker/runner.py": "0c11fe29de0d355d41b7729483defe0890e06c524db75eaa3573663318327fe3",
+    "native/renderer.cpp": "a9949c15bcbac888e94b5dbbc096d6900a6df1fefb676c9c8067fcb90a8ab80b",
+    "native/memory.hpp": "fbe6670e9e00f6bd87ed35771b1396cefb7ca094ddf811dfc29d3d2e3d0bcb6a",
+    "packaging/native-dependencies.json": "c56ff63de6e1f6142edff48e31bd84333c57e2bfd50ca0c50785e8059d9147fb",
+    "tests/test_hardware_profiles.py": "a1f89c6d87721d341fe6eedb6c65e8dd9ebf1c61bcdbb2c6418c4c689999927a",
+    "tests/test_hardware_encoding.py": "bf32e68122f102593a5f013742e10cb3614e6c7d22345afbc7843abf6c26fadf",
+    "tests/test_hardware_protocol.py": "a7850d2f2c56fcab26b06fcb6960103ba1cfb2fb2fdad4f16090ec2d2ff79d6a",
+    "tests/test_delivery_profiles.py": "5426c0f311057d2e0832b03f18967e13b46c6ed919e08923c7ce1038cb5eeb38"
+  },
+  "native_sha256": "3bc82b835537b28f56b393dda2089f37e985d9ea1a63c7e3ae5cace146ff86be",
+  "installation": {
+    "foundation_commit_unchanged": "95857d612ff7f82aa1dcfcaea7c90034a68b81e1037dc47b453a09e8b7750c62",
+    "qualification_commit": "e6e1c36b0b0cf6ec924015aa5208f5a5357e928db1c6e84931d668ec652b285b",
+    "installed_files": 4202,
+    "all_candidate_hashes_match": true,
+    "location": "/home/carlosm/.local/share/flatpak/app/io.github.reelmesh.PyTimelapseMaker/x86_64/m6-qualification/e6e1c36b0b0cf6ec924015aa5208f5a5357e928db1c6e84931d668ec652b285b/files"
+  },
+  "default_branch": "foundation",
+  "runs": [
+    {
+      "name": "compile-nvenc",
+      "returncode": 0,
+      "seconds": 115.31652726700122,
+      "kernel_peak_mib": 729.40625,
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      },
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "stop_reason": null,
+      "outer_stop_reason": null,
+      "gpu_wide_min_mib": 4,
+      "gpu_wide_max_mib": 4
+    },
+    {
+      "name": "targeted",
+      "returncode": 4,
+      "seconds": 0.4040908080060035,
+      "kernel_peak_mib": 48.0703125,
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      },
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "stop_reason": null,
+      "outer_stop_reason": null,
+      "gpu_wide_min_mib": 4,
+      "gpu_wide_max_mib": 4,
+      "tests": {
+        "tests": 0,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "pytest_seconds": 0.104
+    },
+    {
+      "name": "targeted-corrected",
+      "returncode": 1,
+      "seconds": 10.098318824995658,
+      "kernel_peak_mib": 434.06640625,
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      },
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "stop_reason": null,
+      "outer_stop_reason": null,
+      "gpu_wide_min_mib": 4,
+      "gpu_wide_max_mib": 7,
+      "tests": {
+        "tests": 45,
+        "failures": 9,
+        "errors": 0,
+        "skipped": 0
+      },
+      "pytest_seconds": 9.516
+    },
+    {
+      "name": "compile-worker",
+      "returncode": 0,
+      "seconds": 5.798292901003151,
+      "kernel_peak_mib": 349.51171875,
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      },
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "stop_reason": null,
+      "outer_stop_reason": null,
+      "gpu_wide_min_mib": 4,
+      "gpu_wide_max_mib": 4
+    },
+    {
+      "name": "media-followup",
+      "returncode": 0,
+      "seconds": 35.87815433900687,
+      "kernel_peak_mib": 717.28515625,
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      },
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "stop_reason": null,
+      "outer_stop_reason": null,
+      "gpu_wide_min_mib": 4,
+      "gpu_wide_max_mib": 120,
+      "tests": {
+        "tests": 20,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "pytest_seconds": 35.378
+    },
+    {
+      "name": "package",
+      "returncode": 0,
+      "seconds": 9.70977173699066,
+      "kernel_peak_mib": 656.21484375,
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      },
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "stop_reason": null,
+      "outer_stop_reason": null,
+      "gpu_wide_min_mib": 4,
+      "gpu_wide_max_mib": 4
+    },
+    {
+      "name": "installed-final",
+      "returncode": 0,
+      "seconds": 11.92326045500522,
+      "kernel_peak_mib": 391.3984375,
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      },
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "stop_reason": null,
+      "outer_stop_reason": null,
+      "gpu_wide_min_mib": 4,
+      "gpu_wide_max_mib": 93,
+      "tests": {
+        "tests": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "pytest_seconds": 11.133
+    }
+  ],
+  "tradeoff_dimensions": [
+    960,
+    540
+  ],
+  "tradeoff_frames": 24,
+  "tradeoff": [
+    {
+      "codec_id": "ffv1_mkv",
+      "quality_control": "fixed",
+      "quality_value": null,
+      "render_and_preflight_seconds": 2.3047797389881453,
+      "bytes": 18596574,
+      "rgb16_psnr_db_against_ffv1": null,
+      "sampled_app_charged_peak_mib": 332.828125,
+      "sampled_gpu_wide_peak_mib": 4
+    },
+    {
+      "codec_id": "h264_mp4",
+      "quality_control": "crf",
+      "quality_value": 19,
+      "render_and_preflight_seconds": 2.004060370993102,
+      "bytes": 299849,
+      "rgb16_psnr_db_against_ffv1": 35.34585796793359,
+      "sampled_app_charged_peak_mib": 414.40234375,
+      "sampled_gpu_wide_peak_mib": 4
+    },
+    {
+      "codec_id": "h265_mp4",
+      "quality_control": "crf",
+      "quality_value": 19,
+      "render_and_preflight_seconds": 2.3080258300033165,
+      "bytes": 178010,
+      "rgb16_psnr_db_against_ffv1": 35.47392878120633,
+      "sampled_app_charged_peak_mib": 524.78515625,
+      "sampled_gpu_wide_peak_mib": 4
+    },
+    {
+      "codec_id": "h265_10bit_mp4",
+      "quality_control": "crf",
+      "quality_value": 19,
+      "render_and_preflight_seconds": 2.4617743989947485,
+      "bytes": 196425,
+      "rgb16_psnr_db_against_ffv1": 37.335124152817606,
+      "sampled_app_charged_peak_mib": 698.25390625,
+      "sampled_gpu_wide_peak_mib": 4
+    },
+    {
+      "codec_id": "h264_nvenc_mp4",
+      "quality_control": "cq",
+      "quality_value": 19,
+      "render_and_preflight_seconds": 2.289275489994907,
+      "bytes": 395556,
+      "rgb16_psnr_db_against_ffv1": 35.24783359123041,
+      "sampled_app_charged_peak_mib": 481.2421875,
+      "sampled_gpu_wide_peak_mib": 115
+    },
+    {
+      "codec_id": "h265_nvenc_mp4",
+      "quality_control": "cq",
+      "quality_value": 19,
+      "render_and_preflight_seconds": 2.2262393690034514,
+      "bytes": 467625,
+      "rgb16_psnr_db_against_ffv1": 35.73592941324551,
+      "sampled_app_charged_peak_mib": 484.78515625,
+      "sampled_gpu_wide_peak_mib": 110
+    },
+    {
+      "codec_id": "h265_nvenc_10bit_mp4",
+      "quality_control": "cq",
+      "quality_value": 19,
+      "render_and_preflight_seconds": 2.3056458130013198,
+      "bytes": 407138,
+      "rgb16_psnr_db_against_ffv1": 37.18115193273016,
+      "sampled_app_charged_peak_mib": 492.9921875,
+      "sampled_gpu_wide_peak_mib": 120
+    }
+  ],
+  "resource_comparison_note": "Sampled peaks within each render/preflight interval (app charge approximately 1s; GPU-wide approximately 0.2s). GPU-wide includes unrelated desktop use; not per-encoder allocation or precise instantaneous peaks.",
+  "artifacts_sha256": {
+    "build-native-m6-hardware/qualification/candidate-hashes.json": "9cc7d520223d892e609cb25753ae3db6ed8dd1a6031cf4cc1c750bc788ab44e5",
+    "build-native-m6-hardware/qualification/compile-nvenc-outer.json": "6b1633ecb50be0c744c540d387642f98c2528f6215eb2c0545dd4546565e849f",
+    "build-native-m6-hardware/qualification/compile-nvenc-scope.json": "c3b4186e6ba5c7fb3df52e663d17b1278eeb91602173f1fa714b299a1e08eda4",
+    "build-native-m6-hardware/qualification/compile-nvenc-source.json": "192433b7e12f48db86fdbff6793a83985f47147ba875884cd40a93c155a9ed29",
+    "build-native-m6-hardware/qualification/compile-nvenc.log": "5807a0a964832c2fc1c235c5cfed6aded5a9a8dcb83d0f99d5a0076044907500",
+    "build-native-m6-hardware/qualification/compile-worker-outer.json": "5588c58479c0f32400c4ea67d5a925a9ad7c847aee10e60bd0d025babc57af7e",
+    "build-native-m6-hardware/qualification/compile-worker-scope.json": "fb763c86070ff646b3b90e6eda2e1ff956d749621818587b08dbd796cd7b1b9b",
+    "build-native-m6-hardware/qualification/compile-worker-source.json": "d3d772fb66178cb43b7cf93f0251af2c62a4c1412278a7c2edee38915890e048",
+    "build-native-m6-hardware/qualification/compile-worker.log": "3b3e697d0231a5f6ed05d426e7755405a1046bc49874175c75410a4ad6f806b9",
+    "build-native-m6-hardware/qualification/compile-worker.sh": "6b9b712767a7c2c6e09e245fd57f3830204d82c0ec93d6dd4950db1e157a234a",
+    "build-native-m6-hardware/qualification/compile.sh": "b60ed370b9a48b1ca3bd61ab3635ea9c52c28227832c30f7b6e9c048e2b8419a",
+    "build-native-m6-hardware/qualification/installed-final-outer.json": "7a90bd0eae3600b93d2ed8f70ea8b1d2433e760f8627262b432a9042d0e9bc48",
+    "build-native-m6-hardware/qualification/installed-final-scope.json": "64bc71ab49cb549e34e53622c6195a07107d6c3b21c3000f7cb115ff0e512b21",
+    "build-native-m6-hardware/qualification/installed-final-source.json": "465e71803a13eba8821225e7cad375148a69fd1e05ad5724358ffbd118f676fa",
+    "build-native-m6-hardware/qualification/installed-final.log": "99d91a8a2929689991f275a7a250bc791aecd7105b47246d1de5fba29426dcdc",
+    "build-native-m6-hardware/qualification/installed-final.xml": "8a144d82c75e340f6c58dfb9ad012a3bc8678c7196d1cc286511ce8cce6b2355",
+    "build-native-m6-hardware/qualification/installed.json": "97ba4801e82df8868612d12583ea67bcf3c124c44bf017d28c23cf7a954583e1",
+    "build-native-m6-hardware/qualification/media-followup-outer.json": "f09b1dc4b0d4a48d2ac071e0117ea0edbe3e915937ae28084ae2dd4d760d322f",
+    "build-native-m6-hardware/qualification/media-followup-scope.json": "531aaa8b7cc1ce52bbfb5ba8da930072042f6a2e9298c7cd77728e92d4d16bfc",
+    "build-native-m6-hardware/qualification/media-followup-source.json": "d3d772fb66178cb43b7cf93f0251af2c62a4c1412278a7c2edee38915890e048",
+    "build-native-m6-hardware/qualification/media-followup.log": "5f5ff7328a8d063afc4f5e25543ed361332b822edbc4343a6e2fff3546f232a8",
+    "build-native-m6-hardware/qualification/media-followup.xml": "0613945830aa69da525e9c29958f3d9fc398349bfb5a833a68194eb21620ebcd",
+    "build-native-m6-hardware/qualification/outer-hardware.py": "557854abbcea8b437be786c8f175da0daa41d675cbdb3d986976242be9d53630",
+    "build-native-m6-hardware/qualification/package-outer.json": "365b45dfa43d7025b5a7bb86ee5737b2801532074fd22fac7abcfb20a8082904",
+    "build-native-m6-hardware/qualification/package-scope.json": "83585c1d72c2e542782aa9bb4616f6db0354716237586fcb043e3394d38cb615",
+    "build-native-m6-hardware/qualification/package.py": "3c605f25e8b23e03f2592c9bd78495f898e02cda334e4eac6cb2f8e458a0be6b",
+    "build-native-m6-hardware/qualification/run.py": "52a7d6dc38c7d1941d80e1e7943aa1212251a53fb8c537a6497699c2c553a102",
+    "build-native-m6-hardware/qualification/scope-guard.py": "9221a47c624903d06d07b518e5a03253cec11b839d5f60559153c2f364a0b6f9",
+    "build-native-m6-hardware/qualification/scope-hardware.py": "2b6ebbb4d805808085e79819191536dfcd43ea95188b9bafd966584a705e2922",
+    "build-native-m6-hardware/qualification/stage.py": "f3910e732bbd18751c16e8da7ab99c39a1adf2357206124e71bbcd359745c4c1",
+    "build-native-m6-hardware/qualification/targeted-corrected-outer.json": "58166e0b0bb1a68550ca40ca80a9cbedc7190e6754809e350c8fbe02561a80b6",
+    "build-native-m6-hardware/qualification/targeted-corrected-scope.json": "c7664a92a2db0929e86f7cfed50e6d60a5634b9abbf9320bd5a403fd4847fe03",
+    "build-native-m6-hardware/qualification/targeted-corrected-source.json": "d3d772fb66178cb43b7cf93f0251af2c62a4c1412278a7c2edee38915890e048",
+    "build-native-m6-hardware/qualification/targeted-corrected.log": "49a43fc6ad33cfeffb594d5a68ac918a1587bd62f5762817c66848e024df1651",
+    "build-native-m6-hardware/qualification/targeted-corrected.xml": "27fcd1e0b92e793039ceccfd37d2e592fce910fe38e54405c405ba417f4a0f5f",
+    "build-native-m6-hardware/qualification/targeted-outer.json": "eea769ce0daf973a5b609ae9f55f94ca017c7417402ef58f7bbc3b5047afc3b4",
+    "build-native-m6-hardware/qualification/targeted-scope.json": "1c062c7f0e57f588ef3cc1b7cb8baf38d4ba64682d208226ac6f93d847d017fe",
+    "build-native-m6-hardware/qualification/targeted-source.json": "d3d772fb66178cb43b7cf93f0251af2c62a4c1412278a7c2edee38915890e048",
+    "build-native-m6-hardware/qualification/targeted.log": "eb13f54f1d906fa43785a6403c6dd45eb4589a9dc9091b142a5650f461a14da5",
+    "build-native-m6-hardware/qualification/targeted.xml": "7a8c0f9e395ecd4fee9e671e43dfd520961be99ff2bdef58691c68ebad3a587c",
+    "build-native-m6-hardware/qualification/tradeoff-with-resources.json": "0b3ef2b478da258119516664bf9942703b8325b4e4006b75627b667f17c645c9",
+    "build-native-m6-hardware/qualification/tradeoff.json": "4b024ac9eb6ef8c00695a3dc5c74b92e82508c5a69068836ff6c084026a6d741"
+  },
+  "coverage": [
+    "All three NVENC profiles in separate/combined native preflight, actual encode and full decode with profile/bit-depth/frame/color tags",
+    "GPU999 failure and real cancellation after first submitted frame preserve prior outputs for all profiles",
+    "GUI NVIDIA/CQ selection, history, presets/project persistence; screenshot compared with Export layout",
+    "Actual headless CLI and stdio MCP hardware delivery and discovery",
+    "CPU+NVENC cgroup admission, native-required fallback refusal, combined encoder policy propagation",
+    "Software combined H264 regression and bounded software/NVENC quality-size-time-memory comparison",
+    "Installed candidate GUI/CLI/MCP, Main10 output and all-profile cancellation; all4202 payload hashes verified"
+  ],
+  "qualification_setup_failures": [
+    "Initial nonexistent regression selector: no tests ran; corrected selector recorded",
+    "Native ELF RPATH selected old installed FFmpeg while global LD_LIBRARY_PATH contaminated decoder tools: relinked using installed relative private-library path and removed global private FFmpeg injection; affected checks passed"
+  ],
+  "limits": [
+    "NVIDIA GPU0 only; AMD/Intel/other cards/drivers/platforms unqualified",
+    "No concurrent GPU load, large/long delivery or GPU-image-processing+NVENC qualification",
+    "CQ and CRF are not comparable quality scales; small synthetic sample is not a speed or perceptual-quality promise",
+    "GPU-wide sampled memory includes unrelated applications; --vram-mib remains an image-processing budget, not opaque NVENC allocation cap",
+    "Incremental qualification package, not a clean full-manifest build or public release",
+    "M3 and human/accessibility/system-dialog acceptance remain open; broad review deferred"
+  ]
+}

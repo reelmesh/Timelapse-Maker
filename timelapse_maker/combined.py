@@ -3,10 +3,13 @@ from contextlib import ExitStack
 from dataclasses import replace
 from pathlib import Path
 import os
+import json
 import shutil
 import struct
-import tempfile
 
+from .preferences import freeze_runtime_preferences
+from ._scratch import scratch_directory
+from ._storage import check_output_storage
 from .engine import CODECS, TimingMap, _safe_slug, trimmed_sequence
 from .native import native_command
 from .project import SequenceRef
@@ -18,13 +21,42 @@ PLAN_LIMIT = 64 * 1024**2
 CURVE_LIMIT = 5 * 1024**3
 
 
+def delivery_comment(project, sequences):
+    """Bounded workflow provenance without source paths or private camera metadata."""
+    from . import APP_NAME, VERSION
+    clips = []
+    for sequence in sequences[:32]:
+        settings = project.settings_for(SequenceRef.of(sequence))
+        timing = TimingMap(settings, sequence.frame_count)
+        clips.append(dict(name=sequence.frames[0].stem[:128], source_frames=sequence.frame_count,
+            trim=[settings.trim_start, timing.last_source], output_frames=timing.output_frames,
+            input_fps=settings.input_fps, output_fps=settings.output_fps, hold_seconds=settings.hold_seconds,
+            speed=settings.retime_speed if settings.retime_enabled else 1,
+            crop=[settings.crop_x, settings.crop_y, settings.crop_width, settings.crop_height] if settings.crop_enabled else None,
+            effects=[name for name, enabled in (
+                ('lens', settings.lens_profile is not None or settings.lens_manual_enabled),
+                ('crop', settings.crop_enabled), ('straighten', settings.straighten_enabled),
+                ('pan_zoom', settings.pan_zoom_enabled), ('warp', settings.warp_enabled),
+                ('retime', settings.retime_enabled), ('deflicker', settings.deflicker_enabled)) if enabled]))
+    return json.dumps(dict(application=APP_NAME, version=VERSION,
+        mode='combined' if project.combine_sequences else 'separate',
+        sequence_count=len(sequences), omitted_sequences=max(0, len(sequences)-len(clips)), clips=clips),
+        ensure_ascii=True, separators=(',', ':'))
+
+
 def combined_path(project, directory):
     settings = project.settings
     name = _safe_slug(settings.output_basename or Path(project.input_folder).name or 'timelapse')
     return Path(directory) / f'{name}_combined_{settings.codec_id}_{settings.output_fps:g}fps{CODECS[settings.codec_id].extension}'
 
 
-def render_combined(project, sequences, directory, runner, cache_root, *, status=None, log=None):
+@freeze_runtime_preferences
+def render_combined(project, sequences, directory, runner, cache_root, *, status=None, log=None, overwrite=True,
+                    validate_only=False):
+    if type(validate_only) is not bool:
+        raise ValueError('Validation mode must be true or false.')
+    if type(overwrite) is not bool:
+        raise ValueError('Overwrite permission must be true or false.')
     ordered = project.ordered_sequences(sequences)
     if not 1 <= len(ordered) <= 10000:
         raise ValueError('Combined export requires 1–10,000 selected sequences.')
@@ -41,11 +73,13 @@ def render_combined(project, sequences, directory, runner, cache_root, *, status
         if status: status(phase, name, frame, total)
     first = native_command(ordered[0], replace(project.settings_for(SequenceRef.of(ordered[0])), deflicker_enabled=False), destination, [])
     if not first: raise ValueError('Combined export requires the native renderer.')
-    keys = ('--backend', '--memory-mib', '--vram-mib', '--gpu-dir', '--output', '--temporary', '--overwrite')
+    keys = ('--backend', '--memory-mib', '--vram-mib', '--gpu-dir', '--output', '--temporary', '--overwrite', '--encoder')
     common = {key: first[first.index(key)+1] for key in keys}
-    with tempfile.TemporaryDirectory(prefix='combined-', dir=root) as scratch:
+    common['--overwrite'] = '1' if overwrite else '0'
+    with scratch_directory(root, 'combined-') as scratch:
         manifest = Path(scratch)/'clips.ptm'
         command = [first[0], '--combined', str(manifest), '--ptm-native=1']
+        command.extend(('--comment', delivery_comment(project, ordered)))
         for key, value in common.items(): command.extend((key, value))
         curves, signatures = {}, []
         def write_plan(stack):
@@ -72,6 +106,10 @@ def render_combined(project, sequences, directory, runner, cache_root, *, status
             with DECODE_LOCK:
                 code = runner.run([*command, '--preflight', '1'], on_log=log)
             if code: return code
+        check_cancel()
+        if validate_only:
+            return 0
+        check_output_storage(directory)
         curve_bytes = 0
         for index, seq in enumerate(ordered):
             check_cancel()

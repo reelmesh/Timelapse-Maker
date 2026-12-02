@@ -1,0 +1,80 @@
+{
+  "date": "2026-11-28",
+  "milestone": "M6 delivery-preset automation",
+  "git_base": "e0c82960776c4b6c39e55660634342a1cfa7e13b",
+  "status": "targeted source checks passed; not installed or released",
+  "tests": {
+    "passed": 53,
+    "failed": 0,
+    "skipped": 0,
+    "deselected": 42,
+    "seconds": 4.67,
+    "selection": [
+      "tests/test_presets.py",
+      "tests/test_delivery_presets_adapters.py",
+      "tests/test_app.py",
+      "-k",
+      "preset or delivery"
+    ]
+  },
+  "source_sha256": {
+    "timelapse_maker/presets.py": "021933ec7922c3208ab8ce01ffb83601eb6585f93bc6e5e4c5a3fa095b883e10",
+    "timelapse_maker/app.py": "a64cd4775b8daf523e9e0105c4693154dfb68d37869ed725917e04c1621c4d1d",
+    "timelapse_maker/cli.py": "fd69990919bdbfc561d7ac1fa398ccb7337131ad97673a4f5914ce9cb076386e",
+    "timelapse_maker/automation.py": "1e5a75e9a625327a27155f9a5832ed3f7356771944fe10016bf8268f305973bd",
+    "timelapse_maker/mcp_server.py": "8c623f6de3f9f6b29c85438a8506efe7c8629c779108d747d9e9ce1f031e2fe3",
+    "tests/test_presets.py": "4a06812b13330e7490139ff1c4c9e06b626d1729643e30f9c7ab91f61dd0cc8a",
+    "tests/test_app.py": "f9065db65eb17286a05e470da136e542290a0787f3ff28f654c5abedb96c720c",
+    "tests/test_delivery_presets_adapters.py": "0f1b6650326af6b8dd154501dd15d99a77b990368b2762be270a9d1c6ae4ca67"
+  },
+  "artifacts": {
+    "build-native-m6-delivery-presets/qualification/targeted.xml": "ec323576bb841caeb700ef5efaba6855374d099dc391e28e3cea16fa7b17effc",
+    "build-native-m6-delivery-presets/qualification/targeted.log": "63ecc67810333852e70f10ddc34c78960b9092de96e4d488f518035414f9eb34",
+    "build-native-m6-delivery-presets/qualification/targeted-source.json": "fe155d98646930f6d3263c5ad7da854e0cb249d40ca2fbdc57e556b2208acb43",
+    "build-native-m6-delivery-presets/qualification/targeted-scope.json": "986e599bd59393db5eb6c5d07659a06d605c7d7e81b2cced0ab296b8d5ee488d",
+    "build-native-m6-delivery-presets/qualification/targeted-outer.json": "0918c8f141a2ce159eb711951a316440697eaf15cef291b057fa3a9cc2965017"
+  },
+  "guards": {
+    "limits": {
+      "memory.high": "1342177280",
+      "memory.max": "2147483648",
+      "memory.swap.max": "0",
+      "memory.oom.group": "1"
+    },
+    "kernel_peak_mib": 207.3828125,
+    "events_delta": {
+      "low": 0,
+      "high": 0,
+      "max": 0,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0,
+      "sock_throttled": 0
+    },
+    "stop_reason": null,
+    "outer_stop_reason": null,
+    "outer_summary": {
+      "count": 27,
+      "aggregate_rss_peak_mib": 316.375,
+      "minimum_host_available_mib": 18313.28125,
+      "gpu_global_used_min_mib": 4,
+      "gpu_global_used_max_mib": 7
+    }
+  },
+  "coverage": [
+    "shared bounded/scoped library and atomic restore conflicts",
+    "preserved project fields and one-step undo/redo",
+    "stale revisions rejected before writing",
+    "offline CLI save/apply; explicit saved-project persistence",
+    "real stdio MCP schemas and CLI interoperability",
+    "existing real GTK save/apply/remove/undo callbacks"
+  ],
+  "limits": [
+    "Broad review deferred to another model",
+    "No render, hardware, full-suite or long-session requalification",
+    "No new GUI layout; no fresh screenshot/design comparison",
+    "Running GUI attachment and remaining M6 profiles/preflight/automation still open",
+    "M3 limitations retained in docs/M3_FORMAT_STORAGE_SESSION.md",
+    "Linux cooperating directory locks; legacy import/save remain unlocked"
+  ]
+}

@@ -1,0 +1,111 @@
+{
+  "date": "2026-11-28",
+  "milestone": "M6 running-GUI file/playback/export actions",
+  "git_base": "e0c82960776c4b6c39e55660634342a1cfa7e13b",
+  "distinct_passing_checks": 104,
+  "scope": "Local guarded Wayland/CPU, synthetic photos; source only",
+  "source_sha256": {
+    "timelapse_maker/app.py": "7ca7ef324df08ecfecf39e5d99bc70d8ad5c00d162051b0c23af390e43758465",
+    "timelapse_maker/gui_control.py": "339d2b9d40fa3926bd4a8fd58aa858ac91c3d4857431047da14a45d00434e652",
+    "timelapse_maker/gui_bridge.py": "4b97a8ddb58b329688ae3103fd74d8143cd43ce6a9726f8301d6897a87e22631",
+    "timelapse_maker/cli.py": "47fd6beccf34f10784f073e9534dbf19970b52a72f1a497c4879624c9bcfe5f0",
+    "timelapse_maker/automation.py": "587bf265b943c28d2072fcee3dad384a1477a39441a10efc78667667ce2a9095",
+    "timelapse_maker/mcp_server.py": "f3b265081a43e562bd169a1b35423d764df613a3b1ea13f85f1701170ad48dd6",
+    "tests/test_gui_action_adapters.py": "d34249306b4e4706efbd0a1043995fa959d8883b3cca01194ce75bd241754d59",
+    "tests/test_gui_actions_integration.py": "c72313b6c8a00fc044f1b7e8890596e2b9e92681511c3083899fd64a40b9cd0a",
+    "tests/test_app.py": "247f0c9002f5a9df2a8b8795e9e136e8bc992fb1fe55c3ec2caad05f6d533231"
+  },
+  "runs": [
+    {
+      "name": "targeted",
+      "tests": {
+        "passed": 98,
+        "failed": 5,
+        "skipped": 0
+      },
+      "returncode": 1,
+      "seconds": 20.447784275995218,
+      "kernel_peak_mib": 294.7734375,
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      },
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "stop_reason": null,
+      "outer_stop_reason": null
+    },
+    {
+      "name": "followup",
+      "tests": {
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0
+      },
+      "returncode": 0,
+      "seconds": 26.39258734699979,
+      "kernel_peak_mib": 296.7734375,
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      },
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "stop_reason": null,
+      "outer_stop_reason": null
+    }
+  ],
+  "artifacts_sha256": {
+    "build-native-m6-gui-actions/qualification/targeted.xml": "c73a4b4f86096b4ac474595950198b5998a5bec545fa2091a58bc7e223f356a5",
+    "build-native-m6-gui-actions/qualification/targeted.log": "c6383722b7d3733a7c9fbe2af62f671e722819869b9998b25eac6e47c2534ddc",
+    "build-native-m6-gui-actions/qualification/targeted-source.json": "4985b203b7b6af91b305b106cd573ef4624180c8dd2dae6acaf25e7949d77f4c",
+    "build-native-m6-gui-actions/qualification/targeted-scope.json": "ab938c594dddd854b019b1c99ec35eb5ba40c2a61a62ff522e90b9d6065bfcfa",
+    "build-native-m6-gui-actions/qualification/targeted-outer.json": "552b2ceb879ad1120538c4fa5d75776058f75d55f066cdcdd23b76d65355b24f",
+    "build-native-m6-gui-actions/qualification/followup.xml": "4cc0031117635b040f9ba7a43f2a1b42ef80fbe87d4e506e2759841dc583421f",
+    "build-native-m6-gui-actions/qualification/followup.log": "ea1f2830c00b8fbe33daa04a397138f52112bc288665b47155d25d907f833846",
+    "build-native-m6-gui-actions/qualification/followup-source.json": "2aa57d9d3cd43119414cf687a24d083e768852348dc7cfdfce82adbfb80ae912",
+    "build-native-m6-gui-actions/qualification/followup-scope.json": "83753864d737bbcd2514929b8b9fe33c3d2ad50912a7bda98f00be7134f590e9",
+    "build-native-m6-gui-actions/qualification/followup-outer.json": "40b404b896e8db17273a5fcc2032ed892c8b23789a30c757bac4ad01b56ba30f"
+  },
+  "coverage": [
+    "CLI/MCP strict action schemas and bounded scoped JSON inputs",
+    "Real GUI Save/New/Open/Import and disk-conflict preservation",
+    "Verified GUI relink review/apply with undo and stale asynchronous result rejection",
+    "Loaded offline-project operation scope prevents narrower-client information exposure",
+    "Actual GUI playback start/stop and export resource admission",
+    "Separate two-file and combined one-file FFV1 exports with decoded frame counts",
+    "Bridge-started and human-GUI-started queued cancellation preserve prior outputs",
+    "Real CLI Save As and stdio MCP New/status/stale session rejection",
+    "Affected app/storage/render callback regressions"
+  ],
+  "resolved_failures": [
+    "FileExistsError was mapped to RuntimeError by the bridge; preserve file conflict/not-found types.",
+    "Three old tests used single-argument completion callbacks; updated for optional structured export result."
+  ],
+  "limits": [
+    "Latest operation retained only; poll before starting another",
+    "No new GUI layout or screenshot/design comparison",
+    "No new active-render cancellation soak, real-photo duration or hardware qualification",
+    "HEVC Main10/runtime and installed-sandbox bridge qualification remain open",
+    "M3 limitations unchanged; final M6 semantic acceptance remains open",
+    "No broad review, full suite, native rebuild, installation or release"
+  ]
+}

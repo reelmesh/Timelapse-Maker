@@ -1,0 +1,397 @@
+{
+  "date": "2026-11-28",
+  "scope": "M4 crop ratio locks and independent saved presets across GUI/CLI/MCP; Linux CPU source slice",
+  "base": "e0c82960776c4b6c39e55660634342a1cfa7e13b",
+  "schema": 10,
+  "focused": {
+    "passed": 324,
+    "deselected": 1,
+    "reason": "Live SDK check run in guarded runtime instead",
+    "xml": "build-native-m4/qualification/focused-reviewed.xml",
+    "initial_failure": "Two lightweight GUI fakes lacked the new pending-entry hook; fixed and rerun."
+  },
+  "guarded_distinct_passed": 10,
+  "latest_cases": [
+    {
+      "task": "reviewed-gui",
+      "name": "tests.test_m4_crop_gui.test_locked_numeric_gestures_history_clip_switch_and_reopen",
+      "result": "passed",
+      "seconds": 3.185
+    },
+    {
+      "task": "preset-menu-final",
+      "name": "tests.test_m4_crop_gui.test_real_photo_saved_presets_and_three_size_layout",
+      "result": "passed",
+      "seconds": 6.294
+    },
+    {
+      "task": "acceptance-final",
+      "name": "tests.test_m4_crop_integration.test_crop_preset_cli_and_standalone_mcp_export_exact_16bit_pixels",
+      "result": "passed",
+      "seconds": 2.104
+    },
+    {
+      "task": "acceptance-final",
+      "name": "tests.test_m4_crop_adapters.test_real_mcp_sdk_round_trip_and_strict_input",
+      "result": "passed",
+      "seconds": 0.075
+    },
+    {
+      "task": "acceptance-final",
+      "name": "tests.test_m2_integration.test_gui_cli_mcp_state_and_separate_combined_pixels_agree[locked]",
+      "result": "passed",
+      "seconds": 3.385
+    },
+    {
+      "task": "reviewed-gui",
+      "name": "tests.test_workspace.test_native_import_crop_and_reopen",
+      "result": "passed",
+      "seconds": 0.767
+    },
+    {
+      "task": "acceptance-final",
+      "name": "tests.test_workspace.test_prepared_playback_reuses_cache_preserves_crop_and_cleans_up",
+      "result": "passed",
+      "seconds": 1.322
+    },
+    {
+      "task": "acceptance-final",
+      "name": "tests.test_workspace.test_managed_preview_keeps_original_crop_coordinates",
+      "result": "passed",
+      "seconds": 0.7
+    },
+    {
+      "task": "acceptance-final",
+      "name": "tests.test_m3_viewer.test_inspector_and_viewer_layout_normal_compact_maximized",
+      "result": "passed",
+      "seconds": 4.639
+    },
+    {
+      "task": "acceptance-final",
+      "name": "tests.test_m3_viewer.test_source_actual_pixels_pan_and_fit_preserve_crop_and_history",
+      "result": "passed",
+      "seconds": 1.841
+    }
+  ],
+  "runs": [
+    {
+      "task": "acceptance",
+      "cases": [
+        {
+          "name": "tests.test_m4_crop_gui.test_locked_numeric_gestures_history_clip_switch_and_reopen",
+          "result": "passed",
+          "seconds": 3.194
+        },
+        {
+          "name": "tests.test_m4_crop_gui.test_real_photo_saved_presets_and_three_size_layout",
+          "result": "passed",
+          "seconds": 5.089
+        },
+        {
+          "name": "tests.test_m4_crop_integration.test_crop_preset_cli_and_standalone_mcp_export_exact_16bit_pixels",
+          "result": "failed",
+          "seconds": 1.597
+        },
+        {
+          "name": "tests.test_m4_crop_adapters.test_real_mcp_sdk_round_trip_and_strict_input",
+          "result": "passed",
+          "seconds": 0.095
+        }
+      ],
+      "scope_report": "build-native-m4/qualification/acceptance-scope.json",
+      "outer_report": "build-native-m4/qualification/acceptance-outer.json",
+      "source_manifest": "build-native-m4/qualification/acceptance-source.json",
+      "source_manifest_sha256": "323fbd49a1c49376dcbe3dd11f27c65ba1389265813a38e454d5531db29e47a4",
+      "seconds": 12.004539402012597,
+      "charged_peak_mib": 291.328125,
+      "returncode": 1,
+      "stop_reason": null,
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      }
+    },
+    {
+      "task": "acceptance-final",
+      "cases": [
+        {
+          "name": "tests.test_m4_crop_gui.test_locked_numeric_gestures_history_clip_switch_and_reopen",
+          "result": "passed",
+          "seconds": 3.124
+        },
+        {
+          "name": "tests.test_m4_crop_gui.test_real_photo_saved_presets_and_three_size_layout",
+          "result": "passed",
+          "seconds": 5.692
+        },
+        {
+          "name": "tests.test_m4_crop_integration.test_crop_preset_cli_and_standalone_mcp_export_exact_16bit_pixels",
+          "result": "passed",
+          "seconds": 2.104
+        },
+        {
+          "name": "tests.test_m4_crop_adapters.test_real_mcp_sdk_round_trip_and_strict_input",
+          "result": "passed",
+          "seconds": 0.075
+        },
+        {
+          "name": "tests.test_m2_integration.test_gui_cli_mcp_state_and_separate_combined_pixels_agree[locked]",
+          "result": "passed",
+          "seconds": 3.385
+        },
+        {
+          "name": "tests.test_workspace.test_native_import_crop_and_reopen",
+          "result": "failed",
+          "seconds": 0.415
+        },
+        {
+          "name": "tests.test_workspace.test_prepared_playback_reuses_cache_preserves_crop_and_cleans_up",
+          "result": "passed",
+          "seconds": 1.322
+        },
+        {
+          "name": "tests.test_workspace.test_managed_preview_keeps_original_crop_coordinates",
+          "result": "passed",
+          "seconds": 0.7
+        },
+        {
+          "name": "tests.test_m3_viewer.test_inspector_and_viewer_layout_normal_compact_maximized",
+          "result": "passed",
+          "seconds": 4.639
+        },
+        {
+          "name": "tests.test_m3_viewer.test_source_actual_pixels_pan_and_fit_preserve_crop_and_history",
+          "result": "passed",
+          "seconds": 1.841
+        }
+      ],
+      "scope_report": "build-native-m4/qualification/acceptance-final-scope.json",
+      "outer_report": "build-native-m4/qualification/acceptance-final-outer.json",
+      "source_manifest": "build-native-m4/qualification/acceptance-final-source.json",
+      "source_manifest_sha256": "69161a1b3b2d062ee5b1dec3b527735a0fa19981c993706c286702aed5dad8fe",
+      "seconds": 25.217430417993455,
+      "charged_peak_mib": 323.13671875,
+      "returncode": 1,
+      "stop_reason": null,
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      }
+    },
+    {
+      "task": "reviewed-gui",
+      "cases": [
+        {
+          "name": "tests.test_m4_crop_gui.test_locked_numeric_gestures_history_clip_switch_and_reopen",
+          "result": "passed",
+          "seconds": 3.185
+        },
+        {
+          "name": "tests.test_m4_crop_gui.test_real_photo_saved_presets_and_three_size_layout",
+          "result": "passed",
+          "seconds": 5.624
+        },
+        {
+          "name": "tests.test_workspace.test_native_import_crop_and_reopen",
+          "result": "passed",
+          "seconds": 0.767
+        }
+      ],
+      "scope_report": "build-native-m4/qualification/reviewed-gui-scope.json",
+      "outer_report": "build-native-m4/qualification/reviewed-gui-outer.json",
+      "source_manifest": "build-native-m4/qualification/reviewed-gui-source.json",
+      "source_manifest_sha256": "334cb033a1f9495cf2f223e5e71e99357235139c39c76ff54790c26f8afd864e",
+      "seconds": 10.542231489002006,
+      "charged_peak_mib": 257.26171875,
+      "returncode": 0,
+      "stop_reason": null,
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      }
+    },
+    {
+      "task": "preset-menu-layout",
+      "cases": [
+        {
+          "name": "tests.test_m4_crop_gui.test_real_photo_saved_presets_and_three_size_layout",
+          "result": "passed",
+          "seconds": 6.26
+        }
+      ],
+      "scope_report": "build-native-m4/qualification/preset-menu-layout-scope.json",
+      "outer_report": "build-native-m4/qualification/preset-menu-layout-outer.json",
+      "source_manifest": "build-native-m4/qualification/preset-menu-layout-source.json",
+      "source_manifest_sha256": "7708f26e0b977a33d7c8dd3b6863ff279cccda24a67c9c6882ecea0024ebf1f9",
+      "seconds": 6.9528398039983585,
+      "charged_peak_mib": 237.765625,
+      "returncode": 0,
+      "stop_reason": null,
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      }
+    },
+    {
+      "task": "preset-menu-corrected",
+      "cases": [
+        {
+          "name": "tests.test_m4_crop_gui.test_real_photo_saved_presets_and_three_size_layout",
+          "result": "failed",
+          "seconds": 3.387
+        }
+      ],
+      "scope_report": "build-native-m4/qualification/preset-menu-corrected-scope.json",
+      "outer_report": "build-native-m4/qualification/preset-menu-corrected-outer.json",
+      "source_manifest": "build-native-m4/qualification/preset-menu-corrected-source.json",
+      "source_manifest_sha256": "57c17c65e1158d4648df90ae75858f8591c954a6ba42e4abd189c103d6c91ead",
+      "seconds": 4.202823030995205,
+      "charged_peak_mib": 222.51171875,
+      "returncode": 1,
+      "stop_reason": null,
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      }
+    },
+    {
+      "task": "preset-menu-final",
+      "cases": [
+        {
+          "name": "tests.test_m4_crop_gui.test_real_photo_saved_presets_and_three_size_layout",
+          "result": "passed",
+          "seconds": 6.294
+        }
+      ],
+      "scope_report": "build-native-m4/qualification/preset-menu-final-scope.json",
+      "outer_report": "build-native-m4/qualification/preset-menu-final-outer.json",
+      "source_manifest": "build-native-m4/qualification/preset-menu-final-source.json",
+      "source_manifest_sha256": "89b15904dd1becea4ee6a933de36d85e2ef1ce6f6b9b57d06b94299db447f86c",
+      "seconds": 6.994336420000764,
+      "charged_peak_mib": 234.20703125,
+      "returncode": 0,
+      "stop_reason": null,
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      }
+    }
+  ],
+  "checks": [
+    "Schema1\u20139 free-crop migration, ratio validation and per-clip history/offline retention",
+    "All eight handles, anchor/source-bound invariants, nearest-pixel rounding and Fit/zoom/pan coordinates",
+    "Pending numeric Save/close/gesture boundaries, unchanged-axis focus and invalid-save preservation",
+    "Independent preset snapshot/update/remove/Undo, no-clobber restoration, busy library concurrency, casefold and count limits",
+    "MCP strict schemas/revisions, scoped source/library access, default directory denial and FIFO/symlink rejection",
+    "Standalone CLI/MCP FFV1 output equals exact source-array RGB16 offset crop",
+    "GUI callbacks/CLI/standalone MCP produce identical separate/combined exports preserving crop, timing/retime/hold/Deflicker and order",
+    "Real-photo source/output framing, inline editor and native preset popup at normal/compact/maximized sizes"
+  ],
+  "attempt_notes": {
+    "acceptance": "3 passed; standalone export test failed before rendering because test helper name conflicted with preset name keyword; helper fixed.",
+    "acceptance-final": "9 passed; legacy workspace test referenced removed _included_items widget; updated to current included indices/catalog and passed in reviewed-gui.",
+    "reviewed-gui": "All3passed; includes rounding-focus and pending-canvas fixes.",
+    "preset-menu-layout": "Passed behavioral test but visual popup capture revealed ellipsized names; corrected production layout.",
+    "preset-menu-corrected": "New readability assertion failed: content-width hint did not size non-scrolling axis; replaced with explicit width request.",
+    "preset-menu-final": "Readable-label assertions pass at all3sizes; final native popup captures inspected."
+  },
+  "resources": {
+    "app_memory_high_mib": 1280,
+    "app_memory_max_mib": 2048,
+    "swap_max_mib": 0,
+    "early_stop_mib": 1536,
+    "outer_rss_max_mib": 2048,
+    "host_memory_reserve_mib": 3072,
+    "gpu_free_reserve_mib": 512,
+    "disk_free_reserve_gib": 5,
+    "ac_required": true,
+    "max_charged_peak_mib": 323.13671875,
+    "safety_stops": 0
+  },
+  "integrity": {
+    "native_sha256": "7b2621b5076816a1e527bf2e1b10c551b2833d9d4fee5246c56d1bab87c97310",
+    "installed_commit": "95857d612ff7f82aa1dcfcaea7c90034a68b81e1037dc47b453a09e8b7750c62",
+    "workers": [],
+    "scratch": []
+  },
+  "screenshots": {
+    "window_source": "build-native-m4/qualification/pytest-preset-menu-final/test_real_photo_saved_presets_0",
+    "reviewed": [
+      "crop-normal.png",
+      "crop-save-compact.png",
+      "crop-save-maximized.png",
+      "crop-menu-panel-normal.png",
+      "crop-menu-panel-compact.png",
+      "crop-menu-panel-maximized.png"
+    ],
+    "design": "docs/design/crop.png",
+    "assessment": "Approved centered crop controls and source/output views retained; built-in/Saved sections, inline Save/Update and three-size layout reviewed; user acceptance pending."
+  },
+  "final_source_sha256": {
+    "timelapse_maker/app.py": "e51bfe05e923498d9a8c6b27dbcbded7168deecb426bb564aca47f52634e7a63",
+    "timelapse_maker/engine.py": "06beff75cdd2d440eba9e4d7531adecb600fedeb964a82bfe78505ca4fe1c4a7",
+    "timelapse_maker/project.py": "78221fc5ccfa1339f3fb14ebacf9709aa71f512d3f76de4ef2733fb103ecdea1",
+    "timelapse_maker/operations.py": "31435d7f3725fbd8a7ef85e4c9715b7f7817a3e68aa1da879ed660126bc61cbf",
+    "timelapse_maker/framing.py": "3a96dc28eab501c2acdd11c7dd1782c5478ece62ef222ac0b122407f8ab1cf8e",
+    "timelapse_maker/crop_presets.py": "36fc88c36b8b816e73887edc727129352bdc6b9569719542737f6339643bf172",
+    "timelapse_maker/cli.py": "9078fa587fa43326e9ee784a928576fa0153592f62a448dd77d34e753b66b28b",
+    "timelapse_maker/automation.py": "990a9c2d2396131f19a47b37d019e11b061a96fb470b5ece0a096b9d22532d71",
+    "timelapse_maker/mcp_server.py": "3e936dd14f3afe3266e324c2aff6a375855f57a17dfd1cc5b50985fce54d1d68",
+    "tests/test_m4_crop_model.py": "fc86f7974a7359a424f399265608470989f8b3fbc58d42aa1c84de8e66c369a6",
+    "tests/test_m4_crop_presets.py": "5023b271a92f747985782f2c58a98d5d85a3b4039e77a361830979b4d4955b0c",
+    "tests/test_m4_crop_adapters.py": "51931e6cc7bb36835c073e4f3ace408e3e7885c92c787a3c3764fa169aed76d4",
+    "tests/test_m4_crop_integration.py": "0d72c62dd833efdeebf17d03df66645b81726784efb86ee95b3eb284339cf7de",
+    "tests/test_m4_crop_gui.py": "7ce080fb87a99ecdaa4524b0051a546d73b9d01028da19fe2e7d8df13e389466",
+    "tests/test_m2_integration.py": "12858f20cb8ad3c40eeb493a246275d6bd2611d9944cb7b23ed97b228ec7b2a1",
+    "tests/test_workspace.py": "e6f5d01e7d24b11a6e8b285695d83c6cee0ed59ff6918504aec6f8b3e0693442",
+    "tests/test_app.py": "cb254ba2c67019d20f9e45dc827986df2a9ffeac9903242801f2648f32b2b2be",
+    "tests/test_presets.py": "2f24eb23de4775f12715cf0e2baca5d93eb9b651450ffdb44903e7814e77f76e",
+    "tests/test_project.py": "ecef5111d238fcbed83df4df842588a1235b834d1074df2f7bdc4b46bac724c3",
+    "tests/test_relink.py": "3f449fe836a237e181fe7e0ee82d258fc753747153b878f56814759b914d872e",
+    "build-native-m4/qualification/run.py": "1828bf63e84e9955d60cc7907cda07f0e34a48722a9436c5388e3076e48be57b",
+    "build-native-m4/qualification/scope-guard.py": "9221a47c624903d06d07b518e5a03253cec11b839d5f60559153c2f364a0b6f9"
+  },
+  "remaining": [
+    "M4 Pan & Zoom, Straighten/perspective/Flip, Warp and Lens Correction",
+    "User visual acceptance and installed packaging/client qualification",
+    "M3 camera-native alternate formats, physical removable/network storage, multi-hour retention and sustained playback cadence",
+    "Native BigTIFF pixel decode unsupported and malformed-dimension error can misleadingly report memory budget",
+    "Legacy offline sources without identity baselines remain unverified",
+    "GPU/AMD/other-OS qualification not expanded; local Linux cooperating locks do not constrain unrelated writers"
+  ],
+  "release": {
+    "installed": false,
+    "committed": false,
+    "pushed": false
+  }
+}

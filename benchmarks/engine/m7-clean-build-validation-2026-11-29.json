@@ -1,0 +1,163 @@
+{
+  "date": "2026-11-29",
+  "scope": "Guarded fresh offline native CPU-processing build and separate installed m7-clean GUI/CLI/MCP smoke",
+  "installed": {
+    "foundation_and_development_unchanged": {
+      "foundation": "95857d612ff7f82aa1dcfcaea7c90034a68b81e1037dc47b453a09e8b7750c62",
+      "m6-qualification": "f801d69f06386c408ead7d0d468cd8e658c15a56214b772dfb9dbc8b96966ccc",
+      "current": "x86_64/foundation"
+    },
+    "branch": "m7-clean",
+    "commit": "86e08f60a355777ba5cabf689cbec8606430d7b8f21dccb2157bf68a52c84913",
+    "installed_files": 5067,
+    "all_candidate_hashes_match": true,
+    "location": "/home/carlosm/.local/share/flatpak/app/io.github.reelmesh.PyTimelapseMaker/x86_64/m7-clean/86e08f60a355777ba5cabf689cbec8606430d7b8f21dccb2157bf68a52c84913/files",
+    "bundle": "build-native-m7-clean/TimelapseMaker-m7-clean-2026-11-29.flatpak",
+    "bundle_sha256": "4d8dc4e4afbc446f800a42b5ccd1d127a7d5db5877a9342ad7cec7e37395bbef"
+  },
+  "preserved_before": {
+    "foundation": "95857d612ff7f82aa1dcfcaea7c90034a68b81e1037dc47b453a09e8b7750c62",
+    "m6-qualification": "f801d69f06386c408ead7d0d468cd8e658c15a56214b772dfb9dbc8b96966ccc",
+    "current": "x86_64/foundation"
+  },
+  "preserved_after": {
+    "foundation": "95857d612ff7f82aa1dcfcaea7c90034a68b81e1037dc47b453a09e8b7750c62",
+    "m6-qualification": "f801d69f06386c408ead7d0d468cd8e658c15a56214b772dfb9dbc8b96966ccc",
+    "current": "x86_64/foundation"
+  },
+  "tests": {
+    "tests": 13,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "pytest_seconds": 6.42,
+  "runs": [
+    {
+      "returncode": 0,
+      "seconds": 761.6497803219972,
+      "kernel_peak_mib": 383.43359375,
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      },
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "stop_reason": null,
+      "name": "build",
+      "outer_stop_reason": null
+    },
+    {
+      "returncode": 1,
+      "seconds": 72.85637476400007,
+      "kernel_peak_mib": 688.35546875,
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      },
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "stop_reason": null,
+      "name": "package",
+      "outer_stop_reason": null
+    },
+    {
+      "returncode": 0,
+      "seconds": 7.167921689993818,
+      "kernel_peak_mib": 271.578125,
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      },
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "stop_reason": null,
+      "name": "installed-smoke",
+      "outer_stop_reason": null
+    }
+  ],
+  "input_manifest_sha256": "17e3c4415f0f2ae843ef9b50cb93064dd6dbb47edeecd8480791e0dd0d28eabf",
+  "input_files_unchanged": 563,
+  "application_snapshot": {
+    "git_head": "f26888ceac2cd944e84062a7bfcb967848399cb0",
+    "dirty": true,
+    "head_tags": []
+  },
+  "runtime_commits": {
+    "org.gnome.Platform/x86_64/51": "8aba85f0de529e165481ae5e7162643aae8b85ef3522e09680b7fb7fa277dcac",
+    "org.gnome.Sdk/x86_64/51": "17ad4fe17f65974cd25cbe07a55c06e836a4370bd339727bf871bf71f8ab9d58"
+  },
+  "candidate_hash_manifest_sha256": "87fa6f40f1b719ed9a9335f822d3dc48b9bd156c5806588c03c29fe00392d847",
+  "native_sha256": "d8e1494314cb7baf8319585105931f9672f17f258c0561ee6eb10726aff13079",
+  "raw_artifact_sha256": {
+    "build-native-m7-clean/qualification/after.json": "84f0fe779d2fb13aee684afe8cab3e3c4ae985d70e09e6ea6cca10d95f0c06ac",
+    "build-native-m7-clean/qualification/before.json": "84f0fe779d2fb13aee684afe8cab3e3c4ae985d70e09e6ea6cca10d95f0c06ac",
+    "build-native-m7-clean/qualification/build-command.json": "626ae2084cb52408a5d93f2f25dd153361e3675aeea74a9b25fda7506383ee0c",
+    "build-native-m7-clean/qualification/build-outer.json": "7d5fee5bf777851ca08c896489916a497a3bb5e2897b0e316dc09163d3651b8a",
+    "build-native-m7-clean/qualification/build-scope.json": "a3f4b8712523658156c5dfb543dec02d5e5a2066e6cd7375c5a1a05f2b43ebc8",
+    "build-native-m7-clean/qualification/build.log": "5a00ae1a0f9c12987e97091c03524424c7da98a3350f79e2c3f11956155d2713",
+    "build-native-m7-clean/qualification/candidate-hashes.json": "87fa6f40f1b719ed9a9335f822d3dc48b9bd156c5806588c03c29fe00392d847",
+    "build-native-m7-clean/qualification/installed-smoke-bridge-ready.checked": "28829bd03247a15a89f8ec1647afcdcfe083c8c6837019bc53be81b5a0deffd0",
+    "build-native-m7-clean/qualification/installed-smoke-bridge-ready.json": "a5e388e70a5b228b534bd507b5f7264b72c78d58ddf2eeb84a16679c266f2f8a",
+    "build-native-m7-clean/qualification/installed-smoke-outer.json": "3bcd05c9188aafc5c178bca3724723901abf71e3ed17ba8648f706311165089c",
+    "build-native-m7-clean/qualification/installed-smoke-scope.json": "f4832e8172d0391403020653d11fb3ca61a4cb983234168bc65dde586b5d67d8",
+    "build-native-m7-clean/qualification/installed-smoke-source.json": "9e08843f9a3b294e7b084767df180e0ed410b440e8aab7c16acd32093374dd7b",
+    "build-native-m7-clean/qualification/installed-smoke.log": "36a52f51bca6b84e6306494a9f4b6bbd25ff1caa78f6387817953af01d7e6452",
+    "build-native-m7-clean/qualification/installed-smoke.xml": "8f5b381df870785ef19be08629a7a6bdd252f8f8cbfdbe5fb0241c7159f95af4",
+    "build-native-m7-clean/qualification/installed.json": "781491b3b197b4d79de4cd4c00b3f757935bc09c2d4ff65169a2cdc955aeffa3",
+    "build-native-m7-clean/qualification/outer-hardware.py": "557854abbcea8b437be786c8f175da0daa41d675cbdb3d986976242be9d53630",
+    "build-native-m7-clean/qualification/package-command.json": "c819e38941f546e11485070d3ba8cdc093b7a976dcef842a41838074e323456b",
+    "build-native-m7-clean/qualification/package-outer.json": "83caedc414efe5e91b494336406e341e3621ac71623741d2e884b0ad5c9f4786",
+    "build-native-m7-clean/qualification/package-scope.json": "2ce9a136bc3df796b0853fb0fcb17df8506751c5e821c1829e2234dbb94bfe18",
+    "build-native-m7-clean/qualification/package.log": "b35beb09881be45c03933936641fba4ad7b3d1149247602b7a87b1ef060b5e60",
+    "build-native-m7-clean/qualification/package.py": "a95fb47548c7b4486a032a6a313f64f12ddd92763f386a87227204c28b6dcff9",
+    "build-native-m7-clean/qualification/run-build.py": "65a8347238b2ad9eec316dd111df70910ba40b13c0cd2b1dc3a60b0530db0fa4",
+    "build-native-m7-clean/qualification/run-package.py": "2ba4c8346488ef2b37a5d113c3ceb15f1c0aee0a7a838a09dd5080775c24ec7f",
+    "build-native-m7-clean/qualification/run.py": "6c872349b8b2d44fcdb29dcf7964920c417ba103c3a2dad26567a9bb310dba21",
+    "build-native-m7-clean/qualification/scope-hardware.py": "2b6ebbb4d805808085e79819191536dfcd43ea95188b9bafd966584a705e2922",
+    "build-native-m7-clean/qualification/smoke-cases.json": "7d0d632822c5d92a10759324da988e830844c3f4f64c04d8c26e0374e8b36c1e",
+    "build-native-m7-clean/qualification/verify-package.py": "7129dacb099a9a207423caed53329618baad79c4108653a81a05001359321e88"
+  },
+  "qualification": [
+    "Fresh build/state directories; no cached application/dependency outputs reused; all33 pinned archives/wheels local.",
+    "Native CPU worker, FFmpeg/x264/x265/GTK built in pinned SDK;28 Python wheels installed from pins, not rebuilt from sdists.",
+    "Real Wayland GUI driven through installed stdio MCP and external host CLI; installed CLI inspected saved project; imports under /app.",
+    "Atomic saves/stale conflicts, deleted recreation, invalid presets/frame counters, native no-hardlink publication and percent-path preview/export/playback.",
+    "Software and NVENC HEVC Main10 combined exports fully decoded; queued-playback cancellation releasesleases.",
+    "No inherited CUDA/HIP/PTX processing artifacts; newnoticeinstallation and encoder catalog verified."
+  ],
+  "notes": [
+    "Package export/install succeeded; initial hash assertion counted Flatpak-generated empty .ref as unexpected. Verification then checked all5066 stagedpayload files plus exactempty .ref. No rebuild/reinstall needed; failed harness report retained.",
+    "Existing upstreamcompiler and GTK/GLib deprecation warnings retained in logs.",
+    "No full suite, memory-failure probes, broadsoak, publicrelease, gitcommit/tag/push.",
+    "Separate branch first install passed; upgrade migration of an existing released installation with realuserstate remains unqualified.",
+    "Taggedversion, native-wheel/runtime sourceclosure, portableGPU/AMD, M3 and humanvisual/accessibility acceptance remain open."
+  ]
+}

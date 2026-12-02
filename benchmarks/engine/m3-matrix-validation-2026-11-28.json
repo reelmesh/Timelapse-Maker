@@ -1,0 +1,3561 @@
+{
+  "date": "2026-11-28",
+  "scope": "M3 photo-derived format, local storage failure/recovery and ten-minute GUI/standalone MCP lifecycle acceptance; Linux CPU candidate",
+  "base": "e0c82960776c4b6c39e55660634342a1cfa7e13b",
+  "schema": 9,
+  "pure": {
+    "passed": 251,
+    "live_deselected": 1,
+    "xml": "build-native-m3-matrix/qualification/pure.xml",
+    "cases": [
+      {
+        "name": "tests.test_viewer.test_fit_zoom_pan_and_reset_never_change_source_geometry",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_viewer.test_inspection_tiles_cover_visible_source_without_one_pixel_edges",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_viewer.test_actual_size_does_not_upscale_a_small_source",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_viewer.test_detail_worker_launch_failure_and_stale_result_do_not_stick_or_publish",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_viewer.test_snapshot_geometry_does_not_change_labels_or_view_state",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_apply_render_settings_round_trips_every_field",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_load_preset_applies_only_export_settings_once",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_load_preset_reports_storage_errors",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_save_as_failure_keeps_project_untitled",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_render_selected_rejects_blank_output",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_render_selected_starts_only_one_worker[False]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_render_selected_starts_only_one_worker[True]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_render_selected_reports_output_expansion_errors",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_render_selected_unlocks_when_worker_thread_cannot_start",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_cancel_keeps_render_locked_until_worker_finishes",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_close_request_cancels_without_preventing_close",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_render_worker_recovers_from_invalid_settings",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_render_worker_reports_unexpected_failures",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_monitoring_does_not_run_overlapping_gpu_probes",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_monitoring_recovers_when_gpu_thread_cannot_start",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_linux_startup_reports_missing_wayland[False]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_linux_startup_reports_missing_wayland[True]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_still_preview_coalesces_scrubbing_and_discards_stale_results",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_playback_clock_replaces_tick_and_waits_without_catchup",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_cancelled_preparation_cannot_stop_new_play_request",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_thumbnails_share_worker_prioritize_viewer_and_bound_cache",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_save_snapshot_keeps_edits_made_during_write",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_loading_legacy_preset_preserves_both_clips_and_project_paths",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_export_admission_waits_for_resource_release",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_queued_export_cancellation_does_not_launch_worker[0]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_queued_export_cancellation_does_not_launch_worker[1]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_cleanup_failure_cancels_pending_export",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_native_preflight_uses_shared_decode_lock",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_shutdown_cancels_pending_export_and_prevents_preview_restart",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_playback_cannot_restart_during_export_preparation_or_render[None]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_playback_cannot_restart_during_export_preparation_or_render[pending1]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_export_end_restores_play_without_autoplay[Render queue finished.]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_export_end_restores_play_without_autoplay[Render cancelled.]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_export_end_restores_play_without_autoplay[Render failed: fixture]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_export_preset_outside_gui_fps_range_does_not_change_project",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_async_save_conflict_keeps_dirty_project_and_original_binding",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_gui_snapshot_matches_semantic_crop_timing_selection",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_export_overwrite_dialog_defaults_to_cancel_and_passes_permission[cancel]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_export_overwrite_dialog_defaults_to_cancel_and_passes_permission[replace]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_scan_rejects_invalid_relink_before_mutating_catalog[duplicate_catalog]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_scan_rejects_invalid_relink_before_mutating_catalog[stale_revision]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_history_scan_does_not_readmit_clips_or_discard_redo",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_gui_history_restores_catalog_with_unchanged_root[discovery]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_app.test_gui_history_restores_catalog_with_unchanged_root[external_relink]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_operations.test_scan_import_and_reopen_keep_offline_and_external_edits",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_operations.test_scan_empty_root_only_reads_referenced_folders",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_operations.test_import_cancelled_and_missing_root",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_operations.test_editor_and_semantic_edit_produce_same_project",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_operations.test_default_edit_removes_override_without_changing_other_clip",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_operations.test_revision_conflicts_even_on_noop_and_undo_redo",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_operations.test_clip_ids_survive_relink_history_and_reopen",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_operations.test_relink_rejects_merging_existing_clips",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_operations.test_relink_same_folder_preserves_catalog_and_still_checks_revision",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_operations.test_edit_validation_and_view_independence",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_operations.test_save_reopen_detects_competing_writer",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_operations.test_new_path_overwrite_is_explicit_and_save_failure_retains_binding",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_operations.test_external_deletion_and_stale_save_revision_are_conflicts",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_operations.test_load_rejects_file_changed_during_read",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_operations.test_new_project_race_does_not_replace_concurrent_file",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_operations.test_cooperating_process_waits_for_lock_then_rejects_stale_save",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_operations.test_apply_edit_is_one_undo_step_and_failed_patch_preserves_history",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_operations.test_apply_edit_noop_and_stale_revision",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_operations.test_apply_edit_selectors_use_initial_snapshot_and_keep_offline_target[index]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_operations.test_apply_edit_selectors_use_initial_snapshot_and_keep_offline_target[reference]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_operations.test_apply_edit_selectors_use_initial_snapshot_and_keep_offline_target[id]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_operations.test_apply_edit_rejects_entire_invalid_patch[patch0]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_operations.test_apply_edit_rejects_entire_invalid_patch[patch1]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_operations.test_apply_edit_rejects_entire_invalid_patch[patch2]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_operations.test_apply_edit_rejects_entire_invalid_patch[patch3]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_operations.test_apply_edit_rejects_entire_invalid_patch[patch4]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_operations.test_apply_edit_rejects_entire_invalid_patch[patch5]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_operations.test_apply_edit_rejects_entire_invalid_patch[patch6]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_operations.test_apply_edit_rejects_entire_invalid_patch[patch7]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_operations.test_apply_edit_rejects_entire_invalid_patch[patch8]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_operations.test_apply_edit_validates_final_timing_after_global_and_clip_edits",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_operations.test_apply_edit_serializes_competing_expected_revisions",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_operations.test_project_file_requires_boolean_overwrite[1]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_operations.test_project_file_requires_boolean_overwrite[false]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_operations.test_project_file_requires_boolean_overwrite[None]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_operations.test_catalog_registration_is_undoable_and_rescan_keeps_identity",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_operations.test_offline_last_override_reset_retains_identity_across_save_and_edits",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_operations.test_editor_keeps_unedited_offline_and_deselected_catalog_ids",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_operations.test_import_new_folder_resets_registry_but_preserves_undo_identity",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_relink.test_capture_only_hashes_three_samples_once_and_keeps_original_baseline",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_relink.test_verified_move_preserves_edits_ids_order_history_and_output",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_relink.test_partial_review_can_restore_only_complete_clips",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_relink.test_wrong_candidate_is_partial_and_cannot_apply[size]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_relink.test_wrong_candidate_is_partial_and_cannot_apply[hash]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_relink.test_wrong_candidate_is_partial_and_cannot_apply[extra]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_relink.test_ambiguous_copies_require_explicit_candidate_and_scope_is_shallow",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_relink.test_apply_rejects_stale_review_before_mutation[edit]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_relink.test_apply_rejects_stale_review_before_mutation[file]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_relink.test_apply_rejects_stale_review_before_mutation[new_copy]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_relink.test_apply_refuses_unknown_choices_and_clip_merges",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_relink.test_subtree_recovery_keeps_relative_clip_folders",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_relink.test_recovery_root_follows_consistent_chosen_layout_or_registered_folders[preserved]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_relink.test_recovery_root_follows_consistent_chosen_layout_or_registered_folders[renamed]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_relink.test_recovery_root_follows_consistent_chosen_layout_or_registered_folders[split]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_relink.test_recovery_root_follows_consistent_chosen_layout_or_registered_folders[rejected-complete]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_relink.test_recovery_root_follows_consistent_chosen_layout_or_registered_folders[rejected-partial]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_relink.test_recovery_root_follows_consistent_chosen_layout_or_registered_folders[rejected-in-chosen-folder]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_relink.test_recovery_updates_input_root_while_external_sibling_stays_offline[False]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_relink.test_recovery_updates_input_root_while_external_sibling_stays_offline[True]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_relink.test_inferred_root_never_escapes_explicit_replacement_search_folder",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_relink.test_legacy_without_baseline_is_unverified_not_silently_accepted",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_relink.test_scope_checks_precede_symlink_file_reads_and_cancel_is_atomic",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_relink.test_version_eight_preserves_identity_and_requires_new_baseline",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_relink.test_malformed_source_identity_is_rejected[path]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_relink.test_malformed_source_identity_is_rejected[size]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_relink.test_malformed_source_identity_is_rejected[duplicate]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_relink.test_malformed_source_identity_is_rejected[hash]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_relink.test_malformed_source_identity_is_rejected[missing_sample]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_relink.test_malformed_source_identity_is_rejected[wrong_reference]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_relink.test_malformed_source_identity_is_rejected[huge_digits]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_relink.test_malformed_source_identity_is_rejected[prefix_path]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_relink.test_malformed_source_identity_is_rejected[long_name]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_relink_adapters.test_cli_review_and_apply_preserve_edits_and_require_fresh_choices",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_relink_adapters.test_mcp_review_checks_revision_and_rechecks_media_before_one_undo_step",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_relink_adapters.test_mcp_review_refuses_candidate_symlink_escape_without_changing_session",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_relink_adapters.test_unverified_project_reports_without_rewriting_and_cannot_apply",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_relink_adapters.test_mcp_relink_schema_requires_review_and_string_choices",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_relink_adapters.test_mcp_save_size_limit_preserves_files_and_binding",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_recovery.test_incomplete_sequence_stays_offline_without_fragment_registration",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_recovery.test_changed_size_does_not_bless_new_baseline_or_extend_recorded_clip",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_recovery.test_missing_source_root_collapses_children_and_ignores_output",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_recovery.test_review_worker_does_not_commit_and_stale_apply_is_refused",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_recovery.test_gui_relink_does_not_register_unrelated_replacement_sequences",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_recovery.test_recorded_scan_checks_cancellation_between_frame_stats",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_recovery.test_open_worker_captures_legacy_baseline_without_marking_it_saved",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_m3_workspace.test_dirty_workspace_actions_wait_for_user_choice[cancel-new]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_m3_workspace.test_dirty_workspace_actions_wait_for_user_choice[cancel-open]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_m3_workspace.test_dirty_workspace_actions_wait_for_user_choice[cancel-close]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_m3_workspace.test_dirty_workspace_actions_wait_for_user_choice[discard-new]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_m3_workspace.test_dirty_workspace_actions_wait_for_user_choice[discard-open]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_m3_workspace.test_dirty_workspace_actions_wait_for_user_choice[discard-close]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_m3_workspace.test_dirty_workspace_actions_wait_for_user_choice[save-new]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_m3_workspace.test_dirty_workspace_actions_wait_for_user_choice[save-open]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_m3_workspace.test_dirty_workspace_actions_wait_for_user_choice[save-close]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_m3_workspace.test_cancelled_project_choosers_leave_binding_and_edits_untouched",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_m3_workspace.test_failed_or_superseded_open_preserves_current_workspace[False]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_m3_workspace.test_failed_or_superseded_open_preserves_current_workspace[True]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_m3_workspace.test_new_clears_external_catalog_even_when_input_root_is_empty",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_m3_workspace.test_excluding_every_clip_does_not_disable_viewing",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_cli.test_create_inspect_and_edit_roundtrip",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_cli.test_invalid_edit_does_not_change_file[patch0]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_cli.test_invalid_edit_does_not_change_file[patch1]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_cli.test_invalid_edit_does_not_change_file[patch2]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_cli.test_invalid_edit_does_not_change_file[patch3]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_cli.test_invalid_edit_does_not_change_file[patch4]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_cli.test_invalid_edit_does_not_change_file[patch5]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_cli.test_invalid_edit_does_not_change_file[patch6]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_cli.test_invalid_edit_does_not_change_file[patch7]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_cli.test_edit_by_complete_ref_and_stdin",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_cli.test_reference_numbers_reject_boolean_aliases",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_cli.test_create_requires_explicit_overwrite",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_cli.test_scan_and_help_are_display_independent",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_cli.test_render_result_status_and_cancellation[True-False-0]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_cli.test_render_result_status_and_cancellation[False-False-1]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_cli.test_render_result_status_and_cancellation[False-True-130]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_cli.test_render_overwrite_and_output_are_explicit_and_not_saved",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_cli.test_conflicting_edit_preserves_other_writer",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_cli.test_clip_id_survives_separate_cli_processes_and_offline_edit",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_cli.test_validate_reports_shared_preflight_and_preserves_project[True-False-0]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_cli.test_validate_reports_shared_preflight_and_preserves_project[False-False-1]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_cli.test_validate_reports_shared_preflight_and_preserves_project[False-True-130]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_cli.test_validate_text_labels_planned_outputs_and_defaults_to_no_overwrite",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_cli.test_validate_command_loads_without_display",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_automation.test_allowed_create_scan_edit_save_reopen_and_revision_checks",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_automation.test_startup_requires_explicit_existing_roots_and_writable_cache[no_write]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_automation.test_startup_requires_explicit_existing_roots_and_writable_cache[relative]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_automation.test_startup_requires_explicit_existing_roots_and_writable_cache[missing]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_automation.test_startup_requires_explicit_existing_roots_and_writable_cache[cache_outside]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_automation.test_project_embedded_paths_are_checked_before_scanning[input]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_automation.test_project_embedded_paths_are_checked_before_scanning[output]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_automation.test_project_embedded_paths_are_checked_before_scanning[selected]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_automation.test_project_embedded_paths_are_checked_before_scanning[active]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_automation.test_project_embedded_paths_are_checked_before_scanning[crop]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_automation.test_project_embedded_paths_are_checked_before_scanning[timing]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_automation.test_project_embedded_paths_are_checked_before_scanning[registry]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_automation.test_scan_refuses_symlink_escape_before_import[folder]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_automation.test_scan_refuses_symlink_escape_before_import[image]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_automation.test_scan_refuses_symlink_escape_before_import[nested_image]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_automation.test_nonexistent_write_targets_cannot_escape_through_symlink_parent",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_automation.test_session_capacity_close_and_shutdown",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_automation.test_render_forwards_immutable_snapshot_and_explicit_overwrite[False]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_automation.test_render_forwards_immutable_snapshot_and_explicit_overwrite[True]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_automation.test_preview_offline_rejection_and_status_cancel_routing",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_automation.test_failed_relink_preserves_project_catalog_ids_and_revision[outside]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_automation.test_failed_relink_preserves_project_catalog_ids_and_revision[collision]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_automation.test_failed_relink_preserves_project_catalog_ids_and_revision[scan_error]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_automation.test_write_root_is_readable_but_read_root_is_not_writable",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_automation.test_mutation_requires_explicit_integer_revision[None]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_automation.test_mutation_requires_explicit_integer_revision[True]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_automation.test_mutation_requires_explicit_integer_revision[-1]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_automation.test_mutation_requires_explicit_integer_revision[0]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_automation.test_relink_preserves_stored_symlink_alias_for_exact_replacement",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_automation.test_offline_references_count_toward_clip_capacity_before_scan",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_automation.test_scan_discovery_is_one_revision_and_undo_survives_noop_edit",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_automation.test_registry_only_offline_clip_counts_toward_limit",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_automation.test_validation_uses_scoped_revision_checked_snapshot",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_project_round_trip_keeps_settings_and_refs",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_save_project_preserves_existing_file_when_replace_fails",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_save_project_rejects_settings_it_cannot_reload",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_v1_project_migrates_retime_into_settings",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_missing_paths_reports_stale_references",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_project_history_undo_redo",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_project_history_discards_oldest_edits_and_keeps_redo_bounded",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_project_history_rejects_invalid_limit[0]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_project_history_rejects_invalid_limit[-1]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_project_history_rejects_invalid_limit[True]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_project_history_rejects_invalid_limit[2.5]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_project_save_no_overwrite_preserves_existing",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_relink_path_updates_project_refs",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_load_project_rejects_newer_version",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_load_project_rejects_non_object_json",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_load_project_rejects_wrong_field_types[payload0]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_load_project_rejects_wrong_field_types[payload1]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_load_project_rejects_wrong_field_types[payload2]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_load_project_drops_unknown_settings_keys",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_clip_crop_overrides_survive_relink_and_keep_legacy_default",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_legacy_timing_defaults_and_independent_clip_edits[1]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_legacy_timing_defaults_and_independent_clip_edits[2]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_legacy_timing_defaults_and_independent_clip_edits[3]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_legacy_timing_defaults_and_independent_clip_edits[4]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_project_rejects_invalid_clip_timings[entries0]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_project_rejects_invalid_clip_timings[entries1]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_project_rejects_invalid_clip_timings[entries2]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_project_rejects_invalid_clip_timings[entries3]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_combined_mode_order_roundtrip_history_and_relink",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_export_order_rejects_missing_or_duplicate_sequences",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_durable_clip_survives_last_override_reset_offline_and_reopen",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_catalog_identity_preserves_ids_across_order_relink_history_and_save_as",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_legacy_identity_migration_keeps_all_references_and_saved_identity[1]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_legacy_identity_migration_keeps_all_references_and_saved_identity[2]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_legacy_identity_migration_keeps_all_references_and_saved_identity[3]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_legacy_identity_migration_keeps_all_references_and_saved_identity[4]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_legacy_identity_migration_keeps_all_references_and_saved_identity[5]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_legacy_identity_migration_keeps_all_references_and_saved_identity[6]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_legacy_identity_migration_keeps_all_references_and_saved_identity[7]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_schema_eight_rejects_corrupt_identity_registry[missing]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_schema_eight_rejects_corrupt_identity_registry[incomplete]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_schema_eight_rejects_corrupt_identity_registry[duplicate_id]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_schema_eight_rejects_corrupt_identity_registry[duplicate_ref]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_schema_eight_rejects_corrupt_identity_registry[bad_id]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_schema_eight_rejects_corrupt_identity_registry[extra_field]",
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_project.test_relink_rejects_collision_even_for_unselected_offline_clips",
+        "result": "passed"
+      }
+    ]
+  },
+  "guarded_distinct_passed": 4,
+  "selected_passes": [
+    {
+      "stage": "session-long-foreground",
+      "name": "tests.test_m3_session.test_long_lived_gui_mcp_workspace_cycles",
+      "result": "passed"
+    },
+    {
+      "stage": "session-smoke",
+      "name": "tests.test_m3_storage.test_local_storage_unicode_offline_denied_saves_and_split_recovery",
+      "result": "passed"
+    },
+    {
+      "stage": "formats-reference",
+      "name": "tests.test_m3_formats.test_photo_derived_formats_gui_cli_mcp_metadata_pixels_and_persistence",
+      "result": "passed"
+    },
+    {
+      "stage": "session-foreground-smoke",
+      "name": "tests.test_m3_formats.test_malformed_formats_fail_without_stale_gui_or_project_output_changes",
+      "result": "passed"
+    }
+  ],
+  "campaigns": {
+    "session-smoke": {
+      "cases": [
+        {
+          "name": "tests.test_m3_session.test_long_lived_gui_mcp_workspace_cycles",
+          "result": "passed"
+        },
+        {
+          "name": "tests.test_m3_storage.test_local_storage_unicode_offline_denied_saves_and_split_recovery",
+          "result": "passed"
+        }
+      ],
+      "scope": {
+        "returncode": 0,
+        "stop_reason": null,
+        "seconds": 44.77171928600001,
+        "limits": {
+          "memory.high": "1342177280",
+          "memory.max": "2147483648",
+          "memory.swap.max": "0",
+          "memory.oom.group": "1"
+        },
+        "kernel_peak_mib": 911.7578125,
+        "events_delta": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0,
+          "sock_throttled": 0
+        }
+      },
+      "outer": {
+        "returncode": 0,
+        "stop_reason": null,
+        "limits": {
+          "memory.max": "2147483648",
+          "memory.swap.max": "0",
+          "memory.oom.group": "1"
+        },
+        "samples_summary": {
+          "count": 204,
+          "aggregate_rss_peak_mib": 556.8125,
+          "minimum_host_available_mib": 17840.15234375,
+          "gpu_global_used_min_mib": 7,
+          "gpu_global_used_max_mib": 9
+        }
+      },
+      "source_manifest": "build-native-m3-matrix/qualification/session-smoke-source.json",
+      "source_manifest_sha256": "1e179ea9a8971b810f73b5848523b126856aca93721c35691c3407390183817b"
+    },
+    "formats": {
+      "cases": [
+        {
+          "name": "tests.test_m3_formats.test_photo_derived_formats_gui_cli_mcp_metadata_pixels_and_persistence",
+          "result": "failed"
+        },
+        {
+          "name": "tests.test_m3_formats.test_malformed_formats_fail_without_stale_gui_or_project_output_changes",
+          "result": "passed"
+        }
+      ],
+      "scope": {
+        "returncode": 1,
+        "stop_reason": null,
+        "seconds": 11.314022517995909,
+        "limits": {
+          "memory.high": "1342177280",
+          "memory.max": "2147483648",
+          "memory.swap.max": "0",
+          "memory.oom.group": "1"
+        },
+        "kernel_peak_mib": 326.7421875,
+        "events_delta": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0,
+          "sock_throttled": 0
+        }
+      },
+      "outer": {
+        "returncode": 1,
+        "stop_reason": null,
+        "limits": {
+          "memory.max": "2147483648",
+          "memory.swap.max": "0",
+          "memory.oom.group": "1"
+        },
+        "samples_summary": {
+          "count": 53,
+          "aggregate_rss_peak_mib": 446.1640625,
+          "minimum_host_available_mib": 18176.890625,
+          "gpu_global_used_min_mib": 7,
+          "gpu_global_used_max_mib": 9
+        }
+      },
+      "source_manifest": "build-native-m3-matrix/qualification/formats-source.json",
+      "source_manifest_sha256": "62a377ae4b74a4ca65a293302c5efeb401c2a58a30538b9a6ae1d4d73e121dbc"
+    },
+    "formats-reference": {
+      "cases": [
+        {
+          "name": "tests.test_m3_formats.test_photo_derived_formats_gui_cli_mcp_metadata_pixels_and_persistence",
+          "result": "passed"
+        }
+      ],
+      "scope": {
+        "returncode": 0,
+        "stop_reason": null,
+        "seconds": 11.267010215000482,
+        "limits": {
+          "memory.high": "1342177280",
+          "memory.max": "2147483648",
+          "memory.swap.max": "0",
+          "memory.oom.group": "1"
+        },
+        "kernel_peak_mib": 290.4453125,
+        "events_delta": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0,
+          "sock_throttled": 0
+        }
+      },
+      "outer": {
+        "returncode": 0,
+        "stop_reason": null,
+        "limits": {
+          "memory.max": "2147483648",
+          "memory.swap.max": "0",
+          "memory.oom.group": "1"
+        },
+        "samples_summary": {
+          "count": 53,
+          "aggregate_rss_peak_mib": 430.16796875,
+          "minimum_host_available_mib": 18340.9140625,
+          "gpu_global_used_min_mib": 7,
+          "gpu_global_used_max_mib": 9
+        }
+      },
+      "source_manifest": "build-native-m3-matrix/qualification/formats-reference-source.json",
+      "source_manifest_sha256": "852f4247847ef032f464257401da1132e71fb0785e394b6febeec68f07dd5a86"
+    },
+    "session-long": {
+      "cases": [
+        {
+          "name": "tests.test_m3_session.test_long_lived_gui_mcp_workspace_cycles",
+          "result": "failed"
+        }
+      ],
+      "scope": {
+        "returncode": 1,
+        "stop_reason": null,
+        "seconds": 11.508309641008964,
+        "limits": {
+          "memory.high": "1342177280",
+          "memory.max": "2147483648",
+          "memory.swap.max": "0",
+          "memory.oom.group": "1"
+        },
+        "kernel_peak_mib": 509.484375,
+        "events_delta": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0,
+          "sock_throttled": 0
+        }
+      },
+      "outer": {
+        "returncode": 1,
+        "stop_reason": null,
+        "limits": {
+          "memory.max": "2147483648",
+          "memory.swap.max": "0",
+          "memory.oom.group": "1"
+        },
+        "samples_summary": {
+          "count": 54,
+          "aggregate_rss_peak_mib": 533.47265625,
+          "minimum_host_available_mib": 18144.4296875,
+          "gpu_global_used_min_mib": 7,
+          "gpu_global_used_max_mib": 9
+        }
+      },
+      "source_manifest": "build-native-m3-matrix/qualification/session-long-source.json",
+      "source_manifest_sha256": "852f4247847ef032f464257401da1132e71fb0785e394b6febeec68f07dd5a86"
+    },
+    "session-foreground-smoke": {
+      "cases": [
+        {
+          "name": "tests.test_m3_session.test_long_lived_gui_mcp_workspace_cycles",
+          "result": "passed"
+        },
+        {
+          "name": "tests.test_m3_formats.test_malformed_formats_fail_without_stale_gui_or_project_output_changes",
+          "result": "passed"
+        }
+      ],
+      "scope": {
+        "returncode": 0,
+        "stop_reason": null,
+        "seconds": 41.18814923999889,
+        "limits": {
+          "memory.high": "1342177280",
+          "memory.max": "2147483648",
+          "memory.swap.max": "0",
+          "memory.oom.group": "1"
+        },
+        "kernel_peak_mib": 723.06640625,
+        "events_delta": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0,
+          "sock_throttled": 0
+        }
+      },
+      "outer": {
+        "returncode": 0,
+        "stop_reason": null,
+        "limits": {
+          "memory.max": "2147483648",
+          "memory.swap.max": "0",
+          "memory.oom.group": "1"
+        },
+        "samples_summary": {
+          "count": 188,
+          "aggregate_rss_peak_mib": 558.88671875,
+          "minimum_host_available_mib": 18170.55078125,
+          "gpu_global_used_min_mib": 7,
+          "gpu_global_used_max_mib": 9
+        }
+      },
+      "source_manifest": "build-native-m3-matrix/qualification/session-foreground-smoke-source.json",
+      "source_manifest_sha256": "866343e2621e04e8d5ab95a6ec631f03e25a123a1a97c3c3e7d9dc9190bc50b8"
+    },
+    "session-long-foreground": {
+      "cases": [
+        {
+          "name": "tests.test_m3_session.test_long_lived_gui_mcp_workspace_cycles",
+          "result": "passed"
+        }
+      ],
+      "scope": {
+        "returncode": 0,
+        "stop_reason": null,
+        "seconds": 610.9283603299991,
+        "limits": {
+          "memory.high": "1342177280",
+          "memory.max": "2147483648",
+          "memory.swap.max": "0",
+          "memory.oom.group": "1"
+        },
+        "kernel_peak_mib": 762.67578125,
+        "events_delta": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0,
+          "sock_throttled": 0
+        }
+      },
+      "outer": {
+        "returncode": 0,
+        "stop_reason": null,
+        "limits": {
+          "memory.max": "2147483648",
+          "memory.swap.max": "0",
+          "memory.oom.group": "1"
+        },
+        "samples_summary": {
+          "count": 2752,
+          "aggregate_rss_peak_mib": 594.01171875,
+          "minimum_host_available_mib": 18124.5,
+          "gpu_global_used_min_mib": 7,
+          "gpu_global_used_max_mib": 9
+        }
+      },
+      "source_manifest": "build-native-m3-matrix/qualification/session-long-foreground-source.json",
+      "source_manifest_sha256": "5b9dfa1132b9b4ab99573eb67ea6ac68d5d8f795178eeab1ac1c928991bcdac3"
+    }
+  },
+  "formats": {
+    "path": "build-native-m3-matrix/qualification/pytest-formats-reference/test_photo_derived_formats_gui0/format-acceptance.json",
+    "sha256": "1fe7fd80a54ea553611ae8ef65d0fb4afd9aac57caf2c3ddeb054053621e27b8",
+    "result": {
+      "original": "/home/carlosm/Documents/Dev/Py-Timelapse-Maker/timelapse_test_images/P1250061.JPG",
+      "original_sha256": "7ae3bca2962bcfeecad62178014d366594428d8cf24c703817df5391c4e20217",
+      "records": [
+        {
+          "name": "bigtiff",
+          "clip_id": "fa5c94cb-5dfb-40e9-a875-184970b25efb",
+          "metadata": {
+            "size_bytes": 37096,
+            "format": "TIFF",
+            "page_count": 1,
+            "width": 96,
+            "height": 64,
+            "bit_depth": 16,
+            "color_space": "RGB"
+          },
+          "native_preview": false,
+          "limitation": "Metadata readable; candidate native decoder rejected BigTIFF."
+        },
+        {
+          "name": "jpeg",
+          "clip_id": "d8f842e0-3bef-4e13-8c02-18f328bba851",
+          "metadata": {
+            "size_bytes": 3177,
+            "format": "JPEG",
+            "bit_depth": 8,
+            "height": 64,
+            "width": 96
+          },
+          "native_preview": true,
+          "region": [
+            0,
+            0,
+            96,
+            64
+          ]
+        },
+        {
+          "name": "mpo",
+          "clip_id": "9d2c3f81-79dc-4c07-94eb-c93bd450dfbc",
+          "metadata": {
+            "size_bytes": 4230656,
+            "format": "MPO",
+            "camera": "Panasonic DMC-G7",
+            "captured_at": "2025:06:10 18:58:08",
+            "orientation": 1,
+            "iso": 200,
+            "exposure_time": "0.02 s",
+            "aperture": "5",
+            "focal_length": "45 mm",
+            "color_space": "sRGB",
+            "image_count": 2,
+            "bit_depth": 8,
+            "height": 2584,
+            "width": 4592
+          },
+          "native_preview": true,
+          "region": [
+            2017,
+            1213,
+            558,
+            158
+          ]
+        },
+        {
+          "name": "png-alpha",
+          "clip_id": "b18c3493-3248-4b3b-bd7e-a8959c8e8c0e",
+          "metadata": {
+            "size_bytes": 10303,
+            "format": "PNG",
+            "width": 96,
+            "height": 64,
+            "bit_depth": 8,
+            "transparency": true
+          },
+          "native_preview": true,
+          "region": [
+            0,
+            0,
+            96,
+            64
+          ]
+        },
+        {
+          "name": "png16",
+          "clip_id": "7ab33f6e-c647-48cf-ad1e-3ce20beeb693",
+          "metadata": {
+            "size_bytes": 27199,
+            "format": "PNG",
+            "width": 96,
+            "height": 64,
+            "bit_depth": 16,
+            "transparency": false,
+            "orientation": 1
+          },
+          "native_preview": true,
+          "region": [
+            0,
+            0,
+            96,
+            64
+          ],
+          "literal_16bit_max_error": 0
+        },
+        {
+          "name": "png8",
+          "clip_id": "c0d77c5b-f569-4890-80d8-6754976439be",
+          "metadata": {
+            "size_bytes": 9104,
+            "format": "PNG",
+            "width": 96,
+            "height": 64,
+            "bit_depth": 8,
+            "transparency": false
+          },
+          "native_preview": true,
+          "region": [
+            0,
+            0,
+            96,
+            64
+          ],
+          "ffmpeg_rgb48_max_error": 0,
+          "ideal_rgb8_replication_max_error": 214
+        },
+        {
+          "name": "tiff-pages",
+          "clip_id": "50f62d23-0939-438e-bb7f-2ff52d94d2bb",
+          "metadata": {
+            "size_bytes": 37152,
+            "format": "TIFF",
+            "page_count": 2,
+            "width": 96,
+            "height": 64,
+            "bit_depth": 8,
+            "color_space": "RGB"
+          },
+          "native_preview": true,
+          "region": [
+            0,
+            0,
+            96,
+            64
+          ],
+          "ffmpeg_rgb48_max_error": 0,
+          "ideal_rgb8_replication_max_error": 214
+        },
+        {
+          "name": "tiff16",
+          "clip_id": "65e8cb19-2a1f-475f-9bb3-a7fe193f1c31",
+          "metadata": {
+            "size_bytes": 37016,
+            "format": "TIFF",
+            "page_count": 1,
+            "width": 96,
+            "height": 64,
+            "bit_depth": 16,
+            "orientation": 1,
+            "color_space": "RGB"
+          },
+          "native_preview": true,
+          "region": [
+            0,
+            0,
+            96,
+            64
+          ],
+          "literal_16bit_max_error": 0
+        },
+        {
+          "name": "webp",
+          "clip_id": "f820299b-befc-414d-9f9b-3685ec7084d0",
+          "metadata": {
+            "size_bytes": 6618,
+            "format": "WebP",
+            "width": 96,
+            "height": 64,
+            "bit_depth": 8
+          },
+          "native_preview": true,
+          "region": [
+            0,
+            0,
+            96,
+            64
+          ],
+          "ffmpeg_rgb48_max_error": 0,
+          "ideal_rgb8_replication_max_error": 214
+        }
+      ],
+      "fixture_provenance": "MPO is an unchanged original-file copy; other images are 96\u00d764 conversions of its first image. PNG16/TIFF16/BigTIFF include deliberate synthetic low-bit detail, not native camera 16-bit source evidence.",
+      "fixture_sha256": {
+        "jpeg": "3a72b18cc7ad7fb7cc369f162b28e00694ff731ccd1304c2642680a6a6cb7340",
+        "mpo": "7ae3bca2962bcfeecad62178014d366594428d8cf24c703817df5391c4e20217",
+        "png8": "9572d23ac8782f4d3cb49ee14b0b56a7566c7f1c0c87684402dc7205bbdbe048",
+        "png16": "fb7ba4d9577e3b7804e3c9685e58f671b8643d7e093ea2a3da9fa711eb4f1356",
+        "png-alpha": "1a4dc435f15f3830c7c0318e20c0c8c775acfd1ea107f3d3870cb5294b96279f",
+        "tiff16": "21862eccacfd8843978d1bcc8d1ba44e4a6af0bde40f70ab1dddad115b7d8791",
+        "tiff-pages": "ef37809044fa19470bb67692c0593de10e4c288682cdff7135496d6d66f908e3",
+        "webp": "ea1f50d5da692da80e8ee1cfa53c78b57336e6dad01e5b6971e4a119d196b23c",
+        "bigtiff": "e4b7cd6787f7d0d66c741b794251713e71fc3650cb62c4194011e320b091fd38"
+      },
+      "project_unchanged_by_inspection": true,
+      "limits": [
+        "Transparent PNG output is the existing opaque RGB preview path; no alpha editing claim.",
+        "Multipage TIFF checks the first image and page-count metadata, not page editing.",
+        "Unprofiled RGB8 conversion matches independent FFmpeg RGB48 output; it is not ideal sample*257 replication. Exact source-level assertions apply to the synthetic 16-bit fixtures."
+      ]
+    }
+  },
+  "storage": {
+    "path": "build-native-m3-matrix/qualification/pytest-session-smoke/test_local_storage_unicode_off0/storage-evidence.json",
+    "sha256": "c2770c0cf3df114e65bd176ffad407e29aefb8ee9927f744c601036a3c8a8c31",
+    "result": {
+      "storage_kind": "local filesystem only",
+      "offline_method": "temporary folder rename (simulation)",
+      "permission_method": "actual directory chmod 0500 with EACCES probe",
+      "uid": 1000,
+      "original_hashes": {
+        "/home/carlosm/Documents/Dev/Py-Timelapse-Maker/timelapse_test_images/P1250061.JPG": "7ae3bca2962bcfeecad62178014d366594428d8cf24c703817df5391c4e20217",
+        "/home/carlosm/Documents/Dev/Py-Timelapse-Maker/timelapse_test_images/P1250062.JPG": "65ac291a875e83192b3ff1a220e333e998692e46e9839356ce31e75b6afe958e"
+      },
+      "copied_frames": 4,
+      "failed_saves_preserved_state": [
+        "GUI",
+        "CLI",
+        "MCP"
+      ],
+      "restored_without_relink": [
+        "GUI",
+        "MCP"
+      ],
+      "split_recovery_equal": [
+        "GUI",
+        "CLI",
+        "MCP"
+      ],
+      "stable_clip_ids": [
+        "fe647443-2dae-4d55-aab4-145a6c24d1e7",
+        "5a1ba8f5-2967-4b80-93fc-d5015a138412"
+      ],
+      "final_input_root": "",
+      "unicode_paths_and_names": true,
+      "originals_unchanged": true
+    }
+  },
+  "session": {
+    "path": "build-native-m3-matrix/qualification/pytest-session-long-foreground/test_long_lived_gui_mcp_worksp0/session-report.json",
+    "sha256": "4c7eb70c3dee2ef75002ead19e7f04e475e5bad6da34a0000bad5565ac352fb9",
+    "result": {
+      "requested_seconds": 600,
+      "source_frames": 115,
+      "checkpoints": [
+        {
+          "cycle": 1,
+          "seconds": 8.119848101006937,
+          "revision": 3,
+          "playback_state": {
+            "cycle": 1,
+            "playing": true,
+            "mapped": true,
+            "active": true,
+            "tick_id": 42,
+            "ready": true,
+            "worker_active": false,
+            "label": "P1290004.JPG   \u00b7   source frame 4 of 115",
+            "presentations": 118,
+            "gtk_ticks": 249,
+            "snapshot_submissions": 118
+          },
+          "distinct_playback_indices": 115,
+          "aggregate_rss_mib": 363.1015625,
+          "descendants": 2,
+          "rss_mib": 282.2421875,
+          "threads": 29,
+          "fds": 87
+        },
+        {
+          "cycle": 2,
+          "seconds": 16.18457070599834,
+          "revision": 6,
+          "playback_state": {
+            "cycle": 2,
+            "playing": true,
+            "mapped": true,
+            "active": true,
+            "tick_id": 188,
+            "ready": true,
+            "worker_active": false,
+            "label": "P1290006.JPG   \u00b7   source frame 6 of 115",
+            "presentations": 120,
+            "gtk_ticks": 242,
+            "snapshot_submissions": 120
+          },
+          "distinct_playback_indices": 115,
+          "aggregate_rss_mib": 366.1015625,
+          "descendants": 2,
+          "rss_mib": 285.234375,
+          "threads": 29,
+          "fds": 87
+        },
+        {
+          "cycle": 3,
+          "seconds": 24.14865976299916,
+          "revision": 9,
+          "playback_state": {
+            "cycle": 3,
+            "playing": true,
+            "mapped": true,
+            "active": true,
+            "tick_id": 339,
+            "ready": true,
+            "worker_active": false,
+            "label": "P1290007.JPG   \u00b7   source frame 7 of 115",
+            "presentations": 121,
+            "gtk_ticks": 250,
+            "snapshot_submissions": 121
+          },
+          "distinct_playback_indices": 115,
+          "aggregate_rss_mib": 369.14453125,
+          "descendants": 2,
+          "rss_mib": 288.2265625,
+          "threads": 29,
+          "fds": 87
+        },
+        {
+          "cycle": 4,
+          "seconds": 32.19356925699685,
+          "revision": 12,
+          "playback_state": {
+            "cycle": 4,
+            "playing": true,
+            "mapped": true,
+            "active": true,
+            "tick_id": 491,
+            "ready": true,
+            "worker_active": false,
+            "label": "P1290007.JPG   \u00b7   source frame 7 of 115",
+            "presentations": 121,
+            "gtk_ticks": 249,
+            "snapshot_submissions": 121
+          },
+          "distinct_playback_indices": 115,
+          "aggregate_rss_mib": 375.8125,
+          "descendants": 2,
+          "rss_mib": 294.87890625,
+          "threads": 29,
+          "fds": 87
+        },
+        {
+          "cycle": 5,
+          "seconds": 40.44231621299696,
+          "revision": 15,
+          "playback_state": {
+            "cycle": 5,
+            "playing": true,
+            "mapped": true,
+            "active": true,
+            "tick_id": 638,
+            "ready": true,
+            "worker_active": false,
+            "label": "P1290007.JPG   \u00b7   source frame 7 of 115",
+            "presentations": 121,
+            "gtk_ticks": 243,
+            "snapshot_submissions": 121
+          },
+          "distinct_playback_indices": 115,
+          "aggregate_rss_mib": 378.39453125,
+          "descendants": 2,
+          "rss_mib": 297.4375,
+          "threads": 29,
+          "fds": 87
+        },
+        {
+          "cycle": 6,
+          "seconds": 48.457324060000246,
+          "revision": 18,
+          "playback_state": {
+            "cycle": 6,
+            "playing": true,
+            "mapped": true,
+            "active": true,
+            "tick_id": 789,
+            "ready": true,
+            "worker_active": false,
+            "label": "P1290105.JPG   \u00b7   source frame 105 of 115",
+            "presentations": 104,
+            "gtk_ticks": 255,
+            "snapshot_submissions": 104
+          },
+          "distinct_playback_indices": 104,
+          "aggregate_rss_mib": 378.77734375,
+          "descendants": 2,
+          "rss_mib": 297.80859375,
+          "threads": 29,
+          "fds": 87
+        },
+        {
+          "cycle": 7,
+          "seconds": 56.5663215520035,
+          "revision": 21,
+          "playback_state": {
+            "cycle": 7,
+            "playing": true,
+            "mapped": true,
+            "active": true,
+            "tick_id": 919,
+            "ready": true,
+            "worker_active": false,
+            "label": "P1290007.JPG   \u00b7   source frame 7 of 115",
+            "presentations": 121,
+            "gtk_ticks": 246,
+            "snapshot_submissions": 121
+          },
+          "distinct_playback_indices": 115,
+          "aggregate_rss_mib": 382.5234375,
+          "descendants": 2,
+          "rss_mib": 301.5546875,
+          "threads": 29,
+          "fds": 87
+        },
+        {
+          "cycle": 8,
+          "seconds": 64.68055595800979,
+          "revision": 24,
+          "playback_state": {
+            "cycle": 8,
+            "playing": true,
+            "mapped": true,
+            "active": true,
+            "tick_id": 1071,
+            "ready": true,
+            "worker_active": false,
+            "label": "P1290006.JPG   \u00b7   source frame 6 of 115",
+            "presentations": 120,
+            "gtk_ticks": 243,
+            "snapshot_submissions": 120
+          },
+          "distinct_playback_indices": 115,
+          "aggregate_rss_mib": 385.69921875,
+          "descendants": 2,
+          "rss_mib": 304.72265625,
+          "threads": 29,
+          "fds": 87
+        },
+        {
+          "cycle": 9,
+          "seconds": 72.84774101800576,
+          "revision": 27,
+          "playback_state": {
+            "cycle": 9,
+            "playing": true,
+            "mapped": true,
+            "active": true,
+            "tick_id": 1220,
+            "ready": true,
+            "worker_active": false,
+            "label": "P1290007.JPG   \u00b7   source frame 7 of 115",
+            "presentations": 121,
+            "gtk_ticks": 243,
+            "snapshot_submissions": 121
+          },
+          "distinct_playback_indices": 115,
+          "aggregate_rss_mib": 389.99609375,
+          "descendants": 2,
+          "rss_mib": 309.015625,
+          "threads": 29,
+          "fds": 87
+        },
+        {
+          "cycle": 10,
+          "seconds": 80.86509622700396,
+          "revision": 30,
+          "playback_state": {
+            "cycle": 10,
+            "playing": true,
+            "mapped": true,
+            "active": true,
+            "tick_id": 1368,
+            "ready": true,
+            "worker_active": false,
+            "label": "P1290007.JPG   \u00b7   source frame 7 of 115",
+            "presentations": 121,
+            "gtk_ticks": 251,
+            "snapshot_submissions": 121
+          },
+          "distinct_playback_indices": 115,
+          "aggregate_rss_mib": 389.375,
+          "descendants": 2,
+          "rss_mib": 308.39453125,
+          "threads": 29,
+          "fds": 87
+        },
+        {
+          "cycle": 11,
+          "seconds": 88.86783504100458,
+          "revision": 33,
+          "playback_state": {
+            "cycle": 11,
+            "playing": true,
+            "mapped": true,
+            "active": true,
+            "tick_id": 1521,
+            "ready": true,
+            "worker_active": false,
+            "label": "P1290007.JPG   \u00b7   source frame 7 of 115",
+            "presentations": 121,
+            "gtk_ticks": 249,
+            "snapshot_submissions": 121
+          },
+          "distinct_playback_indices": 115,
+          "aggregate_rss_mib": 392.78125,
+          "descendants": 2,
+          "rss_mib": 311.796875,
+          "threads": 29,
+          "fds": 87
+        },
+        {
+          "cycle": 12,
+          "seconds": 96.97962355900381,
+          "revision": 36,
+          "playback_state": {
+            "cycle": 12,
+            "playing": true,
+            "mapped": true,
+            "active": true,
+            "tick_id": 1670,
+            "ready": true,
+            "worker_active": false,
+            "label": "P1290007.JPG   \u00b7   source frame 7 of 115",
+            "presentations": 121,
+            "gtk_ticks": 259,
+            "snapshot_submissions": 121
+          },
+          "distinct_playback_indices": 115,
+          "aggregate_rss_mib": 392.84375,
+          "descendants": 2,
+          "rss_mib": 311.83984375,
+          "threads": 29,
+          "fds": 87
+        },
+        {
+          "cycle": 13,
+          "seconds": 105.11151075600355,
+          "revision": 39,
+          "playback_state": {
+            "cycle": 13,
+            "playing": true,
+            "mapped": true,
+            "active": true,
+            "tick_id": 1817,
+            "ready": true,
+            "worker_active": false,
+            "label": "P1290007.JPG   \u00b7   source frame 7 of 115",
+            "presentations": 121,
+            "gtk_ticks": 250,
+            "snapshot_submissions": 121
+          },
+          "distinct_playback_indices": 115,
+          "aggregate_rss_mib": 393.3359375,
+          "descendants": 2,
+          "rss_mib": 312.3125,
+          "threads": 29,
+          "fds": 87
+        },
+        {
+          "cycle": 14,
+          "seconds": 113.18977340200217,
+          "revision": 42,
+          "playback_state": {
+            "cycle": 14,
+            "playing": true,
+            "mapped": true,
+            "active": false,
+            "tick_id": 1967,
+            "ready": true,
+            "worker_active": false,
+            "label": "P1290102.JPG   \u00b7   source frame 102 of 115",
+            "presentations": 101,
+            "gtk_ticks": 245,
+            "snapshot_submissions": 101
+          },
+          "distinct_playback_indices": 101,
+          "aggregate_rss_mib": 394.04296875,
+          "descendants": 2,
+          "rss_mib": 312.9921875,
+          "threads": 29,
+          "fds": 87
+        },
+        {
+          "cycle": 15,
+          "seconds": 121.25743067900476,
+          "revision": 45,
+          "playback_state": {
+            "cycle": 15,
+            "playing": true,
+            "mapped": true,
+            "active": true,
+            "tick_id": 2096,
+            "ready": true,
+            "worker_active": false,
+            "label": "P1290113.JPG   \u00b7   source frame 113 of 115",
+            "presentations": 112,
+            "gtk_ticks": 238,
+            "snapshot_submissions": 112
+          },
+          "distinct_playback_indices": 112,
+          "aggregate_rss_mib": 398.3671875,
+          "descendants": 2,
+          "rss_mib": 317.29296875,
+          "threads": 29,
+          "fds": 87
+        },
+        {
+          "cycle": 16,
+          "seconds": 129.42657266600872,
+          "revision": 48,
+          "playback_state": {
+            "cycle": 16,
+            "playing": true,
+            "mapped": true,
+            "active": true,
+            "tick_id": 2238,
+            "ready": true,
+            "worker_active": false,
+            "label": "P1290007.JPG   \u00b7   source frame 7 of 115",
+            "presentations": 121,
+            "gtk_ticks": 242,
+            "snapshot_submissions": 121
+          },
+          "distinct_playback_indices": 115,
+          "aggregate_rss_mib": 394.39453125,
+          "descendants": 2,
+          "rss_mib": 313.29296875,
+          "threads": 29,
+          "fds": 87
+        },
+        {
+          "cycle": 17,
+          "seconds": 137.41397150700504,
+          "revision": 51,
+          "playback_state": {
+            "cycle": 17,
+            "playing": true,
+            "mapped": true,
+            "active": true,
+            "tick_id": 2389,
+            "ready": true,
+            "worker_active": false,
+            "label": "P1290104.JPG   \u00b7   source frame 104 of 115",
+            "presentations": 103,
+            "gtk_ticks": 252,
+            "snapshot_submissions": 103
+          },
+          "distinct_playback_indices": 103,
+          "aggregate_rss_mib": 395.3203125,
+          "descendants": 2,
+          "rss_mib": 314.19921875,
+          "threads": 29,
+          "fds": 87
+        },
+        {
+          "cycle": 18,
+          "seconds": 145.47761070600245,
+          "revision": 54,
+          "playback_state": {
+            "cycle": 18,
+            "playing": true,
+            "mapped": true,
+            "active": true,
+            "tick_id": 2519,
+            "ready": true,
+            "worker_active": false,
+            "label": "P1290007.JPG   \u00b7   source frame 7 of 115",
+            "presentations": 121,
+            "gtk_ticks": 245,
+            "snapshot_submissions": 121
+          },
+          "distinct_playback_indices": 115,
+          "aggregate_rss_mib": 398.54296875,
+          "descendants": 2,
+          "rss_mib": 317.41015625,
+          "threads": 29,
+          "fds": 87
+        },
+        {
+          "cycle": 19,
+          "seconds": 153.58232071599923,
+          "revision": 57,
+          "playback_state": {
+            "cycle": 19,
+            "playing": true,
+            "mapped": true,
+            "active": true,
+            "tick_id": 2668,
+            "ready": true,
+            "worker_active": false,
+            "label": "P1290007.JPG   \u00b7   source frame 7 of 115",
+            "presentations": 121,
+            "gtk_ticks": 241,
+            "snapshot_submissions": 121
+          },
+          "distinct_playback_indices": 115,
+          "aggregate_rss_mib": 401.7109375,
+          "descendants": 2,
+          "rss_mib": 320.55078125,
+          "threads": 29,
+          "fds": 87
+        },
+        {
+          "cycle": 20,
+          "seconds": 161.63583387401013,
+          "revision": 60,
+          "playback_state": {
+            "cycle": 20,
+            "playing": true,
+            "mapped": true,
+            "active": true,
+            "tick_id": 2817,
+            "ready": true,
+            "worker_active": false,
+            "label": "P1290006.JPG   \u00b7   source frame 6 of 115",
+            "presentations": 120,
+            "gtk_ticks": 248,
+            "snapshot_submissions": 120
+          },
+          "distinct_playback_indices": 115,
+          "aggregate_rss_mib": 401.75390625,
+          "descendants": 2,
+          "rss_mib": 320.57421875,
+          "threads": 29,
+          "fds": 87
+        },
+        {
+          "cycle": 21,
+          "seconds": 169.79760692700802,
+          "revision": 63,
+          "playback_state": {
+            "cycle": 21,
+            "playing": true,
+            "mapped": true,
+            "active": true,
+            "tick_id": 2968,
+            "ready": true,
+            "worker_active": false,
+            "label": "P1290006.JPG   \u00b7   source frame 6 of 115",
+            "presentations": 120,
+            "gtk_ticks": 234,
+            "snapshot_submissions": 120
+          },
+          "distinct_playback_indices": 115,
+          "aggregate_rss_mib": 404.796875,
+          "descendants": 2,
+          "rss_mib": 323.5859375,
+          "threads": 29,
+          "fds": 87
+        },
+        {
+          "cycle": 22,
+          "seconds": 177.79837348700676,
+          "revision": 66,
+          "playback_state": {
+            "cycle": 22,
+            "playing": true,
+            "mapped": true,
+            "active": true,
+            "tick_id": 3118,
+            "ready": true,
+            "worker_active": false,
+            "label": "P1290007.JPG   \u00b7   source frame 7 of 115",
+            "presentations": 121,
+            "gtk_ticks": 245,
+            "snapshot_submissions": 121
+          },
+          "distinct_playback_indices": 115,
+          "aggregate_rss_mib": 408.89453125,
+          "descendants": 2,
+          "rss_mib": 327.66796875,
+          "threads": 29,
+          "fds": 87
+        },
+        {
+          "cycle": 23,
+          "seconds": 185.89612696100085,
+          "revision": 69,
+          "playback_state": {
+            "cycle": 23,
+            "playing": true,
+            "mapped": true,
+            "active": true,
+            "tick_id": 3266,
+            "ready": true,
+            "worker_active": false,
+            "label": "P1290006.JPG   \u00b7   source frame 6 of 115",
+            "presentations": 120,
+            "gtk_ticks": 242,
+            "snapshot_submissions": 120
+          },
+          "distinct_playback_indices": 115,
+          "aggregate_rss_mib": 408.50390625,
+          "descendants": 2,
+          "rss_mib": 327.26953125,
+          "threads": 29,
+          "fds": 87
+        },
+        {
+          "cycle": 24,
+          "seconds": 194.03942982800072,
+          "revision": 72,
+          "playback_state": {
+            "cycle": 24,
+            "playing": true,
+            "mapped": true,
+            "active": true,
+            "tick_id": 3418,
+            "ready": true,
+            "worker_active": false,
+            "label": "P1290007.JPG   \u00b7   source frame 7 of 115",
+            "presentations": 121,
+            "gtk_ticks": 243,
+            "snapshot_submissions": 121
+          },
+          "distinct_playback_indices": 115,
+          "aggregate_rss_mib": 405.3515625,
+          "descendants": 2,
+          "rss_mib": 324.1171875,
+          "threads": 29,
+          "fds": 87
+        },
+        {
+          "cycle": 25,
+          "seconds": 202.11597948100825,
+          "revision": 75,
+          "playback_state": {
+            "cycle": 25,
+            "playing": true,
+            "mapped": true,
+            "active": true,
+            "tick_id": 3567,
+            "ready": true,
+            "worker_active": false,
+            "label": "P1290006.JPG   \u00b7   source frame 6 of 115",
+            "presentations": 120,
+            "gtk_ticks": 251,
+            "snapshot_submissions": 120
+          },
+          "distinct_playback_indices": 115,
+          "aggregate_rss_mib": 405.34765625,
+          "descendants": 2,
+          "rss_mib": 324.11328125,
+          "threads": 29,
+          "fds": 87
+        },
+        {
+          "cycle": 26,
+          "seconds": 210.1759497190069,
+          "revision": 78,
+          "playback_state": {
+            "cycle": 26,
+            "playing": true,
+            "mapped": true,
+            "active": true,
+            "tick_id": 3714,
+            "ready": true,
+            "worker_active": false,
+            "label": "P1290007.JPG   \u00b7   source frame 7 of 115",
+            "presentations": 121,
+            "gtk_ticks": 240,
+            "snapshot_submissions": 121
+          },
+          "distinct_playback_indices": 115,
+          "aggregate_rss_mib": 406.76953125,
+          "descendants": 2,
+          "rss_mib": 325.53515625,
+          "threads": 29,
+          "fds": 87
+        },
+        {
+          "cycle": 27,
+          "seconds": 218.23324610599957,
+          "revision": 81,
+          "playback_state": {
+            "cycle": 27,
+            "playing": true,
+            "mapped": true,
+            "active": true,
+            "tick_id": 3864,
+            "ready": true,
+            "worker_active": false,
+            "label": "P1290007.JPG   \u00b7   source frame 7 of 115",
+            "presentations": 121,
+            "gtk_ticks": 247,
+            "snapshot_submissions": 121
+          },
+          "distinct_playback_indices": 115,
+          "aggregate_rss_mib": 406.10546875,
+          "descendants": 2,
+          "rss_mib": 324.87109375,
+          "threads": 29,
+          "fds": 87
+        },
+        {
+          "cycle": 28,
+          "seconds": 226.3588968020049,
+          "revision": 84,
+          "playback_state": {
+            "cycle": 28,
+            "playing": true,
+            "mapped": true,
+            "active": true,
+            "tick_id": 4010,
+            "ready": true,
+            "worker_active": false,
+            "label": "P1290006.JPG   \u00b7   source frame 6 of 115",
+            "presentations": 120,
+            "gtk_ticks": 240,
+            "snapshot_submissions": 120
+          },
+          "distinct_playback_indices": 115,
+          "aggregate_rss_mib": 406.11328125,
+          "descendants": 2,
+          "rss_mib": 324.87890625,
+          "threads": 29,
+          "fds": 87
+        },
+        {
+          "cycle": 29,
+          "seconds": 234.39089741300268,
+          "revision": 87,
+          "playback_state": {
+            "cycle": 29,
+            "playing": true,
+            "mapped": true,
+            "active": true,
+            "tick_id": 4161,
+            "ready": true,
+            "worker_active": false,
+            "label": "P1290006.JPG   \u00b7   source frame 6 of 115",
+            "presentations": 120,
+            "gtk_ticks": 237,
+            "snapshot_submissions": 120
+          },
+          "distinct_playback_indices": 115,
+          "aggregate_rss_mib": 406.11328125,
+          "descendants": 2,
+          "rss_mib": 324.87890625,
+          "threads": 29,
+          "fds": 87
+        },
+        {
+          "cycle": 30,
+          "seconds": 242.49479654300376,
+          "revision": 90,
+          "playback_state": {
+            "cycle": 30,
+            "playing": true,
+            "mapped": true,
+            "active": true,
+            "tick_id": 4310,
+            "ready": true,
+            "worker_active": false,
+            "label": "P1290007.JPG   \u00b7   source frame 7 of 115",
+            "presentations": 121,
+            "gtk_ticks": 244,
+            "snapshot_submissions": 121
+          },
+          "distinct_playback_indices": 115,
+          "aggregate_rss_mib": 406.10546875,
+          "descendants": 2,
+          "rss_mib": 324.87109375,
+          "threads": 29,
+          "fds": 87
+        },
+        {
+          "cycle": 31,
+          "seconds": 250.47550729500654,
+          "revision": 93,
+          "playback_state": {
+            "cycle": 31,
+            "playing": true,
+            "mapped": true,
+            "active": true,
+            "tick_id": 4458,
+            "ready": true,
+            "worker_active": false,
+            "label": "P1290007.JPG   \u00b7   source frame 7 of 115",
+            "presentations": 121,
+            "gtk_ticks": 239,
+            "snapshot_submissions": 121
+          },
+          "distinct_playback_indices": 115,
+          "aggregate_rss_mib": 406.1171875,
+          "descendants": 2,
+          "rss_mib": 324.8828125,
+          "threads": 29,
+          "fds": 87
+        },
+        {
+          "cycle": 32,
+          "seconds": 258.6213736369973,
+          "revision": 96,
+          "playback_state": {
+            "cycle": 32,
+            "playing": true,
+            "mapped": true,
+            "active": true,
+            "tick_id": 4609,
+            "ready": true,
+            "worker_active": false,
+            "label": "P1290007.JPG   \u00b7   source frame 7 of 115",
+            "presentations": 121,
+            "gtk_ticks": 232,
+            "snapshot_submissions": 121
+          },
+          "distinct_playback_indices": 115,
+          "aggregate_rss_mib": 406.11328125,
+          "descendants": 2,
+          "rss_mib": 324.875,
+          "threads": 29,
+          "fds": 87
+        },
+        {
+          "cycle": 33,
+          "seconds": 266.66062209999654,
+          "revision": 99,
+          "playback_state": {
+            "cycle": 33,
+            "playing": true,
+            "mapped": true,
+            "active": true,
+            "tick_id": 4758,
+            "ready": true,
+            "worker_active": false,
+            "label": "P1290007.JPG   \u00b7   source frame 7 of 115",
+            "presentations": 121,
+            "gtk_ticks": 240,
+            "snapshot_submissions": 121
+          },
+          "distinct_playback_indices": 115,
+          "aggregate_rss_mib": 406.12890625,
+          "descendants": 2,
+          "rss_mib": 324.890625,
+          "threads": 29,
+          "fds": 87
+        },
+        {
+          "cycle": 34,
+          "seconds": 274.8292936630023,
+          "revision": 102,
+          "playback_state": {
+            "cycle": 34,
+            "playing": true,
+            "mapped": true,
+            "active": true,
+            "tick_id": 4908,
+            "ready": true,
+            "worker_active": false,
+            "label": "P1290007.JPG   \u00b7   source frame 7 of 115",
+            "presentations": 121,
+            "gtk_ticks": 226,
+            "snapshot_submissions": 121
+          },
+          "distinct_playback_indices": 115,
+          "aggregate_rss_mib": 406.140625,
+          "descendants": 2,
+          "rss_mib": 324.89453125,
+          "threads": 29,
+          "fds": 87
+        },
+        {
+          "cycle": 35,
+          "seconds": 282.845770918997,
+          "revision": 105,
+          "playback_state": {
+            "cycle": 35,
+            "playing": true,
+            "mapped": true,
+            "active": true,
+            "tick_id": 5061,
+            "ready": true,
+            "worker_active": false,
+            "label": "P1290006.JPG   \u00b7   source frame 6 of 115",
+            "presentations": 120,
+            "gtk_ticks": 243,
+            "snapshot_submissions": 120
+          },
+          "distinct_playback_indices": 115,
+          "aggregate_rss_mib": 410.21484375,
+          "descendants": 2,
+          "rss_mib": 328.96875,
+          "threads": 29,
+          "fds": 87
+        },
+        {
+          "cycle": 36,
+          "seconds": 290.90946932599763,
+          "revision": 108,
+          "playback_state": {
+            "cycle": 36,
+            "playing": true,
+            "mapped": true,
+            "active": true,
+            "tick_id": 5209,
+            "ready": true,
+            "worker_active": false,
+            "label": "P1290006.JPG   \u00b7   source frame 6 of 115",
+            "presentations": 120,
+            "gtk_ticks": 236,
+            "snapshot_submissions": 120
+          },
+          "distinct_playback_indices": 115,
+          "aggregate_rss_mib": 406.13671875,
+          "descendants": 2,
+          "rss_mib": 324.88671875,
+          "threads": 29,
+          "fds": 87
+        },
+        {
+          "cycle": 37,
+          "seconds": 299.0473629580083,
+          "revision": 111,
+          "playback_state": {
+            "cycle": 37,
+            "playing": true,
+            "mapped": true,
+            "active": true,
+            "tick_id": 5362,
+            "ready": true,
+            "worker_active": false,
+            "label": "P1290007.JPG   \u00b7   source frame 7 of 115",
+            "presentations": 121,
+            "gtk_ticks": 254,
+            "snapshot_submissions": 121
+          },
+          "distinct_playback_indices": 115,
+          "aggregate_rss_mib": 410.234375,
+          "descendants": 2,
+          "rss_mib": 328.984375,
+          "threads": 29,
+          "fds": 87
+        },
+        {
+          "cycle": 38,
+          "seconds": 307.14660050399834,
+          "revision": 114,
+          "playback_state": {
+            "cycle": 38,
+            "playing": true,
+            "mapped": true,
+            "active": true,
+            "tick_id": 5513,
+            "ready": true,
+            "worker_active": false,
+            "label": "P1290004.JPG   \u00b7   source frame 4 of 115",
+            "presentations": 118,
+            "gtk_ticks": 251,
+            "snapshot_submissions": 118
+          },
+          "distinct_playback_indices": 115,
+          "aggregate_rss_mib": 406.171875,
+          "descendants": 2,
+          "rss_mib": 324.91796875,
+          "threads": 29,
+          "fds": 87
+        },
+        {
+          "cycle": 39,
+          "seconds": 315.27779007999925,
+          "revision": 117,
+          "playback_state": {
+            "cycle": 39,
+            "playing": true,
+            "mapped": true,
+            "active": true,
+            "tick_id": 5659,
+            "ready": true,
+            "worker_active": false,
+            "label": "P1290006.JPG   \u00b7   source frame 6 of 115",
+            "presentations": 120,
+            "gtk_ticks": 242,
+            "snapshot_submissions": 120
+          },
+          "distinct_playback_indices": 115,
+          "aggregate_rss_mib": 410.23828125,
+          "descendants": 2,
+          "rss_mib": 328.98046875,
+          "threads": 29,
+          "fds": 87
+        },
+        {
+          "cycle": 40,
+          "seconds": 323.4084920410096,
+          "revision": 120,
+          "playback_state": {
+            "cycle": 40,
+            "playing": true,
+            "mapped": true,
+            "active": true,
+            "tick_id": 5809,
+            "ready": true,
+            "worker_active": false,
+            "label": "P1290006.JPG   \u00b7   source frame 6 of 115",
+            "presentations": 120,
+            "gtk_ticks": 234,
+            "snapshot_submissions": 120
+          },
+          "distinct_playback_indices": 115,
+          "aggregate_rss_mib": 406.171875,
+          "descendants": 2,
+          "rss_mib": 324.90625,
+          "threads": 29,
+          "fds": 87
+        },
+        {
+          "cycle": 41,
+          "seconds": 331.4118798520067,
+          "revision": 123,
+          "playback_state": {
+            "cycle": 41,
+            "playing": true,
+            "mapped": true,
+            "active": true,
+            "tick_id": 5957,
+            "ready": true,
+            "worker_active": false,
+            "label": "P1290005.JPG   \u00b7   source frame 5 of 115",
+            "presentations": 119,
+            "gtk_ticks": 237,
+            "snapshot_submissions": 119
+          },
+          "distinct_playback_indices": 115,
+          "aggregate_rss_mib": 406.16796875,
+          "descendants": 2,
+          "rss_mib": 324.90234375,
+          "threads": 29,
+          "fds": 87
+        },
+        {
+          "cycle": 42,
+          "seconds": 339.433588978005,
+          "revision": 126,
+          "playback_state": {
+            "cycle": 42,
+            "playing": true,
+            "mapped": true,
+            "active": true,
+            "tick_id": 6107,
+            "ready": true,
+            "worker_active": false,
+            "label": "P1290007.JPG   \u00b7   source frame 7 of 115",
+            "presentations": 121,
+            "gtk_ticks": 246,
+            "snapshot_submissions": 121
+          },
+          "distinct_playback_indices": 115,
+          "aggregate_rss_mib": 406.1953125,
+          "descendants": 2,
+          "rss_mib": 324.9296875,
+          "threads": 29,
+          "fds": 87
+        },
+        {
+          "cycle": 43,
+          "seconds": 347.4623423090088,
+          "revision": 129,
+          "playback_state": {
+            "cycle": 43,
+            "playing": true,
+            "mapped": true,
+            "active": true,
+            "tick_id": 6259,
+            "ready": true,
+            "worker_active": false,
+            "label": "P1290007.JPG   \u00b7   source frame 7 of 115",
+            "presentations": 121,
+            "gtk_ticks": 252,
+            "snapshot_submissions": 121
+          },
+          "distinct_playback_indices": 115,
+          "aggregate_rss_mib": 406.18359375,
+          "descendants": 2,
+          "rss_mib": 324.91796875,
+          "threads": 29,
+          "fds": 87
+        },
+        {
+          "cycle": 44,
+          "seconds": 355.473069063999,
+          "revision": 132,
+          "playback_state": {
+            "cycle": 44,
+            "playing": true,
+            "mapped": true,
+            "active": true,
+            "tick_id": 6406,
+            "ready": true,
+            "worker_active": false,
+            "label": "P1290006.JPG   \u00b7   source frame 6 of 115",
+            "presentations": 120,
+            "gtk_ticks": 251,
+            "snapshot_submissions": 120
+          },
+          "distinct_playback_indices": 115,
+          "aggregate_rss_mib": 406.19921875,
+          "descendants": 2,
+          "rss_mib": 324.93359375,
+          "threads": 29,
+          "fds": 87
+        },
+        {
+          "cycle": 45,
+          "seconds": 363.5948138329986,
+          "revision": 135,
+          "playback_state": {
+            "cycle": 45,
+            "playing": true,
+            "mapped": true,
+            "active": true,
+            "tick_id": 6554,
+            "ready": true,
+            "worker_active": false,
+            "label": "P1290007.JPG   \u00b7   source frame 7 of 115",
+            "presentations": 121,
+            "gtk_ticks": 239,
+            "snapshot_submissions": 121
+          },
+          "distinct_playback_indices": 115,
+          "aggregate_rss_mib": 406.1875,
+          "descendants": 2,
+          "rss_mib": 324.921875,
+          "threads": 29,
+          "fds": 87
+        },
+        {
+          "cycle": 46,
+          "seconds": 371.72266960400157,
+          "revision": 138,
+          "playback_state": {
+            "cycle": 46,
+            "playing": true,
+            "mapped": true,
+            "active": true,
+            "tick_id": 6699,
+            "ready": true,
+            "worker_active": false,
+            "label": "P1290007.JPG   \u00b7   source frame 7 of 115",
+            "presentations": 121,
+            "gtk_ticks": 251,
+            "snapshot_submissions": 121
+          },
+          "distinct_playback_indices": 115,
+          "aggregate_rss_mib": 406.171875,
+          "descendants": 2,
+          "rss_mib": 324.90625,
+          "threads": 29,
+          "fds": 87
+        },
+        {
+          "cycle": 47,
+          "seconds": 379.7566205710027,
+          "revision": 141,
+          "playback_state": {
+            "cycle": 47,
+            "playing": true,
+            "mapped": true,
+            "active": true,
+            "tick_id": 6849,
+            "ready": true,
+            "worker_active": false,
+            "label": "P1290006.JPG   \u00b7   source frame 6 of 115",
+            "presentations": 120,
+            "gtk_ticks": 246,
+            "snapshot_submissions": 120
+          },
+          "distinct_playback_indices": 115,
+          "aggregate_rss_mib": 406.21484375,
+          "descendants": 2,
+          "rss_mib": 324.94921875,
+          "threads": 29,
+          "fds": 87
+        },
+        {
+          "cycle": 48,
+          "seconds": 387.7377904550085,
+          "revision": 144,
+          "playback_state": {
+            "cycle": 48,
+            "playing": true,
+            "mapped": true,
+            "active": true,
+            "tick_id": 7001,
+            "ready": true,
+            "worker_active": false,
+            "label": "P1290006.JPG   \u00b7   source frame 6 of 115",
+            "presentations": 120,
+            "gtk_ticks": 250,
+            "snapshot_submissions": 120
+          },
+          "distinct_playback_indices": 115,
+          "aggregate_rss_mib": 406.18359375,
+          "descendants": 2,
+          "rss_mib": 324.91796875,
+          "threads": 29,
+          "fds": 87
+        },
+        {
+          "cycle": 49,
+          "seconds": 395.74552481500723,
+          "revision": 147,
+          "playback_state": {
+            "cycle": 49,
+            "playing": true,
+            "mapped": true,
+            "active": true,
+            "tick_id": 7147,
+            "ready": true,
+            "worker_active": false,
+            "label": "P1290007.JPG   \u00b7   source frame 7 of 115",
+            "presentations": 121,
+            "gtk_ticks": 243,
+            "snapshot_submissions": 121
+          },
+          "distinct_playback_indices": 115,
+          "aggregate_rss_mib": 406.05859375,
+          "descendants": 2,
+          "rss_mib": 324.79296875,
+          "threads": 29,
+          "fds": 87
+        },
+        {
+          "cycle": 50,
+          "seconds": 403.79188941999746,
+          "revision": 150,
+          "playback_state": {
+            "cycle": 50,
+            "playing": true,
+            "mapped": true,
+            "active": true,
+            "tick_id": 7296,
+            "ready": true,
+            "worker_active": false,
+            "label": "P1290006.JPG   \u00b7   source frame 6 of 115",
+            "presentations": 120,
+            "gtk_ticks": 234,
+            "snapshot_submissions": 120
+          },
+          "distinct_playback_indices": 115,
+          "aggregate_rss_mib": 410.2578125,
+          "descendants": 2,
+          "rss_mib": 328.9921875,
+          "threads": 29,
+          "fds": 87
+        },
+        {
+          "cycle": 51,
+          "seconds": 411.7960451800027,
+          "revision": 153,
+          "playback_state": {
+            "cycle": 51,
+            "playing": true,
+            "mapped": true,
+            "active": true,
+            "tick_id": 7445,
+            "ready": true,
+            "worker_active": false,
+            "label": "P1290006.JPG   \u00b7   source frame 6 of 115",
+            "presentations": 120,
+            "gtk_ticks": 251,
+            "snapshot_submissions": 120
+          },
+          "distinct_playback_indices": 115,
+          "aggregate_rss_mib": 410.28125,
+          "descendants": 2,
+          "rss_mib": 329.015625,
+          "threads": 29,
+          "fds": 87
+        },
+        {
+          "cycle": 52,
+          "seconds": 419.9665883800044,
+          "revision": 156,
+          "playback_state": {
+            "cycle": 52,
+            "playing": true,
+            "mapped": true,
+            "active": true,
+            "tick_id": 7593,
+            "ready": true,
+            "worker_active": false,
+            "label": "P1290006.JPG   \u00b7   source frame 6 of 115",
+            "presentations": 120,
+            "gtk_ticks": 242,
+            "snapshot_submissions": 120
+          },
+          "distinct_playback_indices": 115,
+          "aggregate_rss_mib": 405.5234375,
+          "descendants": 2,
+          "rss_mib": 324.2578125,
+          "threads": 29,
+          "fds": 87
+        },
+        {
+          "cycle": 53,
+          "seconds": 427.98621999300667,
+          "revision": 159,
+          "playback_state": {
+            "cycle": 53,
+            "playing": true,
+            "mapped": true,
+            "active": true,
+            "tick_id": 7743,
+            "ready": true,
+            "worker_active": false,
+            "label": "P1290002.JPG   \u00b7   source frame 2 of 115",
+            "presentations": 116,
+            "gtk_ticks": 245,
+            "snapshot_submissions": 116
+          },
+          "distinct_playback_indices": 115,
+          "aggregate_rss_mib": 405.30859375,
+          "descendants": 2,
+          "rss_mib": 324.04296875,
+          "threads": 29,
+          "fds": 87
+        },
+        {
+          "cycle": 54,
+          "seconds": 436.0075501300016,
+          "revision": 162,
+          "playback_state": {
+            "cycle": 54,
+            "playing": true,
+            "mapped": true,
+            "active": true,
+            "tick_id": 7886,
+            "ready": true,
+            "worker_active": false,
+            "label": "P1290114.JPG   \u00b7   source frame 114 of 115",
+            "presentations": 113,
+            "gtk_ticks": 245,
+            "snapshot_submissions": 113
+          },
+          "distinct_playback_indices": 113,
+          "aggregate_rss_mib": 405.2734375,
+          "descendants": 2,
+          "rss_mib": 324.0078125,
+          "threads": 29,
+          "fds": 87
+        },
+        {
+          "cycle": 55,
+          "seconds": 444.08607941900846,
+          "revision": 165,
+          "playback_state": {
+            "cycle": 55,
+            "playing": true,
+            "mapped": true,
+            "active": true,
+            "tick_id": 8030,
+            "ready": true,
+            "worker_active": false,
+            "label": "P1290007.JPG   \u00b7   source frame 7 of 115",
+            "presentations": 121,
+            "gtk_ticks": 240,
+            "snapshot_submissions": 121
+          },
+          "distinct_playback_indices": 115,
+          "aggregate_rss_mib": 405.2890625,
+          "descendants": 2,
+          "rss_mib": 324.0234375,
+          "threads": 29,
+          "fds": 87
+        },
+        {
+          "cycle": 56,
+          "seconds": 452.2533120989974,
+          "revision": 168,
+          "playback_state": {
+            "cycle": 56,
+            "playing": true,
+            "mapped": true,
+            "active": true,
+            "tick_id": 8179,
+            "ready": true,
+            "worker_active": false,
+            "label": "P1290006.JPG   \u00b7   source frame 6 of 115",
+            "presentations": 120,
+            "gtk_ticks": 242,
+            "snapshot_submissions": 120
+          },
+          "distinct_playback_indices": 115,
+          "aggregate_rss_mib": 405.29296875,
+          "descendants": 2,
+          "rss_mib": 324.02734375,
+          "threads": 29,
+          "fds": 87
+        },
+        {
+          "cycle": 57,
+          "seconds": 460.335648510998,
+          "revision": 171,
+          "playback_state": {
+            "cycle": 57,
+            "playing": true,
+            "mapped": true,
+            "active": true,
+            "tick_id": 8327,
+            "ready": true,
+            "worker_active": false,
+            "label": "P1290007.JPG   \u00b7   source frame 7 of 115",
+            "presentations": 121,
+            "gtk_ticks": 236,
+            "snapshot_submissions": 121
+          },
+          "distinct_playback_indices": 115,
+          "aggregate_rss_mib": 405.3125,
+          "descendants": 2,
+          "rss_mib": 324.03125,
+          "threads": 29,
+          "fds": 87
+        },
+        {
+          "cycle": 58,
+          "seconds": 468.2846259740036,
+          "revision": 174,
+          "playback_state": {
+            "cycle": 58,
+            "playing": true,
+            "mapped": true,
+            "active": true,
+            "tick_id": 8478,
+            "ready": true,
+            "worker_active": false,
+            "label": "P1290006.JPG   \u00b7   source frame 6 of 115",
+            "presentations": 120,
+            "gtk_ticks": 254,
+            "snapshot_submissions": 120
+          },
+          "distinct_playback_indices": 115,
+          "aggregate_rss_mib": 405.2734375,
+          "descendants": 2,
+          "rss_mib": 323.9921875,
+          "threads": 29,
+          "fds": 87
+        },
+        {
+          "cycle": 59,
+          "seconds": 476.39727118000155,
+          "revision": 177,
+          "playback_state": {
+            "cycle": 59,
+            "playing": true,
+            "mapped": true,
+            "active": true,
+            "tick_id": 8622,
+            "ready": true,
+            "worker_active": false,
+            "label": "P1290007.JPG   \u00b7   source frame 7 of 115",
+            "presentations": 121,
+            "gtk_ticks": 239,
+            "snapshot_submissions": 121
+          },
+          "distinct_playback_indices": 115,
+          "aggregate_rss_mib": 405.28125,
+          "descendants": 2,
+          "rss_mib": 324.0,
+          "threads": 29,
+          "fds": 87
+        },
+        {
+          "cycle": 60,
+          "seconds": 484.27456399700895,
+          "revision": 180,
+          "playback_state": {
+            "cycle": 60,
+            "playing": true,
+            "mapped": true,
+            "active": true,
+            "tick_id": 8773,
+            "ready": true,
+            "worker_active": false,
+            "label": "P1290002.JPG   \u00b7   source frame 2 of 115",
+            "presentations": 116,
+            "gtk_ticks": 245,
+            "snapshot_submissions": 116
+          },
+          "distinct_playback_indices": 115,
+          "aggregate_rss_mib": 405.28515625,
+          "descendants": 2,
+          "rss_mib": 324.00390625,
+          "threads": 29,
+          "fds": 87
+        },
+        {
+          "cycle": 61,
+          "seconds": 492.3774406080047,
+          "revision": 183,
+          "playback_state": {
+            "cycle": 61,
+            "playing": true,
+            "mapped": true,
+            "active": true,
+            "tick_id": 8918,
+            "ready": true,
+            "worker_active": false,
+            "label": "P1290006.JPG   \u00b7   source frame 6 of 115",
+            "presentations": 120,
+            "gtk_ticks": 242,
+            "snapshot_submissions": 120
+          },
+          "distinct_playback_indices": 115,
+          "aggregate_rss_mib": 405.30859375,
+          "descendants": 2,
+          "rss_mib": 324.02734375,
+          "threads": 29,
+          "fds": 87
+        },
+        {
+          "cycle": 62,
+          "seconds": 500.3996130919986,
+          "revision": 186,
+          "playback_state": {
+            "cycle": 62,
+            "playing": true,
+            "mapped": true,
+            "active": true,
+            "tick_id": 9065,
+            "ready": true,
+            "worker_active": false,
+            "label": "P1290006.JPG   \u00b7   source frame 6 of 115",
+            "presentations": 120,
+            "gtk_ticks": 246,
+            "snapshot_submissions": 120
+          },
+          "distinct_playback_indices": 115,
+          "aggregate_rss_mib": 405.3125,
+          "descendants": 2,
+          "rss_mib": 324.03125,
+          "threads": 29,
+          "fds": 87
+        },
+        {
+          "cycle": 63,
+          "seconds": 508.36358942200604,
+          "revision": 189,
+          "playback_state": {
+            "cycle": 63,
+            "playing": true,
+            "mapped": true,
+            "active": true,
+            "tick_id": 9214,
+            "ready": true,
+            "worker_active": false,
+            "label": "P1290006.JPG   \u00b7   source frame 6 of 115",
+            "presentations": 120,
+            "gtk_ticks": 246,
+            "snapshot_submissions": 120
+          },
+          "distinct_playback_indices": 115,
+          "aggregate_rss_mib": 405.33203125,
+          "descendants": 2,
+          "rss_mib": 324.05078125,
+          "threads": 29,
+          "fds": 87
+        },
+        {
+          "cycle": 64,
+          "seconds": 516.4138088589971,
+          "revision": 192,
+          "playback_state": {
+            "cycle": 64,
+            "playing": true,
+            "mapped": true,
+            "active": true,
+            "tick_id": 9360,
+            "ready": true,
+            "worker_active": false,
+            "label": "P1290006.JPG   \u00b7   source frame 6 of 115",
+            "presentations": 120,
+            "gtk_ticks": 232,
+            "snapshot_submissions": 120
+          },
+          "distinct_playback_indices": 115,
+          "aggregate_rss_mib": 405.296875,
+          "descendants": 2,
+          "rss_mib": 324.015625,
+          "threads": 29,
+          "fds": 87
+        },
+        {
+          "cycle": 65,
+          "seconds": 524.3980128440016,
+          "revision": 195,
+          "playback_state": {
+            "cycle": 65,
+            "playing": true,
+            "mapped": true,
+            "active": true,
+            "tick_id": 9508,
+            "ready": true,
+            "worker_active": false,
+            "label": "P1290006.JPG   \u00b7   source frame 6 of 115",
+            "presentations": 120,
+            "gtk_ticks": 233,
+            "snapshot_submissions": 120
+          },
+          "distinct_playback_indices": 115,
+          "aggregate_rss_mib": 405.33203125,
+          "descendants": 2,
+          "rss_mib": 324.05078125,
+          "threads": 29,
+          "fds": 87
+        },
+        {
+          "cycle": 66,
+          "seconds": 532.468086961002,
+          "revision": 198,
+          "playback_state": {
+            "cycle": 66,
+            "playing": true,
+            "mapped": true,
+            "active": true,
+            "tick_id": 9657,
+            "ready": true,
+            "worker_active": false,
+            "label": "P1290007.JPG   \u00b7   source frame 7 of 115",
+            "presentations": 121,
+            "gtk_ticks": 241,
+            "snapshot_submissions": 121
+          },
+          "distinct_playback_indices": 115,
+          "aggregate_rss_mib": 405.3203125,
+          "descendants": 2,
+          "rss_mib": 324.0390625,
+          "threads": 29,
+          "fds": 87
+        },
+        {
+          "cycle": 67,
+          "seconds": 540.5420017849974,
+          "revision": 201,
+          "playback_state": {
+            "cycle": 67,
+            "playing": true,
+            "mapped": true,
+            "active": true,
+            "tick_id": 9806,
+            "ready": true,
+            "worker_active": false,
+            "label": "P1290007.JPG   \u00b7   source frame 7 of 115",
+            "presentations": 121,
+            "gtk_ticks": 249,
+            "snapshot_submissions": 121
+          },
+          "distinct_playback_indices": 115,
+          "aggregate_rss_mib": 407.765625,
+          "descendants": 2,
+          "rss_mib": 326.484375,
+          "threads": 29,
+          "fds": 87
+        },
+        {
+          "cycle": 68,
+          "seconds": 548.790434266004,
+          "revision": 204,
+          "playback_state": {
+            "cycle": 68,
+            "playing": true,
+            "mapped": true,
+            "active": true,
+            "tick_id": 9955,
+            "ready": true,
+            "worker_active": false,
+            "label": "P1290006.JPG   \u00b7   source frame 6 of 115",
+            "presentations": 120,
+            "gtk_ticks": 241,
+            "snapshot_submissions": 120
+          },
+          "distinct_playback_indices": 115,
+          "aggregate_rss_mib": 407.87890625,
+          "descendants": 2,
+          "rss_mib": 326.59765625,
+          "threads": 29,
+          "fds": 87
+        },
+        {
+          "cycle": 69,
+          "seconds": 556.8570695719973,
+          "revision": 207,
+          "playback_state": {
+            "cycle": 69,
+            "playing": true,
+            "mapped": true,
+            "active": true,
+            "tick_id": 10101,
+            "ready": true,
+            "worker_active": false,
+            "label": "P1290115.JPG   \u00b7   source frame 115 of 115",
+            "presentations": 114,
+            "gtk_ticks": 251,
+            "snapshot_submissions": 114
+          },
+          "distinct_playback_indices": 114,
+          "aggregate_rss_mib": 407.86328125,
+          "descendants": 2,
+          "rss_mib": 326.58203125,
+          "threads": 29,
+          "fds": 87
+        },
+        {
+          "cycle": 70,
+          "seconds": 564.9328975359967,
+          "revision": 210,
+          "playback_state": {
+            "cycle": 70,
+            "playing": true,
+            "mapped": true,
+            "active": true,
+            "tick_id": 10245,
+            "ready": true,
+            "worker_active": false,
+            "label": "P1290007.JPG   \u00b7   source frame 7 of 115",
+            "presentations": 121,
+            "gtk_ticks": 236,
+            "snapshot_submissions": 121
+          },
+          "distinct_playback_indices": 115,
+          "aggregate_rss_mib": 407.88671875,
+          "descendants": 2,
+          "rss_mib": 326.60546875,
+          "threads": 29,
+          "fds": 87
+        },
+        {
+          "cycle": 71,
+          "seconds": 573.0780244240013,
+          "revision": 213,
+          "playback_state": {
+            "cycle": 71,
+            "playing": true,
+            "mapped": true,
+            "active": true,
+            "tick_id": 10397,
+            "ready": true,
+            "worker_active": false,
+            "label": "P1290006.JPG   \u00b7   source frame 6 of 115",
+            "presentations": 120,
+            "gtk_ticks": 241,
+            "snapshot_submissions": 120
+          },
+          "distinct_playback_indices": 115,
+          "aggregate_rss_mib": 407.9140625,
+          "descendants": 2,
+          "rss_mib": 326.6328125,
+          "threads": 29,
+          "fds": 87
+        },
+        {
+          "cycle": 72,
+          "seconds": 581.1228402880079,
+          "revision": 216,
+          "playback_state": {
+            "cycle": 72,
+            "playing": true,
+            "mapped": true,
+            "active": true,
+            "tick_id": 10545,
+            "ready": true,
+            "worker_active": false,
+            "label": "P1290115.JPG   \u00b7   source frame 115 of 115",
+            "presentations": 114,
+            "gtk_ticks": 246,
+            "snapshot_submissions": 114
+          },
+          "distinct_playback_indices": 114,
+          "aggregate_rss_mib": 407.8984375,
+          "descendants": 2,
+          "rss_mib": 326.6171875,
+          "threads": 29,
+          "fds": 87
+        },
+        {
+          "cycle": 73,
+          "seconds": 589.2155746720091,
+          "revision": 219,
+          "playback_state": {
+            "cycle": 73,
+            "playing": true,
+            "mapped": true,
+            "active": true,
+            "tick_id": 10690,
+            "ready": true,
+            "worker_active": false,
+            "label": "P1290006.JPG   \u00b7   source frame 6 of 115",
+            "presentations": 120,
+            "gtk_ticks": 242,
+            "snapshot_submissions": 120
+          },
+          "distinct_playback_indices": 115,
+          "aggregate_rss_mib": 407.8671875,
+          "descendants": 2,
+          "rss_mib": 326.5859375,
+          "threads": 29,
+          "fds": 87
+        },
+        {
+          "cycle": 74,
+          "seconds": 597.4436043290043,
+          "revision": 222,
+          "playback_state": {
+            "cycle": 74,
+            "playing": true,
+            "mapped": true,
+            "active": true,
+            "tick_id": 10839,
+            "ready": true,
+            "worker_active": false,
+            "label": "P1290105.JPG   \u00b7   source frame 105 of 115",
+            "presentations": 104,
+            "gtk_ticks": 252,
+            "snapshot_submissions": 104
+          },
+          "distinct_playback_indices": 104,
+          "aggregate_rss_mib": 407.91015625,
+          "descendants": 2,
+          "rss_mib": 326.625,
+          "threads": 29,
+          "fds": 87
+        },
+        {
+          "cycle": 75,
+          "seconds": 605.760184519997,
+          "revision": 225,
+          "playback_state": {
+            "cycle": 75,
+            "playing": true,
+            "mapped": true,
+            "active": true,
+            "tick_id": 10970,
+            "ready": true,
+            "worker_active": false,
+            "label": "P1290101.JPG   \u00b7   source frame 101 of 115",
+            "presentations": 100,
+            "gtk_ticks": 251,
+            "snapshot_submissions": 100
+          },
+          "distinct_playback_indices": 100,
+          "aggregate_rss_mib": 407.87890625,
+          "descendants": 2,
+          "rss_mib": 326.59375,
+          "threads": 29,
+          "fds": 87
+        }
+      ],
+      "errors": [],
+      "heartbeat_count": 30845,
+      "heartbeat_max_ms": 44.71235699020326,
+      "playback_presentations": 8905,
+      "gtk_ticks": 22538,
+      "playback_snapshots": 8905,
+      "last_playback_state": {
+        "cycle": 75,
+        "playing": true,
+        "mapped": true,
+        "active": true,
+        "tick_id": 10970,
+        "ready": true,
+        "worker_active": false,
+        "label": "P1290101.JPG   \u00b7   source frame 101 of 115",
+        "presentations": 100,
+        "gtk_ticks": 251,
+        "snapshot_submissions": 100
+      },
+      "session_seconds": 605.7623511749989,
+      "cycles": 75,
+      "settled_rss_growth_mib": 31.71484375,
+      "settled_aggregate_rss_growth_mib": 32.06640625,
+      "total_seconds": 608.4652003599913,
+      "heartbeat_tail_count": 2048,
+      "heartbeat_tail_p99_ms": 35.029175007366575,
+      "originals_unchanged": true
+    }
+  },
+  "environment": {
+    "local_source_root": "/home/carlosm/Documents/Dev/Py-Timelapse-Maker/timelapse_test_images",
+    "local_source_filesystem": "btrfs",
+    "workspace_filesystem": "btrfs",
+    "host_mount_inspection": "Host findmnt: / and /home btrfs, /boot ext4, /boot/efi vfat; /mnt and /run/user/1000/gvfs empty; no removable/network filesystem mounted.",
+    "source_inventory": "11023 MPO/JPEG photos in19sequences, previously fully inventoried; no original TIFF photo set located in project/Pictures.",
+    "user_scope": "Proceed with available local data",
+    "storage_simulation": "Temporary local rename/offline and chmod0500; no mount/unmount or network emulation."
+  },
+  "cleanup": {
+    "host_proc_checked": true,
+    "remaining_media_mcp_workers": [],
+    "nonempty_private_scratch": [],
+    "remaining_test_cache_files": [],
+    "native_candidate_sha256": "7b2621b5076816a1e527bf2e1b10c551b2833d9d4fee5246c56d1bab87c97310",
+    "installed_flatpak_commit": "95857d612ff7f82aa1dcfcaea7c90034a68b81e1037dc47b453a09e8b7750c62"
+  },
+  "final_source_hashes": {
+    "timelapse_maker/__init__.py": "dd60d4013018b4ae6a569a445b13e013b1ccb97354999a40b0222453b19ccaf3",
+    "timelapse_maker/__main__.py": "ecfead1b2375bdc9017241962dff040692507d20fba6c530782708057fa10e7e",
+    "timelapse_maker/_storage.py": "567119540beaa0310c8bd4893f5e399cbfcff8fda59541378f729611353ca671",
+    "timelapse_maker/access.py": "ca1b9336d08766de071d04b19c255f024aade8ecdd671c842bb5ca807486a3b8",
+    "timelapse_maker/app.py": "c019465be97060519abb4ed9dbf6a87582f318acd941ca3c0d1dc6e7503abee3",
+    "timelapse_maker/automation.py": "64689cfbab180e863393c560d3a78676bd3bc21551e8f784fd0d6efef8756d4c",
+    "timelapse_maker/cli.py": "836ebb1d714260831ca585a958775b5cb096c4fb6b81c7527a59d703a01c01ba",
+    "timelapse_maker/combined.py": "fb4a505084702afeb89eaf3b0485d294976f10701dac3253699083aa0fb5b4ba",
+    "timelapse_maker/deflicker.py": "602441b6a73e0ab91fd7ae95c7483f26de691de1f7bd434d6a7bf8d93cf2ed46",
+    "timelapse_maker/deflicker_ui.py": "831c9e4886ee5032486279e17f15d4b29a25aee80d7796c8351754c503eaf7ec",
+    "timelapse_maker/engine.py": "d1c4611b9f41bd43110a3350832c77ab043de17def05d7560daf94808f3c99e6",
+    "timelapse_maker/export_ui.py": "d8f24a02b12268ff2db248c769e6cb4dbea2b7f70894c7b347cc1a4268c7be92",
+    "timelapse_maker/framing.py": "a1e0fed95f6fdbce00ed011776fd9c600029f6ea8bcb6ceb7d30adcbf7991211",
+    "timelapse_maker/jobs.py": "b9f370b61bdd3d6216f782c978a11128c9554c7504736d9022d77f759ef17e80",
+    "timelapse_maker/mcp_server.py": "713cb471a3e0109823cac533258d0a8e4bc548c557a0167d6d607ac94d759a5d",
+    "timelapse_maker/metadata.py": "331635e3a0da6f875d89a6d9a92e57b4310e46bb18a621e56cf330ef420b6130",
+    "timelapse_maker/monitoring.py": "8e29ebd2cb8b97bc19a539b5cd06b7ed1c4613329bc580005915b0e6927d4c19",
+    "timelapse_maker/native.py": "24b5a35b1a55f1ae79aa4a08d1b33089b4492595d6b841634869d45ffa455cc5",
+    "timelapse_maker/operations.py": "4d812d7031d92e591ab6ec1b7fc0fc12a1c55f070983ddc4228aaa604d5786a6",
+    "timelapse_maker/playback.py": "0aae1d8fa94dd6d31733ad74a50695b45f167302bc25cccf07e23291f7df7d42",
+    "timelapse_maker/presets.py": "bc8dd7be51780f2de37de1ee7311fe3a293b899c4f9ff1f34c8b5d4616006aaf",
+    "timelapse_maker/preview.py": "41670ccadcc5db77ac8bd942b7434b972a7d70801c2e961f3b03ba39516cd55f",
+    "timelapse_maker/project.py": "eca5415fb704cbc500d3d8354169dece5677b81f3e50d89d27e9e53aa3d62e98",
+    "timelapse_maker/proxy.py": "be0aae4f48a12e039b7b259a9a9e2c0684cdfdf756d4589018c97803250939d9",
+    "timelapse_maker/relink.py": "6ca8505c707469ecd912cd0622febb14a8824217736a9d568739fd940bcf358c",
+    "timelapse_maker/relink_ui.py": "0e676a5e98ff8867d7c27521ed3910647fd0335270f10a793f98d65add0104f4",
+    "timelapse_maker/rendering.py": "aeda7068a690ddc3153d69fa987cb27b47b78dc852a765d38695b33c59afabf9",
+    "timelapse_maker/retime.py": "4368a9257960ed6389b5fac7fdbbea71b13d9a591d6d69b3034ad94dc6232ca4",
+    "timelapse_maker/retime_ui.py": "6cca244f40cf2dc11ac240733959a18f336f7ea4bdd3090c5dfc8453f59c319f",
+    "timelapse_maker/runner.py": "7519ce6585f8846adfb8ac9c0f83f3f96e9ae57281b65661d0d52993c0921cfb",
+    "timelapse_maker/timing_ui.py": "a31a9c58bdddd1756243cfa8c080e5ee151397ed77caf5b8ce55b788123873e6",
+    "timelapse_maker/viewer.py": "f1abeb7c94f3798510a74f9fea90a7dafd3528d404c238566688e7ba4a2471fa",
+    "native/color.hpp": "43fff8ce57723ebcab8f8e96a8943a83b666cb0f8bfbb80efc3c0f571e3f1c38",
+    "native/cuda_backend.cpp": "3495dfebb35ca027943942f4b35f17b1416872d8f17b83ec3e85e424bf368ad2",
+    "native/exposure.hpp": "274e9f2e95d344adb46df9b34c5d1a168c31bb01117dfe9ed882b0accb52a5d3",
+    "native/hip_backend.cpp": "3e13710a257b0bdc4dcee04c024a7f767f66104e0335c970290c16d7b8ea85c6",
+    "native/kernels.cu": "c58522d1f684cc4ed423830c027622e0bb8448a803cef4d123846354a8ec32c5",
+    "native/memory.hpp": "83cd3777cf5218e2e5789710600e19c5c467aa74ba6f06cc7b7850af5ec28af7",
+    "native/renderer.cpp": "6284e145a5e1c02a5d8d8e0ea459a6f2a1d9cf335f7ae62403d7894b8a1a6d04",
+    "native/resample.hpp": "609397bc80d67d27e6c602031d8b2c59c2638fad800c5769c573dc05d08dbcf2",
+    "tests/test_app.py": "7d5d96093cea7bec930c98446701c1d90103911dc190ee4df26e8abaca63f4b4",
+    "tests/test_automation.py": "5f55c62b12aabd16ea8f082d35c7790ae7efba7af5a2ef38823c8177834e0174",
+    "tests/test_cli.py": "c873ae43f7fc2c871c9c25f1dcb2e8d91511c564ec7592dcf974446e3dec94a4",
+    "tests/test_combined.py": "dcf04d0249296403172748bc31f3cd96d0aab5fdd4b4bbb606c0b1511184d049",
+    "tests/test_deflicker.py": "596e88e1e34ca9cdb2dc095f7c92417000a9cb509c4e262fae0d7ec8e76bb902",
+    "tests/test_engine.py": "82cdf6af4451e536aff79dae5c7a1b0bce84598b3b770ae05a09b1599d6fffb6",
+    "tests/test_exif_color.py": "8c90c7ea9c23e8a5bbacaa40bb19769f55c847e33c470a6b1d6fe6b7eab089f1",
+    "tests/test_export_ui.py": "705a77ca36f5b8b4e00479088e3f951476aee60137acc16e4571e92059b8c0bb",
+    "tests/test_flatpak_gpu.py": "114ebb17fca5b0752a8dccd7261cadb7809bf7109c1a50905d8af4e5facc0c47",
+    "tests/test_frame_preview.py": "12773213fcf23d7b1cc51752bc592ea2d7aed297216b1622bf18bbe0205c92d5",
+    "tests/test_gpu.py": "4f5c55f2b7abaf5658928311675f5bbd1f2548684b5cecb6fae989c401021ee6",
+    "tests/test_gpu_guard.py": "99fec99f7e309252babd2539d69927fd54236408ad02bc409d1fb05052f76f1d",
+    "tests/test_identity_workflow.py": "20de54e2dc63f465559d8b0a927e8ccc6b7f30c4b576a7deaff01ce4cba9445b",
+    "tests/test_jobs.py": "be46e846deaf7dd366c26211e638374e35942bc5bead55ceff30df8ad68a79f5",
+    "tests/test_m2_acceptance.py": "c00c9c8d2a864d280c33afb97fbc0c9595e6807b786b4d7889ac52f341a986e4",
+    "tests/test_m2_gui.py": "13e2afca9f941abefd93c27be26ddef0f19af69ef3a318c9fabf8db61f0432a3",
+    "tests/test_m2_integration.py": "b5d63af7d494140f65926a8aa33c0a4e0dfb2f1ed8401381442825c5ac96a5e9",
+    "tests/test_m3_adapters.py": "a4ed30d25116917d7344f998fe16ed6ad5fa759d0a2b3da52c6ed29390f15dcc",
+    "tests/test_m3_formats.py": "135190584439a9f75df0b6836437994f675dc74d62c5a68b5fe26f45063c3bd6",
+    "tests/test_m3_inspection_integration.py": "fb70d3c8683a750ac9f863efc781470912a9f8236ad81a65f73f8391d9c50e12",
+    "tests/test_m3_real_browsing.py": "a4839b91aa24ede70953bfc69db43b6e4d0bfe8a59525a3e475d6bb970a687df",
+    "tests/test_m3_real_metadata.py": "c6b131ba20dfdb54a941c5067037063687b274c1aeb38b1f504b7442729f8f14",
+    "tests/test_m3_real_recovery.py": "778de06c5db45a3f7721610ec97d9307d6a6d1daf6d30bf9d6c9c0747ff0b163",
+    "tests/test_m3_session.py": "ce32c40d634ba418b812b2c28661685868c141e0e44cd706405cfc129d705d2f",
+    "tests/test_m3_storage.py": "e354aec7731cb767e7432580193ea8466846cec39142ac4702f711a2a0a80b84",
+    "tests/test_m3_viewer.py": "6e2b92aac610713c5293b890849132894b4cb1fef372f44ddf68cf9228b7394f",
+    "tests/test_m3_workspace.py": "528e3152deb3a7c6c468a320682a8e6b4fd380bbbe213505f4009b32d6e8a3a8",
+    "tests/test_mcp_integration.py": "981ffcadf59825e0e66abd74547f967d808e2bc49d28d30929f5fbf3a573926c",
+    "tests/test_mcp_server.py": "a1247600fe5e4299aee60081d1619fd654028d384d610e3f98ed559cbee8e727",
+    "tests/test_memory_scope.py": "7146b94cfd44397ef5453aa9ba8da7c80ccc5aad731b2442594b37486434771d",
+    "tests/test_metadata.py": "b5674839a54be1da420b76f6e247d6137a578b0b386f1ec746fb6a228a450e20",
+    "tests/test_native.py": "8a5b0b772d3f1f6eaad74020a9f839ba907fd3f0938ef2bb64efb7bc0ce76685",
+    "tests/test_operations.py": "ffed826ee17bc0a753518cdc1df7452036da9469828b39cf9e34c1895b442030",
+    "tests/test_operations_integration.py": "4f478b8a92dfd6ac88bfdfa1305f9e56329c714a862e04b95527a94556a1eb67",
+    "tests/test_orientation.py": "055506eaa70d92c221da9c2380f9a9976e69387bbeccf97451be2ed675f32b71",
+    "tests/test_parallel_processing.py": "b229a97824e9ea0bc705ec4a6f236666555b46b56da69fdf98b71287eb775606",
+    "tests/test_playback.py": "9b7684590b1d59c89b81fe4f9973bc54c2e63d64c1c53239bd7600882188c919",
+    "tests/test_playback_benchmark.py": "220170e0a5c3c034f76fb513d9d730e8a452c08368f446330b4d7a37735390a6",
+    "tests/test_portable.py": "fbf7b0704407e5f29d77a0b3ba37ff8ff402116d01dbe5fcdecbabdf44703ebc",
+    "tests/test_presets.py": "26337f2ae5ef590c96ea2c906d55a83b294a8df2bfdfc20fbacc2df9624ac22f",
+    "tests/test_preview_worker.py": "0eb7922d6ab8a7d1261bbec9fc8226fa3e8fa0032a97fd91cb4dc5dac446bc61",
+    "tests/test_project.py": "10d77b5a0a0ed8a7ccc504eabe58649b8d8f959ef770886f9207153e3a20aded",
+    "tests/test_proxy.py": "c1099992aac0fef2e19c33cc559e3dbad8fdb05da303f91ec649cff1f3c0eb35",
+    "tests/test_recovery.py": "ed95e396c2168a59ea08e06114ddc356f645c4509222efe0518a094d692492b6",
+    "tests/test_relink.py": "5d28ce6f1a1b23d81928f47da17dd93337a028d9dacda2ed8acdaacc92e9ba77",
+    "tests/test_relink_adapters.py": "8465b76c0add84a4debdfb61a18451b2383eb136207e895a682fbe882803ae6c",
+    "tests/test_relink_integration.py": "a0b60140a0720cf60fc55bcaa58d6c20419df436c2c4593c5588782d32458f85",
+    "tests/test_relink_ui.py": "8515679bedc8eae95e14f547cca37f39ebfa72cd912ed37150ae29adb1c54555",
+    "tests/test_rendering.py": "86bd53b8cb10cdb511e49ffce330ebf4b6c6b126417896e793a7ab7787e65568",
+    "tests/test_retime.py": "26f64816197d5007823647782dde9726edd2b3a4f0ab68966e6a8799e59f204d",
+    "tests/test_runner.py": "8c7553d3dd26daab517b1d576956b5c57fca7814527795f1bcff82c25a08f616",
+    "tests/test_timing.py": "73138b8d29b74da2ff39fae7e6f717d14793b0ea0062681ef3661417c59ca92f",
+    "tests/test_validation_integration.py": "d870eaf644e753c47558ecde2812f27283b110f3d4f1d25db36e2c99424f47ba",
+    "tests/test_viewer.py": "aeb73d99863a03c7b79d306181a802b53139fb9c68535d8fd9d38c3896dec040",
+    "tests/test_workspace.py": "161d50c10b163e2f7dcbbd180f68f82db3cc602f2911665f9526fadc8fadb7e5"
+  },
+  "runner_hashes": {
+    "build-native-m3-matrix/qualification/run.py": "1828bf63e84e9955d60cc7907cda07f0e34a48722a9436c5388e3076e48be57b",
+    "build-native-m3-matrix/qualification/scope-guard.py": "9221a47c624903d06d07b518e5a03253cec11b839d5f60559153c2f364a0b6f9"
+  },
+  "screenshots": [
+    "build-native-m3-matrix/qualification/pytest-session-foreground-smoke/test_long_lived_gui_mcp_worksp0/session-final.png",
+    "build-native-m3-matrix/qualification/pytest-session-foreground-smoke/test_malformed_formats_fail_wi0/Broken-unavailable.png",
+    "build-native-m3-matrix/qualification/pytest-session-foreground-smoke/test_malformed_formats_fail_wi0/Unsupported-unavailable.png",
+    "build-native-m3-matrix/qualification/pytest-session-long-foreground/test_long_lived_gui_mcp_worksp0/session-final.png"
+  ],
+  "production_change": "Sequences now refreshes sequence identity and clears basic inspector fields while a preview is unavailable; shared native/model/CLI/MCP code unchanged.",
+  "retained_attempts": [
+    "formats: malformed handling passed; maincase failed an ideal RGB8*257 expectation. Revised case preserves exact literal RGB16 checks and requires exact independently invoked FFmpeg RGB48 reference for RGB8, plus measured ideal proximity bound. No native processing change.",
+    "session-long: first cycle had no playback presentations despite cache-ready and a responsive heartbeat. Original cause not established; no evidence of memory exhaustion. Foreground setup plus actual GTK tick/snapshot counters added; no synthetic ticks injected.30second foreground smoke passed before a 600-second repeat."
+  ],
+  "limits": [
+    "Native BigTIFF pixel decode rejects the tested file; metadata is readable.",
+    "Alternative formats except copied MPO are96\u00d764 photo-derived fixtures; added 16-bit low bits are synthetic, not real camera 16-bit qualification.",
+    "Transparent PNG checks existing opaque RGB output; multipage TIFF checks first image and page count only.",
+    "RGB8 reference agreement is exact on tested fixtures; ideal8to16 replication differs by 214/65535. This is not a universal color accuracy guarantee.",
+    "Local btrfs rename/permission/missing-parent tests, not physical removable/network I/O, ENOSPC/EIO/crash durability. User explicitly chose available local data.",
+    "Ten minutes of repeated 115-photo CPU lifecycle checks, not sustained 24-fps / multi-hour / indefinite leak proof; RSS and presentationcalls differ from charged memory and physical display.",
+    "Corrupt input with missing/invalid dimensions may report a misleading memory-budget error (native/renderer.cpp lower-dimension/admission check); safeguard still rejects safely, diagnostic fix deferred.",
+    "User visual acceptance, native alternate-camera formats, GUI-attached MCP, installed SDK/package, GPU/other OS qualification remain. Installed foundation cannot open schema-9 saves."
+  ]
+}

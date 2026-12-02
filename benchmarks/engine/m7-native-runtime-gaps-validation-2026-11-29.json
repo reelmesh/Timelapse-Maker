@@ -1,0 +1,299 @@
+{
+  "date": "2026-11-29",
+  "scope": "Native-wheel build evidence, publisher verification, complete generated-runtime archive collection and pinned bootstrap material; no application/runtime build or installation change",
+  "native_wheels": {
+    "date": "2026-11-29",
+    "scope": "Pinned native-wheel source and build-input declarations; no binary rebuild or independent signature verification in this slice",
+    "source_file_byte_matches": 9,
+    "pinned_wheels_rehashed": 4,
+    "embedded_sboms_checked": 4,
+    "openssl_archive_and_flags_declared_by_wheel": true,
+    "additional_crypto_tool_sources_hash_match_constraints": 4,
+    "libffi_recipe_version_and_archive_checked": true,
+    "material_files": 85,
+    "material_bytes": 5278796,
+    "no_installs_builds_or_archive_execution": true,
+    "manifest_sha256": "aa3906ff9f0050482f58cd872f91bde6366d62ad68444524975a880fe56c8c05"
+  },
+  "runtime_archives": {
+    "verified_url_hash_records": 1532,
+    "unique_verified_files": 1532,
+    "stored_bytes": 1223578965,
+    "offline_verification_with_network_forbidden": true,
+    "targeted_tests": {
+      "passed": 14,
+      "failed": 0
+    },
+    "other_unique_source_kinds": {
+      "dir": 20,
+      "git": 348,
+      "patch": 83
+    },
+    "archive_record_coverage": {
+      "all": 1532,
+      "verified": 1532,
+      "unresolved": 0
+    }
+  },
+  "attestations": {
+    "verifier": "pypi-attestations==0.0.32",
+    "sigstore": "4.6.0",
+    "scope": "Publisher identity and artifact attestation verification, not wheel build reproduction",
+    "results": [
+      {
+        "name": "cryptography",
+        "repository": "pyca/cryptography",
+        "wheel_sha256": "9dab55f57c74c3cad24c323bacbbd04be4705ba6eb0d92e920b1fc4837ed5079",
+        "provenance_sha256": "37a220722a9af4b46bbfd400d2c59bc3ac575855b768e871144140cf76be0d47",
+        "returncode": 0,
+        "verified": true,
+        "command": [
+          "/home/carlosm/.codex/worktrees/6638/Py-Timelapse-Maker/build-native-m7-source-gaps/verifier-env/bin/pypi-attestations",
+          "verify",
+          "pypi",
+          "--repository",
+          "https://github.com/pyca/cryptography",
+          "--provenance-file",
+          "/home/carlosm/.codex/worktrees/6638/Py-Timelapse-Maker/build-native-m7-sources/wheel-provenance/cryptography.json",
+          "/home/carlosm/.codex/worktrees/6638/Py-Timelapse-Maker/build-native-m7-sources/inputs/cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl"
+        ],
+        "log": "build-native-m7-sources/verified-attestations/cryptography.log"
+      },
+      {
+        "name": "rpds-py",
+        "repository": "crate-py/rpds",
+        "wheel_sha256": "eac2f5dbafd585dfe31f86a23ebf0d3ba480a9d49ebc87947267b5608d4ea0cd",
+        "provenance_sha256": "b58d10edb025dd2fbc71a741f9021e897e8e0b5d39780ee168b4c29da4e362bf",
+        "returncode": 0,
+        "verified": true,
+        "command": [
+          "/home/carlosm/.codex/worktrees/6638/Py-Timelapse-Maker/build-native-m7-source-gaps/verifier-env/bin/pypi-attestations",
+          "verify",
+          "pypi",
+          "--repository",
+          "https://github.com/crate-py/rpds",
+          "--provenance-file",
+          "/home/carlosm/.codex/worktrees/6638/Py-Timelapse-Maker/build-native-m7-sources/wheel-provenance/rpds-py.json",
+          "/home/carlosm/.codex/worktrees/6638/Py-Timelapse-Maker/build-native-m7-sources/inputs/rpds_py-2026.9.1-cp314-cp314-manylinux_2_17_x86_64.manylinux2014_x86_64.whl"
+        ],
+        "log": "build-native-m7-sources/verified-attestations/rpds-py.log"
+      }
+    ],
+    "negative_checks": [
+      {
+        "case": "wrong-publisher",
+        "returncode": 1,
+        "rejected": true,
+        "log": "build-native-m7-sources/verified-attestations/wrong-publisher.log",
+        "expected_rejection_reason_verified": true
+      },
+      {
+        "case": "tampered-wheel",
+        "returncode": 1,
+        "rejected": true,
+        "log": "build-native-m7-sources/verified-attestations/tampered-wheel.log",
+        "expected_rejection_reason_verified": true
+      }
+    ]
+  },
+  "oci": {
+    "scope": "Digest-checked OCI manifests/config only; builder tag resolution today does not prove historical CI image",
+    "images": [
+      {
+        "name": "bootstrap",
+        "repository": "freedesktop-sdk/freedesktop-sdk-binary-seed/freedesktop-sdk-binary-seed",
+        "reference": "sha256:cc3395813209a6a6da63989a99c0463ec1eb67e5c90b68063a508b6d6b2640cc",
+        "historical_identity_pinned": true,
+        "layers_collected": true,
+        "resolved_manifest": "sha256:cc3395813209a6a6da63989a99c0463ec1eb67e5c90b68063a508b6d6b2640cc",
+        "status": "metadata-verified",
+        "config": {
+          "mediaType": "application/vnd.docker.container.image.v1+json",
+          "size": 508,
+          "digest": "sha256:e67c41d81cfebbc3109a08286139279b0885bddba2b9d5966b029cda009f2053"
+        },
+        "layers": [
+          {
+            "mediaType": "application/vnd.docker.image.rootfs.diff.tar.gzip",
+            "size": 238447800,
+            "digest": "sha256:a196ff1f61681df011aad93e4ef2c7620e663c4fed5b8fdd4ab57526f0904832"
+          }
+        ],
+        "compressed_layer_bytes": 238447800,
+        "layer_count": 1,
+        "layer_hashes_verified": true,
+        "layer_material": "build-native-m7-sources/runtime-oci/a196ff1f61681df011aad93e4ef2c7620e663c4fed5b8fdd4ab57526f0904832.blob",
+        "layer_bytes": 238447800
+      },
+      {
+        "name": "ci-builder",
+        "repository": "freedesktop-sdk/infrastructure/freedesktop-sdk-docker-images/bst2",
+        "reference": "0fadcdcabdb66c7b6cd3721072fd41abe38f5c10",
+        "historical_identity_pinned": false,
+        "layers_collected": false,
+        "resolved_manifest": "sha256:3e1d4973335903b36c7eacfcaa1e90526e1198e90df2d969d03995039fa15b3b",
+        "amd64_manifest": "sha256:491ae0e945ad3b628c818d8dc54968cd484dce72abfb29b8528606393cc38d93",
+        "status": "metadata-verified",
+        "config": {
+          "mediaType": "application/vnd.docker.container.image.v1+json",
+          "size": 443,
+          "digest": "sha256:56000a23093247129203fdd4f7d8acf8b5ca5e9704b2dc90851abebfbcb1851c"
+        },
+        "layers": [
+          {
+            "mediaType": "application/vnd.docker.image.rootfs.diff.tar.gzip",
+            "size": 25121454,
+            "digest": "sha256:4bd2e891760730557364c89ac14deea83e56bc39c9ea35ac00330a9bbb1b9108"
+          },
+          {
+            "mediaType": "application/vnd.docker.image.rootfs.diff.tar.gzip",
+            "size": 493533143,
+            "digest": "sha256:4bd5119e19e139dd74235deec2e2d2f6127694fcb678cbbd4053a4709e90ff02"
+          }
+        ],
+        "compressed_layer_bytes": 518654597,
+        "layer_count": 2
+      }
+    ]
+  },
+  "guards": {
+    "bootstrap": {
+      "returncode": 0,
+      "seconds": 12.713403448011377,
+      "kernel_peak_mib": 249.10546875,
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      },
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "stop_reason": null
+    },
+    "firefox": {
+      "returncode": 0,
+      "seconds": 33.512597598004504,
+      "kernel_peak_mib": 634.1015625,
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      },
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "stop_reason": null
+    },
+    "addendum": {
+      "returncode": 0,
+      "seconds": 15.290111328999046,
+      "kernel_peak_mib": 1109.87890625,
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      },
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "stop_reason": null
+    }
+  },
+  "materials_addendum": {
+    "files": 1687,
+    "bytes": 1489191258,
+    "index_sha256": "a58b3ca4a8bd9c44c28ace35cac099d0839a5d21b4dc5512ba0459d8aff20a96",
+    "checksums_sha256": "0e14512088ddf5a4ff15226d6b5aff9e8ead0f5a0a0460020d9e69083e4a7ad3",
+    "all_copied_hashes_verified": true,
+    "installed_builds_and_config_unchanged": true
+  },
+  "preserved_before": {
+    "foundation": "95857d612ff7f82aa1dcfcaea7c90034a68b81e1037dc47b453a09e8b7750c62",
+    "m6-qualification": "f801d69f06386c408ead7d0d468cd8e658c15a56214b772dfb9dbc8b96966ccc",
+    "m7-clean": "86e08f60a355777ba5cabf689cbec8606430d7b8f21dccb2157bf68a52c84913",
+    "master": "412e964ff380e7ca6b3afdf5daa2120e9a9002cb5294861101c2ad7b3c363753",
+    "current": "x86_64/foundation",
+    "user_config": {
+      "user-dirs.dirs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "m7-preferences": "ea17256827f7247677e91eb7730d7a8459220292143b7ba1c4b15b60e03687c1"
+  },
+  "preserved_after": {
+    "foundation": "95857d612ff7f82aa1dcfcaea7c90034a68b81e1037dc47b453a09e8b7750c62",
+    "m6-qualification": "f801d69f06386c408ead7d0d468cd8e658c15a56214b772dfb9dbc8b96966ccc",
+    "m7-clean": "86e08f60a355777ba5cabf689cbec8606430d7b8f21dccb2157bf68a52c84913",
+    "master": "412e964ff380e7ca6b3afdf5daa2120e9a9002cb5294861101c2ad7b3c363753",
+    "current": "x86_64/foundation",
+    "user_config": {
+      "user-dirs.dirs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "m7-preferences": "ea17256827f7247677e91eb7730d7a8459220292143b7ba1c4b15b60e03687c1"
+  },
+  "previous_materials_kit_checksums_pass": true,
+  "verification_environment": "Pinned pypi-attestations0.0.32 in disposable workspace venv with exact resolved requirements; existing app/runtime environments untouched.",
+  "targeted_redirect_checks": [
+    "same-host Authorization retained",
+    "cross-host Authorization removed",
+    "non-HTTPS redirect rejected"
+  ],
+  "limits": [
+    "Verified publisher attestations are not complete original build provenance; no attestations found for cffi/pydantic-core.",
+    "Original Rust/compiler/container versions remain unknown where upstream recipes use floating references; source rebuild needed for controlled reproducibility.",
+    "Runtime348Git/83patch/20directory records still need source-specific reconciliation; archive retrieval does not reproduce BuildStream or recursive bootstrap.",
+    "CIbuilder currenttag manifests/config checked but historicalidentity unproven and image layers not collected.",
+    "No native wheel/runtime build, application media suite, release tag/publish or closure of M3/human/hardware gates."
+  ],
+  "raw_artifact_sha256": {
+    "build-native-m7-source-gaps/qualification/before.json": "18a9d6dc420f40294935f50b3d4e1075a6285662af069eadc661158905c93d50",
+    "build-native-m7-source-gaps/qualification/verifier-release.json": "a781d3bf226544d4ce4e0100ac288188211c7809328e08546c94e778d09a8c6a",
+    "build-native-m7-source-gaps/qualification/verify-attestations.py": "0186a459386567a1ee0d379f2cae32eba7378ed0f1ef587a109ac57bd1c4c4e9",
+    "build-native-m7-source-gaps/qualification/verify-negative.py": "0d024e5a564ad6c2e27fcffc0dda535719308319c9c444e1aedd8acaa022a849",
+    "build-native-m7-source-gaps/qualification/collect-oci-metadata.py": "589c9b6b259c33c7e87e0b43d702798fd083eb48c5756ad9d071eef76383015c",
+    "build-native-m7-source-gaps/qualification/collect-bootstrap-layer.py": "36567394969f3c522b1f171fcaea956ab1e8408786121dd5baec54c1c6f58d39",
+    "build-native-m7-source-gaps/qualification/outer-hardware.py": "557854abbcea8b437be786c8f175da0daa41d675cbdb3d986976242be9d53630",
+    "build-native-m7-source-gaps/qualification/scope-hardware.py": "2b6ebbb4d805808085e79819191536dfcd43ea95188b9bafd966584a705e2922",
+    "build-native-m7-source-gaps/qualification/bootstrap-command.json": "7e1917dc0a92c6bf72ba352c01c8cd16bab796b1d9e09903009fa46bd63d3409",
+    "build-native-m7-source-gaps/qualification/run-bootstrap.py": "bb94c0c2457c082df411785e5f0452bf4419b364ed2fd234974c0fd6acf4e265",
+    "build-native-m7-source-gaps/qualification/bootstrap.log": "3d114e584aad1c023c92181b142067f0e530877fe8a8c3839f905be4d236c8ef",
+    "build-native-m7-source-gaps/qualification/bootstrap-scope.json": "f5ef0a1c307f208768f131a6235e94282e541ebeeb4e9d9f5271b03301ad0634",
+    "build-native-m7-source-gaps/qualification/bootstrap-outer.json": "cd7b041b34cfc0d5f9d3ba90637d516cf4ad68dba5473a4358fe8bd781cfea24",
+    "build-native-m7-source-gaps/qualification/recover-gnu-sources.py": "cec32e32637c6ea356b8b79030303a805fefb75656aff61be242aab05004a8a0",
+    "build-native-m7-source-gaps/qualification/finalize-addendum.py": "8daaf4c2dbce919c211e0f12ed8070e9fa21fc4c07d4d4edde1ab689bb49693b",
+    "build-native-m7-source-gaps/qualification/collect-firefox-source.py": "b455318c6556bb6a635aac5d4223cf31cad93c98cdc78895a5a04107f1086f96",
+    "build-native-m7-source-gaps/qualification/firefox-command.json": "040cbad6f8060d6f0a218227ec62380c28a24fd87a4ba8a0eecf9064208f8ceb",
+    "build-native-m7-source-gaps/qualification/run-firefox.py": "43774d614225856870a8f9a4018d7ddd580241d302a6923ecf75cc3d56888cfc",
+    "build-native-m7-source-gaps/qualification/firefox.log": "88ccdbb254f1a489d9e38d49be485f9fb41d4791c4982562e91cb5ebf2f437ed",
+    "build-native-m7-source-gaps/qualification/firefox-source.json": "9d75f27becd71725eea04eedfa86bf1a692bb21702159edd69be25e4727c06d7",
+    "build-native-m7-source-gaps/qualification/firefox-scope.json": "5546e75b858590dae0216166e358c4f5d408ff714837f7eec70b79952cf2c222",
+    "build-native-m7-source-gaps/qualification/firefox-outer.json": "56d7d35879894923303a17fdecda2295049cb1eaad79153b9aa81d1a665cbdf0",
+    "build-native-m7-source-gaps/qualification/addendum-command.json": "6772de8ac1717eb8df7dcf35826e618ff2bb496acca404fcb5e095d2d463331e",
+    "build-native-m7-source-gaps/qualification/run-addendum.py": "a664807282d1da0192ad4235a53d5decca0f6fd3f883f3850c0b7331cbd8c68f",
+    "build-native-m7-source-gaps/qualification/addendum.log": "58e22506c186d5e59ea88b9507dbd42c7829e598a645c0aa14dee3920edfeee8",
+    "build-native-m7-source-gaps/qualification/after.json": "18a9d6dc420f40294935f50b3d4e1075a6285662af069eadc661158905c93d50",
+    "build-native-m7-source-gaps/qualification/addendum.json": "db6bf587e2908f0494d0ca28ce7a2aac7ce74d2221e3eb876c68adde9095e9f5",
+    "build-native-m7-source-gaps/qualification/addendum-scope.json": "d662d540ac59e3f9ff124c5f2d93cd20c56d6589322886d5f5ec64cdb6d08d3e",
+    "build-native-m7-source-gaps/qualification/addendum-outer.json": "d7ed4959a9108b18a83577ec12ba01bde5d209616886a305be8bc4e83a1837cd"
+  }
+}

@@ -1,0 +1,206 @@
+{
+  "date": "2026-11-29",
+  "milestone": "M6 x265 Main10 runtime and installed GUI bridge",
+  "scope": "Local Linux x86_64 CPU, real Wayland GTK, installed incremental Flatpak candidate, packaged stdio MCP and host CLI",
+  "distinct_passing_checks": 31,
+  "repeated_checks": 1,
+  "source_sha256": {
+    "packaging/native-dependencies.json": "0096fc2faae0dd8526379d5a66f065f4032f5cd2980c7849b6e506b8d4ab35e0",
+    "packaging/build-x265-multilib.sh": "f38e640f78944dff8ccb3be3e946e1929df035fe958e4a36906cc6dfd3db3752",
+    "packaging/mcp-dependencies.json": "8fe751bf4211936f0340b17bdc04386b1b47d3406c932e8b27930f62a221cd90",
+    "packaging/timelapse-maker": "5b6521fa83dd4b8b741a7fe907f84029f77377440f767539e85566a484b0362e",
+    "io.github.reelmesh.PyTimelapseMaker.yml": "ffc34a8b75d258c9748b3fa8b1f28067d13d66f228b623c498994753c0afd9ae",
+    "timelapse_maker/engine.py": "bccb91f130d0f4925a8013310d805b85ec61a013fd44985074ab164e80e6f6d3",
+    "tests/test_delivery_profiles.py": "f19ed378450a1d98d67c67645da11536493ba86416479e22ed0c9cf2a8c38e40",
+    "tests/test_delivery_profile_integration.py": "60490475741d331e899b0b75a735587ba1f512237dd324e00571fcfdd8919e7c",
+    "tests/test_installed_bridge.py": "3a2489758e958a18ccebb29d0dbc1e5b78aad842310078681f1507e6436d3806"
+  },
+  "native_sha256": "322a6ba353759f3dd57a52b33931fead6383c008d1067bf19021dd163e0146df",
+  "x265_sha256": "0df966640280fde49605eb872f35143159fae8709830498c29701a698d83eea7",
+  "installation": {
+    "foundation_commit_unchanged": "95857d612ff7f82aa1dcfcaea7c90034a68b81e1037dc47b453a09e8b7750c62",
+    "qualification_commit": "5098706bdf47d7da228bf419e423b4c8c8a42a546b842f7a5b305acad099683d",
+    "installed_files": 4202,
+    "all_candidate_hashes_match": true,
+    "location": "/home/carlosm/.local/share/flatpak/app/io.github.reelmesh.PyTimelapseMaker/x86_64/m6-qualification/5098706bdf47d7da228bf419e423b4c8c8a42a546b842f7a5b305acad099683d/files"
+  },
+  "default_branch": "foundation",
+  "runs": [
+    {
+      "name": "compile-multilib",
+      "returncode": 0,
+      "seconds": 295.47600553999655,
+      "kernel_peak_mib": 499.390625,
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      },
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "stop_reason": null,
+      "outer_stop_reason": null
+    },
+    {
+      "name": "package",
+      "returncode": 0,
+      "seconds": 9.470034950005356,
+      "kernel_peak_mib": 617.64453125,
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      },
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "stop_reason": null,
+      "outer_stop_reason": null
+    },
+    {
+      "name": "installed-targeted",
+      "returncode": 0,
+      "seconds": 7.518194256990682,
+      "kernel_peak_mib": 315.15625,
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      },
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "stop_reason": null,
+      "outer_stop_reason": null,
+      "tests": {
+        "tests": 31,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "pytest_seconds": 6.662
+    },
+    {
+      "name": "package-wrapper",
+      "returncode": 0,
+      "seconds": 6.690034836996347,
+      "kernel_peak_mib": 161.01953125,
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      },
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "stop_reason": null,
+      "outer_stop_reason": null
+    },
+    {
+      "name": "installed-wrapper",
+      "returncode": 0,
+      "seconds": 6.356918797988328,
+      "kernel_peak_mib": 279.79296875,
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      },
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "stop_reason": null,
+      "outer_stop_reason": null,
+      "tests": {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "pytest_seconds": 5.575
+    }
+  ],
+  "artifacts_sha256": {
+    "build-native-m6-runtime/qualification/candidate-hashes.json": "f6859e59f5b949ff0bac028e2f407f9b308ba0efd8d8742936280d9f6cd522f7",
+    "build-native-m6-runtime/qualification/compile-multilib-outer.json": "4372af6c25a99c0f79d52df679d87193a2fe6bd704f8ca01b2988b4af157b307",
+    "build-native-m6-runtime/qualification/compile-multilib-scope.json": "1430e6b438057672aec4384da354c0f9a977e1d6aea2752655ce4566bd0a976f",
+    "build-native-m6-runtime/qualification/compile-multilib-source.json": "f9eda772e7b8209c68003c387d43cb34b381d4de86f9b406790b8fbb7773ea69",
+    "build-native-m6-runtime/qualification/compile-multilib.log": "6d1829a61706abb1660f56b28adad47ef8dff0552571aa5681799ad20777de42",
+    "build-native-m6-runtime/qualification/installed-targeted-bridge-ready.json": "6981bff242e50ea79b9b48d0d4e44dd1255d79f57762425d215ca8e13051ef36",
+    "build-native-m6-runtime/qualification/installed-targeted-outer.json": "80a828147b924fef8706efd1ece5052ec2c1b9cc8f0c5c03f6d3768ce4e5066c",
+    "build-native-m6-runtime/qualification/installed-targeted-scope.json": "6dbde4f277cab55aba029885545a21fcc6acc6d13bce5a1f2c2f85b02409075b",
+    "build-native-m6-runtime/qualification/installed-targeted-source.json": "f9eda772e7b8209c68003c387d43cb34b381d4de86f9b406790b8fbb7773ea69",
+    "build-native-m6-runtime/qualification/installed-targeted.log": "d10dc2b593c309d0eecb6967aaa2c327c8d5d2f8d782d0df764fdedcebed669e",
+    "build-native-m6-runtime/qualification/installed-targeted.xml": "c97aa38862f13beb9c8a2fe6bf3f87b5296a3e9de4122ccd4a6c5778a7a1561c",
+    "build-native-m6-runtime/qualification/installed-wrapper-bridge-ready.json": "8290759927675de835695e3b609265afce5f5666f401a3c80b0481b5d0367281",
+    "build-native-m6-runtime/qualification/installed-wrapper-outer.json": "882720b90d53a0299e0336b1f346c555b387dbc5c4d8b58fa678dc4ff9b47171",
+    "build-native-m6-runtime/qualification/installed-wrapper-scope.json": "bc8c0f06cee874bf54aca5314c771e58ad1b72b8c898a8fc954552f5f618828d",
+    "build-native-m6-runtime/qualification/installed-wrapper-source.json": "1ae66eb6c68c4e870d59718ad2a6515e7fa98a5a5779caafa66928397ef233ec",
+    "build-native-m6-runtime/qualification/installed-wrapper.log": "5f6a4ce3abd8a050503bd43318f75fd50f12fbb32e171a2406bfdd504182088b",
+    "build-native-m6-runtime/qualification/installed-wrapper.xml": "2ba74370a259f25b69b4b9632d7b7ac23c9863428ba35b481d86755bde9db50a",
+    "build-native-m6-runtime/qualification/installed.json": "8f6acb506709e8f8b5be0ef9682b91f4a0ccbe149361b47bea19b8404b1e97b0",
+    "build-native-m6-runtime/qualification/mcp-staged-hashes.json": "76606d49ce1db1063e1e82313e11ee0ca8e16cccc70c53535fd5ba601ad80ce7",
+    "build-native-m6-runtime/qualification/mcp-wheel-provenance.json": "d4edd0b7793d82e43fa7134a5949db290d42038161b05df97737373f7d22efea",
+    "build-native-m6-runtime/qualification/package-outer.json": "1334e9e8685b1e329c6fef49ec4c063f01d8835abe4c656a446d609dd3fec121",
+    "build-native-m6-runtime/qualification/package-scope.json": "22f4f0292db43d76c043b0746b4dc03f0412c24812d7f0602d2886bf9b654c73",
+    "build-native-m6-runtime/qualification/package-wrapper-outer.json": "97de10cf34ab85bec3cdd1541e1b6db1386934a3db4fd1544ed02945a20e4968",
+    "build-native-m6-runtime/qualification/package-wrapper-scope.json": "2db473590e98e91a44d3c9a01e9edd70697757a91fe1fe2f797e83b6fdc6cf1b"
+  },
+  "coverage": [
+    "Separate/combined HEVC Main and Main10 preflight, encode, profile/pixel format, frame count and full decode",
+    "Shared delivery planners, catalog, validation, preset and project persistence",
+    "Installed /app application and SDK import provenance; real stdio MCP GUI import/edit/save",
+    "Stale GUI revisions and out-of-scope access rejected; host CLI crosses installed sandbox socket boundary",
+    "Installed CLI reads saved schema14 project; wrapper ignores shadow package in working directory",
+    "All 4202 candidate files verified against installed deployment; unchanged foundation commit/default"
+  ],
+  "fixes": [
+    "Pinned x2654.2 8/10-bit multilib build replaces 8-bit-only runtime",
+    "Added shared h265_10bit_mp4 catalog profile",
+    "Pinned 28-wheel SDK closure in Flatpak module",
+    "Installed wrapper uses Python safe-path mode to prevent working-directory package shadowing"
+  ],
+  "limitations": [
+    "Incremental candidate from existing foundation, not a clean full-manifest build or release qualification",
+    "Pinned MCP native wheels support x86_64/Python3.14 only",
+    "Hardware video encoding and broader GPU/platform/device qualification remain open",
+    "M3 physical storage, camera-native alternate formats, long sessions and human acceptance unchanged",
+    "No broad review, full suite, visual/accessibility/system-dialog sign-off, public release or push"
+  ]
+}

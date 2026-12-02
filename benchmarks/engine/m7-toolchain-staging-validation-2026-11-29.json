@@ -1,0 +1,183 @@
+{
+  "schema": 1,
+  "date": "2026-11-29",
+  "scope": "M7 isolated host toolchain qualification and source staging preparation",
+  "status": "toolchain-smoke-and-graph-load-passed",
+  "runtime_rebuild_qualified": false,
+  "complete_corresponding_source": false,
+  "historical_builder_provenance_verified": false,
+  "toolchain": {
+    "buildstream": "2.8.1",
+    "bundled_buildbox": "1.4.25",
+    "target_buildbox_recipe": "1.4.30",
+    "host_version_requirements_met": true,
+    "versions_match_recipe": false,
+    "staging_mode": "copy-or-link",
+    "matching_python_source_files": 256,
+    "lzip_roundtrip_verified": true
+  },
+  "staging": {
+    "projects": 9,
+    "junction_workspaces": 7,
+    "path": "build-native-m7-runtime-rebuild/project-v3"
+  },
+  "graph": {
+    "elements": 718,
+    "states": {
+      "buildable": 5,
+      "fetch needed": 595,
+      "waiting": 118
+    },
+    "network_isolated": true,
+    "runtime_build_started": false
+  },
+  "checks": {
+    "targeted_tests_passed": 47,
+    "source_checkout": true,
+    "cas_roundtrip": true,
+    "sandbox_action": true,
+    "guarded_jobs": {
+      "install": {
+        "returncode": 0,
+        "seconds": 14.921476711984724,
+        "kernel_peak_mib": 393.3671875,
+        "events_delta": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0,
+          "sock_throttled": 0
+        },
+        "limits": {
+          "memory.high": "1342177280",
+          "memory.max": "2147483648",
+          "memory.swap.max": "0",
+          "memory.oom.group": "1"
+        }
+      },
+      "extras": {
+        "returncode": 0,
+        "seconds": 2.8306801470171195,
+        "kernel_peak_mib": 104.078125,
+        "events_delta": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0,
+          "sock_throttled": 0
+        },
+        "limits": {
+          "memory.high": "1342177280",
+          "memory.max": "2147483648",
+          "memory.swap.max": "0",
+          "memory.oom.group": "1"
+        }
+      },
+      "stage-v3": {
+        "returncode": 0,
+        "seconds": 1.2083599219913594,
+        "kernel_peak_mib": 82.015625,
+        "events_delta": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0,
+          "sock_throttled": 0
+        },
+        "limits": {
+          "memory.high": "1342177280",
+          "memory.max": "2147483648",
+          "memory.swap.max": "0",
+          "memory.oom.group": "1"
+        }
+      },
+      "smoke-v4": {
+        "returncode": 0,
+        "seconds": 4.4361056110064965,
+        "kernel_peak_mib": 130.37109375,
+        "events_delta": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0,
+          "sock_throttled": 0
+        },
+        "limits": {
+          "memory.high": "1342177280",
+          "memory.max": "2147483648",
+          "memory.swap.max": "0",
+          "memory.oom.group": "1"
+        }
+      },
+      "lzip": {
+        "returncode": 0,
+        "seconds": 5.336228939995635,
+        "kernel_peak_mib": 177.94921875,
+        "events_delta": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0,
+          "sock_throttled": 0
+        },
+        "limits": {
+          "memory.high": "1342177280",
+          "memory.max": "2147483648",
+          "memory.swap.max": "0",
+          "memory.oom.group": "1"
+        }
+      },
+      "graph-v4": {
+        "returncode": 0,
+        "seconds": 2.3678739159950055,
+        "kernel_peak_mib": 185.4921875,
+        "events_delta": {
+          "low": 0,
+          "high": 0,
+          "max": 0,
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": 0,
+          "sock_throttled": 0
+        },
+        "limits": {
+          "memory.high": "1342177280",
+          "memory.max": "2147483648",
+          "memory.swap.max": "0",
+          "memory.oom.group": "1"
+        }
+      }
+    }
+  },
+  "preservation": {
+    "matched": true,
+    "before": "build-native-m7-toolchain/qualification/before.json",
+    "after": "build-native-m7-toolchain/qualification/after.json"
+  },
+  "materials": {
+    "index": "build-native-m7-toolchain/materials/INDEX.json",
+    "index_sha256": "d396b7d59633c89b785470dfc1d3510fc0824fc49f850b97faa2181a8a32b8d4",
+    "files": 152,
+    "bytes": 995394,
+    "independent_hash_readback": true
+  },
+  "remaining": [
+    "graph-to-collected-source mapping and offline source-cache import",
+    "three ambiguous local-source contexts",
+    "segmented Git and tag/history staging semantics",
+    "bootstrap OCI rehash before unpack/use",
+    "staged resource feasibility and full runtime rebuild",
+    "historical builder/native-wheel provenance",
+    "M3, human, platform and release gates"
+  ]
+}

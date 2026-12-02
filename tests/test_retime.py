@@ -1,3 +1,4 @@
+from relink_test_helpers import apply_verified_relocation
 from dataclasses import asdict, replace
 import json
 import math
@@ -5,7 +6,7 @@ import math
 import pytest
 
 from timelapse_maker.engine import RenderSettings, TimingMap, render_settings_from_dict
-from timelapse_maker.project import Project, SequenceRef, Timing, load_project, relink_path, save_project
+from timelapse_maker.project import PROJECT_VERSION, Project, SequenceRef, Timing, load_project, save_project
 from timelapse_maker.retime import (RetimeNode, compile_speed_map, handle, change_mode, move_handle,
                                   nodes_from_data, speed_at, validate_nodes)
 
@@ -67,10 +68,10 @@ def test_curve_roundtrip_relink_and_bypass(tmp_path):
     ref = SequenceRef('/old', 'A', '.jpg', 1, 4)
     project = Project(active_sequence=ref, timings=((ref, Timing.of(settings)),))
     path = tmp_path / 'curve.tlmaker'; save_project(project, path)
-    assert json.loads(path.read_text())['version'] == 6
+    assert json.loads(path.read_text())['version'] == PROJECT_VERSION
     reopened = load_project(path)
     assert reopened == project
-    moved = relink_path(reopened, '/old', '/new')
+    moved = apply_verified_relocation(reopened, '/old', '/new')
     assert moved.settings_for(moved.active_sequence) == settings
     timing = TimingMap(settings, 115)
     assert timing.source_index(timing.output_frames-1) == timing.source_index(timing.moving_frames-1)
@@ -79,11 +80,13 @@ def test_curve_roundtrip_relink_and_bypass(tmp_path):
     assert bypassed.settings.retime_nodes == nodes
 
 
-def test_preset_serializes_nodes(tmp_path, monkeypatch):
+def test_delivery_preset_preserves_creative_nodes(tmp_path, monkeypatch):
     from timelapse_maker import presets
     monkeypatch.setattr(presets, 'preset_dir', lambda: tmp_path)
     settings = RenderSettings(retime_enabled=True, retime_nodes=(RetimeNode(0), RetimeNode(1, 2)))
-    assert presets.load_preset(presets.save_preset('Ramp', settings)) == settings
+    presets.save_export_preset('Ramp', settings)
+    loaded = presets.load_export_preset('Ramp')
+    assert presets.apply_export_preset(settings, loaded) == settings
 
 
 def test_map_and_cache_have_fixed_limits():

@@ -22,7 +22,7 @@ inline std::atomic<bool> memory_exceeded{false};
 inline void require_gpu_memory_cgroup(uint64_t budget) {
     struct statfs filesystem{};
     if (statfs("/sys/fs/cgroup", &filesystem) || filesystem.f_type != CGROUP2_SUPER_MAGIC)
-        throw std::runtime_error("GPU/auto requires a verified cgroup memory limit on the kernel cgroup2 filesystem");
+        throw std::runtime_error("GPU processing/encoding requires a verified cgroup memory limit on the kernel cgroup2 filesystem");
     std::ifstream membership("/proc/self/cgroup");
     std::string line;
     while (std::getline(membership, line)) {
@@ -40,8 +40,8 @@ inline void require_gpu_memory_cgroup(uint64_t budget) {
         break;
     }
     throw std::runtime_error(
-        "GPU/auto requires a verified cgroup memory limit; launch through the application runner "
-        "on a systemd user session, or select CPU processing");
+        "GPU processing/encoding requires a verified cgroup memory limit; launch through the application runner "
+        "on a systemd user session, or select CPU processing and a software encoder");
 }
 
 // Linux worker limits; the parent owns temporary-file cleanup after a forced exit.

@@ -1,12 +1,14 @@
 # Packaging the native foundation
 
+Current preparation: [M7 release preparation](M7_RELEASE_PREPARATION.md) and [dependency/source inventory](M7_DEPENDENCY_INVENTORY.md). Foundation is preserved; the commands below include historical foundation qualification and are not instructions to overwrite that installed branch.
+
 The source manifest now targets **GNOME 51** and requires `timelapse-render`. The tracked `TimelapseMaker-0.5.1.flatpak` is an older release artifact and is unchanged. This foundation build is a development candidate, not a completed M1 or a new release.
 
 ## Dependency build
 
 `packaging/native-dependencies.json` pins official source archives and SHA-256 hashes for FFmpeg 8.1.3, x264 commit `0480cb05fa188d37ae87e8f4fd8f1aea3711f7ee`, and x265 4.2. FFmpeg is built as private shared libraries under `/app/lib/timelapse-maker/ffmpeg`; x264/x265 are explicit library build dependencies under `/app/lib`. VP9 uses GNOME 51's libvpx. Decoder, filter, encoder, muxer and file-protocol allowlists are explicit; automatic optional-library detection is disabled. No HandBrake code or source archive is included.
 
-The worker uses those libraries directly. Managed ICC export additionally links runtime LittleCMS (2.19 in the tested GNOME 51 build); no host color library is copied into the package. Its transitive private-library resolution is checked with `ldd` inside the runtime. FFmpeg executables are disabled in this library build; the existing proxy path still uses the runtime's FFmpeg CLI and remains to migrate. Native export and still-preview tests run with an empty executable search path to catch accidental CLI dependence. PNG encoding and the image2pipe muxer are explicitly enabled for bounded 16-bit still-preview output; the six video delivery presets remain unchanged.
+The worker uses those libraries directly. Managed ICC export additionally links runtime LittleCMS (2.19 in the tested GNOME 51 build); no host color library is copied into the package. Its transitive private-library resolution is checked with `ldd` inside the runtime. FFmpeg executables are disabled in this library build; the restricted headless fallback still uses the runtime's FFmpeg CLI; native framing/playback requires the worker. Native export and still-preview tests run with an empty executable search path to catch accidental CLI dependence. PNG encoding and the image2pipe muxer are explicitly enabled for bounded 16-bit still-preview output; the current delivery catalog is shared across GUI, CLI and MCP.
 
 The standard manifest builds CPU processing (`cuda=disabled`, `hip=disabled`). The local foundation candidate additionally includes the [optional CUDA preview module and verified app-scope containment](FLATPAK_GPU.md). GPU startup requires a real bounded cgroup with zero swap; the manifest exposes its kernel controller files read-only without host-execution or systemd D-Bus permissions. CPU remains the default. Portable GPU toolchain/driver packaging and actual AMD qualification remain release gates.
 

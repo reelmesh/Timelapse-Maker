@@ -290,3 +290,17 @@ def test_scan_tree_is_cancellable_and_keeps_one_level_order(tmp_path):
         scan_tree(tmp_path, cancelled)
     assert calls == 7
     assert scan_tree(tmp_path / 'absent') == []
+
+
+def test_fallback_preserves_stored_raster_before_crop_and_retime(tmp_path):
+    from timelapse_maker.engine import STORED_RASTER_FILTER
+    (tmp_path / 'A001.png').touch()
+    sequence, = find_sequences(tmp_path)
+    command, _ = ffmpeg_command(sequence, tmp_path / 'out', RenderSettings(
+        crop_enabled=True, crop_x=2, crop_y=3, crop_width=8, crop_height=6))
+    assert command.index('-noautorotate') < command.index('-i')
+    assert command.index('-display_rotation:v:0') < command.index('-i')
+    assert command[command.index('-display_rotation:v:0') + 1] == '0'
+    filters = command[command.index('-vf') + 1]
+    assert filters.startswith(STORED_RASTER_FILTER + ',')
+    assert 'crop=8:6:2:3:exact=1' in filters

@@ -51,6 +51,47 @@ switch.deflicker-switch:checked slider { background: #22331a; }
 progressbar progress { background: #c8ef96; }
 progressbar trough { background: #444c45; min-height: 4px; }
 
-.delivery-page { margin: 14px 28px 10px; }
-
 .delivery-page button:disabled { opacity: 0.5; }
+
+/* Connected navigation keeps location visible without duplicate page headings. */
+.workspace-header { padding: 0 20px; }
+.workspace-header windowtitle .subtitle { margin-top: 4px; }
+.workflow-tabs { background: transparent; padding: 12px 0 0; border-radius: 0; }
+.workflow-tabs button { padding: 10px 14px; border-radius: 8px 8px 0 0; }
+.workflow-tabs button:checked { background: #1b1f1e; color: #c8ef96; box-shadow: none; }
+.workspace-header windowcontrols button { background: transparent; box-shadow: none; border: none; }
+.workspace-header windowcontrols button image { background: transparent; box-shadow: none; }
+.workspace-header windowcontrols button:hover { background: #35412f; border-radius: 50%; }
+.tool-tabs { padding: 0; }
+.tool-tabs button { padding: 8px 12px; border-radius: 5px; border: 1px solid transparent; background: #303633; }
+.tool-tabs button:checked { color: #1f2a19; background: #c8ef96; border-color: #c8ef96; }
+.tool-tabs button:hover { background: #303932; }
+.tool-tabs button:checked:hover { background: #d7f4b4; }
+.workspace-page { margin-top: 18px; }
+.sample-card { border: 1px solid #465148; border-radius: 6px; padding: 8px; }
+.sequence-order { background: transparent; }
+.sequence-order row { border: none; padding: 0; border-radius: 6px; margin-bottom: 8px; }
+.sequence-order row:hover { background: #303932; }
+.sequence-order row:selected { background: #35412f; }
+.sequence-row { padding: 8px; border: 1px solid #465148; border-radius: 6px; }
+.sequence-order .drop-target { outline: 1px solid #c8ef96; outline-offset: -1px; }
+.viewport, .trim-preview { border: 2px solid #68766d; }
+.timeline-panel { border: 1px solid #526057; border-radius: 6px; padding: 0 8px; }
+.crop-panel { border: none; padding: 8px 0; }
+
+.workflow-tabs { margin-bottom: -6px; }
+.framing-settings { border-top: 1px solid #3e4841; padding-top: 12px; }
+.workflow-tabs button { font-size: 15px; }
+.timeline-panel { margin-bottom: 5px; }
+.delivery-page { margin-bottom: 17px; }
+.render-log { border: 1px solid #465148; border-radius: 5px; background: #111412; }
+.render-log textview, .render-log textview text { background: #111412; font-size: 12px; }
+
+/* Compact controls preserve text size while returning space to the content. */
+.tool-tabs button, .compact-toolbar button { min-height: 24px; padding: 3px 10px; }
+.viewer-zoom button { min-height: 20px; min-width: 24px; padding: 2px 6px; }
+.compact-spin button { min-height: 20px; min-width: 16px; padding: 0 2px; }
+.compact-spin text { min-width: 0; padding: 2px; }
+.compact-button { min-height: 24px; padding: 3px 4px; }
+.compact-button.selected { background: #c8ef96; color: #1f2a19; }
+.deflicker-enable { border: 2px solid #c8ef96; }

@@ -1,0 +1,381 @@
+{
+  "date": "2026-11-28",
+  "scope": "M4 Pan & Zoom shared GUI/CLI/MCP; Linux CPU source slice",
+  "base": "e0c82960776c4b6c39e55660634342a1cfa7e13b",
+  "schema": 11,
+  "status": "source acceptance passed; uninstalled",
+  "focused": {
+    "passed": 457,
+    "deselected": 9,
+    "xml": "build-native-m4-panzoom/qualification/focused-final.xml",
+    "log": "build-native-m4-panzoom/qualification/focused-final.log",
+    "reason": "SDK/media cases run separately under guards"
+  },
+  "guarded_batch": {
+    "passed": 16,
+    "planning_checks_also_in_focused": 2,
+    "distinct_gui_media_protocol_checks": 14,
+    "xml": "build-native-m4-panzoom/qualification/acceptance-final.xml",
+    "cases": [
+      {
+        "name": "tests.test_pan_zoom_native.test_native_planner_splits_motion_after_timing_and_keeps_bypass",
+        "seconds": 0.002,
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_pan_zoom_native.test_preview_plan_uses_output_tick_and_source_bypasses_motion",
+        "seconds": 0.003,
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_pan_zoom_native.test_neutral_motion_preserves_every_source_bit_and_crop[False]",
+        "seconds": 0.338,
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_pan_zoom_native.test_neutral_motion_preserves_every_source_bit_and_crop[True]",
+        "seconds": 0.181,
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_pan_zoom_native.test_motion_retime_hold_preview_and_independent_rgb16_reference[linear]",
+        "seconds": 0.581,
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_pan_zoom_native.test_motion_retime_hold_preview_and_independent_rgb16_reference[ease_in_out]",
+        "seconds": 0.59,
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_pan_zoom_native.test_one_moving_frame_uses_end_and_invalid_bounds_preserve_output",
+        "seconds": 0.266,
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_pan_zoom_native.test_combined_motion_resets_at_clip_boundary_and_matches_separate",
+        "seconds": 0.319,
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_pan_zoom_native.test_cancel_pan_zoom_keeps_previous_destination_and_cleans_temp",
+        "seconds": 0.136,
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_pan_zoom_native.test_copied_real_photo_motion_preview_and_end_hold",
+        "seconds": 2.122,
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_pan_zoom_gui.test_start_end_gestures_numeric_controls_history_and_reopen",
+        "seconds": 5.49,
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_pan_zoom_gui.test_real_photo_output_clock_playback_hold_and_three_size_layout",
+        "seconds": 4.942,
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_pan_zoom_adapters.test_standalone_mcp_pan_zoom_edit_swap_history_save_and_cli_parity",
+        "seconds": 1.366,
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_m2_integration.test_gui_cli_mcp_state_and_separate_combined_pixels_agree[pan_zoom]",
+        "seconds": 3.513,
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_m4_crop_gui.test_locked_numeric_gestures_history_clip_switch_and_reopen",
+        "seconds": 2.341,
+        "result": "passed"
+      },
+      {
+        "name": "tests.test_m4_crop_gui.test_real_photo_saved_presets_and_three_size_layout",
+        "seconds": 5.571,
+        "result": "passed"
+      }
+    ],
+    "source_hashes": "build-native-m4-panzoom/qualification/acceptance-final-source.json"
+  },
+  "followup": {
+    "changes_after_passed_batch": [
+      "Pending Pan & Zoom numeric/zoom text flush, dirty tracking, typing retained across refresh; Undo discards pending text",
+      "Play move disabled during export",
+      "Meson install manifest includes crop_presets, pan_zoom and pan_zoom_ui"
+    ],
+    "checks": [
+      "457 focused checks pass on final source",
+      "Independent read-only review found no remaining consequential issue",
+      "All package Python modules listed in Meson manifest"
+    ],
+    "blocked_check": null,
+    "blocked_reason": null,
+    "attempt_log": "build-native-m4-panzoom/qualification/gui-pending.log",
+    "guards_unchanged": true,
+    "result": "4 GUI regressions passed after AC restored",
+    "xml": "build-native-m4-panzoom/qualification/gui-pending-retry.xml"
+  },
+  "retained_failure_history": [
+    {
+      "task": "acceptance",
+      "passed": 11,
+      "failed": 3,
+      "cause": "Start/End label overlap and compact Pan & Zoom/Crop heights",
+      "resolution": "Separated End label, compacted controls/spacing, fixed spatial-edit preview invalidation and source-frame waits; 16/16 subsequent batch passed"
+    },
+    {
+      "task": "gui-pending",
+      "cause": "AC disconnected before application launch",
+      "resolution": "AC restored; four targeted checks passed with guards unchanged"
+    }
+  ],
+  "native_candidate": {
+    "path": "build-native-m4-panzoom/qualification/timelapse-render",
+    "sha256": "ad2d66041d1011b2d1059506902c1931a6860b6a3ba4466cf748c08ce4bf96b2",
+    "backend": "cpu-rgb16-lanczos",
+    "algorithm_unchanged_after_passed_batch": true
+  },
+  "baseline_native": {
+    "path": "build-native-orientation/qualification/timelapse-render",
+    "sha256": "7b2621b5076816a1e527bf2e1b10c551b2833d9d4fee5246c56d1bab87c97310",
+    "unchanged": true
+  },
+  "installed_flatpak": {
+    "commit": "95857d612ff7f82aa1dcfcaea7c90034a68b81e1037dc47b453a09e8b7750c62",
+    "unchanged": true
+  },
+  "resources": [
+    {
+      "task": "compile-candidate",
+      "returncode": 0,
+      "seconds": 6.970829304002109,
+      "kernel_peak_mib": 374.77734375,
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "stop_reason": null
+    },
+    {
+      "task": "acceptance",
+      "returncode": 1,
+      "seconds": 21.511686865007505,
+      "kernel_peak_mib": 345.9453125,
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "stop_reason": null
+    },
+    {
+      "task": "compile-final",
+      "returncode": 0,
+      "seconds": 6.819699522995506,
+      "kernel_peak_mib": 309.890625,
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "stop_reason": null
+    },
+    {
+      "task": "acceptance-final",
+      "returncode": 0,
+      "seconds": 29.54681363501004,
+      "kernel_peak_mib": 383.33984375,
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "stop_reason": null
+    },
+    {
+      "task": "gui-pending-retry",
+      "returncode": 0,
+      "seconds": 17.381738219992258,
+      "kernel_peak_mib": 309.984375,
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "stop_reason": null
+    }
+  ],
+  "limits": {
+    "app_high_mib": 1280,
+    "app_max_mib": 2048,
+    "swap_max": 0,
+    "app_diagnostic_stop_mib": 1536,
+    "host_rss_stop_mib": 2048,
+    "host_available_min_mib": 3072,
+    "gpu_free_min_mib": 512,
+    "disk_reserve_gib": 5,
+    "AC_required": true
+  },
+  "screenshots": [
+    {
+      "path": "build-native-m4-panzoom/qualification/pytest-acceptance-final/test_real_photo_output_clock_p0/pan-zoom-compact.png",
+      "sha256": "e378901f47a33eecab0777bc04a50d55987346210d363b5cbbc4bc27c0d8e1ee"
+    },
+    {
+      "path": "build-native-m4-panzoom/qualification/pytest-acceptance-final/test_real_photo_output_clock_p0/pan-zoom-maximized.png",
+      "sha256": "d0faa412c5182a36aaf17d7fe4fdb14264583242fc35951446bad6fcc76683aa"
+    },
+    {
+      "path": "build-native-m4-panzoom/qualification/pytest-acceptance-final/test_real_photo_output_clock_p0/pan-zoom-normal.png",
+      "sha256": "5d3e9cfa5a99fa665c390fb6131cd21bed9362df8a5e4dabc5254cb9dbe12ef1"
+    },
+    {
+      "path": "build-native-m4-panzoom/qualification/pytest-acceptance-final/test_start_end_gestures_numeri0/pan-zoom-edited.png",
+      "sha256": "618d125dc6d3e32bb2c5f51d7fc29c3b675eb93d39af0d1a31d521dc09c3c4e0"
+    }
+  ],
+  "real_photo_reports": [
+    "build-native-m4-panzoom/qualification/pytest-acceptance-final/test_real_photo_output_clock_p0/pan-zoom-real-gui.json",
+    "build-native-m4-panzoom/qualification/pytest-acceptance-final/test_start_end_gestures_numeri0/pan-zoom-gui.json"
+  ],
+  "final_source_hashes": {
+    "timelapse_maker/__init__.py": "dd60d4013018b4ae6a569a445b13e013b1ccb97354999a40b0222453b19ccaf3",
+    "timelapse_maker/__main__.py": "ecfead1b2375bdc9017241962dff040692507d20fba6c530782708057fa10e7e",
+    "timelapse_maker/_storage.py": "567119540beaa0310c8bd4893f5e399cbfcff8fda59541378f729611353ca671",
+    "timelapse_maker/access.py": "ca1b9336d08766de071d04b19c255f024aade8ecdd671c842bb5ca807486a3b8",
+    "timelapse_maker/app.py": "e312d7b7d238d0fc1c9fcdd0f3ef95874bc0e8b69c2b110c1005d67a2bc3346a",
+    "timelapse_maker/automation.py": "f1f72a908e8cfdaa1419e4f8654351b8c7a076e65c9969b87dfe1bc41367a974",
+    "timelapse_maker/cli.py": "b7e01af40247cc1dd694e5afd38cc9fff672fe7cafb27c88649ac6dec59f86c3",
+    "timelapse_maker/combined.py": "fb4a505084702afeb89eaf3b0485d294976f10701dac3253699083aa0fb5b4ba",
+    "timelapse_maker/crop_presets.py": "36fc88c36b8b816e73887edc727129352bdc6b9569719542737f6339643bf172",
+    "timelapse_maker/deflicker.py": "602441b6a73e0ab91fd7ae95c7483f26de691de1f7bd434d6a7bf8d93cf2ed46",
+    "timelapse_maker/deflicker_ui.py": "831c9e4886ee5032486279e17f15d4b29a25aee80d7796c8351754c503eaf7ec",
+    "timelapse_maker/engine.py": "625b251c5f2dacd4df827e39240e825a977c4da4f52a034d30d6452edefdd179",
+    "timelapse_maker/export_ui.py": "d8f24a02b12268ff2db248c769e6cb4dbea2b7f70894c7b347cc1a4268c7be92",
+    "timelapse_maker/framing.py": "3a96dc28eab501c2acdd11c7dd1782c5478ece62ef222ac0b122407f8ab1cf8e",
+    "timelapse_maker/jobs.py": "b9f370b61bdd3d6216f782c978a11128c9554c7504736d9022d77f759ef17e80",
+    "timelapse_maker/mcp_server.py": "22a9dcb16c6622e1901b9ec805d6632dc42773a16b74d76b51aa9cac23fbad73",
+    "timelapse_maker/metadata.py": "331635e3a0da6f875d89a6d9a92e57b4310e46bb18a621e56cf330ef420b6130",
+    "timelapse_maker/monitoring.py": "8e29ebd2cb8b97bc19a539b5cd06b7ed1c4613329bc580005915b0e6927d4c19",
+    "timelapse_maker/native.py": "557e1abea4a2a86e5705a4890b3adc942bfeaaf4f8d6ab2e545f2f674cfb9131",
+    "timelapse_maker/operations.py": "16b230eec8350b1e63464be38e324a2d80325142989bfa3a50ef37c7e3aa0017",
+    "timelapse_maker/pan_zoom.py": "e5ddd5a9a0403402d50ae4427f1e5e0f623f562e65e6da6182a901aae82f0dd2",
+    "timelapse_maker/pan_zoom_ui.py": "1a9700c9a3ab401733ae7f0c2c9e756bc858af44578edca76d9d0c6cf2ff23a6",
+    "timelapse_maker/playback.py": "0aae1d8fa94dd6d31733ad74a50695b45f167302bc25cccf07e23291f7df7d42",
+    "timelapse_maker/presets.py": "bc8dd7be51780f2de37de1ee7311fe3a293b899c4f9ff1f34c8b5d4616006aaf",
+    "timelapse_maker/preview.py": "9a9bee5ed49db9c8a05801c7507a54838b761a9f789dc6d401a27c45978e29b0",
+    "timelapse_maker/project.py": "6ddc53b1b64cc8efded10f32aea1f2b4ebb7625e988b9c7f367cba5402c0bb6a",
+    "timelapse_maker/proxy.py": "e9fd0ba1d8842ec53492d1a55a0b3799b6e7e0296d18c61b72c8cb966d3a621b",
+    "timelapse_maker/relink.py": "a3ca0dfdc35e629eaaec3133ac3d278dab2ddd9444fc09067e019be6ef2d1395",
+    "timelapse_maker/relink_ui.py": "0e676a5e98ff8867d7c27521ed3910647fd0335270f10a793f98d65add0104f4",
+    "timelapse_maker/rendering.py": "6cef1d5bbb30a760821c8a36216a781b2b3de3a8b0816b769d7025e74346aa54",
+    "timelapse_maker/retime.py": "4368a9257960ed6389b5fac7fdbbea71b13d9a591d6d69b3034ad94dc6232ca4",
+    "timelapse_maker/retime_ui.py": "6cca244f40cf2dc11ac240733959a18f336f7ea4bdd3090c5dfc8453f59c319f",
+    "timelapse_maker/runner.py": "7519ce6585f8846adfb8ac9c0f83f3f96e9ae57281b65661d0d52993c0921cfb",
+    "timelapse_maker/timing_ui.py": "a31a9c58bdddd1756243cfa8c080e5ee151397ed77caf5b8ce55b788123873e6",
+    "timelapse_maker/viewer.py": "f1abeb7c94f3798510a74f9fea90a7dafd3528d404c238566688e7ba4a2471fa",
+    "native/color.hpp": "43fff8ce57723ebcab8f8e96a8943a83b666cb0f8bfbb80efc3c0f571e3f1c38",
+    "native/cuda_backend.cpp": "3495dfebb35ca027943942f4b35f17b1416872d8f17b83ec3e85e424bf368ad2",
+    "native/exposure.hpp": "274e9f2e95d344adb46df9b34c5d1a168c31bb01117dfe9ed882b0accb52a5d3",
+    "native/hip_backend.cpp": "3e13710a257b0bdc4dcee04c024a7f767f66104e0335c970290c16d7b8ea85c6",
+    "native/kernels.cu": "c58522d1f684cc4ed423830c027622e0bb8448a803cef4d123846354a8ec32c5",
+    "native/memory.hpp": "83cd3777cf5218e2e5789710600e19c5c467aa74ba6f06cc7b7850af5ec28af7",
+    "native/renderer.cpp": "2b9488018fdee71eb22f30c30e21b76b0ac04b68cdacd6f822fbd4386e2f6cc8",
+    "native/resample.hpp": "609397bc80d67d27e6c602031d8b2c59c2638fad800c5769c573dc05d08dbcf2",
+    "tests/test_app.py": "1582046fab49bad7571b4776448788b9a9e697d4f5b071e0aa941479285108d2",
+    "tests/test_automation.py": "5f55c62b12aabd16ea8f082d35c7790ae7efba7af5a2ef38823c8177834e0174",
+    "tests/test_cli.py": "c873ae43f7fc2c871c9c25f1dcb2e8d91511c564ec7592dcf974446e3dec94a4",
+    "tests/test_combined.py": "dcf04d0249296403172748bc31f3cd96d0aab5fdd4b4bbb606c0b1511184d049",
+    "tests/test_deflicker.py": "596e88e1e34ca9cdb2dc095f7c92417000a9cb509c4e262fae0d7ec8e76bb902",
+    "tests/test_engine.py": "82cdf6af4451e536aff79dae5c7a1b0bce84598b3b770ae05a09b1599d6fffb6",
+    "tests/test_exif_color.py": "8c90c7ea9c23e8a5bbacaa40bb19769f55c847e33c470a6b1d6fe6b7eab089f1",
+    "tests/test_export_ui.py": "705a77ca36f5b8b4e00479088e3f951476aee60137acc16e4571e92059b8c0bb",
+    "tests/test_flatpak_gpu.py": "114ebb17fca5b0752a8dccd7261cadb7809bf7109c1a50905d8af4e5facc0c47",
+    "tests/test_frame_preview.py": "12773213fcf23d7b1cc51752bc592ea2d7aed297216b1622bf18bbe0205c92d5",
+    "tests/test_gpu.py": "4f5c55f2b7abaf5658928311675f5bbd1f2548684b5cecb6fae989c401021ee6",
+    "tests/test_gpu_guard.py": "99fec99f7e309252babd2539d69927fd54236408ad02bc409d1fb05052f76f1d",
+    "tests/test_identity_workflow.py": "20de54e2dc63f465559d8b0a927e8ccc6b7f30c4b576a7deaff01ce4cba9445b",
+    "tests/test_jobs.py": "be46e846deaf7dd366c26211e638374e35942bc5bead55ceff30df8ad68a79f5",
+    "tests/test_m2_acceptance.py": "c00c9c8d2a864d280c33afb97fbc0c9595e6807b786b4d7889ac52f341a986e4",
+    "tests/test_m2_gui.py": "13e2afca9f941abefd93c27be26ddef0f19af69ef3a318c9fabf8db61f0432a3",
+    "tests/test_m2_integration.py": "1b1e2fbf54d128fe322f9354f9f0716ee394b648b8bdfd649729586ddbb1994c",
+    "tests/test_m3_adapters.py": "a4ed30d25116917d7344f998fe16ed6ad5fa759d0a2b3da52c6ed29390f15dcc",
+    "tests/test_m3_formats.py": "135190584439a9f75df0b6836437994f675dc74d62c5a68b5fe26f45063c3bd6",
+    "tests/test_m3_inspection_integration.py": "fb70d3c8683a750ac9f863efc781470912a9f8236ad81a65f73f8391d9c50e12",
+    "tests/test_m3_real_browsing.py": "a4839b91aa24ede70953bfc69db43b6e4d0bfe8a59525a3e475d6bb970a687df",
+    "tests/test_m3_real_metadata.py": "c6b131ba20dfdb54a941c5067037063687b274c1aeb38b1f504b7442729f8f14",
+    "tests/test_m3_real_recovery.py": "778de06c5db45a3f7721610ec97d9307d6a6d1daf6d30bf9d6c9c0747ff0b163",
+    "tests/test_m3_session.py": "ce32c40d634ba418b812b2c28661685868c141e0e44cd706405cfc129d705d2f",
+    "tests/test_m3_storage.py": "e354aec7731cb767e7432580193ea8466846cec39142ac4702f711a2a0a80b84",
+    "tests/test_m3_viewer.py": "6e2b92aac610713c5293b890849132894b4cb1fef372f44ddf68cf9228b7394f",
+    "tests/test_m3_workspace.py": "528e3152deb3a7c6c468a320682a8e6b4fd380bbbe213505f4009b32d6e8a3a8",
+    "tests/test_m4_crop_adapters.py": "51931e6cc7bb36835c073e4f3ace408e3e7885c92c787a3c3764fa169aed76d4",
+    "tests/test_m4_crop_gui.py": "7ce080fb87a99ecdaa4524b0051a546d73b9d01028da19fe2e7d8df13e389466",
+    "tests/test_m4_crop_integration.py": "f435b1aed8d22c014202d54a53c7fbe8d223a6c65b8271c931755df725ed7537",
+    "tests/test_m4_crop_model.py": "3cc84f3bf53afd6155762cfcdaa9736638b05a5872425d213877f73e9132dc4f",
+    "tests/test_m4_crop_presets.py": "5023b271a92f747985782f2c58a98d5d85a3b4039e77a361830979b4d4955b0c",
+    "tests/test_mcp_integration.py": "981ffcadf59825e0e66abd74547f967d808e2bc49d28d30929f5fbf3a573926c",
+    "tests/test_mcp_server.py": "a1247600fe5e4299aee60081d1619fd654028d384d610e3f98ed559cbee8e727",
+    "tests/test_memory_scope.py": "7146b94cfd44397ef5453aa9ba8da7c80ccc5aad731b2442594b37486434771d",
+    "tests/test_metadata.py": "b5674839a54be1da420b76f6e247d6137a578b0b386f1ec746fb6a228a450e20",
+    "tests/test_native.py": "8a5b0b772d3f1f6eaad74020a9f839ba907fd3f0938ef2bb64efb7bc0ce76685",
+    "tests/test_operations.py": "ffed826ee17bc0a753518cdc1df7452036da9469828b39cf9e34c1895b442030",
+    "tests/test_operations_integration.py": "4f478b8a92dfd6ac88bfdfa1305f9e56329c714a862e04b95527a94556a1eb67",
+    "tests/test_orientation.py": "055506eaa70d92c221da9c2380f9a9976e69387bbeccf97451be2ed675f32b71",
+    "tests/test_pan_zoom_adapters.py": "49bc656539341d62e01054c94446e05fe4a9bb3311f423fb31846705b9894427",
+    "tests/test_pan_zoom_gui.py": "66a6ce24a4f536950b91533e1f04d3c3e01b814bfbcb31df292746a19aa69687",
+    "tests/test_pan_zoom_model.py": "53c787ba92291e4ecd03ae63554eaf63fd9f8853608c35e373d9e3bdfe1d1634",
+    "tests/test_pan_zoom_native.py": "295105443be16779fd9cb67aa38b76f498768bc8b79ca19aa5f099837b9a58e3",
+    "tests/test_parallel_processing.py": "b229a97824e9ea0bc705ec4a6f236666555b46b56da69fdf98b71287eb775606",
+    "tests/test_playback.py": "9b7684590b1d59c89b81fe4f9973bc54c2e63d64c1c53239bd7600882188c919",
+    "tests/test_playback_benchmark.py": "220170e0a5c3c034f76fb513d9d730e8a452c08368f446330b4d7a37735390a6",
+    "tests/test_portable.py": "fbf7b0704407e5f29d77a0b3ba37ff8ff402116d01dbe5fcdecbabdf44703ebc",
+    "tests/test_presets.py": "35095618ac8d11fe0b590cc9b91a89c656e71ed78fef3d77a9d5728b5beacbc8",
+    "tests/test_preview_worker.py": "0eb7922d6ab8a7d1261bbec9fc8226fa3e8fa0032a97fd91cb4dc5dac446bc61",
+    "tests/test_project.py": "de5800bdb173ee90da16e4d61cec2eaf63a904a26a631f83479a7acd3b54d161",
+    "tests/test_proxy.py": "ae528a6e2ec731f240cf911f193085d243d6a836d19241dc41c35b8047f39083",
+    "tests/test_recovery.py": "ed95e396c2168a59ea08e06114ddc356f645c4509222efe0518a094d692492b6",
+    "tests/test_relink.py": "129c45e8c8b5be8c0a09128a8f7119b83745d2c5367844b3c0b129d6b2f884b8",
+    "tests/test_relink_adapters.py": "8465b76c0add84a4debdfb61a18451b2383eb136207e895a682fbe882803ae6c",
+    "tests/test_relink_integration.py": "a0b60140a0720cf60fc55bcaa58d6c20419df436c2c4593c5588782d32458f85",
+    "tests/test_relink_ui.py": "8515679bedc8eae95e14f547cca37f39ebfa72cd912ed37150ae29adb1c54555",
+    "tests/test_rendering.py": "86bd53b8cb10cdb511e49ffce330ebf4b6c6b126417896e793a7ab7787e65568",
+    "tests/test_retime.py": "26f64816197d5007823647782dde9726edd2b3a4f0ab68966e6a8799e59f204d",
+    "tests/test_runner.py": "8c7553d3dd26daab517b1d576956b5c57fca7814527795f1bcff82c25a08f616",
+    "tests/test_timing.py": "73138b8d29b74da2ff39fae7e6f717d14793b0ea0062681ef3661417c59ca92f",
+    "tests/test_validation_integration.py": "d870eaf644e753c47558ecde2812f27283b110f3d4f1d25db36e2c99424f47ba",
+    "tests/test_viewer.py": "aeb73d99863a03c7b79d306181a802b53139fb9c68535d8fd9d38c3896dec040",
+    "tests/test_workspace.py": "e6f5d01e7d24b11a6e8b285695d83c6cee0ed59ff6918504aec6f8b3e0693442",
+    "meson.build": "6e2bc1212101f2abcdb0ef5a32ebb0df2de3312170229fb9d523777b07edd728"
+  },
+  "remaining_limits": [
+    "M3 limits unchanged: docs/M3_FORMAT_STORAGE_SESSION.md",
+    "CPU-only motion, integer source-pixel edges; GTK display preview approximate RGB8",
+    "No install/release/full-suite/GPU/other-platform qualification",
+    "Schema11 cannot be opened by older builds"
+  ]
+}

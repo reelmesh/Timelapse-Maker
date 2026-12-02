@@ -2,15 +2,17 @@
 from dataclasses import replace
 import math
 
-from gi.repository import Gdk, GLib, Gtk
+from gi.repository import Gdk, GdkPixbuf, GLib, Gtk, Pango
 
 from .engine import TimingMap
 from .runner import FFmpegRunner
+from .preview import frame_preview
+from .project import Project
 
 
 class TrimEditor(Gtk.Box):
     def __init__(self, owner):
-        super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=24, vexpand=True)
+        super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=8, vexpand=True)
         self.owner = owner
         self.sequence = self.settings = None
         self._syncing = False
@@ -18,33 +20,70 @@ class TrimEditor(Gtk.Box):
         self._runner = self._pending = self._paths = None
         self._drag = None
         self.zoom = 1
-        pair = Gtk.Box(spacing=36, homogeneous=True, vexpand=True)
+        self._preview_key = None
+        pair = Gtk.Box(spacing=24, homogeneous=True, vexpand=True)
         self.pictures, self.captions = [], []
         for title in ('FIRST INCLUDED FRAME', 'LAST INCLUDED FRAME'):
-            column = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, vexpand=True)
+            column = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, vexpand=True)
             column.append(Gtk.Label(label=title, xalign=0, css_classes=['dim-label', 'monospace']))
             picture = Gtk.Picture(can_shrink=True, content_fit=Gtk.ContentFit.CONTAIN, vexpand=True,
-                                  height_request=180, css_classes=['trim-preview'])
+                                  height_request=140, css_classes=['trim-preview'])
             column.append(picture)
-            caption = Gtk.Label(xalign=0, css_classes=['dim-label', 'monospace'])
+            caption = Gtk.Label(xalign=0, ellipsize=Pango.EllipsizeMode.MIDDLE, max_width_chars=30,
+                                css_classes=['dim-label', 'monospace'])
             column.append(caption); pair.append(column)
             self.pictures.append(picture); self.captions.append(caption)
         self.append(pair)
-        fields = Gtk.Box(spacing=32, valign=Gtk.Align.CENTER)
-        fields.append(Gtk.Label(label='Trim', css_classes=['section-title']))
+        fields = Gtk.Box(spacing=6, halign=Gtk.Align.CENTER)
+        trim_group = Gtk.Box(spacing=4, valign=Gtk.Align.CENTER)
+        speed_group = Gtk.Box(spacing=4, valign=Gtk.Align.CENTER)
+        speed_fields = Gtk.Box(spacing=4)
         self.first = Gtk.SpinButton.new_with_range(1, 1_000_000_000, 1)
         self.last = Gtk.SpinButton.new_with_range(1, 1_000_000_000, 1)
-        self.speed = Gtk.SpinButton.new_with_range(.1, 8, .1); self.speed.set_digits(2)
-        self.hold = Gtk.SpinButton.new_with_range(0, 86400, .01); self.hold.set_digits(2)
-        for title, widget in (('First frame', self.first), ('Last frame', self.last),
-                              ('Speed ×', self.speed), ('End hold · s', self.hold)):
-            column = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        # Keep the multiplier control for existing GUI automation callers.
+        self.speed = Gtk.SpinButton.new_with_range(.1, 8, .1)
+        self.speed.connect('value-changed', self._edited)
+        self.speed_percent = Gtk.SpinButton.new_with_range(10, 800, 1); self.speed_percent.set_digits(1)
+        self.duration = Gtk.SpinButton.new_with_range(.001, 1_000_000_000, .1); self.duration.set_digits(3)
+        for title, widget, group in (('First', self.first, trim_group), ('Last', self.last, trim_group),
+                                    ('Speed %', self.speed_percent, speed_fields), ('Duration s', self.duration, speed_fields)):
+            column = Gtk.Box(spacing=4, valign=Gtk.Align.CENTER)
             column.append(Gtk.Label(label=title, xalign=0, mnemonic_widget=widget, css_classes=['dim-label']))
-            widget.set_width_chars(6); widget.set_numeric(True)
+            widget.set_width_chars(4); widget.set_numeric(True); widget.add_css_class('compact-spin')
             widget.connect('value-changed', self._edited)
-            column.append(widget); fields.append(column)
-        self.summary = Gtk.Label(xalign=1, hexpand=True, css_classes=['lime'])
-        fields.append(self.summary); self.append(fields)
+            column.append(widget); group.append(column)
+        hold_column = Gtk.Box(spacing=4, valign=Gtk.Align.CENTER)
+        self.hold_enabled = Gtk.CheckButton(label='End hold')
+        self.hold_enabled.connect('toggled', self._hold_toggled)
+        self.hold = Gtk.SpinButton.new_with_range(0, 86400, .01); self.hold.set_digits(2)
+        self.hold.set_numeric(True); self.hold.set_width_chars(3); self.hold.add_css_class('compact-spin')
+        self.hold.connect('value-changed', self._edited)
+        self.hold_units = Gtk.DropDown.new_from_strings(['s', 'frames'])
+        self.hold_units.connect('notify::selected', self._hold_unit_changed)
+        self.hold_units.update_property([Gtk.AccessibleProperty.LABEL], ['End hold units'])
+        self.hold.update_property([Gtk.AccessibleProperty.LABEL], ['End hold duration'])
+        hold_column.append(self.hold_enabled)
+        hold_row = Gtk.Box(spacing=4)
+        hold_row.append(self.hold); hold_row.append(self.hold_units)
+        hold_column.append(hold_row); trim_group.append(hold_column)
+        fields.append(trim_group)
+        fields.append(Gtk.Separator(orientation=Gtk.Orientation.VERTICAL))
+        speed_group.append(speed_fields)
+        controls = Gtk.Box(spacing=4)
+        controls.append(Gtk.Label(label='Presets', css_classes=['dim-label']))
+        for percent in (50, 100, 200, 400):
+            button = Gtk.Button(label=f'{percent}%', tooltip_text='100% is normal speed', css_classes=['compact-button'])
+            button.connect('clicked', lambda _, p=percent: self._constant_speed(p / 100))
+            controls.append(button)
+        speed_group.append(controls); fields.append(speed_group)
+        for widget, label in ((self.first, 'First frame'), (self.last, 'Last frame')):
+            widget.set_tooltip_text(label)
+            widget.update_property([Gtk.AccessibleProperty.LABEL], [label])
+        self.hold_units.set_tooltip_text('End hold units: seconds or frames')
+        self.duration.set_tooltip_text('Moving duration in seconds, excluding end hold')
+        self.duration.update_property([Gtk.AccessibleProperty.LABEL], ['Moving duration in seconds'])
+        self.summary = Gtk.Label(xalign=0, css_classes=['lime'])
+        self.append(fields)
         header = Gtk.CenterBox()
         header.set_start_widget(Gtk.Label(label='Sequence timeline', css_classes=['section-title']))
         zoom = Gtk.Box(spacing=4)
@@ -54,7 +93,10 @@ class TrimEditor(Gtk.Box):
         header.set_center_widget(zoom)
         reset = Gtk.Button(label='Reset trim', tooltip_text='Include every source frame; keep speed and hold')
         reset.connect('clicked', lambda *_: self._change(trim_start=0, trim_end=None))
-        header.set_end_widget(reset)
+        resets = Gtk.Box(spacing=8); resets.append(reset)
+        reset_all = Gtk.Button(label='Reset all', tooltip_text='Reset trim, speed and end hold; keep framing')
+        reset_all.connect('clicked', lambda *_: self._reset_all())
+        resets.append(reset_all); header.set_end_widget(resets)
         self.append(header)
         self.timeline = Gtk.DrawingArea(height_request=98, hexpand=True, tooltip_text='Drag In/Out guides or click near either boundary. Frame fields also support keyboard editing.')
         self.timeline.set_draw_func(self._draw)
@@ -74,7 +116,10 @@ class TrimEditor(Gtk.Box):
         self.hold_card.append(self.hold_count); timeline_row.append(self.hold_card)
         self.append(timeline_row)
         self.detail = Gtk.Label(xalign=0, css_classes=['dim-label'])
-        self.append(self.detail)
+        details = Gtk.Box(spacing=16)
+        self.detail.set_hexpand(True)
+        details.append(self.detail); details.append(self.summary)
+        self.append(details)
 
     def set_context(self, sequence, settings):
         if sequence is not self.sequence: self._zoom(0)
@@ -92,7 +137,10 @@ class TrimEditor(Gtk.Box):
             self.last.set_range(settings.trim_start + 1, sequence.frame_count)
             self.first.set_value(settings.trim_start + 1); self.last.set_value(timing.last_source + 1)
             self.speed.set_value(timing.speed)
-            self.hold.set_range(0, max(86400, settings.hold_seconds)); self.hold.set_value(settings.hold_seconds)
+            self.speed_percent.set_value(timing.speed * 100)
+            self.duration.set_value(timing.moving_frames / settings.output_fps)
+            self.hold_enabled.set_active(settings.hold_seconds > 0)
+            self._sync_hold()
         finally:
             self._syncing = False
         self.hold_card.set_visible(timing.hold_frames > 0)
@@ -100,12 +148,14 @@ class TrimEditor(Gtk.Box):
         self.summary.set_label(f'{timing.output_frames:,} output frames  ·  {timing.duration:.2f} s')
         self.detail.set_label(f'{timing.trimmed_count:,} source frames in range   ·   {timing.moving_frames:,} moving output frames   +   {timing.hold_frames:,} held frames')
         paths = (sequence.frames[settings.trim_start], sequence.frames[timing.last_source])
-        if paths != self._paths:
+        key = (sequence, settings)
+        if key != self._preview_key:
             self.cancel()
             self._paths = paths
+            self._preview_key = key
             for picture, caption, path in zip(self.pictures, self.captions, paths):
                 picture.set_paintable(None); caption.set_label(f'{path.name} · Loading…')
-            self._pending = self._generation, paths
+            self._pending = self._generation, sequence, settings, self.owner._preview_cache_root() / "trim"
             self._start()
         self.timeline.queue_draw()
 
@@ -117,10 +167,45 @@ class TrimEditor(Gtk.Box):
         elif widget is self.last:
             end = self.last.get_value_as_int() - 1
             self._change(trim_end=None if end == self.sequence.frame_count - 1 else end)
-        elif widget is self.speed:
-            self._change(retime_enabled=True, retime_speed=self.speed.get_value())
+        elif widget is self.speed or widget is self.speed_percent:
+            self._constant_speed(widget.get_value() / (100 if widget is self.speed_percent else 1))
+        elif widget is self.duration:
+            count = TimingMap(self.settings, self.sequence.frame_count).trimmed_count
+            self._constant_speed(max(.1, min(8, count / self.settings.input_fps / self.duration.get_value())))
         else:
-            self._change(hold_seconds=self.hold.get_value())
+            seconds = self.hold.get_value() / (self.settings.output_fps if self.hold_units.get_selected() else 1)
+            if self.hold_enabled.get_active():
+                self._change(hold_seconds=seconds, hold_saved_seconds=seconds or self.settings.hold_saved_seconds)
+
+    def _constant_speed(self, speed):
+        self._change(retime_enabled=True, retime_speed=speed, retime_nodes=(), retime_preset='linear')
+
+    def _sync_hold(self):
+        seconds = self.settings.hold_seconds or self.settings.hold_saved_seconds
+        frames = self.hold_units.get_selected() == 1
+        value = seconds * self.settings.output_fps if frames else seconds
+        self.hold.set_digits(0 if frames else 2)
+        self.hold.set_increments(1 if frames else .01, 10 if frames else 1)
+        self.hold.set_range(0, max(value, 86400 * (self.settings.output_fps if frames else 1)))
+        self.hold.set_value(value)
+        self.hold.set_sensitive(self.hold_enabled.get_active())
+        self.hold_units.set_sensitive(self.hold_enabled.get_active())
+
+    def _hold_unit_changed(self, *_):
+        if self._syncing or not self.sequence: return
+        self._syncing = True
+        try: self._sync_hold()
+        finally: self._syncing = False
+
+    def _hold_toggled(self, *_):
+        if self._syncing or not self.sequence: return
+        saved = self.settings.hold_seconds or self.settings.hold_saved_seconds
+        self._change(hold_seconds=saved if self.hold_enabled.get_active() else 0., hold_saved_seconds=saved)
+
+    def _reset_all(self):
+        if not self.sequence: return
+        self._change(trim_start=0, trim_end=None, hold_seconds=0., hold_saved_seconds=1., retime_enabled=False,
+                     retime_speed=1., retime_preset='linear', retime_nodes=())
 
     def _change(self, commit=True, **values):
         if self.sequence:
@@ -186,23 +271,33 @@ class TrimEditor(Gtk.Box):
 
     def cancel(self):
         self._generation += 1
-        self._pending = self._paths = None
+        self._pending = self._paths = self._preview_key = None
         if self._runner: self._runner.cancel()
 
     def _start(self):
         if self._runner or self._pending is None: return
-        generation, paths = self._pending; self._pending = None
+        generation, sequence, settings, cache_root = self._pending; self._pending = None
         runner = self._runner = FFmpegRunner()
         try:
-            self.owner._submit_image_work(self._worker, generation, paths, runner)
+            self.owner._submit_image_work(self._worker, generation, sequence, settings, cache_root, runner)
         except RuntimeError as error:
             self._done(generation, [(None, None, str(error))] * 2)
 
-    def _worker(self, generation, paths, runner):
+    def _worker(self, generation, sequence, settings, cache_root, runner):
         results = []
-        for path in paths:
-            if generation != self._generation: break
-            results.append(self.owner._load_still(path, runner, 1280))
+        timing = TimingMap(settings, sequence.frame_count)
+        project = Project(settings=settings)
+        endpoints = ((settings.trim_start, 0), (timing.last_source, timing.moving_frames - 1))
+        for source_index, output_frame in endpoints:
+            if generation != self._generation or runner._cancelled.is_set(): break
+            try:
+                metadata, data = frame_preview(project, sequence, cache_root, runner,
+                    source_index=source_index, output_frame=output_frame)
+                loader = GdkPixbuf.PixbufLoader.new_with_type('png')
+                loader.write(data); loader.close()
+                results.append((loader.get_pixbuf(), (metadata['source_width'], metadata['source_height']), None))
+            except Exception as error:
+                results.append((None, None, str(error)))
         GLib.idle_add(self._done, generation, results)
 
     def _done(self, generation, results):

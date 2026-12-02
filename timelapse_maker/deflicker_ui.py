@@ -11,7 +11,7 @@ from .runner import FFmpegRunner
 
 class DeflickerEditor(Gtk.Box):
     def __init__(self, owner):
-        super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=20, vexpand=True)
+        super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=8, vexpand=True)
         self.owner = owner
         self.sequence = self.settings = None
         self.session = ExposureSession()
@@ -23,19 +23,32 @@ class DeflickerEditor(Gtk.Box):
         self.left = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10, hexpand=True)
         self.hint = Gtk.Label(label='Drag a stable reference area, or analyze the full frame.', xalign=0, wrap=True,
                               css_classes=['dim-label'])
-        self.left.append(self.hint); pair.append(self.left)
-        panel = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, hexpand=True, vexpand=True)
-        title = Gtk.Box(spacing=12)
-        title.append(Gtk.Label(label='Deflicker', xalign=0, hexpand=True, css_classes=['section-title']))
-        self.enabled = Gtk.Switch(valign=Gtk.Align.CENTER, css_classes=['deflicker-switch'])
-        self.enabled.update_property([Gtk.AccessibleProperty.LABEL], ['Enable Deflicker'])
-        self.enabled.connect('notify::active', lambda *_: self._change(deflicker_enabled=self.enabled.get_active()))
-        title.append(self.enabled); panel.append(title)
+        pair.append(self.left)
+        panel = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, hexpand=True, vexpand=True)
         self.caption = Gtk.Label(xalign=0, wrap=True, css_classes=['dim-label']); panel.append(self.caption)
         self.graph = Gtk.DrawingArea(height_request=150, hexpand=True, vexpand=True)
         self.graph.set_draw_func(self._draw_graph); panel.append(self.graph)
         graph_click = Gtk.GestureClick(); graph_click.connect('pressed', self._graph_clicked); self.graph.add_controller(graph_click)
         panel.append(Gtk.Label(label='<span foreground="#a8b3ad">━ Source brightness</span>     <span foreground="#c4ed91">━ Correction preview</span>', use_markup=True, xalign=0))
+        panel.append(Gtk.Separator(margin_top=4, margin_bottom=4))
+        under_image = Gtk.Box(spacing=16)
+        buttons = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, halign=Gtk.Align.START)
+        self.enabled = Gtk.ToggleButton(label='Turn on Deflicker', css_classes=['deflicker-enable'])
+        self.enabled.connect('toggled', lambda *_: self._change(deflicker_enabled=self.enabled.get_active()))
+        buttons.append(self.enabled)
+        full = Gtk.Button(label='Use full frame')
+        full.connect('clicked', lambda *_: self._change(deflicker_region=None)); buttons.append(full)
+        under_image.append(buttons)
+        self.coordinates = Gtk.Grid(row_spacing=8, column_spacing=8, hexpand=True, halign=Gtk.Align.END)
+        self.fields = []
+        for i, label in enumerate(('X', 'Y', 'Width', 'Height')):
+            field = Gtk.SpinButton.new_with_range(0 if i<2 else 2, 32768, 1); field.set_width_chars(4)
+            field.update_property([Gtk.AccessibleProperty.LABEL], [f'Reference area {label.lower()} in source pixels'])
+            field.connect('value-changed', self._numeric_region)
+            self.coordinates.attach(Gtk.Label(label=label, mnemonic_widget=field), (i%2)*2, i//2, 1, 1)
+            self.coordinates.attach(field, (i%2)*2+1, i//2, 1, 1); self.fields.append(field)
+        under_image.append(self.coordinates)
+        self.left.append(under_image); self.left.append(self.hint)
         self.strength = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 0, 100, 1)
         self.strength.set_draw_value(False); self.strength.set_hexpand(True)
         self.strength.update_property([Gtk.AccessibleProperty.LABEL], ['Deflicker strength percent'])
@@ -44,28 +57,20 @@ class DeflickerEditor(Gtk.Box):
         row.append(self.strength); row.append(self.percent); panel.append(row)
         self.strength.connect('value-changed', lambda *_: self._change(deflicker_strength=self.strength.get_value()/100))
         self.window = Gtk.SpinButton.new_with_range(3, 301, 2); self.window.set_numeric(True); self.window.set_width_chars(5)
-        row = Gtk.Box(spacing=16); row.append(Gtk.Label(label='Window · source frames', mnemonic_widget=self.window)); row.append(self.window)
+        row = Gtk.Box(spacing=16); row.append(Gtk.Label(label='Analysis window · frames', mnemonic_widget=self.window)); row.append(self.window)
         self.window.connect('value-changed', self._window_changed); panel.append(row)
-        actions = Gtk.Box(spacing=12)
-        full = Gtk.Button(label='Full frame'); full.connect('clicked', lambda *_: self._change(deflicker_region=None)); actions.append(full)
-        self.refresh = Gtk.Button(label='Analyze again'); self.refresh.connect('clicked', lambda *_: self._schedule(force=True)); actions.append(self.refresh)
-        self.compare = Gtk.CheckButton(label='Show correction')
-        self.compare.connect('toggled', self._compare_changed); actions.append(self.compare); panel.append(actions)
+        row.append(Gtk.Label(label='Larger windows smooth brightness over more frames.',
+                             xalign=0, wrap=True, max_width_chars=24, hexpand=True, css_classes=['dim-label']))
+        self.refresh = Gtk.Button(label='Analyze again', halign=Gtk.Align.START)
+        self.refresh.connect('clicked', lambda *_: self._schedule(force=True))
+        actions = Gtk.Box(spacing=12); actions.append(self.refresh); panel.append(actions)
         self.progress = Gtk.ProgressBar(show_text=True); panel.append(self.progress)
-        self.status = Gtk.Label(xalign=0, wrap=True, css_classes=['dim-label']); panel.append(self.status)
-        grid = Gtk.Grid(row_spacing=8, column_spacing=10)
-        self.fields = []
-        for i, label in enumerate(('X', 'Y', 'Width', 'Height')):
-            field = Gtk.SpinButton.new_with_range(0 if i<2 else 2, 32768, 1); field.set_width_chars(5)
-            field.update_property([Gtk.AccessibleProperty.LABEL], [f'Reference area {label.lower()} in source pixels'])
-            field.connect('value-changed', self._numeric_region)
-            grid.attach(Gtk.Label(label=label, mnemonic_widget=field), (i%2)*2, i//2, 1, 1)
-            grid.attach(field, (i%2)*2+1, i//2, 1, 1); self.fields.append(field)
-        panel.append(Gtk.Expander(label='Reference coordinates', child=grid))
+        self.compare = Gtk.CheckButton(label='Show correction')
+        self.compare.connect('toggled', self._compare_changed); actions.append(self.compare)
+        self.status = Gtk.Label(xalign=1, wrap=True, max_width_chars=24, hexpand=True, css_classes=['dim-label']); actions.append(self.status)
         pair.append(Gtk.ScrolledWindow(child=panel, hscrollbar_policy=Gtk.PolicyType.NEVER, hexpand=True, vexpand=True))
         self.append(pair)
         self.footer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
-        self.footer.append(Gtk.Label(label='Sequence timeline', xalign=0, css_classes=['section-title']))
         self.append(self.footer)
 
     @property
@@ -80,6 +85,9 @@ class DeflickerEditor(Gtk.Box):
             self._context = context; self._syncing = True
             try:
                 self.enabled.set_active(settings.deflicker_enabled)
+                self.enabled.set_label('Turn off Deflicker' if settings.deflicker_enabled else 'Turn on Deflicker')
+                if settings.deflicker_enabled: self.enabled.add_css_class('suggested-action')
+                else: self.enabled.remove_css_class('suggested-action')
                 self.strength.set_value(settings.deflicker_strength*100)
                 self.percent.set_label(f'{settings.deflicker_strength*100:.0f}%')
                 self.window.set_value(settings.deflicker_window)

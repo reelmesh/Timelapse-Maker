@@ -1,0 +1,77 @@
+{
+  "date": "2026-11-28",
+  "milestone": "M6 semantic acceptance \u2014 local CPU source gate",
+  "git_base": "e0c82960776c4b6c39e55660634342a1cfa7e13b",
+  "distinct_passing_checks": 3,
+  "scope": "Guarded real Wayland GTK, real stdio MCP and headless CLI; synthetic RGB16 photos; source only",
+  "source_sha256": {
+    "timelapse_maker/gui_control.py": "e9cf0acc1d8367dfd7d8b5ed2532f5370da4aed81bba97d86b9f2a6d30f3152d",
+    "timelapse_maker/mcp_server.py": "77521085730aff71a6bb006cc038bfcc7356b5dcf099e60b02b50e407cc8afcb",
+    "timelapse_maker/app.py": "7ca7ef324df08ecfecf39e5d99bc70d8ad5c00d162051b0c23af390e43758465",
+    "timelapse_maker/gui_bridge.py": "4b97a8ddb58b329688ae3103fd74d8143cd43ce6a9726f8301d6897a87e22631",
+    "timelapse_maker/cli.py": "47fd6beccf34f10784f073e9534dbf19970b52a72f1a497c4879624c9bcfe5f0",
+    "timelapse_maker/operations.py": "7fe5024387ac03b1fc7d2f1e58c0674bda2c8e0932cfd9980169cdfbf2fd60ca",
+    "timelapse_maker/rendering.py": "b14a8ce57f8b2150885144b933ed2676ee56f93c4152462450684a2dbac0fd0d",
+    "tests/test_m6_semantic_acceptance.py": "52f0a404089d9815dacaaa7777f830054baed8a9a0a49a6f5b8c697230354f6e",
+    "tests/test_m6_semantic_guards.py": "c7f8fb983add34bf834312d4bec86bfc86a7f4fa186a849b19e99fc7a2a187dc",
+    "tests/test_gui_actions_integration.py": "c72313b6c8a00fc044f1b7e8890596e2b9e92681511c3083899fd64a40b9cd0a"
+  },
+  "runs": [
+    {
+      "name": "targeted",
+      "tests": {
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      "pytest_seconds": 18.048,
+      "returncode": 0,
+      "seconds": 18.734515164003824,
+      "kernel_peak_mib": 287.46484375,
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      },
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "stop_reason": null,
+      "outer_stop_reason": null
+    }
+  ],
+  "artifacts_sha256": {
+    "build-native-m6-acceptance/qualification/targeted.xml": "39d0c6ecfa5bc7e0d0ffe98308eb38222e39ec4ef5ae3d954c8bf3922c9e5bc5",
+    "build-native-m6-acceptance/qualification/targeted.log": "1183e21962e3915fc153055b06a958191077c2d74794a2e0a813d1fdca98b584",
+    "build-native-m6-acceptance/qualification/targeted-source.json": "63140a4dd54db7bb2d052331ec1ea99e32d7d674141e21c1e763aac9ce10ba33",
+    "build-native-m6-acceptance/qualification/targeted-scope.json": "59ff6c72db590327a6a620069eebcfeb12782131056abcd1d71a79aaa2524834",
+    "build-native-m6-acceptance/qualification/targeted-outer.json": "8ab3c1d041752fe9ce56dd43b7c4b7a26134099ae4a1df7b59c9e27f34c07856"
+  },
+  "native_sha256": "322a6ba353759f3dd57a52b33931fead6383c008d1067bf19021dd163e0146df",
+  "coverage": [
+    "Actual GTK controlled by stdio MCP: import, independent two-clip crop/trim/retime/hold/Deflicker edits, reordered combined delivery, save/reopen, verified copied-media relink and export",
+    "The same saved project rendered by CLI and a separate headless MCP session: exact decoded RGB16 equality, frame counts and six-frame holds",
+    "Stable clip IDs, settings, order and paths across save/reopen/relink; original source hashes and saved project bytes preserved",
+    "Stop cancels pending combined-boundary playback restart; buffering reported as busy/pending playback",
+    "Existing separate/combined native exports and GUI/automation cancellation preservation regression"
+  ],
+  "fixes": [
+    "Bridge Stop now cancels timeline pending resume; busy/preparing_playback inspection includes combined buffering",
+    "MCP gui_file description now includes Import in dirty-project discard requirements"
+  ],
+  "limits": [
+    "Prior slice evidence retained, not rerun or summed into this count",
+    "Human visual/artistic/accessibility/system-dialog acceptance pending",
+    "HEVC Main 10/runtime, hardware encoding and installed-sandbox bridge qualification remain open",
+    "M3 real-format, physical-storage, longer-session and native limitations unchanged",
+    "Existing GTK/GLib deprecation warnings",
+    "No broad review, full suite, native rebuild, installation or release"
+  ]
+}

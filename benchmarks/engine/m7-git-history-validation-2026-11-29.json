@@ -1,0 +1,313 @@
+{
+  "schema": 1,
+  "date": "2026-11-29",
+  "scope": "M7 Git tag/history and unmapped source reconciliation",
+  "status": "bounded-reconciliation-and-two-git-cache-cases-passed",
+  "runtime_rebuild_qualified": false,
+  "complete_corresponding_source": false,
+  "historical_builder_provenance_verified": false,
+  "history_baseline": {
+    "source_count": 499,
+    "counts": {
+      "retained-identity-unmapped": 151,
+      "tag-missing": 339,
+      "plain-commit-metadata-verified": 9
+    },
+    "distinct_probes": 291,
+    "git_commands": 1146,
+    "mapping_sha256": "ae88e2c17f4387de691d48211961194bf7548cce52f40e53d9b88cac6735cb2e"
+  },
+  "unmapped_reconciliation": {
+    "input_unmapped": 322,
+    "counts": {
+      "oci-record-matched": 1,
+      "unresolved": 197,
+      "project-archive-bytes-verified": 51,
+      "git-record-matched": 60,
+      "archive-record-matched": 8,
+      "plugin-records-matched": 5
+    },
+    "remaining_by_kind": {
+      "git_repo": 151,
+      "tar": 18,
+      "cpan": 7,
+      "git_module": 12,
+      "pypi": 3,
+      "remote": 2,
+      "cargo2": 3,
+      "anitya": 1
+    }
+  },
+  "remaining_unmapped_entries": 197,
+  "remaining_tag_capture_occurrences": 337,
+  "verification": {
+    "sources": [
+      {
+        "name": "bzip2",
+        "source_ref": "bzip2-1.0.8-0-g6a8690fc8d26c815e798c588f796eabe9d684cf0",
+        "tracked_files_verified": 57,
+        "exact_patch_verified": true,
+        "staged_git_metadata_only": true,
+        "tag_object_retained": "75a94bea3918e612b879d6a11ca64b8689526147",
+        "tag_to_tip_commits": 0,
+        "cached_only_identical": true,
+        "tree_sha256": "ccf504631e81895842301b9c61217c4f710821ddea05d65dd250fdc406717496"
+      },
+      {
+        "name": "readline",
+        "source_ref": "readline-8.3-6-gf95e81428a77b37d83e56c0c7099956e8a7adfc8",
+        "tracked_files_verified": 167,
+        "exact_patch_verified": true,
+        "staged_git_metadata_only": true,
+        "tag_object_retained": "447b8290b3e2e2d117dc8e9cdb83b0dc6448a638",
+        "tag_to_tip_commits": 6,
+        "cached_only_identical": true,
+        "tree_sha256": "f820fc1aa8e1aa0be27acd082a0b574c776bc32d7f4a8b90b3df9bce7479fe12"
+      }
+    ],
+    "qualified_git_occurrences": 2,
+    "empty_mirror_verified": true,
+    "cas_objects_verified": 2718,
+    "cas_bytes": 14193614,
+    "installed_preserved": true,
+    "capture_stores_hashes_preserved": true
+  },
+  "supplemental_materials": {
+    "path": "packaging/runtime-git-history-materials.json",
+    "sha256": "dcfd97c4ad769ae1aada3d929556086fba2444da04b84e47b60f58e88f1ff7d1"
+  },
+  "targeted_tests": 26,
+  "offline_git_checkouts": 2,
+  "cached_only_readbacks": 2,
+  "guards": {
+    "capture-tag": {
+      "kernel_peak_mib": 23.1953125,
+      "seconds": 2.6956754620186985,
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      }
+    },
+    "capture-readline-v2": {
+      "kernel_peak_mib": 31.0859375,
+      "seconds": 6.813785431993892,
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      }
+    },
+    "seed": {
+      "kernel_peak_mib": 15.76171875,
+      "seconds": 0.05104938801378012,
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      }
+    },
+    "seed-readline": {
+      "kernel_peak_mib": 23.640625,
+      "seconds": 0.10203490700223483,
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      }
+    },
+    "history": {
+      "kernel_peak_mib": 64.67578125,
+      "seconds": 13.743480053002713,
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      }
+    },
+    "reconcile": {
+      "kernel_peak_mib": 40.58203125,
+      "seconds": 0.35309979200246744,
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      }
+    },
+    "checkout": {
+      "kernel_peak_mib": 142.0625,
+      "seconds": 1.0589307229965925,
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      }
+    },
+    "readback": {
+      "kernel_peak_mib": 123.48046875,
+      "seconds": 1.0587692909757607,
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      }
+    },
+    "readline-checkout": {
+      "kernel_peak_mib": 145.44921875,
+      "seconds": 1.2603460600075778,
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      }
+    },
+    "readline-readback": {
+      "kernel_peak_mib": 123.10546875,
+      "seconds": 1.0584193220129237,
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      }
+    },
+    "verify-v2": {
+      "kernel_peak_mib": 44.9453125,
+      "seconds": 25.524662604992045,
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      }
+    }
+  },
+  "materials": {
+    "index": "build-native-m7-history/materials/INDEX.json",
+    "sha256": "5415e1d98d46269c563cfcf7b9a80e9bebc4c5a69c0a54c87b1702284539e079",
+    "files": 116,
+    "bytes": 6791244,
+    "hash_readback_verified": true
+  },
+  "remaining": [
+    "197 unresolved graph-source entries",
+    "337 original Git occurrences still need qualified tag/history capture",
+    "module parent relationships and plugin-specific source-cache staging",
+    "bootstrap OCI rehash before use",
+    "resource feasibility and full runtime rebuild",
+    "historical/native-wheel provenance and M3/human/platform/release gates"
+  ],
+  "limitations": [
+    "staged .git is intentionally metadata-only, not a self-contained full repository",
+    "identity inventory matching does not prove plugin-cache readiness",
+    "no broad application review or GUI smoke rerun"
+  ]
+}

@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections import deque
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 from collections.abc import Callable
 import os
 from pathlib import Path
@@ -10,6 +10,9 @@ import subprocess
 import threading
 import tempfile
 import struct
+
+
+from ._scratch import scratch_directory, scratch_fds
 
 
 ProgressCallback = Callable[[int, int | None], None]
@@ -57,7 +60,7 @@ class FFmpegRunner:
     ) -> int:
         if self._cancelled.is_set():
             return -15
-        directory = None
+        scratch = ExitStack()
         preflight = "--preflight" in command and command[command.index("--preflight") + 1] == "1"
         if "--ptm-native=1" in command and not preflight:
             temporary = Path(command[command.index("--temporary") + 1])
@@ -65,7 +68,8 @@ class FFmpegRunner:
             directory = temporary.parent
             if not directory.name.startswith(".ptm-job-") or directory.parent.resolve() != destination.parent.resolve():
                 raise ValueError("Native temporary directory must belong to this export")
-            directory.mkdir(mode=0o700)
+            scratch.enter_context(scratch_directory(directory.parent, ".ptm-job-", name=directory.name,
+                                                  recoverable=not self.persistent))
         result = None
         try:
             with _filter_files(command) as prepared:
@@ -81,8 +85,7 @@ class FFmpegRunner:
                 except subprocess.TimeoutExpired:
                     self.process.kill()
                     self.process.wait()
-            if directory is not None:
-                shutil.rmtree(directory)
+            scratch.close()
 
     def _run(self, command, total_frames, on_progress, on_log) -> int:
         if self._cancelled.is_set():
@@ -95,6 +98,8 @@ class FFmpegRunner:
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
+            errors="replace",
+            pass_fds=scratch_fds(),
             bufsize=1,
             creationflags=creation_flags,
         )
@@ -230,7 +235,8 @@ def playback_runner():
 def _with_memory_scope(command: list[str]) -> list[str]:
     if "--ptm-native=1" not in command or "--backend" not in command:
         return command
-    if command[command.index("--backend") + 1] not in {"auto", "cuda", "hip"}:
+    hardware_encoder = "--encoder" in command and command[command.index("--encoder") + 1] in {"h264_nvenc", "hevc_nvenc"}
+    if command[command.index("--backend") + 1] not in {"auto", "cuda", "hip"} and not hardware_encoder:
         return command
     memory_mib = int(command[command.index("--memory-mib") + 1])
     if not 64 <= memory_mib <= 1048576:
@@ -240,7 +246,7 @@ def _with_memory_scope(command: list[str]) -> list[str]:
         return command  # The enclosing app scope also contains this worker; native code rechecks it.
     launcher = shutil.which("systemd-run")
     if launcher is None:
-        raise ValueError("GPU processing requires systemd-run and a user session; select CPU processing")
+        raise ValueError("GPU processing/encoding requires systemd-run and a user session; select CPU processing and a software encoder")
     # Scope mode execs the worker with its environment, pipes and PID intact.
     return [launcher, "--user", "--scope", "--quiet", "--collect", "--no-ask-password",
             "--expand-environment=no", f"--property=MemoryMax={memory_mib * 1024 * 1024}",
@@ -260,7 +266,7 @@ def _verify_flatpak_scope(memory_mib):
     except (OSError, ValueError, StopIteration):
         pass
     raise ValueError('GPU memory containment is not available in this Flatpak: configure the app scope '
-                     'with MemoryMax, MemorySwapMax=0 and OOMPolicy=kill, or select CPU processing')
+                     'with MemoryMax, MemorySwapMax=0 and OOMPolicy=kill, or select CPU processing and a software encoder')
 
 
 def _with_progress(command: list[str]) -> list[str]:

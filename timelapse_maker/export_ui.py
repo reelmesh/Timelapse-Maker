@@ -5,7 +5,7 @@ from pathlib import Path
 
 from gi.repository import GObject, Gtk, GLib, GdkPixbuf, Gio
 
-from .engine import CODECS, TimingMap, output_path, scale_filter, crop_filter
+from .engine import CODECS, CODEC_FAMILIES, CODEC_PROFILES, TimingMap, output_path, scale_filter, crop_filter
 from .project import SequenceRef
 from .combined import combined_path
 
@@ -48,6 +48,33 @@ class Choice(Gtk.MenuButton):
         self.emit('changed')
 
 
+class ChoiceButtons(Gtk.Box):
+    """The same choice contract for a small, always-visible option set."""
+    __gsignals__ = {'changed': (GObject.SignalFlags.RUN_FIRST, None, ())}
+
+    def __init__(self, choices):
+        super().__init__(spacing=4, css_classes=['tool-tabs'])
+        self.value = None
+        self.buttons = {}
+        for key, label in choices.items():
+            button = Gtk.ToggleButton(label=label)
+            if self.buttons: button.set_group(next(iter(self.buttons.values())))
+            button.connect('toggled', lambda b, k=key: self._changed(k) if b.get_active() else None)
+            self.buttons[key] = button
+            self.append(button)
+
+    def _changed(self, key):
+        if self.value != key:
+            self.value = key
+            self.emit('changed')
+
+    def get_active_id(self):
+        return self.value
+
+    def set_active_id(self, key):
+        if key in self.buttons: self.buttons[key].set_active(True)
+
+
 def delivery_values(sequence, settings):
     """Read one header, not a full frame; preflight remains authoritative."""
     scale_filter(settings); crop_filter(settings)
@@ -76,7 +103,16 @@ def describe_delivery(width, height, fps, frames):
 
 
 def delivery_details(sequence, settings):
-    return describe_delivery(*delivery_values(sequence, settings))
+    effects = [label for key, label in (
+        ('crop_enabled', 'Crop'), ('pan_zoom_enabled', 'Pan & Zoom'),
+        ('straighten_enabled', 'Straighten'), ('warp_enabled', 'Warp'),
+        ('lens_manual_enabled', 'Lens'), ('retime_enabled', 'Retime'),
+        ('deflicker_enabled', 'Deflicker')) if getattr(settings, key, False)]
+    if settings.lens_profile is not None and 'Lens' not in effects: effects.append('Lens profile')
+    codec = CODECS[settings.codec_id]
+    return (describe_delivery(*delivery_values(sequence, settings)) +
+            f'\n{codec.extension[1:].upper()} · {CODEC_PROFILES[settings.codec_id]}' +
+            (' · ' + ', '.join(effects) if effects else ''))
 
 
 class _File(GObject.Object):
@@ -186,9 +222,12 @@ class PlannedFiles(Gtk.ScrolledWindow):
 
 
 FORMATS = {'mp4': 'MP4', 'mov': 'QuickTime MOV', 'webm': 'WebM', 'mkv': 'Matroska MKV'}
-CODEC_NAMES = {'h264_mp4': 'H.264', 'h265_mp4': 'H.265 / HEVC', 'vp9_webm': 'VP9',
-               'prores_mov': 'Apple ProRes', 'dnxhr_mov': 'DNxHR', 'ffv1_mkv': 'FFV1 lossless'}
-PROFILES = {'h264_mp4': 'Encoder-selected profile · 8-bit 4:2:0',
-            'h265_mp4': 'Main · 8-bit 4:2:0', 'vp9_webm': 'Profile 0 · 8-bit 4:2:0',
-            'prores_mov': '422 HQ · 10-bit 4:2:2', 'dnxhr_mov': 'HQ · 8-bit 4:2:2',
-            'ffv1_mkv': 'Version 3 · lossless 16-bit RGB'}
+FAMILY_NAMES = {'h264_mp4': 'H.264', 'h265_mp4': 'H.265 / HEVC', 'vp9_webm': 'VP9',
+                'prores_mov': 'Apple ProRes', 'dnxhr_mov': 'DNxHR', 'ffv1_mkv': 'FFV1 lossless'}
+CODEC_NAMES = {key: FAMILY_NAMES[family] for key, family in CODEC_FAMILIES.items()}
+PROFILES = CODEC_PROFILES
+
+
+def codec_choices(extension, selected=None):
+    return {selected if selected and CODEC_FAMILIES[selected] == family else family: label
+            for family, label in FAMILY_NAMES.items() if CODECS[family].extension == extension}

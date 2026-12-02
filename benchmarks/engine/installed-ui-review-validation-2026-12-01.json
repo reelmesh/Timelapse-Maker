@@ -1,0 +1,53 @@
+{
+  "branch": "ui-review",
+  "commit": "3aa7b1726ab11171cb78f4cfe06b9caf5c950ef2a1ab0d72b2c2b2175aae8900",
+  "location": "/home/carlosm/.local/share/flatpak/app/io.github.reelmesh.PyTimelapseMaker/x86_64/ui-review/3aa7b1726ab11171cb78f4cfe06b9caf5c950ef2a1ab0d72b2c2b2175aae8900",
+  "payload_entries": 5187,
+  "all_payload_hashes_match": true,
+  "changes_from_ui_workflow": [
+    "bin/timelapse-render",
+    "lib/python3.14/site-packages/timelapse_maker/__pycache__/straighten.cpython-314.pyc",
+    "lib/python3.14/site-packages/timelapse_maker/__pycache__/warp.cpython-314.pyc",
+    "lib/python3.14/site-packages/timelapse_maker/__pycache__/warp_preview.cpython-314.pyc",
+    "lib/python3.14/site-packages/timelapse_maker/app.py",
+    "lib/python3.14/site-packages/timelapse_maker/deflicker_ui.py",
+    "lib/python3.14/site-packages/timelapse_maker/framing_pipeline.py",
+    "lib/python3.14/site-packages/timelapse_maker/lens.py",
+    "lib/python3.14/site-packages/timelapse_maker/lens_ui.py",
+    "lib/python3.14/site-packages/timelapse_maker/pan_zoom_ui.py",
+    "lib/python3.14/site-packages/timelapse_maker/retime_ui.py",
+    "lib/python3.14/site-packages/timelapse_maker/sequence_order_ui.py",
+    "lib/python3.14/site-packages/timelapse_maker/straighten.py",
+    "lib/python3.14/site-packages/timelapse_maker/straighten_ui.py",
+    "lib/python3.14/site-packages/timelapse_maker/timeline_ui.py",
+    "lib/python3.14/site-packages/timelapse_maker/timing_ui.py",
+    "lib/python3.14/site-packages/timelapse_maker/warp.py",
+    "lib/python3.14/site-packages/timelapse_maker/warp_preview.py",
+    "lib/python3.14/site-packages/timelapse_maker/warp_ui.py",
+    "lib/python3.14/site-packages/timelapse_maker/workspace.css"
+  ],
+  "preserved": {
+    "foundation": "95857d612ff7f82aa1dcfcaea7c90034a68b81e1037dc47b453a09e8b7750c62",
+    "m6-qualification": "f801d69f06386c408ead7d0d468cd8e658c15a56214b772dfb9dbc8b96966ccc",
+    "m7-clean": "86e08f60a355777ba5cabf689cbec8606430d7b8f21dccb2157bf68a52c84913",
+    "master": "412e964ff380e7ca6b3afdf5daa2120e9a9002cb5294861101c2ad7b3c363753",
+    "current": "x86_64/foundation",
+    "user_config": {
+      "glib-2.0/settings/keyfile": "14e279f60bc8fdeed1ae6ae8553e03af9573da69a06086f005208bb5eaccaf94",
+      "user-dirs.dirs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "m7-preferences": "ea17256827f7247677e91eb7730d7a8459220292143b7ba1c4b15b60e03687c1",
+    "ui-polish": "42a7ca9709bfbb9643dd9a80cc94469fb235de4955426bd9c42e637df7a8e265",
+    "ui-workflow": "f9e3bae05277fb0560ff86f786bf1164f1dd8a4237b637fa4874633219559def"
+  },
+  "bundle": "build-native-workflow-review/TimelapseMaker-ui-review-2026-12-01.flatpak",
+  "bundle_sha256": "837abf81e7542dd1176b754420a71c91309fe6713457f514c36d4293cb0d328f",
+  "date": "2026-12-01",
+  "purpose": "Human UI review candidate",
+  "installed_checks_passed": 12,
+  "focused_checks_passed": 30,
+  "final_layout_passed": true,
+  "evidence": "build-native-workflow-review/qualification/installed-review.xml",
+  "limits": "docs/UI_REVIEW_IMPLEMENTATION_2026-12-01.md",
+  "main_plan_unchanged": true
+}

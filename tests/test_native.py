@@ -305,7 +305,8 @@ def test_app_worker_renders_saved_project_crop(rgb16_sequence, tmp_path, monkeyp
     path = tmp_path / 'saved.tlmaker'; save_project(project, path)
     finished = []; logs = []
     window = SimpleNamespace(_cancel_requested=False, runner=FFmpegRunner(), _append_log=logs.append,
-                             _export_status=lambda *_: None, _render_finished=finished.append)
+                             _export_status=lambda *_: None, _render_finished=finished.append,
+                             _preview_cache_root=lambda: tmp_path / "cache")
     monkeypatch.setattr(GLib, 'idle_add', lambda callback, *args: callback(*args))
     MainWindow._render_worker(window, [seq], tmp_path, load_project(path))
     assert finished == ['Render queue finished.'], logs
@@ -452,7 +453,7 @@ def test_native_preflight_checks_encoder_without_touching_files(rgb16_sequence, 
 def test_app_preflights_whole_queue_before_replacing_any_export(rgb16_sequence, tmp_path, monkeypatch):
     from types import SimpleNamespace
     from timelapse_maker.app import MainWindow, GLib
-    from timelapse_maker.project import Project
+    from timelapse_maker.project import Project, SequenceRef
     seq, _ = rgb16_sequence
     second_dir = tmp_path / 'second'; second_dir.mkdir()
     second_image = second_dir / 'B001.png'; second_image.write_bytes(b'corrupt image')
@@ -462,9 +463,11 @@ def test_app_preflights_whole_queue_before_replacing_any_export(rgb16_sequence, 
     first_output.write_bytes(b'first export remains untouched')
     finished = []; logs = []
     window = SimpleNamespace(_cancel_requested=False, runner=FFmpegRunner(), _append_log=logs.append,
-                             _export_status=lambda *_: None, _render_finished=finished.append)
+                             _export_status=lambda *_: None, _render_finished=finished.append,
+                             _preview_cache_root=lambda: tmp_path / "cache")
     monkeypatch.setattr(GLib, 'idle_add', lambda callback, *args: callback(*args))
-    MainWindow._render_worker(window, [seq, second], tmp_path, Project(settings=settings))
+    MainWindow._render_worker(window, [seq, second], tmp_path,
+                              Project(settings=settings, selected_sequences=tuple(map(SequenceRef.of, (seq, second)))), overwrite=True)
     assert len(finished) == 1 and finished[0].startswith('Export checks failed'), logs
     assert first_output.read_bytes() == b'first export remains untouched'
     assert not list(tmp_path.glob('.ptm-job-*'))

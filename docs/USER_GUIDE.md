@@ -33,11 +33,13 @@ The app detects these image suffixes:
 - `.tiff`
 - `.webp`
 
+Frame counters must be at most 2147483647; timestamp-sized counters above that limit are rejected before rendering.
+
 Each folder is scanned on its own. The app also scans direct child folders of the chosen input folder.
 
 ## Rendering
 
-In the development checkout:
+In the current `m6-qualification` development build:
 
 1. In **Import**, drop an image folder or click **Choose folder…**. Click a sample or **Review sequences**.
 2. In **Sequences**, click a row to inspect its frames. Check the sequences to include in the render.
@@ -54,13 +56,13 @@ The log panel shows the current output name and FFmpeg messages. The progress ba
 
 With the native worker built or installed, exports use direct FFmpeg libraries and preserve an existing output until the new file is complete. CPU is the default. See the [native guide](NATIVE_RENDERER.md) for optional GPU processing and high-bit-depth limitations. Conventional RGB/grayscale ICC photographs now convert to 16-bit sRGB for native export. HDR, floating-point, unsupported profiles and managed transparency still produce explicit errors. The main viewer now shares that native ICC conversion. Calibrated display accuracy still needs qualification; see the [color and memory contract](COLOR_AND_MEMORY.md).
 
-Different sequences get distinct output names. Rendering again to an existing output path replaces that file, so choose a different base name or output folder to keep both versions.
+Different sequences get distinct output names. Replacing an existing output requires explicit confirmation/overwrite permission. Failure or cancellation preserves it; choose another base name or folder to keep both versions.
 
 ## Projects
 
 Project files use the `.tlmaker` extension. They store folder references, render settings, selected sequence references, the active sequence, individual crops, and per-sequence trim/hold, retime toggle, overall speed, legacy preset and speed nodes/handles. They do not store image or video files.
 
-Use the Project menu for New, Open, Save, Save As, Undo and Redo. The window subtitle adds `*` when the project has unsaved changes. If a loaded project points to folders that no longer exist, the app warns you and can relink the first missing folder.
+Use the Project menu for New, Open, Save, Save As, Undo and Redo. The window subtitle adds `*` when the project has unsaved changes. If sources move, review verified replacement candidates before applying relinks; incomplete or ambiguous candidates remain unresolved. See [verified relinking](VERIFIED_RELINK.md). Current saves use schema 14 and cannot be opened by older builds.
 
 ## Preview, Crop, And Retime
 
@@ -96,13 +98,13 @@ Each node has its own tangent mode: **Auto** calculates a smooth tangent, **Stra
 
 The app integrates the speed curve to calculate duration and source selection. Preview and both export paths use the same bounded approximation, followed by frame rounding; retiming selects/repeats source frames without synthesizing optical-flow frames. The final source frame contributes one frame interval at the last node's speed. For a one-frame trim, the first node sets that interval's speed. End hold follows the moving result. Node positions are stored relative to the trim: changing trim boundaries rescales their positions without discarding the curve. Bypass retains all nodes and handles.
 
-Curves support up to 64 nodes. Complex curves on extremely long/slow clips can exceed the fixed timing-map precision budget; the edit is rejected with an explanation rather than silently reducing precision or allocating an unbounded table. Project files and saved settings presets retain the curve. Speed-node presets require this build or newer; older preset readers do not understand the nodes. Deflicker is still pending.
+Curves support up to 64 nodes. Complex curves on extremely long/slow clips can exceed the fixed timing-map precision budget; the edit is rejected with an explanation rather than silently reducing precision or allocating an unbounded table. Project files and saved settings presets retain the curve. Speed-node presets require this build or newer; older preset readers do not understand the nodes. Deflicker provides bounded per-clip brightness correction; see [the workflow](DEFLICKER.md).
 
 ## Export workspace
 
-Export places **Video settings** and **Destination** on the left, with a static framing reference and **Planned files** on the right. Choose a format first; the codec menu offers the matching codec families. Profile and bit depth report the renderer's actual fixed configuration. Additional profiles are not selectable yet.
+Export places **Video settings** and **Destination** on the left, with a static framing reference and **Planned files** on the right. Choose a format first; the codec menu offers the matching codec families. Profile and bit depth report the renderer's actual fixed configuration. Profile choices include software 8/10-bit delivery and explicit NVIDIA H.264/HEVC profiles; see [delivery profiles](M6_HARDWARE_ENCODING.md).
 
-Open **Advanced encoding** for CRF quality. CRF is disabled for fixed-profile ProRes/DNxHR and lossless FFV1. Custom width/height fields appear only for Custom resolution. Incomplete dimensions clear the planned list and disable Export until valid. The framing reference uses the current frame; it is not a preview of encoded quality or every final correction.
+Open **Advanced encoding** for CRF quality (CQ for NVIDIA profiles). CRF is disabled for fixed-profile ProRes/DNxHR and lossless FFV1. Custom width/height fields appear only for Custom resolution. Incomplete dimensions clear the planned list and disable Export until valid. The framing reference uses the current frame; it is not a preview of encoded quality or every final correction.
 
 Planned files show the actual generated filenames, dimensions, output FPS, frame counts and durations after trim/retime/hold. Hover a filename for its complete destination path. The list scrolls and renders cards on demand; one background worker reads visible source headers. Missing sources or invalid geometry appear as row errors, and native export preflight remains authoritative. In **Sequences**, choose **One file per sequence** (default) or **One combined file**, then use **Sequence order…** to move checked clips earlier/later. Export inherits the saved mode/order. Combined clips keep their individual edits and must produce matching dimensions and color metadata; incompatible clips fail before rendering. Unchecking retains edits, and rechecking appends the clip to the order. See [combined export](COMBINED_EXPORT.md).
 

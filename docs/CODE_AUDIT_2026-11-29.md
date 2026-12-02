@@ -1,5 +1,7 @@
 # Code audit: 29 November 2026
 
+Remediation status: findings 1–3 were subsequently fixed and validated; see [must-fix remediation](AUDIT_MUST_FIXES.md). The original review below is retained unchanged.
+
 Branch `codex/shared-operations`, uncommitted working tree on top of `e0c8296`. This is a read-only review. Nothing was built, rendered or run.
 
 **What this repo does:** Timelapse Maker turns folders of numbered photos into timelapse videos. A GTK desktop app, a command-line tool (CLI) and a local MCP server for AI agents all share one Python layer that holds the project state (crop, timing, framing edits), saves it to `.tlmaker` files, and hands rendering to a C++ worker built on the FFmpeg libraries.
@@ -146,3 +148,7 @@ Three smaller findings were left out: lock files left next to projects, a stale 
 **Lean:** about −350 lines possible (plus their now-pointless tests), no dependencies to remove.
 
 **Not checked:** Most of `app.py` (3,500 lines) outside the bridge, scan, save, crop and export snippets. The HIP backend. The GTK editors beyond the crop/deflicker drag code. Whether the filter-graph output frame counts match `TimingMap`. Nothing was built or run: no tests, renders or GUI. Findings 9, 11, 18 and 20 come from reading and were not reproduced. The exFAT failure in finding 1 is standard filesystem behavior, but it has not been tried on real hardware.
+
+## Remediation update — 29 November 2026
+
+Findings **1–3** are covered by [must-fix remediation](AUDIT_MUST_FIXES.md). Findings **4–14** are addressed by [should-fix remediation](AUDIT_SHOULD_FIXES.md), with 159 guarded checks passing. That record includes the conservative persistent-preview scratch exception and remaining filesystem/durability limits. Original findings above are retained as the audit record. Findings **15–20** are addressed by [final numbered remediation](AUDIT_FINAL_FINDINGS.md), with 120 guarded checks passing. All 20 numbered findings have source remediation records with their documented qualification limits; the [development build now includes these updates](AUDIT_INSTALLED_BUILD.md), with ten installed smoke checks passing; foundation remains unchanged/default.

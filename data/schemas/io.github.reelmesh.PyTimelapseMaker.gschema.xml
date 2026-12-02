@@ -21,5 +21,19 @@
       <default>true</default>
       <summary>Show FPS and resolution overlay on the preview canvas</summary>
     </key>
+    <key name="toolbar-labels" type="b">
+      <default>false</default>
+      <summary>Show labels beside compact toolbar icons</summary>
+    </key>
+    <key name="preview-cache-mib" type="i">
+      <range min="128" max="5120"/>
+      <default>5120</default>
+      <summary>Preview disk cache ceiling in MiB</summary>
+    </key>
+    <key name="processing-backend" type="s">
+      <choices><choice value="cpu"/><choice value="auto"/><choice value="cuda"/><choice value="hip"/></choices>
+      <default>'cpu'</default>
+      <summary>Preferred native processing backend</summary>
+    </key>
   </schema>
 </schemalist>

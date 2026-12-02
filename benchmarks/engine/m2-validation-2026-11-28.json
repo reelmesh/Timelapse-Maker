@@ -1,0 +1,169 @@
+{
+  "date": "2026-11-28",
+  "scope": "M2 source-level Linux CPU acceptance: equivalent state and separate/combined output via GUI callbacks, CLI subprocess and real MCP; no production changes",
+  "base": "e0c82960776c4b6c39e55660634342a1cfa7e13b",
+  "requirement_matrix": "docs/M2_ACCEPTANCE.md",
+  "installed_commit_unchanged": "95857d612ff7f82aa1dcfcaea7c90034a68b81e1037dc47b453a09e8b7750c62",
+  "candidate_binary_sha256": "7b2621b5076816a1e527bf2e1b10c551b2833d9d4fee5246c56d1bab87c97310",
+  "production_matches_orientation_qualification": true,
+  "pure": {
+    "tests": 368,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "pure_deselected": 2,
+  "protocol_host": {
+    "tests": 6,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "guarded_media_passed": 4,
+  "guarded_media_cases": [
+    "tests.test_m2_integration.test_gui_cli_mcp_state_and_separate_combined_pixels_agree",
+    "tests.test_validation_integration.test_cli_validation_preflights_without_analysis_or_publication[False]",
+    "tests.test_validation_integration.test_cli_validation_preflights_without_analysis_or_publication[True]",
+    "tests.test_validation_integration.test_combined_validation_rejects_canvas_mismatch_before_publication"
+  ],
+  "three_adapter_exports": 6,
+  "new_pure_cases": [
+    "tests.test_m2_acceptance.test_complete_edit_state_matches_gui_cli_mcp_through_offline_reopen",
+    "tests.test_m2_acceptance.test_cli_write_conflicts_with_open_gui_and_mcp_without_losing_local_edits",
+    "tests.test_m2_acceptance.test_late_invalid_field_rolls_back_complete_cli_and_mcp_edit",
+    "tests.test_m2_gui.test_crop_drag_commits_once_after_all_widget_signals",
+    "tests.test_m2_gui.test_queued_gui_export_keeps_project_order_and_destination_after_edits",
+    "tests.test_m2_gui.test_running_automation_export_keeps_snapshot_after_session_edit"
+  ],
+  "initial_mixed_campaign": {
+    "counts": {
+      "tests": 10,
+      "failures": 4,
+      "errors": 0,
+      "skipped": 0
+    },
+    "failed_cases": [
+      "tests.test_mcp_server.test_sdk_subprocess_discovery_calls_errors_and_eof_cleanup[auto]",
+      "tests.test_mcp_server.test_sdk_subprocess_discovery_calls_errors_and_eof_cleanup[legacy]",
+      "tests.test_mcp_server.test_sigterm_runs_service_cleanup",
+      "tests.test_mcp_server.test_real_service_over_sdk_subprocess"
+    ],
+    "reason": "Four SDK protocol subprocesses omitted the isolated typing_extensions support path because SDK default environment filtering does not forward PYTHONPATH. All four media/preflight and two in-process/help checks passed. Unchanged six-case protocol suite passed in existing host environment.",
+    "report": "build-native-m2/qualification/acceptance.xml",
+    "returncode": 1
+  },
+  "guarded_scope": {
+    "seconds": 4.690369935997296,
+    "kernel_peak_mib": 150.6328125,
+    "limits": {
+      "memory.high": "1342177280",
+      "memory.max": "2147483648",
+      "memory.swap.max": "0",
+      "memory.oom.group": "1"
+    },
+    "events_delta": {
+      "low": 0,
+      "high": 0,
+      "max": 0,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0,
+      "sock_throttled": 0
+    },
+    "stop_reason": null
+  },
+  "outer_events_unchanged": true,
+  "source_sha256": {
+    "timelapse_maker/__init__.py": "dd60d4013018b4ae6a569a445b13e013b1ccb97354999a40b0222453b19ccaf3",
+    "timelapse_maker/__main__.py": "ecfead1b2375bdc9017241962dff040692507d20fba6c530782708057fa10e7e",
+    "timelapse_maker/_storage.py": "8be5e07953123e8b83846868334462cce9d03154bf328bde0c1bc0e73dea0538",
+    "timelapse_maker/access.py": "ca1b9336d08766de071d04b19c255f024aade8ecdd671c842bb5ca807486a3b8",
+    "timelapse_maker/app.py": "1ca2b72319d3b6bed00fc8e5dfd84d68e712a44b7df212e2757ce907f0e9d39d",
+    "timelapse_maker/automation.py": "6111b7505323bd6dff480977303bcd6e5cc67850a7c2c10f1820e42526b8d631",
+    "timelapse_maker/cli.py": "18bfdef4e1109a4746f174b3832edde3fa8e6c6c83ae90b661beb298f0db58c7",
+    "timelapse_maker/combined.py": "fb4a505084702afeb89eaf3b0485d294976f10701dac3253699083aa0fb5b4ba",
+    "timelapse_maker/deflicker.py": "602441b6a73e0ab91fd7ae95c7483f26de691de1f7bd434d6a7bf8d93cf2ed46",
+    "timelapse_maker/deflicker_ui.py": "831c9e4886ee5032486279e17f15d4b29a25aee80d7796c8351754c503eaf7ec",
+    "timelapse_maker/engine.py": "d1c4611b9f41bd43110a3350832c77ab043de17def05d7560daf94808f3c99e6",
+    "timelapse_maker/export_ui.py": "d8f24a02b12268ff2db248c769e6cb4dbea2b7f70894c7b347cc1a4268c7be92",
+    "timelapse_maker/framing.py": "a1e0fed95f6fdbce00ed011776fd9c600029f6ea8bcb6ceb7d30adcbf7991211",
+    "timelapse_maker/jobs.py": "483360537af9419f6004bccbcf8000f5402fd1e132d07683a74358df2315e0da",
+    "timelapse_maker/mcp_server.py": "504791932b0cf33f488707c232e40bb96e3f7440dadf2d4a1c6bce1f99407558",
+    "timelapse_maker/monitoring.py": "8e29ebd2cb8b97bc19a539b5cd06b7ed1c4613329bc580005915b0e6927d4c19",
+    "timelapse_maker/native.py": "24b5a35b1a55f1ae79aa4a08d1b33089b4492595d6b841634869d45ffa455cc5",
+    "timelapse_maker/operations.py": "70b67bf1509708bebaeade8f650f53bc53bce2d3b2ec461a1f57219c5c905016",
+    "timelapse_maker/playback.py": "0aae1d8fa94dd6d31733ad74a50695b45f167302bc25cccf07e23291f7df7d42",
+    "timelapse_maker/presets.py": "bc8dd7be51780f2de37de1ee7311fe3a293b899c4f9ff1f34c8b5d4616006aaf",
+    "timelapse_maker/preview.py": "ea54486f25ff702f50f1840e4be683de5e6d7d025de0bc159a59853e20054301",
+    "timelapse_maker/project.py": "cdc1fa7c8da753ab95506556ff69935e9edc4b082142226ac136f3faffaaed26",
+    "timelapse_maker/proxy.py": "be0aae4f48a12e039b7b259a9a9e2c0684cdfdf756d4589018c97803250939d9",
+    "timelapse_maker/rendering.py": "aeda7068a690ddc3153d69fa987cb27b47b78dc852a765d38695b33c59afabf9",
+    "timelapse_maker/retime.py": "4368a9257960ed6389b5fac7fdbbea71b13d9a591d6d69b3034ad94dc6232ca4",
+    "timelapse_maker/retime_ui.py": "6cca244f40cf2dc11ac240733959a18f336f7ea4bdd3090c5dfc8453f59c319f",
+    "timelapse_maker/runner.py": "7519ce6585f8846adfb8ac9c0f83f3f96e9ae57281b65661d0d52993c0921cfb",
+    "timelapse_maker/timing_ui.py": "a31a9c58bdddd1756243cfa8c080e5ee151397ed77caf5b8ce55b788123873e6",
+    "native/color.hpp": "43fff8ce57723ebcab8f8e96a8943a83b666cb0f8bfbb80efc3c0f571e3f1c38",
+    "native/cuda_backend.cpp": "3495dfebb35ca027943942f4b35f17b1416872d8f17b83ec3e85e424bf368ad2",
+    "native/exposure.hpp": "274e9f2e95d344adb46df9b34c5d1a168c31bb01117dfe9ed882b0accb52a5d3",
+    "native/hip_backend.cpp": "3e13710a257b0bdc4dcee04c024a7f767f66104e0335c970290c16d7b8ea85c6",
+    "native/kernels.cu": "c58522d1f684cc4ed423830c027622e0bb8448a803cef4d123846354a8ec32c5",
+    "native/memory.hpp": "83cd3777cf5218e2e5789710600e19c5c467aa74ba6f06cc7b7850af5ec28af7",
+    "native/renderer.cpp": "6284e145a5e1c02a5d8d8e0ea459a6f2a1d9cf335f7ae62403d7894b8a1a6d04",
+    "native/resample.hpp": "609397bc80d67d27e6c602031d8b2c59c2638fad800c5769c573dc05d08dbcf2"
+  },
+  "test_sha256": {
+    "tests/test_app.py": "3ccc32e8abad6e220d27a9864bab8bf6fcc0526dd461c425b1d311163e5ebf1b",
+    "tests/test_automation.py": "7ce57cfd2ddbdacee02206bac26eaa037adb2dbb38069597fabb119445c1209b",
+    "tests/test_cli.py": "c873ae43f7fc2c871c9c25f1dcb2e8d91511c564ec7592dcf974446e3dec94a4",
+    "tests/test_combined.py": "dcf04d0249296403172748bc31f3cd96d0aab5fdd4b4bbb606c0b1511184d049",
+    "tests/test_engine.py": "82cdf6af4451e536aff79dae5c7a1b0bce84598b3b770ae05a09b1599d6fffb6",
+    "tests/test_frame_preview.py": "9be0fe1e083b14d87e338ae619c146659c380f36be745285759dc136cf9fed03",
+    "tests/test_identity_workflow.py": "20de54e2dc63f465559d8b0a927e8ccc6b7f30c4b576a7deaff01ce4cba9445b",
+    "tests/test_jobs.py": "be46e846deaf7dd366c26211e638374e35942bc5bead55ceff30df8ad68a79f5",
+    "tests/test_m2_acceptance.py": "bc80afd346b6593a10037235e638a7e5b63ba66fe88e7d6bb913dd32a4c4c24e",
+    "tests/test_m2_gui.py": "93ff05d8fcdf2ac96e18a5bceddcc69b04a65f64c91369d808747c8bbd06655c",
+    "tests/test_m2_integration.py": "597a895de2d244ea2127c4eaddab985f7fad047b83d2053dd87f5db8efa6568a",
+    "tests/test_mcp_server.py": "a1247600fe5e4299aee60081d1619fd654028d384d610e3f98ed559cbee8e727",
+    "tests/test_native.py": "8a5b0b772d3f1f6eaad74020a9f839ba907fd3f0938ef2bb64efb7bc0ce76685",
+    "tests/test_operations.py": "ffed826ee17bc0a753518cdc1df7452036da9469828b39cf9e34c1895b442030",
+    "tests/test_presets.py": "26337f2ae5ef590c96ea2c906d55a83b294a8df2bfdfc20fbacc2df9624ac22f",
+    "tests/test_project.py": "64b2d4428e3e87976f42f6340c3ace1870f436e455e9fd0e24dc2f720c075f2e",
+    "tests/test_proxy.py": "c1099992aac0fef2e19c33cc559e3dbad8fdb05da303f91ec649cff1f3c0eb35",
+    "tests/test_rendering.py": "86bd53b8cb10cdb511e49ffce330ebf4b6c6b126417896e793a7ab7787e65568",
+    "tests/test_retime.py": "26f64816197d5007823647782dde9726edd2b3a4f0ab68966e6a8799e59f204d",
+    "tests/test_timing.py": "73138b8d29b74da2ff39fae7e6f717d14793b0ea0062681ef3661417c59ca92f",
+    "tests/test_validation_integration.py": "d870eaf644e753c47558ecde2812f27283b110f3d4f1d25db36e2c99424f47ba"
+  },
+  "harness_sha256": {
+    "build-native-m2/qualification/run.py": "0ee80aa28d5d88310292e362b27b38efdd0b4b1e924d0afcc89dcd02ec374c63",
+    "build-native-m2/qualification/scope-guard.py": "9221a47c624903d06d07b518e5a03253cec11b839d5f60559153c2f364a0b6f9",
+    "benchmarks/engine/gpu_assessment_guard.py": "3dffd7142a311d0a673f562c50afe2ca19e6e30461c29437ad216edded42c439"
+  },
+  "artifact_sha256": {
+    "build-native-m2/qualification/acceptance-outer.json": "2126f01fcd273d4210bf16393680ef922fa2a1d6242350ef59b531cd61172860",
+    "build-native-m2/qualification/acceptance-scope.json": "33d15b6c271e79c6ecae5ee72558aa7cce844936bc1fbd6d190dc810de4f888b",
+    "build-native-m2/qualification/acceptance-source.json": "f060e82306802027381004a487d0f9930e126e79c1bb3816085dd92b77b37221",
+    "build-native-m2/qualification/acceptance.log": "96303a680dc29f356d7cdf27beeb899e7f8aba24f97c6393b74581af34115899",
+    "build-native-m2/qualification/acceptance.xml": "ecb06c00a26560bcffa8ffe713570c69de0a13e197486c955a405f394b3a6472",
+    "build-native-m2/qualification/protocol.xml": "624e0c1e92671dbc09269e8d8dcc90879f93524d43265bf39dd3d227dc91f8e8",
+    "build-native-m2/qualification/pure.xml": "2c63f024e91c7bca91234665644dc65fac3a930e5607f23d312ae51aa3638909"
+  },
+  "private_scratch_remaining": [],
+  "media_workers_remaining": [],
+  "review": "Independent requirements audit and final test review found no actionable issue. GUI checks exercise actual callbacks/worker with test widgets, not a visible window; decoded comparisons qualify adapter/combined parity, not a new independent Deflicker algorithm oracle.",
+  "retained_evidence": [
+    "benchmarks/engine/shared-operations-validation-2026-11-28.json",
+    "benchmarks/engine/mcp-validation-2026-11-28.json",
+    "benchmarks/engine/identity-validation-2026-11-28.json",
+    "benchmarks/engine/preflight-validation-2026-11-28.json",
+    "benchmarks/engine/orientation-validation-2026-11-28.json"
+  ],
+  "next": "M3 verified complete/partial/ambiguous relink review and workspace recovery; retain IDs, edits, undo and shared CLI/MCP operations.",
+  "remaining": [
+    "No installation, release or desktop MCP registration. Schema8 cannot be opened by unchanged older installed app.",
+    "No fresh visible-window, real-camera/display, GPU/AMD/platform, sanitizer or long-soak qualification.",
+    "M3 remaining workspace, M4 framing, M5 combined timeline, M6 Preferences/full automation/GUI attachment remain in plan.",
+    "Advisory local Linux locks need non-Linux implementation and qualification before that release."
+  ],
+  "documentation_checks": "Independent requirement/status review, local Markdown links, new-test compileall and git diff --check passed."
+}

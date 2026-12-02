@@ -1,0 +1,95 @@
+{
+  "date": "2026-11-28",
+  "milestone": "M6 software delivery profiles and preflight",
+  "git_base": "e0c82960776c4b6c39e55660634342a1cfa7e13b",
+  "distinct_retained_passes": 88,
+  "qualification": "source only; five new software profiles; existing CPU native binary",
+  "initial_run": "84 passed, 3 failed: two HEVC Main10 encodes rejected by runtime; test used job_id instead of id",
+  "followup": "31 passed: corrected catalog/GUI/MCP tests plus six new native admission failure cases. Ten unchanged successful encode cases were not rerun. HEVC candidate and its five cases withdrawn, not counted as passes.",
+  "source_sha256": {
+    "timelapse_maker/engine.py": "1c8586c286d9bfae4dd3a2c9d269b7134ed894e1f5b4fd8fd063d3044a48cd32",
+    "timelapse_maker/native.py": "2b27ce48ba3252100de1b09a329226855ebfccd451ae2230b510d4e4fdba2329",
+    "timelapse_maker/_storage.py": "a297ad8e636606aca06f6d8df32dda911751135406edef5fe1f0e24d60eb6ef3",
+    "timelapse_maker/rendering.py": "b14a8ce57f8b2150885144b933ed2676ee56f93c4152462450684a2dbac0fd0d",
+    "timelapse_maker/combined.py": "860d8d21930a46e35d3771764caf0a3fe85df99e25194fbbf111967c0cae3236",
+    "timelapse_maker/export_ui.py": "cb1c46a4f7038b9cbc9523093c945e88ba9e5f5c36323fb9a439d2dff939d152",
+    "timelapse_maker/app.py": "cee5af5c0d8e5576f45fbe8e16bcc916f579cdde90175da45f520d4cafeb3955",
+    "timelapse_maker/cli.py": "b87d688deb742b2f315d618728bad3d33a848a44974fd1b8ca7ee8420be04c26",
+    "timelapse_maker/automation.py": "546a66c04ecd6ded34de80087976b1c3beab99844d255d9035fa7e950e66ccc3",
+    "tests/test_delivery_profiles.py": "4b749b704fa3358418727c261e3929fdaaa263a591ce12a97f7d5e3654cb3825",
+    "tests/test_delivery_preflight.py": "26f8521f70a1efa2e63488baaf08904f991330a0fe7e52ec0d2442e03cdca698",
+    "tests/test_delivery_profile_integration.py": "4af37a063e055d9abfa5c1fc13bfe20fd0d66cc5e1ab8a4498ea888fb89ebe90",
+    "tests/test_rendering.py": "33fcc6e393bc5b682514e1f77a35546a09d50870039ebb19b8072604255b604e"
+  },
+  "runs": [
+    {
+      "name": "targeted",
+      "returncode": 1,
+      "seconds": 10.640722009004094,
+      "kernel_peak_mib": 203.4296875,
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "stop_reason": null,
+      "outer_stop_reason": null,
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      }
+    },
+    {
+      "name": "followup",
+      "returncode": 0,
+      "seconds": 5.276738582004327,
+      "kernel_peak_mib": 193.8671875,
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "stop_reason": null,
+      "outer_stop_reason": null,
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      }
+    }
+  ],
+  "artifacts_sha256": {
+    "build-native-m6-profiles/qualification/targeted.xml": "78e9c4d56d20a11a23aa1fbc784b7366fce13a48be57e59b5c151949016caf25",
+    "build-native-m6-profiles/qualification/targeted.log": "5174a2c9ce426498fd35bcba5e1a60ae9a3627396cf88fd811265be7eaa1d6d5",
+    "build-native-m6-profiles/qualification/targeted-source.json": "39dfacadfaaa33bd2a31d27a2a8c27e7288794b15c9d388781ffe14ad4694ac1",
+    "build-native-m6-profiles/qualification/targeted-scope.json": "a79d819068270006f5daa815b8d0a70c913c59cc42c1b456cc896b329ab873ba",
+    "build-native-m6-profiles/qualification/targeted-outer.json": "3b7c316dbcb81efd99b46444b1de0d937acf256cab54e85aed0a088e04ee87e5",
+    "build-native-m6-profiles/qualification/followup.xml": "d46bc074ef5e437df5c00f5dd9bb55fd6bf29a5be45f2853b42c126b67b2175e",
+    "build-native-m6-profiles/qualification/followup.log": "2aa81c13ed163d1195ff03f039e121e20fb3f4178b4299ca71e081ce839816ae",
+    "build-native-m6-profiles/qualification/followup-source.json": "47b9138fa86e584869ca614891cd8f884480d28e4ed5e30414d017ffed10c6bd",
+    "build-native-m6-profiles/qualification/followup-scope.json": "fbc1b518a0dc77cdb4ee2cd6854ea4ab2734438a818a0d07f7e2ab571b609d7c",
+    "build-native-m6-profiles/qualification/followup-outer.json": "fb6315c0d5e89e6ca3cb7f15ba863443f225a5b14515f5b144eb787ae3729292",
+    "build-native-m6-profiles/qualification/pytest-followup/test_gui_select_profile_save_r0/delivery-profiles-normal.png": "7a928e31dbe0cd9c12ddbaf8c9afb86a8440ee5b7b0fa3ad54aa2821862249bd",
+    "build-native-m6-profiles/qualification/pytest-followup/test_gui_select_profile_save_r0/delivery-profiles-compact.png": "41694e2f35e1d545801e5bb5fbb9749b28ae3da7a422089aed64bac1b3929974"
+  },
+  "visual_comparison": "Approved docs/design/export.png; actual normal/compact profile selector retains two-column layout, list-icon controls, scrolling compact body. Empty project fixture; no new real-photo visual acceptance.",
+  "remaining": [
+    "HEVC Main10 requires compatible x265 runtime and qualification",
+    "Hardware encoding/device qualification",
+    "Running-GUI session/viewer and remaining semantic automation",
+    "M3 limitations remain docs/M3_FORMAT_STORAGE_SESSION.md",
+    "Admission reserve is not an encoded-size estimate or reservation",
+    "No broad review, full suite, soak, native rebuild, installation or release"
+  ]
+}

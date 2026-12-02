@@ -1,0 +1,14 @@
+{
+  "date": "2026-11-29",
+  "scope": "Pinned native-wheel source and build-input declarations; no binary rebuild or independent signature verification in this slice",
+  "source_file_byte_matches": 9,
+  "pinned_wheels_rehashed": 4,
+  "embedded_sboms_checked": 4,
+  "openssl_archive_and_flags_declared_by_wheel": true,
+  "additional_crypto_tool_sources_hash_match_constraints": 4,
+  "libffi_recipe_version_and_archive_checked": true,
+  "material_files": 85,
+  "material_bytes": 5278796,
+  "no_installs_builds_or_archive_execution": true,
+  "manifest_sha256": "aa3906ff9f0050482f58cd872f91bde6366d62ad68444524975a880fe56c8c05"
+}

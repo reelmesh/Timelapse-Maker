@@ -9,6 +9,11 @@ import os
 from pathlib import Path
 import re
 
+from .framing import validate_crop_ratio
+from .pan_zoom import normalize_pan_zoom
+from .straighten import normalize_straighten
+from .warp import normalize_warp
+from .lens import LensProfile, normalize_lens, validate_lens
 from .retime import RetimeNode, compile_speed_map, nodes_from_data, validate_nodes
 
 
@@ -30,7 +35,8 @@ class Sequence:
 
     @property
     def pattern(self) -> Path:
-        return self.directory / f"{self.prefix}%0{self.digits}d{self.suffix}"
+        directory = Path(str(self.directory).replace("%", "%%"))
+        return directory / f"{self.prefix.replace('%', '%%')}%0{self.digits}d{self.suffix.replace('%', '%%')}"
 
     @property
     def start_number(self) -> str:
@@ -52,6 +58,7 @@ class RenderSettings:
     crop_y: int = 0
     crop_width: int | None = None
     crop_height: int | None = None
+    crop_ratio: tuple[int, int] | None = None
     retime_enabled: bool = False
     retime_speed: float = 1.0
     retime_preset: str = "linear"
@@ -59,10 +66,50 @@ class RenderSettings:
     trim_start: int = 0
     trim_end: int | None = None
     hold_seconds: float = 0.0
+    hold_saved_seconds: float = 1.0
     deflicker_enabled: bool = False
     deflicker_strength: float = .7
     deflicker_window: int = 25
     deflicker_region: tuple[int, int, int, int] | None = None
+
+    pan_zoom_enabled: bool = False
+    pan_zoom_start: tuple[int, int, int, int] | None = None
+    pan_zoom_end: tuple[int, int, int, int] | None = None
+    pan_zoom_motion: str = "ease_in_out"
+
+    straighten_enabled: bool = False
+    straighten_mode: str = "rotation"
+    straighten_angle: float = 0.
+    straighten_horizon: tuple[float, float, float, float] | None = None
+    straighten_edge_a: tuple[float, float, float, float] | None = None
+    straighten_edge_b: tuple[float, float, float, float] | None = None
+    straighten_auto_fill: bool = True
+    straighten_flip_horizontal: bool = False
+    straighten_flip_vertical: bool = False
+
+    warp_enabled: bool = False
+    warp_columns: int = 4
+    warp_rows: int = 4
+    warp_influence: float = .3
+    warp_diffusion: float = .65
+    warp_points: tuple[tuple[float, float, float, float], ...] = ()
+
+    lens_profile: LensProfile | None = None
+    lens_manual_enabled: bool = False
+    lens_manual_amount: float = 0.
+
+    def __post_init__(self):
+        object.__setattr__(self, "lens_profile", normalize_lens(self))
+        validate_lens(self)
+        object.__setattr__(self, "warp_points", normalize_warp(self))
+        for name, value in normalize_straighten(self).items():
+            object.__setattr__(self, name, value)
+        start, end = normalize_pan_zoom(self.pan_zoom_enabled, self.pan_zoom_start,
+                                        self.pan_zoom_end, self.pan_zoom_motion)
+        object.__setattr__(self, "pan_zoom_start", start)
+        object.__setattr__(self, "pan_zoom_end", end)
+        object.__setattr__(self, "crop_ratio", validate_crop_ratio(
+            self.crop_enabled, self.crop_width, self.crop_height, self.crop_ratio))
 
 
 def render_settings_from_dict(data: dict) -> RenderSettings:
@@ -74,10 +121,13 @@ def render_settings_from_dict(data: dict) -> RenderSettings:
     settings = RenderSettings(**values)
     if not _positive_number(settings.input_fps) or not _positive_number(settings.output_fps):
         raise ValueError("FPS values must be positive numbers.")
-    if not isinstance(settings.crf, int) or isinstance(settings.crf, bool) or not 0 <= settings.crf <= 63:
-        raise ValueError("CRF must be an integer from 0 to 63.")
     if not isinstance(settings.codec_id, str) or settings.codec_id not in CODECS:
         raise ValueError(f"Unknown codec: {settings.codec_id}")
+    codec = CODECS[settings.codec_id]
+    quality_max = 51 if codec.hardware else 63
+    if not isinstance(settings.crf, int) or isinstance(settings.crf, bool) or not 0 <= settings.crf <= quality_max:
+        quality = "CQ" if codec.hardware else "CRF"
+        raise ValueError(f"{quality} must be an integer from 0 to {quality_max}.")
     if not isinstance(settings.output_basename, str):
         raise ValueError("Output base name must be text.")
     for name in ("custom_width", "custom_height", "crop_width", "crop_height"):
@@ -128,6 +178,8 @@ def _validate_trim(settings: RenderSettings) -> None:
     value = settings.hold_seconds
     if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value < 0:
         raise ValueError("End hold must be a finite non-negative duration.")
+    if not _positive_number(settings.hold_saved_seconds):
+        raise ValueError("Saved end hold must be a finite positive duration.")
 
 
 @dataclass(frozen=True)
@@ -140,6 +192,11 @@ class Codec:
     crf: int | None = None
     preset: str | None = None
     extra: tuple[str, ...] = field(default_factory=tuple)
+    hardware: bool = False
+
+    @property
+    def quality(self) -> str:
+        return "cq" if self.hardware else "crf" if self.crf is not None else "fixed"
 
 
 CODECS = {
@@ -149,7 +206,48 @@ CODECS = {
     "ffv1_mkv": Codec("ffv1_mkv", "FFV1 lossless 16-bit RGB MKV", "ffv1", ".mkv", "gbrp16le", extra=("-level", "3", "-coder", "1", "-context", "1", "-slicecrc", "1")),
     "prores_mov": Codec("prores_mov", "ProRes 422 HQ MOV", "prores_ks", ".mov", "yuv422p10le", extra=("-profile:v", "3")),
     "dnxhr_mov": Codec("dnxhr_mov", "DNxHR HQ MOV", "dnxhd", ".mov", "yuv422p", extra=("-profile:v", "dnxhr_hq")),
+    "vp9_10bit_webm": Codec("vp9_10bit_webm", "VP9 Profile 2 WebM", "libvpx-vp9", ".webm", "yuv420p10le", crf=31, preset="good", extra=("-b:v", "0", "-cpu-used", "1", "-profile:v", "2")),
+    "prores_422_mov": Codec("prores_422_mov", "ProRes 422 MOV", "prores_ks", ".mov", "yuv422p10le", extra=("-profile:v", "2")),
+    "prores_lt_mov": Codec("prores_lt_mov", "ProRes 422 LT MOV", "prores_ks", ".mov", "yuv422p10le", extra=("-profile:v", "1")),
+    "prores_proxy_mov": Codec("prores_proxy_mov", "ProRes 422 Proxy MOV", "prores_ks", ".mov", "yuv422p10le", extra=("-profile:v", "0")),
+    "dnxhr_hqx_mov": Codec("dnxhr_hqx_mov", "DNxHR HQX MOV", "dnxhd", ".mov", "yuv422p10le", extra=("-profile:v", "dnxhr_hqx")),
+    "h265_10bit_mp4": Codec("h265_10bit_mp4", "H.265 Main 10 MP4", "libx265", ".mp4", "yuv420p10le", crf=28, preset="medium", extra=("-profile:v", "main10")),
+    "h264_nvenc_mp4": Codec("h264_nvenc_mp4", "NVIDIA H.264 MP4", "h264_nvenc", ".mp4", crf=23, preset="p5", extra=("-rc", "vbr", "-b:v", "0", "-surfaces", "8", "-rc-lookahead", "0", "-bf", "0", "-gpu", "0", "-profile:v", "high"), hardware=True),
+    "h265_nvenc_mp4": Codec("h265_nvenc_mp4", "NVIDIA H.265 MP4", "hevc_nvenc", ".mp4", crf=28, preset="p5", extra=("-rc", "vbr", "-b:v", "0", "-surfaces", "8", "-rc-lookahead", "0", "-bf", "0", "-gpu", "0", "-profile:v", "main"), hardware=True),
+    "h265_nvenc_10bit_mp4": Codec("h265_nvenc_10bit_mp4", "NVIDIA H.265 Main 10 MP4", "hevc_nvenc", ".mp4", "p010le", crf=28, preset="p5", extra=("-rc", "vbr", "-b:v", "0", "-surfaces", "8", "-rc-lookahead", "0", "-bf", "0", "-gpu", "0", "-profile:v", "main10"), hardware=True),
 }
+
+CODEC_FAMILIES = {
+    **{key: key for key in ("h264_mp4", "h265_mp4", "vp9_webm", "ffv1_mkv", "prores_mov", "dnxhr_mov")},
+    "vp9_10bit_webm": "vp9_webm",
+    "prores_422_mov": "prores_mov", "prores_lt_mov": "prores_mov",
+    "prores_proxy_mov": "prores_mov", "dnxhr_hqx_mov": "dnxhr_mov",
+    "h265_10bit_mp4": "h265_mp4",
+    "h264_nvenc_mp4": "h264_mp4", "h265_nvenc_mp4": "h265_mp4",
+    "h265_nvenc_10bit_mp4": "h265_mp4",
+}
+CODEC_PROFILES = {
+    "h264_mp4": "8-bit 4:2:0", "h265_mp4": "Main · 8-bit 4:2:0",
+    "vp9_webm": "Profile 0 · 8-bit 4:2:0", "ffv1_mkv": "Lossless · 16-bit RGB",
+    "prores_mov": "422 HQ · 10-bit", "dnxhr_mov": "HQ · 8-bit 4:2:2",
+    "vp9_10bit_webm": "Profile 2 · 10-bit 4:2:0",
+    "prores_422_mov": "422 · 10-bit", "prores_lt_mov": "422 LT · 10-bit",
+    "prores_proxy_mov": "422 Proxy · 10-bit", "dnxhr_hqx_mov": "HQX · 10-bit 4:2:2",
+    "h265_10bit_mp4": "Main 10 · 10-bit 4:2:0",
+    "h264_nvenc_mp4": "NVIDIA NVENC · High · 8-bit 4:2:0",
+    "h265_nvenc_mp4": "NVIDIA NVENC · Main · 8-bit 4:2:0",
+    "h265_nvenc_10bit_mp4": "NVIDIA NVENC · Main 10 · 10-bit 4:2:0",
+}
+
+
+def delivery_profiles() -> list[dict]:
+    return [
+        {"id": codec.id, "label": codec.label, "container": codec.extension.lstrip("."),
+         "encoder": codec.codec, "pixel_format": codec.pix_fmt,
+         "family": CODEC_FAMILIES[codec.id], "profile": CODEC_PROFILES[codec.id],
+         "quality": codec.quality, "hardware": codec.hardware}
+        for codec in CODECS.values()
+    ]
 
 
 def split_name_number(name: str) -> tuple[str, int, int, str] | None:
@@ -159,7 +257,10 @@ def split_name_number(name: str) -> tuple[str, int, int, str] | None:
     prefix, number, suffix = match.groups()
     if suffix.lower() not in IMAGE_SUFFIXES:
         return None
-    return prefix, int(number), len(number), suffix
+    value = int(number)
+    if value > 2147483647:
+        raise ValueError(f"Frame number in {name!r} exceeds the supported maximum 2147483647.")
+    return prefix, value, len(number), suffix
 
 
 def _check_scan_cancelled(cancelled: Callable[[], bool] | None) -> None:
@@ -179,8 +280,10 @@ def find_sequences(directory: Path | str, cancelled: Callable[[], bool] | None =
     with entries:
         for entry in entries:
             _check_scan_cancelled(cancelled)
+            if not entry.is_file():
+                continue
             parsed = split_name_number(entry.name)
-            if parsed is None or not entry.is_file():
+            if parsed is None:
                 continue
             prefix, number, digits, suffix = parsed
             grouped.setdefault((prefix, suffix, digits), []).append((number, Path(entry.path)))
@@ -450,7 +553,13 @@ def output_path(sequence: Sequence, output_dir: Path | str, settings: RenderSett
     return Path(output_dir) / f"{name}{codec.extension}"
 
 
+# Keep saved source coordinates and prevent orientation tags from reaching output players.
+STORED_RASTER_FILTER = "sidedata=mode=delete:type=DISPLAYMATRIX"
+
+
 def ffmpeg_command(sequence: Sequence, output_dir: Path | str, settings: RenderSettings) -> tuple[list[str], Path]:
+    if settings.pan_zoom_enabled or settings.straighten_enabled or settings.warp_enabled or settings.lens_profile or (settings.lens_manual_enabled and settings.lens_manual_amount):
+        raise ValueError("Pan & Zoom, Straighten and Warp require the native renderer for 16-bit processing.")
     validate_deflicker(settings)
     if settings.deflicker_enabled and settings.deflicker_strength > 0:
         raise ValueError("Deflicker requires native analysis and export; use a native render job")
@@ -461,6 +570,9 @@ def ffmpeg_command(sequence: Sequence, output_dir: Path | str, settings: RenderS
     command = [
         "ffmpeg",
         "-y",
+        "-noautorotate",
+        # Normalize before decoding so mixed EXIF tags cannot reset the timing graph.
+        "-display_rotation:v:0", "0",
         "-framerate",
         str(settings.input_fps),
         "-start_number",
@@ -471,13 +583,13 @@ def ffmpeg_command(sequence: Sequence, output_dir: Path | str, settings: RenderS
         str(sequence.pattern),
     ]
 
-    filters = video_filters(settings, codec.pix_fmt, retime_filter(settings, sequence.frame_count, settings.input_fps))
+    filters = [STORED_RASTER_FILTER, *video_filters(settings, codec.pix_fmt, retime_filter(settings, sequence.frame_count, settings.input_fps))]
     if filters:
         command.extend(["-vf", ",".join(filters)])
 
     command.extend(["-c:v", codec.codec])
     if codec.crf is not None:
-        command.extend(["-crf", str(settings.crf if settings.codec_id in {"h264_mp4", "h265_mp4", "vp9_webm"} else codec.crf)])
+        command.extend([f"-{codec.quality}", str(settings.crf)])
     if codec.preset:
         if codec.codec == "libvpx-vp9":
             command.extend(["-deadline", codec.preset])

@@ -1,0 +1,373 @@
+{
+  "date": "2026-11-29",
+  "scope": "M7 clean-build preparation and dependency source collection; no compilation/installation",
+  "installed_unchanged": {
+    "foundation": "95857d612ff7f82aa1dcfcaea7c90034a68b81e1037dc47b453a09e8b7750c62",
+    "m6-qualification": "f801d69f06386c408ead7d0d468cd8e658c15a56214b772dfb9dbc8b96966ccc",
+    "current": "x86_64/foundation"
+  },
+  "application_native_sha256_unchanged": {
+    "timelapse_maker/__init__.py": "dd60d4013018b4ae6a569a445b13e013b1ccb97354999a40b0222453b19ccaf3",
+    "timelapse_maker/__main__.py": "ecfead1b2375bdc9017241962dff040692507d20fba6c530782708057fa10e7e",
+    "timelapse_maker/_scratch.py": "d19a7b1c2c8331dbc1a4dbf749516567979d3c0d7627efc65dde224eed0d20d0",
+    "timelapse_maker/_storage.py": "3c63f3908fe69725063262e4a90a30e99dc14bec493e5cb60d57b0c4f49e68b2",
+    "timelapse_maker/access.py": "ca1b9336d08766de071d04b19c255f024aade8ecdd671c842bb5ca807486a3b8",
+    "timelapse_maker/app.py": "c8c629dd3441265f7e72ee5350bee687c58a8d9e4bcb97296bdb90982ff56223",
+    "timelapse_maker/automation.py": "918ddb00e7bc68747d098af54ae81a4a677e26471bb967329fb961c2aded54c1",
+    "timelapse_maker/cli.py": "7f8d2755bbee1edcc736cbfd68bf0a22ee98e3776d39c4e6cf2e2db3b3a92191",
+    "timelapse_maker/combined.py": "5d3d6bc5b34e50935feda98234160c442908999139162db5181b870ba16cd876",
+    "timelapse_maker/crop_presets.py": "cff5f8631f13cb152bbd54b18f38797548df0f3f218d6ea861282772e9e1b071",
+    "timelapse_maker/deflicker.py": "602441b6a73e0ab91fd7ae95c7483f26de691de1f7bd434d6a7bf8d93cf2ed46",
+    "timelapse_maker/deflicker_ui.py": "831c9e4886ee5032486279e17f15d4b29a25aee80d7796c8351754c503eaf7ec",
+    "timelapse_maker/engine.py": "2df00a6fb3dcef5bbb311fc3765c01465771e5d4c39239b17fe1699dd9758e68",
+    "timelapse_maker/export_ui.py": "cb1c46a4f7038b9cbc9523093c945e88ba9e5f5c36323fb9a439d2dff939d152",
+    "timelapse_maker/framing.py": "3a96dc28eab501c2acdd11c7dd1782c5478ece62ef222ac0b122407f8ab1cf8e",
+    "timelapse_maker/gui_bridge.py": "75ab38d376bf2c84bb67a893ae9ac633ce5acaff124ccc67482d3a7687d9edfd",
+    "timelapse_maker/gui_control.py": "e9cf0acc1d8367dfd7d8b5ed2532f5370da4aed81bba97d86b9f2a6d30f3152d",
+    "timelapse_maker/jobs.py": "429c3b3067e70eda3663d70fa2ddc751742f8db3de40b4df9e24034779bb04b4",
+    "timelapse_maker/lens.py": "cbbaef493f49aaf069ebeac1459fb97298645b0f92a9392f7865b76a127758fe",
+    "timelapse_maker/lens_ui.py": "7d7d4a15016d7a0ba982368f11492c1a13466d8530be37cdad6544a4beacc71e",
+    "timelapse_maker/mcp_server.py": "77521085730aff71a6bb006cc038bfcc7356b5dcf099e60b02b50e407cc8afcb",
+    "timelapse_maker/metadata.py": "f8382ab45f903e5ec6feb2143f1932c88468ce91119f39dd5c4fbf5fac513424",
+    "timelapse_maker/monitoring.py": "8e29ebd2cb8b97bc19a539b5cd06b7ed1c4613329bc580005915b0e6927d4c19",
+    "timelapse_maker/native.py": "d329630088b2a110dc530909cff431f8717dffbebd82d97cbc0b539bb50da603",
+    "timelapse_maker/operations.py": "5c4e210c123e73c720ed8b671aec7b496719cd40578644c97d73bc65d74c0388",
+    "timelapse_maker/pan_zoom.py": "e5ddd5a9a0403402d50ae4427f1e5e0f623f562e65e6da6182a901aae82f0dd2",
+    "timelapse_maker/pan_zoom_ui.py": "1a9700c9a3ab401733ae7f0c2c9e756bc858af44578edca76d9d0c6cf2ff23a6",
+    "timelapse_maker/playback.py": "a07a9b987df5fc10d4e522ed6c4d71aeff823fd93a9d2b71ab7613693acdf591",
+    "timelapse_maker/preferences.py": "a7265a4a98f4d5a22d28e3380c132964c7acdd9dc3f702cd068920b1e33d5366",
+    "timelapse_maker/preferences_ui.py": "d13a18559d855855276cdf510577ebaefe120a7d7a75b589c7175974aac4d1c1",
+    "timelapse_maker/presets.py": "f8d2f85e6f48a9130766c02cdbcd2e0706e76b66a3f70c5744ba4aaf188b747d",
+    "timelapse_maker/preview.py": "d31acc00ee6320565525e0ce8359e9e2041dd0fddb1e6eb06cec029903eb815e",
+    "timelapse_maker/project.py": "fc70d8dd8e9550afc45163b45c1ab5126b4963c044745fd020c45178f3ba81e5",
+    "timelapse_maker/relink.py": "64d9f64c8fcfa557c5c6b91f2920b834210eef394087fb98e8c4c9d261bd80a2",
+    "timelapse_maker/relink_ui.py": "0e676a5e98ff8867d7c27521ed3910647fd0335270f10a793f98d65add0104f4",
+    "timelapse_maker/rendering.py": "0e99c49d52da6353c4be20f9fd7a5d70967956eefc3ee1498f3be9279b0bedd7",
+    "timelapse_maker/retime.py": "4368a9257960ed6389b5fac7fdbbea71b13d9a591d6d69b3034ad94dc6232ca4",
+    "timelapse_maker/retime_ui.py": "6cca244f40cf2dc11ac240733959a18f336f7ea4bdd3090c5dfc8453f59c319f",
+    "timelapse_maker/runner.py": "8a7e7faea87b96bfccdb0db21b1d4f06031ed5abb08ae91000e3018697e46db8",
+    "timelapse_maker/straighten.py": "a79aba4f44e36e021ef4e66cb65fef7e8c164b56ec8bacc8e9aa08efd7019e61",
+    "timelapse_maker/straighten_ui.py": "3ff67b24faea21088365e69f68e3312879e3d079525c2dae26adf3d4e7532b37",
+    "timelapse_maker/timeline.py": "aaf7f1bdf7eef9e842a99aa135e74255ac62a6a4e38946a4941f8a0464852bf3",
+    "timelapse_maker/timeline_ui.py": "3dc276632ad08d09a66f499c158c8876f41f40b8635d7f7605f7dc605d752196",
+    "timelapse_maker/timing_ui.py": "d67184154070f451a8d5eee4eb68190f2dab5a1e4baf7471abcecef489d0f259",
+    "timelapse_maker/viewer.py": "f1abeb7c94f3798510a74f9fea90a7dafd3528d404c238566688e7ba4a2471fa",
+    "timelapse_maker/warp.py": "dda57b6a8be3dc68d75f63eeb8c94f323a947beaa01e88072e340cb7875afbad",
+    "timelapse_maker/warp_preview.py": "4f235f705aad2d562b86ca9d6d66a2d02617df8d7d25841f46fe209d4bcbad70",
+    "timelapse_maker/warp_ui.py": "8890e03799f689888a03d46e266c730e28abfe440625fe406252d1d5ba96428e",
+    "native/color.hpp": "43fff8ce57723ebcab8f8e96a8943a83b666cb0f8bfbb80efc3c0f571e3f1c38",
+    "native/cuda_backend.cpp": "3495dfebb35ca027943942f4b35f17b1416872d8f17b83ec3e85e424bf368ad2",
+    "native/exposure.hpp": "274e9f2e95d344adb46df9b34c5d1a168c31bb01117dfe9ed882b0accb52a5d3",
+    "native/hip_backend.cpp": "3e13710a257b0bdc4dcee04c024a7f767f66104e0335c970290c16d7b8ea85c6",
+    "native/kernels.cu": "c58522d1f684cc4ed423830c027622e0bb8448a803cef4d123846354a8ec32c5",
+    "native/memory.hpp": "fbe6670e9e00f6bd87ed35771b1396cefb7ca094ddf811dfc29d3d2e3d0bcb6a",
+    "native/renderer.cpp": "ac17d8052f711eacd6121a2ed27d8894c27af35de3c54f4f53b6eb82f58aaee6",
+    "native/resample.hpp": "609397bc80d67d27e6c602031d8b2c59c2638fad800c5769c573dc05d08dbcf2",
+    "timelapse_maker/data/lensfun/LICENSE.txt": "3f941b3b89cf7b8370ceb83cc76d2120d471b58735d8ca60238a751a48d7f72f",
+    "timelapse_maker/data/lensfun/README.md": "36c2f4a63e6be93933772805544fed1b42acb8dacbe62073569aa5abee57113e",
+    "timelapse_maker/data/lensfun/distortion.json": "257924e1b98c30fe39180a0f9d4a46b19bbed70d963cc41621d78f134773d493",
+    "timelapse_maker/data/lensfun/provenance.json": "b3d3e9d1453f559e22352b47b067dc8516929546be41ad09704abbf173130765"
+  },
+  "targeted_tests": {
+    "tests": 27,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "preparation": {
+    "source_inputs": 35,
+    "manifested_files": 563,
+    "relocation_verified": true,
+    "offline_download_only_admission": "passed",
+    "runtime_commits": {
+      "org.gnome.Platform/x86_64/51": "8aba85f0de529e165481ae5e7162643aae8b85ef3522e09680b7fb7fa277dcac",
+      "org.gnome.Sdk/x86_64/51": "17ad4fe17f65974cd25cbe07a55c06e836a4370bd339727bf871bf71f8ab9d58"
+    },
+    "build_performed": false,
+    "installed_changed": false
+  },
+  "runtime_inventories": {
+    "records": [
+      {
+        "ref": "org.gnome.Platform//51",
+        "commit": "8aba85f0de529e165481ae5e7162643aae8b85ef3522e09680b7fb7fa277dcac",
+        "origin": "flathub",
+        "files_sha256": {
+          "org.gnome.Platform-manifest.json": "9d3f414770d869243658398d03d5f9feec9c5bcb259d1fb64cb7dc7882ced27f",
+          "org.gnome.Platform-metadata.ini": "04eff067231b7e2620f12c1ebece2383ba7cea8b3189878975c0bae638b343ef"
+        },
+        "generated_manifest_note": "This is a generated manifest from buildstream files and not usable by flatpak-builder",
+        "modules": 389
+      },
+      {
+        "ref": "org.gnome.Sdk//51",
+        "commit": "17ad4fe17f65974cd25cbe07a55c06e836a4370bd339727bf871bf71f8ab9d58",
+        "origin": "flathub",
+        "files_sha256": {
+          "org.gnome.Sdk-manifest.json": "b11632cc9997e036b0a93f87b660d29990c08ecaa1377ef0eec9089cd2fcb18c",
+          "org.gnome.Sdk-metadata.ini": "52eb86bf855896cb3ccde6d76bc8e55cacc27ba844a5a58c96637d7a22c0bb1e"
+        },
+        "generated_manifest_note": "This is a generated manifest from buildstream files and not usable by flatpak-builder",
+        "modules": 537
+      }
+    ],
+    "scope": "Exact deployed runtime/SDK generated source inventories and metadata; manifests explicitly are not usable by flatpak-builder. BuildStream projects/bootstrap and runtime archives are not bundled."
+  },
+  "pinned_build_inputs": [
+    {
+      "file": "ffmpeg-8.1.3.tar.xz",
+      "url": "https://ffmpeg.org/releases/ffmpeg-8.1.3.tar.xz",
+      "sha256": "7138d28c96d9d3e3af4ee3d8cad72741f8ffb40da90c1112235dea3ecd3178a3",
+      "bytes": 11732036
+    },
+    {
+      "file": "nv-codec-headers-13.0.19.1.tar.gz",
+      "url": "https://github.com/FFmpeg/nv-codec-headers/releases/download/n13.0.19.1/nv-codec-headers-13.0.19.1.tar.gz",
+      "sha256": "eab9d02d461035a4baded23d4f2e2834e5b17934820b79cea45baaf0c85383eb",
+      "bytes": 81874
+    },
+    {
+      "file": "x264-0480cb05fa188d37ae87e8f4fd8f1aea3711f7ee.tar.gz",
+      "url": "https://code.videolan.org/videolan/x264/-/archive/0480cb05fa188d37ae87e8f4fd8f1aea3711f7ee/x264-0480cb05fa188d37ae87e8f4fd8f1aea3711f7ee.tar.gz",
+      "sha256": "d0967a1348c85dfde363bb52610403be898171493100561efa0dd05d5fd1ae50",
+      "bytes": 1040667
+    },
+    {
+      "file": "x265_4.2.tar.gz",
+      "url": "https://download.videolan.org/pub/videolan/x265/x265_4.2.tar.gz",
+      "sha256": "40b1ea0453e0309f0eba934e0ddf533f8f6295966679e8894e8f1c1c8d5e1210",
+      "bytes": 1833442
+    },
+    {
+      "file": "gtk-4.24.2.tar.xz",
+      "url": "https://download.gnome.org/sources/gtk/4.24/gtk-4.24.2.tar.xz",
+      "sha256": "05561abc25d1b1400136bf79ab68830cb4b053d1922ae97e551b3f19755bf3cb",
+      "bytes": 17653788
+    },
+    {
+      "file": "annotated_types-0.8.0-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/99/91/8acff4f5e50511b911bbccb72b8628a49c68ce14148cd9f6431094859a90/annotated_types-0.8.0-py3-none-any.whl",
+      "sha256": "f072f4d804ea359e4eaf198b1af7a8b0943881a87f31bb764f8bf219bb9419e0",
+      "bytes": 13427
+    },
+    {
+      "file": "anyio-4.16.0-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/a9/16/7757fb84c819accc7d7e9af5291b261e4abb8627ee040f99e7d35ef2457a/anyio-4.16.0-py3-none-any.whl",
+      "sha256": "c66ae634e0b8228396b801741beb3294326d4b6102f7bba4041c0dfb58c29026",
+      "bytes": 134521
+    },
+    {
+      "file": "attrs-26.1.0-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/64/b4/17d4b0b2a2dc85a6df63d1157e028ed19f90d4cd97c36717afef2bc2f395/attrs-26.1.0-py3-none-any.whl",
+      "sha256": "c647aa4a12dfbad9333ca4e71fe62ddc36f4e63b2d260a37a8b83d2f043ac309",
+      "bytes": 67548
+    },
+    {
+      "file": "cffi-2.1.1-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+      "url": "https://files.pythonhosted.org/packages/e9/02/4e7d553a7ac4b4238b38b3c1b80d486e9d4436f8d2acbf87a0997fe3f402/cffi-2.1.1-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+      "sha256": "b0431303acaea1089ad4b3e9ce4e6518193def1118d4073ca848635ee4ea2e96",
+      "bytes": 221525
+    },
+    {
+      "file": "click-8.5.0-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/58/50/6c0d534c5f134586a8e1ba4e330569e32f057e33372ae556463212fb4cd3/click-8.5.0-py3-none-any.whl",
+      "sha256": "255bc9599cf7748b4b1a446ccc735421bd08a2ae529a8b88597d3de5664ee360",
+      "bytes": 125251
+    },
+    {
+      "file": "cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl",
+      "url": "https://files.pythonhosted.org/packages/d3/69/2c833a049475e0a3444e94c7d0aca0aa51d166374a449b09e92ac98138de/cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl",
+      "sha256": "9dab55f57c74c3cad24c323bacbbd04be4705ba6eb0d92e920b1fc4837ed5079",
+      "bytes": 4752576
+    },
+    {
+      "file": "h11-0.16.0-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/04/4b/29cac41a4d98d144bf5f6d33995617b185d14b22401f75ca86f384e87ff1/h11-0.16.0-py3-none-any.whl",
+      "sha256": "63cf8bbe7522de3bf65932fda1d9c2772064ffb3dae62d55932da54b31cb6c86",
+      "bytes": 37515
+    },
+    {
+      "file": "httpcore2-2.16.2-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/2a/e8/009c347feac27f8960605aa98d55ed263b5870dd4fd80b82fd1d00d5716c/httpcore2-2.16.2-py3-none-any.whl",
+      "sha256": "16051ae2a42f776007543f32de9349a317b23d2cbb4e1456b4bac0e88b87419a",
+      "bytes": 85551
+    },
+    {
+      "file": "httpx2-2.16.2-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/77/de/8c4306a3d6aa2495111986addf33a9e561eff4c47552e4c4b9251160d0ad/httpx2-2.16.2-py3-none-any.whl",
+      "sha256": "f05c13aade4c45dbf1c9060647a1058f0acad62398fad96e741269edb33d46f5",
+      "bytes": 97893
+    },
+    {
+      "file": "idna-3.20-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/58/a2/bb081bab032533a855d44de1d56f8e8426114ff1ba5d1f07a438a0a654f8/idna-3.20-py3-none-any.whl",
+      "sha256": "ab7ae7122974553370f0bdb919e1a960b2cd1bc1ef0276416d896db81c14582c",
+      "bytes": 69583
+    },
+    {
+      "file": "jsonschema-4.26.0-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/69/90/f63fb5873511e014207a475e2bb4e8b2e570d655b00ac19a9a0ca0a385ee/jsonschema-4.26.0-py3-none-any.whl",
+      "sha256": "d489f15263b8d200f8387e64b4c3a75f06629559fb73deb8fdfb525f2dab50ce",
+      "bytes": 90630
+    },
+    {
+      "file": "jsonschema_specifications-2025.9.1-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/41/45/1a4ed80516f02155c51f51e8cedb3c1902296743db0bbc66608a0db2814f/jsonschema_specifications-2025.9.1-py3-none-any.whl",
+      "sha256": "98802fee3a11ee76ecaca44429fda8a41bff98b00a0f2838151b113f210cc6fe",
+      "bytes": 18437
+    },
+    {
+      "file": "mcp-2.3.0-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/20/d7/4a2878f128df729db3ca04e71bfce26405cc2e0c9ebe19c592feeb4c61b9/mcp-2.3.0-py3-none-any.whl",
+      "sha256": "dd0c44c089d16453e8ae31a3877a0054d7a2314caaa81f5e0541b9b1734b2377",
+      "bytes": 368664
+    },
+    {
+      "file": "mcp_types-2.3.0-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/ce/48/32583066b155bb5d4507e7887dc88ee23118cc4de8e2a12870c49719e2a8/mcp_types-2.3.0-py3-none-any.whl",
+      "sha256": "968efdbdaedfab06adae40d378a34395f1090c5921d4be3c9cde283aaf76d91d",
+      "bytes": 69108
+    },
+    {
+      "file": "opentelemetry_api-1.45.2-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/a9/2d/610db864d7513158cebb8f36cc88e67e73bd6c7aa1905ef18d89e1281c81/opentelemetry_api-1.45.2-py3-none-any.whl",
+      "sha256": "2cbd737377e710ee740d261c94e93fa0f08e6d037c18f17513cc0a2d94479a34",
+      "bytes": 60335
+    },
+    {
+      "file": "pycparser-3.12-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/b6/ae/315bbeee126a769cbde43cf4908acb4b40408d8bf8bbf334dd7368d8dadf/pycparser-3.12-py3-none-any.whl",
+      "sha256": "a076f3f489b39b43ed13563a1dafe42447445bec2e294154ec5c57fcdda4c85e",
+      "bytes": 62600
+    },
+    {
+      "file": "pydantic-2.14.3-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/72/b8/b864503789ef5c58597d2a7b4adbee62c26440ab1e682581fc6838df8947/pydantic-2.14.3-py3-none-any.whl",
+      "sha256": "3f7b347782ab7e4cf4c798496ae3a82787d9f21ec12676a9c564355eeef8daa8",
+      "bytes": 494071
+    },
+    {
+      "file": "pydantic_core-2.50.4-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+      "url": "https://files.pythonhosted.org/packages/56/9c/621ad8f88590a92a086b1168dce09369d9c5e079e2e635e6646d248af55b/pydantic_core-2.50.4-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+      "sha256": "f1d62fb172db35c6478c9323da34ff37d1f3d37d7d44337a9d94ba8c583e5730",
+      "bytes": 2265388
+    },
+    {
+      "file": "pyjwt-2.15.1-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/50/ca/44de4e75f8aadc457f0634be3b542815078ded46dca30efb960edeecad6e/pyjwt-2.15.1-py3-none-any.whl",
+      "sha256": "42d59d631f7768a1028a64c7ff581a9bf7519804daf91fc5b6c56e30eec5e193",
+      "bytes": 33860
+    },
+    {
+      "file": "python_multipart-0.0.34-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/f5/0e/090c52b122d8ec5fa37942c1410fea9cf04ce98bca0c84dde7f0aa11594d/python_multipart-0.0.34-py3-none-any.whl",
+      "sha256": "ebacd224bd686eee2f9aa1066a657affe07435a185834e05e5235e2e59173e91",
+      "bytes": 32585
+    },
+    {
+      "file": "referencing-0.37.0-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/2c/58/ca301544e1fa93ed4f80d724bf5b194f6e4b945841c5bfd555878eea9fcb/referencing-0.37.0-py3-none-any.whl",
+      "sha256": "381329a9f99628c9069361716891d34ad94af76e461dcb0335825aecc7692231",
+      "bytes": 26766
+    },
+    {
+      "file": "rpds_py-2026.9.1-cp314-cp314-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "url": "https://files.pythonhosted.org/packages/22/9d/d08a1128ab199b2f0cf25bfeb0639bd05119fff4b7c47bec24ef9a8ec23f/rpds_py-2026.9.1-cp314-cp314-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+      "sha256": "eac2f5dbafd585dfe31f86a23ebf0d3ba480a9d49ebc87947267b5608d4ea0cd",
+      "bytes": 371623
+    },
+    {
+      "file": "sse_starlette-3.7.0-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/6a/11/25cabac0a24fa76f58637d8671b549c90d818d69d26beecf0c59a3b186e0/sse_starlette-3.7.0-py3-none-any.whl",
+      "sha256": "f1d3136caa12d129284fca3d2ded79bc9af943320b6472712955fea52a6d3eea",
+      "bytes": 18432
+    },
+    {
+      "file": "starlette-1.10.0-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/88/2e/947cfe02def9371c07cd5bf5b6b61c829e9aecb9904db02a66cfafbc1eec/starlette-1.10.0-py3-none-any.whl",
+      "sha256": "478c0ab3b4ced6e82719849c118fa406f0278a3499c1a898cd15cd31bdc38ce4",
+      "bytes": 80571
+    },
+    {
+      "file": "truststore-0.10.5-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/51/e9/3a7820be2bb0fe53b6bc9c3be26d3d1158004e4c3ab953aa6840b955b1e9/truststore-0.10.5-py3-none-any.whl",
+      "sha256": "9aaaedaefaf06d8b206278cf8b5012bc897f485a874503501e12d776df78951c",
+      "bytes": 19017
+    },
+    {
+      "file": "typing_extensions-4.16.0-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/49/d3/b8441a820a491ddfc024b0b0cf0393375b75ea13866d9c66727e54c2fc80/typing_extensions-4.16.0-py3-none-any.whl",
+      "sha256": "481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8",
+      "bytes": 45571
+    },
+    {
+      "file": "typing_inspection-0.4.5-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/de/0c/ea2544850a7c135e15033a5c7a8e7211136184b7ae63e2239d557c2b3019/typing_inspection-0.4.5-py3-none-any.whl",
+      "sha256": "bc210535442b39e1bf2805e0c7a17dfd6a4ace760c84c7f7d16245d23a6b1c39",
+      "bytes": 14874
+    },
+    {
+      "file": "uvicorn-0.54.0-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/38/0c/b54a4fdd7f90a3af8b02ebc9ce6712c2c208b7926a2f7bad95c33ebbe943/uvicorn-0.54.0-py3-none-any.whl",
+      "sha256": "505bdb0f318731d45f1f712071fc781a8981f6847a31c902c9f5e652d4f67faf",
+      "bytes": 87427
+    }
+  ],
+  "python_sources": {
+    "count": 28,
+    "manifest_sha256": "3e8b4723b5d6bbcb46a136c09b56c3c783f6b40621d3237cf5d5a39b339683f2",
+    "collector_result_sha256": "aa9131d7ac955b04ec5c49bf8906a1dc398cf1b7e2194cf92c68c27c6e2f608c"
+  },
+  "lensfun": {
+    "original_xml_files": 56,
+    "xml_bytes": 5147208,
+    "exact_shipped_data_sha256": "257924e1b98c30fe39180a0f9d4a46b19bbed70d963cc41621d78f134773d493",
+    "cameras": 1051,
+    "lens_groups": 1492
+  },
+  "guarded_run": {
+    "returncode": 0,
+    "seconds": 1.9138963389996206,
+    "kernel_peak_mib": 153.4140625,
+    "limits": {
+      "memory.high": "1342177280",
+      "memory.max": "2147483648",
+      "memory.swap.max": "0",
+      "memory.oom.group": "1"
+    },
+    "events_delta": {
+      "low": 0,
+      "high": 0,
+      "max": 0,
+      "oom": 0,
+      "oom_kill": 0,
+      "oom_group_kill": 0,
+      "sock_throttled": 0
+    },
+    "stop_reason": null,
+    "outer_stop_reason": null
+  },
+  "material_checksums_sha256": "7316bb1cf5e92f14ff4b8a5b21d1b408c58c83cf5672e9f87a091f8745e254ff",
+  "material_files": 637,
+  "source_snapshot_manifest_sha256": "2b383d4a36a84257f85f11f97a4655585ecced79a692050ea167bb9e0ecc72d2",
+  "clean_input_manifest_sha256": "17e3c4415f0f2ae843ef9b50cb93064dd6dbb47edeecd8480791e0dd0d28eabf",
+  "raw_checks_sha256": {
+    "build-native-m7-sources/qualification/outer-hardware.py": "557854abbcea8b437be786c8f175da0daa41d675cbdb3d986976242be9d53630",
+    "build-native-m7-sources/qualification/prepare-command.json": "e9559a83af26808999dc335237c4e86d6ea9d0eaeb053e9d7b8f37b4e8cc7e1b",
+    "build-native-m7-sources/qualification/prepare-outer.json": "8e38e5e7b4d7f8adc50b222e615a44a54efab3cef1021b049312a7b55e0a25b7",
+    "build-native-m7-sources/qualification/prepare-scope.json": "9cf110da6ea62933c5e184510b2884a5f06928fef9b7cf418c4df0424234c4ab",
+    "build-native-m7-sources/qualification/prepare.log": "f647da5b3fe49c577b95ca82eb2e30c8ed2730177e1009d344dd8057cc9a1340",
+    "build-native-m7-sources/qualification/prepare.py": "75d8f0f1f6f6307232310098cd7274d04c5f7d2237bdf41092061d533a730b7d",
+    "build-native-m7-sources/qualification/result.json": "81d64a5868e9e9dc06c1e581755bb68277b3e1347680809eb367236b2f8d7036",
+    "build-native-m7-sources/qualification/run-package.py": "2ba4c8346488ef2b37a5d113c3ceb15f1c0aee0a7a838a09dd5080775c24ec7f",
+    "build-native-m7-sources/qualification/run-prepare.py": "bfca8f8c243ec50e622e399a7bcbd215e75a6cc1fa529ae87d84590355189559",
+    "build-native-m7-sources/qualification/scope-hardware.py": "2b6ebbb4d805808085e79819191536dfcd43ea95188b9bafd966584a705e2922",
+    "build-native-m7-sources/qualification/targeted.xml": "ed9f084652739ef98cbe66c01bfdeb2609ba8451db95bcd5c456c2b8024c57d5"
+  },
+  "remaining": [
+    "Run guarded clean build and actual artifact GUI/CLI/MCP/native smoke, clean install/update.",
+    "Pinned-wheel build is ready; reproducing native wheels still needs Rust crates/toolchain, OpenSSL/libffi/provenance closure.",
+    "GNOME generated inventories are not complete runtime source/BuildStream/bootstrap material.",
+    "Portable CUDA/realAMD and other hardware/platform, M3, human/visual/accessibility and tagged release identity/distribution gates remain."
+  ]
+}

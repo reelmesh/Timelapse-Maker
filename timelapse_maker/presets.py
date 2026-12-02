@@ -1,8 +1,12 @@
 from __future__ import annotations
 
+from contextlib import contextmanager
 from dataclasses import asdict, replace
+import fcntl
 import json
+import os
 from pathlib import Path
+import stat
 
 from ._storage import atomic_write_text
 from .engine import RenderSettings, render_settings_from_dict
@@ -23,72 +27,198 @@ def apply_export_preset(current: RenderSettings, preset: RenderSettings) -> Rend
     return render_settings_from_dict(asdict(replace(current, **export_values(preset))))
 
 
-def _export_path(name: str) -> Path:
-    if not name.strip() or len(name) > 64 or any(not (c.isalnum() or c in " ._-") for c in name):
-        raise ValueError("Use 1–64 letters, numbers, spaces, dots, underscores or hyphens for the preset name.")
-    if name.casefold() in {n.casefold() for n in EXPORT_BUILTINS}:
-        raise ValueError("Built-in presets cannot be replaced or removed.")
-    return preset_dir() / f"{name}.json"
-
-
-def save_export_preset(name: str, settings: RenderSettings, *, overwrite: bool = False) -> Path:
-    path = _export_path(name)
-    values = export_values(settings)
-    render_settings_from_dict(values)
-    atomic_write_text(path, json.dumps(values, indent=2), overwrite=overwrite)
-    return path
-
-
-def remove_export_preset(name: str) -> str:
-    path = _export_path(name)
-    if path.is_symlink():
-        raise ValueError("Cannot remove a linked preset file.")
-    contents = path.read_text(encoding="utf-8")
-    path.unlink()
-    return contents
-
-
-def restore_export_preset(name: str, contents: str) -> None:
-    # Do not replace a preset created after removal, even from another window.
-    atomic_write_text(_export_path(name), contents, overwrite=False)
+MAX_PRESET_BYTES = 65536
+MAX_PRESETS = 256
 
 
 def preset_dir() -> Path:
-    try:
-        from gi.repository import GLib
+    """Look up the library without creating configuration during reads."""
+    return Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "timelapse-maker" / "presets"
 
-        base = Path(GLib.get_user_config_dir())
-    except Exception:
-        base = Path.home() / ".config"
-    path = base / "timelapse-maker" / "presets"
-    path.mkdir(parents=True, exist_ok=True)
+
+def _export_name(name):
+    if (not isinstance(name, str) or name != name.strip() or not 1 <= len(name) <= 64
+            or name in {".", ".."} or any(not (c.isalnum() or c in " ._-") for c in name)):
+        raise ValueError("Use 1–64 letters, numbers, spaces, dots, underscores or hyphens for the preset name.")
+    if name.casefold() in {n.casefold() for n in EXPORT_BUILTINS}:
+        raise ValueError("Built-in presets cannot be replaced or removed.")
+    return name
+
+
+def _guard(path, check_path):
+    if check_path:
+        check_path(path)
+    if any(part.is_symlink() for part in (path, *path.parents)):
+        raise ValueError("Linked preset files or directories are not supported.")
+
+
+def _directory(directory, check_path):
+    folder = Path(directory if directory is not None else preset_dir()).expanduser().absolute()
+    _guard(folder, check_path)
+    if folder.exists() and not folder.is_dir():
+        raise ValueError("Preset directory is not a folder.")
+    return folder
+
+
+def _files(folder):
+    if not folder.exists():
+        return []
+    entries = []
+    for path in folder.iterdir():
+        if path.suffix == ".json":
+            entries.append(path)
+            if len(entries) > MAX_PRESETS:
+                raise ValueError("Preset library exceeds the 256-preset limit.")
+    return sorted(entries, key=lambda path: (path.stem.casefold(), path.stem))
+
+
+def _export_path(name, directory=None, check_path=None):
+    name = _export_name(name)
+    folder = _directory(directory, check_path)
+    path = folder / f"{name}.json"
+    _guard(path, check_path)
+    if any(other.stem.casefold() == name.casefold() and other != path for other in _files(folder)):
+        raise ValueError("A preset with that name already exists using different capitalization.")
     return path
+
+
+@contextmanager
+def _mutation_lock(folder, check_path):
+    # shortcut: directory flock coordinates Linux writers; qualify other platforms/filesystems before release there.
+    _guard(folder, check_path)
+    descriptor = os.open(folder, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
+        try:
+            fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise BlockingIOError("Preset library is busy; retry this change.") from None
+        _guard(folder, check_path)
+        current, opened = folder.stat(), os.fstat(descriptor)
+        if (current.st_dev, current.st_ino) != (opened.st_dev, opened.st_ino):
+            raise ValueError("Preset library changed while opening it.")
+        yield
+    finally:
+        os.close(descriptor)
+
+
+def _read(path, check_path=None):
+    _guard(path, check_path)
+    descriptor = os.open(path, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW)
+    try:
+        before = os.fstat(descriptor)
+        if not stat.S_ISREG(before.st_mode):
+            raise ValueError("Presets must be regular JSON files.")
+        contents = os.read(descriptor, MAX_PRESET_BYTES + 1)
+    finally:
+        os.close(descriptor)
+    if len(contents) > MAX_PRESET_BYTES:
+        raise ValueError("Preset exceeds the 64 KiB limit.")
+    _guard(path, check_path)
+    after = path.stat()
+    if (before.st_dev, before.st_ino, before.st_size, before.st_mtime_ns, before.st_ctime_ns) != (
+            after.st_dev, after.st_ino, after.st_size, after.st_mtime_ns, after.st_ctime_ns):
+        raise ValueError("Preset changed while reading it.")
+    return contents.decode("utf-8")
+
+
+def _decode(contents):
+    if not isinstance(contents, str) or len(contents.encode("utf-8")) > MAX_PRESET_BYTES:
+        raise ValueError("Preset must be UTF-8 JSON no larger than 64 KiB.")
+    data = json.loads(contents)
+    if not isinstance(data, dict):
+        raise ValueError("Preset must contain a JSON object.")
+    return render_settings_from_dict(_migrate_legacy_preset(data))
+
+
+def _write_export(name, contents, directory, overwrite, check_path):
+    if type(overwrite) is not bool:
+        raise ValueError("Preset overwrite must be true or false.")
+    path = _export_path(name, directory, check_path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with _mutation_lock(path.parent, check_path):
+        path = _export_path(name, path.parent, check_path)
+        if not path.exists() and len(_files(path.parent)) >= MAX_PRESETS:
+            raise ValueError("Preset library already contains 256 presets.")
+        if path.exists() and not path.is_file():
+            raise ValueError("Presets must be regular JSON files.")
+        atomic_write_text(path, contents, overwrite=overwrite)
+    return path
+
+
+def save_export_preset(name: str, settings: RenderSettings, directory=None, *,
+                       overwrite: bool = False, check_path=None) -> Path:
+    values = export_values(settings)
+    render_settings_from_dict(values)
+    return _write_export(name, json.dumps(values, indent=2), directory, overwrite, check_path)
+
+
+def remove_export_preset(name: str, directory=None, *, check_path=None) -> str:
+    path = _export_path(name, directory, check_path)
+    with _mutation_lock(path.parent, check_path):
+        path = _export_path(name, path.parent, check_path)
+        contents = _read(path, check_path)
+        _decode(contents)
+        _guard(path, check_path)
+        path.unlink()
+    return contents
+
+
+def restore_export_preset(name: str, contents: str, directory=None, *, check_path=None) -> Path:
+    _decode(contents)
+    return _write_export(name, contents, directory, False, check_path)
+
+
+def list_export_presets(directory=None, *, check_path=None):
+    folder = _directory(directory, check_path)
+    rows, names = [], set()
+    for path in _files(folder):
+        name = _export_name(path.stem)
+        if name.casefold() in names:
+            raise ValueError("Preset names differ only by capitalization.")
+        names.add(name.casefold())
+        settings = _decode(_read(path, check_path))
+        rows.append({"name": name, "settings": export_values(settings), "path": str(path)})
+    return rows
+
+
+def load_export_preset(name, directory=None, *, check_path=None) -> RenderSettings:
+    if isinstance(name, str) and name in EXPORT_BUILTINS:
+        return EXPORT_BUILTINS[name]
+    return _decode(_read(_export_path(name, directory, check_path), check_path))
+
+
+def apply_delivery_preset(session, name, directory=None, *, expected_revision=None,
+                          check_path=None):
+    with session._lock:
+        session._check_revision(expected_revision)
+        revision = session.revision
+        current = session.current
+        preset = load_export_preset(name, directory, check_path=check_path)
+        session.commit(replace(current, settings=apply_export_preset(current.settings, preset)),
+                       expected_revision=revision)
+        return session.current
+
+
+def save_delivery_preset(session, name, directory=None, *, expected_revision=None,
+                         overwrite=False, check_path=None) -> Path:
+    with session._lock:
+        session._check_revision(expected_revision)
+        return save_export_preset(name, session.current.settings, directory,
+                                  overwrite=overwrite, check_path=check_path)
 
 
 def import_legacy_presets(root: Path | str = ".") -> None:
     legacy = Path(root) / "timelapse_presets"
     if not legacy.is_dir():
         return
-    target = preset_dir()
-    for source in legacy.glob("*.json"):
-        destination = target / source.name
-        if not destination.exists():
-            atomic_write_text(destination, source.read_text(encoding="utf-8"))
-
-
-def save_preset(name: str, settings: RenderSettings) -> Path:
-    path = preset_dir() / f"{_safe_name(name)}.json"
-    data = asdict(settings)
-    render_settings_from_dict(data)
-    atomic_write_text(path, json.dumps(data, indent=2))
-    return path
-
-
-def load_preset(path: Path | str) -> RenderSettings:
-    data = json.loads(Path(path).read_text(encoding="utf-8"))
-    if not isinstance(data, dict):
-        raise ValueError("Preset must contain a JSON object.")
-    return render_settings_from_dict(_migrate_legacy_preset(data))
+    try:
+        for source in legacy.glob("*.json"):
+            try:
+                restore_export_preset(source.stem, _read(source))
+            except (OSError, ValueError):
+                continue
+    except OSError:
+        return
 
 
 def _migrate_legacy_preset(data: dict) -> dict:
@@ -135,16 +265,3 @@ def _legacy_dimension(value: object) -> int | None:
     else:
         return None
     return dimension if dimension >= 2 else None
-
-
-def find_preset(name: str) -> Path | None:
-    path = preset_dir() / f"{_safe_name(name)}.json"
-    return path if path.is_file() else None
-
-
-def list_presets() -> list[Path]:
-    return sorted(preset_dir().glob("*.json"))
-
-
-def _safe_name(name: str) -> str:
-    return "".join(ch if ch.isalnum() or ch in "._-" else "_" for ch in name.strip()) or "preset"

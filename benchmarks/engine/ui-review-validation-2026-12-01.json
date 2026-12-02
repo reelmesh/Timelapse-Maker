@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-01",
+  "purpose": "Human UI review candidate",
+  "source_sha256": {
+    "app.py": "5953695224f033c1ff2fee13ecb089cef20ce1e023d25d0724a99db9b094d3bb",
+    "workspace.css": "fba78013c012f81c96dd4e4db4736b803f295e04292955c676e0649a1e1fed71",
+    "timeline_ui.py": "5de984af81a85804edd35170fa5437584c8a1ca7c29dd55a52a06be827e8450d",
+    "lens_ui.py": "64f8b32456195c542625a4ff80d92a7aa37b704017ab24f91d4dcaa2bc34d8b6",
+    "sequence_order_ui.py": "4aaf4f785a83d4ef6c7d90abf5b99fd8632760cf0e561899ba8d827265d7806e",
+    "timing_ui.py": "b01ef59140b56513101da937b44614e822ebc134adb07e5443b7f30eca8d02cc",
+    "retime_ui.py": "dc277db445694a4ce9e84b79f9b3117e74635fc006026ebf990d58d50e095b10",
+    "deflicker_ui.py": "5ff74e38ba8e8d3b3b77b26fc72e9b8b9dd613b59616838b2042c97fb63601a6",
+    "framing_pipeline.py": "4cf2463f1a2229b57c3024b8af0634192435e896f8c6aa7f6c387af4ddb26fa6",
+    "straighten.py": "7b5e2a52e133b04f2fe4aa5bf556d25caf8966f7c14d65b05553d41e5d16725d",
+    "warp.py": "1d5ac2fec33545fc31836c18ec2b98416203d1afcfcb406c07a3fbe1f5b802c1",
+    "warp_preview.py": "d894baae1d7461f0638cdee0575ba72e36b2662360ed983eef22007ac6dbd367",
+    "pan_zoom_ui.py": "78df13052d34f98e94ba7d22161eb9829bd840ed8915f57abbdb25197cab4f9d",
+    "straighten_ui.py": "8624cd6cdae6f45f7e56d2912a384595e9e59e44913a664a9297b8d73046852b",
+    "warp_ui.py": "3e15c585b760247f15da6e7d7b33ddf9e913fc0ebd1e26a5bb7d3d7ea4b69e07",
+    "lens.py": "b30e5e1931050c1f9fb35321727117be17be09fed341fe26403e42709a2cf0b1"
+  },
+  "renderer_sha256": "511a16bfb8c884cd85026269242a87aabfdd1ef97795fe3eb084520b8ed288ff",
+  "renderer_source_sha256": "ec9e88d9b5c5280489b9767c1c8aa35c943640b505ea758e0a0608a53d53bb19",
+  "main_plan_sha256": "00617f3d352abe3e2a0b6c037e9fe7b10e9953daf9defb3d9dac80267ca2b271",
+  "focused_checks": 30,
+  "final_layout_check_passed": true,
+  "evidence": "build-native-workflow-review/qualification",
+  "limitations": "docs/UI_REVIEW_IMPLEMENTATION_2026-12-01.md"
+}

@@ -1,0 +1,104 @@
+{
+  "date": "2026-11-29",
+  "scope": "Audit must-fix findings 1\u20133 only; Linux source candidate in guarded SDK/runtime, real GTK bridge and SDK MCP client; no installation",
+  "distinct_passing_checks": 42,
+  "source_sha256": {
+    "timelapse_maker/_storage.py": "3704d07d2fc8a2fa22e1cb801e44901417e675516acbc202b60f4c86b6906076",
+    "timelapse_maker/rendering.py": "26f6b45e5c7859f9d76527259b8698d07d15049ac59bd342b4ba59e1f77cafd1",
+    "timelapse_maker/engine.py": "615418867cf99b0b8e69b48bf614b3c12ba2bfbdf4a3ca9c6469ba9de14dbc7b",
+    "timelapse_maker/operations.py": "3e2f2e6a44d198f89ba9652ab663b77e2b4a195e509a1f0ad6779fb8a0e7d456",
+    "timelapse_maker/automation.py": "459979814185367ad58c3396a3ffc43c6573e497ec6bdd8c66c99cb3a0bcd507",
+    "native/renderer.cpp": "ac17d8052f711eacd6121a2ed27d8894c27af35de3c54f4f53b6eb82f58aaee6",
+    "tests/test_atomic_publication.py": "b81c9885ff45dbfee33b179ddc47adf29980bb989a81f821272c8753038b0a82",
+    "tests/test_percent_paths.py": "f50c05ef22de0d004b5719c685aefcceaa8aad993e5dad1108e8a472f6133d20",
+    "tests/test_project_save_extension.py": "ff2b47052282e398338450d30d15e225550cd193a5d52816443f2ea6c38e1832"
+  },
+  "native_sha256": "c5de7d26045d75cb3bc9c68102143943ae17ae67f8a93234c6fb6d4efd571acd",
+  "runs": [
+    {
+      "name": "compile-fixes",
+      "returncode": 0,
+      "seconds": 6.201292124998872,
+      "kernel_peak_mib": 345.34375,
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      },
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "stop_reason": null,
+      "outer_stop_reason": null
+    },
+    {
+      "name": "targeted",
+      "returncode": 0,
+      "seconds": 6.6851844229968265,
+      "kernel_peak_mib": 326.640625,
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      },
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "stop_reason": null,
+      "outer_stop_reason": null,
+      "tests": {
+        "tests": 42,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "pytest_seconds": 5.988
+    }
+  ],
+  "artifacts_sha256": {
+    "build-native-audit-mustfix/qualification/compile-fixes-outer.json": "44b9d44a4c4acff08821c658ce0bc4d280531b929482ad7d134c89dabda1258c",
+    "build-native-audit-mustfix/qualification/compile-fixes-scope.json": "9ebe27a1fcd7b56fd96c648330c5d4b372cd0e1177df5d779e96fbbb3ae979b7",
+    "build-native-audit-mustfix/qualification/compile-fixes-source.json": "2c9be33dea9433a632eda62c7edee59026f2deaec48b967aa8cbe40e142488df",
+    "build-native-audit-mustfix/qualification/compile-fixes.log": "2beaddc9ef6e091c6693c1bcc4ef50d701eff0dd920170216b6b542c02d6dd73",
+    "build-native-audit-mustfix/qualification/compile.sh": "dd7a0f029dabf91291e0ff7fecf77229bae82ef67b6439d93e098209701d638d",
+    "build-native-audit-mustfix/qualification/no-links.c": "de8cd363dd3df3d948c2b7dff2fd39093e81c80113637e2b9b815270e4ed76b7",
+    "build-native-audit-mustfix/qualification/no-links.so": "997ec5133cda3fa9f0cdc8144289b943e5d092029f78c0c4a15b898e847150c0",
+    "build-native-audit-mustfix/qualification/run.py": "05ab906c03752e74cff68c6bb34eb5d6d1c910ab6663ad7618b77c836886ba83",
+    "build-native-audit-mustfix/qualification/scope-guard.py": "9221a47c624903d06d07b518e5a03253cec11b839d5f60559153c2f364a0b6f9",
+    "build-native-audit-mustfix/qualification/targeted-outer.json": "b96d66e157ac7c305ce25606b95fec24d57f3015b1ade90364418166aa307529",
+    "build-native-audit-mustfix/qualification/targeted-scope.json": "0bac4b2a89304592854b47f6232d6d2baaeb726d0bd13d5f5f2af0c8b872f864",
+    "build-native-audit-mustfix/qualification/targeted-source.json": "80b8a5adbb658a385e2b60730c8254ee85f4f8f9521226e6faec34382f2da98d",
+    "build-native-audit-mustfix/qualification/targeted.log": "7e6e6feec19cd60a8d4294b8385c81bf8d2185cb3badeed21b57f2e94f94bc46",
+    "build-native-audit-mustfix/qualification/targeted.xml": "5f438ed2386b1fd60963441a63b27009114180f17dd83758150f1f8e60ecdd20"
+  },
+  "coverage": [
+    "Atomic no-replace rename with atomic-link fallback; collisions preserve completed source and competing destination",
+    "New project save and output publication probe with Python links denied; legacy FFmpeg publication shares helper",
+    "Native export succeeds under confirmed EPERM hard-link shim, refuses replacement, cleans scratch",
+    "Unsupported atomic publication fails storage probe without partial destination artifacts",
+    "Literal percent and double-percent paths: exact native RGB16 export, literal still preview, actual playback cache, decoy and original-file preservation",
+    "Shared ProjectFile suffix check rejects video/non-project paths across direct, CLI, SDK MCP and real GUI bridge saves; valid retry succeeds",
+    "Loaded fingerprints, stale revisions, deleted loaded files, cooperating-writer locks, explicit overwrite and failed-save binding preservation unchanged"
+  ],
+  "review": "Narrow independent read-only review of atomic publication/no-overwrite semantics found no concrete problems; broad audit was not repeated",
+  "limits": [
+    "No physical exFAT/FAT32/removable or network volume mounted/tested; link denial simulated",
+    "Filesystems supporting neither no-replace rename nor hard links fail safely before shared export processing",
+    "Audit findings4\u201320 deferred, including permissions/directory-fsync and recovery issues",
+    "No installed application update, full-suite run, public release or push; existing M3 limitations remain"
+  ]
+}

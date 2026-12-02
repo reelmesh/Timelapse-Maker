@@ -3,10 +3,11 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
+from .preferences import runtime_values
 import shutil
 import uuid
 
-from .engine import CODECS, RenderSettings, Sequence, retime_filter, trimmed_sequence, video_filters
+from .engine import CODECS, RenderSettings, Sequence, TimingMap, retime_filter, scale_filter, trimmed_sequence, video_filters
 
 
 def native_executable() -> Path | None:
@@ -30,19 +31,40 @@ def native_command(sequence: Sequence, settings: RenderSettings, destination: Pa
     validate_deflicker(settings)
     correcting = settings.deflicker_enabled and settings.deflicker_strength > 0
     executable = native_executable()
+    moving = getattr(settings, 'pan_zoom_enabled', False)
+    straightening = getattr(settings, 'straighten_enabled', False)
+    warping = getattr(settings, 'warp_enabled', False)
+    lensing = getattr(settings, 'lens_profile', None) is not None or getattr(settings, 'lens_manual_enabled', False)
+    if (straightening or warping or lensing) and executable is None:
+        raise ValueError("Lens, Straighten/perspective and Warp require the native renderer for 16-bit processing")
+    if moving:
+        from .pan_zoom import validate_pan_zoom
+        validate_pan_zoom(settings)
+        if executable is None:
+            raise ValueError("Pan & Zoom requires the native renderer for 16-bit processing")
     if correcting and (executable is None or exposure is None):
         raise ValueError("Deflicker export requires a prepared native exposure analysis")
     if executable is None:
+        if CODECS[settings.codec_id].hardware:
+            raise ValueError("Hardware encoding requires the native renderer and GPU memory containment")
         return fallback
     # Measured full exports currently favor CPU; GPU processing remains an explicit choice.
-    backend = os.environ.get("TIMELAPSE_BACKEND", "cpu")
+    backend = os.environ["TIMELAPSE_BACKEND"] if "TIMELAPSE_BACKEND" in os.environ else runtime_values()["processing-backend"]
     if backend not in {"auto", "cpu", "cuda", "hip"}:
         raise ValueError("TIMELAPSE_BACKEND must be auto, cpu, cuda or hip")
+    if (moving or straightening or warping or lensing) and backend not in {"auto", "cpu"}:
+        raise ValueError("Pan & Zoom, Lens, Straighten/perspective and Warp currently require the CPU backend")
+    if moving or straightening or warping or lensing:
+        backend = "cpu"
     codec = CODECS[settings.codec_id]
     retime = retime_filter(settings, sequence.frame_count, settings.input_fps)
     source = trimmed_sequence(sequence, settings)
+    geometry_arguments = straighten_arguments(settings, source.frames[0]) if straightening or warping or lensing else []
     filters = video_filters(settings, codec.pix_fmt, retime)
     post_filters = [f for f in filters if not f.startswith(("crop=", "scale="))]
+    if moving or geometry_arguments:
+        filters = [retime, 'format=gbrp16le']
+        post_filters = [part for part in (scale_filter(settings), f'format={codec.pix_fmt}') if part]
     # Each runner owns this private directory, including cleanup after a forced kill.
     temporary = destination.parent / f".ptm-job-{uuid.uuid4().hex}" / destination.name
     gpu_dir = os.environ.get("TIMELAPSE_GPU_DIR")
@@ -67,8 +89,11 @@ def native_command(sequence: Sequence, settings: RenderSettings, destination: Pa
         "--memory-mib", os.environ.get("TIMELAPSE_MEMORY_MIB", "4096"),
         "--vram-mib", os.environ.get("TIMELAPSE_VRAM_MIB", "1024"),
     ]
+    if moving:
+        command += pan_zoom_arguments(settings, TimingMap(settings, sequence.frame_count).moving_frames)
+    command += geometry_arguments
     if codec.crf is not None:
-        command += ["--option", "crf", str(settings.crf if settings.codec_id in {"h264_mp4", "h265_mp4", "vp9_webm"} else codec.crf)]
+        command += ["--option", codec.quality, str(settings.crf)]
     if codec.preset:
         command += ["--option", "deadline" if codec.codec == "libvpx-vp9" else "preset", codec.preset]
     for key, value in zip(codec.extra[::2], codec.extra[1::2]):
@@ -79,6 +104,47 @@ def native_command(sequence: Sequence, settings: RenderSettings, destination: Pa
             raise ValueError("Exposure analysis does not match the export settings")
         command = with_exposure(command, exposure.curve)
     return command
+
+
+def straighten_arguments(settings, source):
+    """Compose shared Straighten/Warp geometry; native rechecks bounded source dimensions."""
+    from .metadata import inspect_file
+    from .straighten import inverse_matrix, straighten_matrix
+    metadata = inspect_file(source)
+    size = metadata['width'], metadata['height']
+    matrix = straighten_matrix(settings, size)
+    lens_arguments = []
+    if getattr(settings, 'lens_profile', None) is not None or getattr(settings, 'lens_manual_enabled', False):
+        from .lens import compile_lens
+        lens = compile_lens(settings, size, metadata=metadata)
+        if lens.active:
+            lens_arguments = ['--lens-stages', ';'.join(','.join(repr(value) for value in stage) for stage in lens.stages)]
+    warp_arguments = []
+    if getattr(settings, 'warp_enabled', False):
+        from .warp import compile_warp
+        field = compile_warp(settings, size)
+        if field.contraction:
+            warp_arguments = ['--warp-grid', f'{settings.warp_columns},{settings.warp_rows}',
+                              '--warp-strength', f'{settings.warp_influence!r},{settings.warp_diffusion!r}',
+                              '--warp-points', ';'.join(','.join(repr(value) for value in point) for point in field.points)]
+    if not lens_arguments and not warp_arguments and matrix == (1., 0., 0., 0., 1., 0., 0., 0., 1.):
+        return []
+    return ['--geometry-inverse', ','.join(repr(value) for value in inverse_matrix(matrix)),
+            '--geometry-source', ','.join(map(str, size)),
+            '--geometry-border', 'clamp' if not lens_arguments and (not settings.straighten_enabled or settings.straighten_auto_fill) else 'black',
+            *warp_arguments, *lens_arguments]
+
+
+def pan_zoom_arguments(settings, moving_frames, *, output_frame=None):
+    """One bounded motion description; native sampling runs after source retiming."""
+    from .pan_zoom import validate_pan_zoom
+    validate_pan_zoom(settings)
+    arguments = ['--pan-start', ','.join(map(str, settings.pan_zoom_start)),
+                 '--pan-end', ','.join(map(str, settings.pan_zoom_end)),
+                 '--pan-motion', settings.pan_zoom_motion, '--pan-moving', str(moving_frames)]
+    if output_frame is not None:
+        arguments += ['--pan-frame', str(output_frame)]
+    return arguments
 
 
 def still_preview_command(source: Path, destination: Path, max_size: int = 1280) -> list[str]:

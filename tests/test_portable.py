@@ -1,10 +1,12 @@
 """Core behavior checked on each OS without GTK, codecs or a GPU."""
+from timelapse_maker.operations import missing_source_paths, scan_project
 from pathlib import Path
 import subprocess
 import sys
 
 from timelapse_maker.engine import RenderSettings, ffmpeg_command, find_sequences
-from timelapse_maker.project import Crop, Project, SequenceRef, load_project, relink_path, save_project
+from timelapse_maker.project import Crop, Project, SequenceRef, load_project, save_project
+from timelapse_maker.relink import capture_sources, review_relink, apply_relink
 from timelapse_maker.runner import FFmpegRunner
 
 
@@ -34,14 +36,16 @@ def test_unicode_project_move_relink_save_as_and_plan(tmp_path, monkeypatch):
     project = Project(input_folder=str(source), output_folder=str(output),
                       settings=RenderSettings(codec_id='prores_mov'), selected_sequences=(ref,),
                       active_sequence=ref, crops=((ref, Crop(True, 3, 5, 80, 60)),))
+    project = capture_sources(project, [seq])
     original = tmp_path / 'Projet été.tlmaker'; save_project(project, original)
     assert load_project(original) == project
     relocated = tmp_path / 'Moved été $ [clip]'; source.rename(relocated)
-    assert str(source) in load_project(original).missing_paths()
-    relinked = relink_path(load_project(original), str(source), str(relocated))
+    assert str(source) in missing_source_paths(load_project(original), scan_project(load_project(original)))
+    review = review_relink(project, str(source), str(relocated))
+    relinked = apply_relink(load_project(original), review, {project.clips[0].id: str(relocated)})
     saved_as = tmp_path / 'Projet relinked.tlmaker'; save_project(relinked, saved_as)
     restored = load_project(saved_as)
-    assert restored == relinked and restored.missing_paths() == []
+    assert restored == relinked and missing_source_paths(restored, scan_project(restored)) == []
     assert load_project(original) == project
     settings = restored.settings_for(restored.active_sequence)
     assert (settings.crop_x, settings.crop_y, settings.crop_width, settings.crop_height) == (3, 5, 80, 60)

@@ -1,0 +1,16 @@
+{
+  "date": "2026-12-01",
+  "purpose": "Compact UI corrections",
+  "source_sha256": {
+    "app.py": "392d0b6b3609be80191aa8be04910fb91c7f0a0444467bd06499f341f6aba6d1",
+    "workspace.css": "ceb568b5aa8b49f40e4ebe2e5885188ae700c10fb1a344b12f0902777ba2a0cc",
+    "timing_ui.py": "3942cb80e615c744cc5db88b676a1517222e8e696737c1a26cfc8e9ac481633a",
+    "retime_ui.py": "748baa04fa608252ac69f2e7ca751f4db23eee09efe94932603853e983dd5fed",
+    "deflicker_ui.py": "4e3ad1073e0053035c992a6f02bd63c35761d5dcbccb213672761470214a87ad"
+  },
+  "renderer_sha256": "511a16bfb8c884cd85026269242a87aabfdd1ef97795fe3eb084520b8ed288ff",
+  "renderer_unchanged": true,
+  "main_plan_sha256": "00617f3d352abe3e2a0b6c037e9fe7b10e9953daf9defb3d9dac80267ca2b271",
+  "focused_checks_passed": 9,
+  "evidence": "build-native-ui-compact/qualification/compact-final.xml"
+}

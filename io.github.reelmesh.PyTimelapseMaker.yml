@@ -11,6 +11,7 @@ finish-args:
 modules:
   - packaging/native-dependencies.json
   - packaging/gtk.json
+  - packaging/mcp-dependencies.json
   - name: timelapse-maker
     buildsystem: meson
     run-tests: true

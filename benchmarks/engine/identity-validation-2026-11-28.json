@@ -1,0 +1,146 @@
+{
+  "date": "2026-11-28",
+  "scope": "M2 schema8 persisted clip identity and offline registry retention; candidate Python source with unchanged installed CPU worker",
+  "project_schema": 8,
+  "legacy_schemas": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "branch": "codex/shared-operations",
+  "base": "e0c82960776c4b6c39e55660634342a1cfa7e13b",
+  "installed_commit_unchanged": "95857d612ff7f82aa1dcfcaea7c90034a68b81e1037dc47b453a09e8b7750c62",
+  "pure": {
+    "tests": 331,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "protocol": {
+    "tests": 6,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "guarded_runs": [
+    {
+      "name": "identity-native",
+      "tests": {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "cases": [
+        "tests.test_operations_integration.test_saved_edits_and_native_pixels_match_cli_and_gui",
+        "tests.test_mcp_integration.test_real_mcp_saved_render_and_held_preview_match_rgb16_source"
+      ],
+      "seconds": 2.7225517150072847,
+      "peak_mib": 154.36328125,
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      },
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "guard_stop": null,
+      "outer_events_unchanged": true
+    },
+    {
+      "name": "identity-gui",
+      "tests": {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "cases": [
+        "tests.test_workspace.test_persisted_clip_identity_survives_live_history_and_reopen"
+      ],
+      "seconds": 1.9171171990019502,
+      "peak_mib": 182.46484375,
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      },
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "guard_stop": null,
+      "outer_events_unchanged": true
+    }
+  ],
+  "source_sha256": {
+    "timelapse_maker/__init__.py": "dd60d4013018b4ae6a569a445b13e013b1ccb97354999a40b0222453b19ccaf3",
+    "timelapse_maker/__main__.py": "ecfead1b2375bdc9017241962dff040692507d20fba6c530782708057fa10e7e",
+    "timelapse_maker/_storage.py": "8be5e07953123e8b83846868334462cce9d03154bf328bde0c1bc0e73dea0538",
+    "timelapse_maker/access.py": "ca1b9336d08766de071d04b19c255f024aade8ecdd671c842bb5ca807486a3b8",
+    "timelapse_maker/app.py": "1ca2b72319d3b6bed00fc8e5dfd84d68e712a44b7df212e2757ce907f0e9d39d",
+    "timelapse_maker/automation.py": "9677907dc20f486fb31b00a06716462deaf23865a063dfe3e41dda5f13191495",
+    "timelapse_maker/cli.py": "4206041d676f95c5ea95e056ba34b93fb784fde39c9d21ca269b17900ee71b9d",
+    "timelapse_maker/combined.py": "291983468bff70ac0941b8969c91935f45a17f971311be5f3c3e174e6872cdb1",
+    "timelapse_maker/deflicker.py": "602441b6a73e0ab91fd7ae95c7483f26de691de1f7bd434d6a7bf8d93cf2ed46",
+    "timelapse_maker/deflicker_ui.py": "831c9e4886ee5032486279e17f15d4b29a25aee80d7796c8351754c503eaf7ec",
+    "timelapse_maker/engine.py": "612be4dd8e19a6924fba1a5e72a7a14d86424945d5b64ca8ed17c2e923d05dad",
+    "timelapse_maker/export_ui.py": "d8f24a02b12268ff2db248c769e6cb4dbea2b7f70894c7b347cc1a4268c7be92",
+    "timelapse_maker/framing.py": "a1e0fed95f6fdbce00ed011776fd9c600029f6ea8bcb6ceb7d30adcbf7991211",
+    "timelapse_maker/jobs.py": "d9449b1a19aeed1bc0b0e2260c8c055c90cf4c0e4aeafafc9c3af0d250e5dca9",
+    "timelapse_maker/mcp_server.py": "02471a6d8e5a6b7e25d50e01e832a9f4b0e1d27b5a8b9b144cc839d7003ee6c2",
+    "timelapse_maker/monitoring.py": "8e29ebd2cb8b97bc19a539b5cd06b7ed1c4613329bc580005915b0e6927d4c19",
+    "timelapse_maker/native.py": "24b5a35b1a55f1ae79aa4a08d1b33089b4492595d6b841634869d45ffa455cc5",
+    "timelapse_maker/operations.py": "70b67bf1509708bebaeade8f650f53bc53bce2d3b2ec461a1f57219c5c905016",
+    "timelapse_maker/playback.py": "0aae1d8fa94dd6d31733ad74a50695b45f167302bc25cccf07e23291f7df7d42",
+    "timelapse_maker/presets.py": "bc8dd7be51780f2de37de1ee7311fe3a293b899c4f9ff1f34c8b5d4616006aaf",
+    "timelapse_maker/preview.py": "ea54486f25ff702f50f1840e4be683de5e6d7d025de0bc159a59853e20054301",
+    "timelapse_maker/project.py": "cdc1fa7c8da753ab95506556ff69935e9edc4b082142226ac136f3faffaaed26",
+    "timelapse_maker/proxy.py": "ea5d9e594cd5efa3b5107793b3537ff75443343ef5d05b32bd34c8e0689a7037",
+    "timelapse_maker/rendering.py": "95dbf1f77414843486d765b6b911e5d03e5875be841a21597a098a682c48e0da",
+    "timelapse_maker/retime.py": "4368a9257960ed6389b5fac7fdbbea71b13d9a591d6d69b3034ad94dc6232ca4",
+    "timelapse_maker/retime_ui.py": "6cca244f40cf2dc11ac240733959a18f336f7ea4bdd3090c5dfc8453f59c319f",
+    "timelapse_maker/runner.py": "7519ce6585f8846adfb8ac9c0f83f3f96e9ae57281b65661d0d52993c0921cfb",
+    "timelapse_maker/timing_ui.py": "a31a9c58bdddd1756243cfa8c080e5ee151397ed77caf5b8ce55b788123873e6"
+  },
+  "test_sha256": {
+    "tests/test_project.py": "64b2d4428e3e87976f42f6340c3ace1870f436e455e9fd0e24dc2f720c075f2e",
+    "tests/test_operations.py": "ffed826ee17bc0a753518cdc1df7452036da9469828b39cf9e34c1895b442030",
+    "tests/test_app.py": "3ccc32e8abad6e220d27a9864bab8bf6fcc0526dd461c425b1d311163e5ebf1b",
+    "tests/test_workspace.py": "e72675ae1c4e517ad77fb49153d9964a28a056929a068a5463378fb4d9ad408f",
+    "tests/test_automation.py": "26f6b644fafbb67f9cc3371fd95ffc2c36f0797f20709142f055c0f31a511a4a",
+    "tests/test_cli.py": "6f445f9dc9b2a20f7cdaf49fdd162b20c3047bc794c5d2f53277ed8f32872600",
+    "tests/test_identity_workflow.py": "20de54e2dc63f465559d8b0a927e8ccc6b7f30c4b576a7deaff01ce4cba9445b",
+    "tests/test_mcp_server.py": "0668086e1d8905cc606b1dbcf4987be0a693a2b067d9d6df060d23efadb21ca3",
+    "tests/test_mcp_integration.py": "55183dc47f3ed5f06c9df20a9a474501610f41cd072188c04277b09677e2d092",
+    "tests/test_operations_integration.py": "4f478b8a92dfd6ac88bfdfa1305f9e56329c714a862e04b95527a94556a1eb67"
+  },
+  "private_scratch_remaining": [],
+  "media_workers_remaining": [],
+  "review": "Independent review found same-root GUI history catalog resurrection; fixed with rescan/filter and mocked plus live Wayland regression. No remaining actionable findings in follow-up review.",
+  "limits": [
+    "Source not installed or registered with a desktop MCP client.",
+    "Older builds cannot open schema8 saves; legacy originals are unchanged on load.",
+    "UUID identifies a project clip, not verified source-content identity; M3 candidate matching remains.",
+    "M2 semantic/convention acceptance and complete operation coverage remain open.",
+    "No new GPU/AMD/platform, real-photo or broad release qualification."
+  ]
+}

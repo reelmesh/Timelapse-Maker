@@ -1,13 +1,56 @@
 # Timelapse Maker — development handoff
 
+Active user-directed checkpoint (1 December): the compact UI was approved; [Functional workflow corrections](FUNCTIONAL_FIXES_2026-12-01.md) are now installed separately as `functional-fixes`. 188 targeted source checks and eight installed GUI/CLI/MCP/export/save checks pass. Corrected Trim, lens metadata/manual profiles, End Hold persistence, graph-backed presets, framing transfer and export metadata/error reporting are included. Schema 15 loads older projects, but older builds cannot reopen newly saved files. Main plan, prior installed builds and user settings remain unchanged; foundation remains default. Next: user functional testing. Further UI polish and M7 collection remain paused; M3 limitations remain documented.
+
+Previous UI checkpoint: [UI consistency polish](UI_POLISH_2026-11-30.md) and human testing take priority. M7 dependency-source collection is paused at [batch 7](M7_GIT_HISTORY_BATCH_7.md); retain its evidence and unresolved gaps, and establish distribution requirements before resuming. The first focused GTK spacing/alignment pass is installed as `ui-polish`; six source checks and four installed GUI/CLI/MCP/save-protection checks pass. Previous builds and user settings are preserved; foundation remains default. Next: the user’s hands-on walkthrough of the polished candidate. Shared GUI/CLI/MCP operations, atomic/stale saves and [M3 limitations](M3_FORMAT_STORAGE_SESSION.md) remain preserved; human and release acceptance are still open.
+
+Current audit follow-up: [Installed audit build](AUDIT_INSTALLED_BUILD.md) updates only `m6-qualification` with findings 1–20 fixes; **10 targeted installed smoke checks pass**, including actual GUI/CLI/MCP, atomic/stale-save protections, native percent-path playback/export and Main 10 NVENC. Foundation remains unchanged/default. Installed commit: `f801d69f06386c408ead7d0d468cd8e658c15a56214b772dfb9dbc8b96966ccc`. Existing [M3 limitations](M3_FORMAT_STORAGE_SESSION.md), scratch/durability, broader hardware/platform and human/release gates remain open.
+
+Current M6 slice: [NVIDIA hardware encoding](M6_HARDWARE_ENCODING.md) passes **48 distinct guarded checks** on the Quadro RTX 3000/620.70.06 driver. Explicit H.264 High, HEVC Main and Main 10 NVENC profiles share GUI/CLI/MCP controls, CQ quality, preflight and bounded containment; failures/cancellation preserve existing outputs. The separate `m6-qualification` branch is updated; foundation remains unchanged/default. Small-sample speed/size/quality/memory results are recorded without a universal speed claim. Broader devices/platforms, GPU-processing-plus-encoding, human/M7 acceptance and [M3 limitations](M3_FORMAT_STORAGE_SESSION.md) remain open. Broad review stays with the user’s other model; no public release or push.
+
+The preceding M4 slice: [Lens Correction](M4_LENS.md) adds schema-**14** portable calibrated profiles and independent manual distortion through shared GUI/CLI/MCP operations. Profiles require exact compatible camera/lens/focal/crop/aspect metadata; missing matches stay unresolved. **707 focused checks and 76 additional distinct guarded checks pass.** Installation and release artifacts are unchanged; [M3 limitations](M3_FORMAT_STORAGE_SESSION.md) remain open.
+
+The preceding [Warp source gate](M4_WARP.md) passed **626 focused checks and 49 additional distinct guarded checks** with pinned smooth fields, retained cell-grid edits and composed CPU RGB16 rendering.
+
+The preceding [Straighten/perspective/Flip source gate](M4_STRAIGHTEN.md) passed **537 focused and 33 distinct guarded checks**. Its schema-12 model, original-source guides and corrected-canvas composition remain part of the current schema-14 project.
+
+The preceding [Pan & Zoom gate](M4_PAN_ZOOM.md) passed **457 focused checks and fourteen distinct guarded checks**, plus a repeated four-case GUI follow-up after the typed-entry fix. It is closed at source level; the follow-up does not add four distinct checks or imply installation.
+
+The [M4 crop continuation](M4_CROP.md) implements ratio-locked drawing/resizing and numeric edits, four social ratios, and independent saved crop presets with removal Undo across GUI, CLI and MCP. Schema **10** preserves locks while migrating versions 1–9 and retaining clip/source identity. **324 focused checks and ten distinct guarded GUI/media/protocol checks pass**, including exact 16-bit crop pixels, separate/combined adapter parity, pending numeric Save and three-size real-photo layouts. Evidence: `benchmarks/engine/m4-crop-validation-2026-11-28.json`. Native and installed builds are unchanged; older builds cannot open schema-10 saves. This is the earlier Crop acceptance record; the current Lens slice is described above. Remaining M3 visual, format/storage, duration and native limitations stay documented in [M3 scope](M3_FORMAT_STORAGE_SESSION.md); proceeding with M4 does not close that gate.
+
 Prepared 28 November 2026 for a new development chat. This document describes the current source and qualified local application, preserves the user's decisions, and gives the next team a concrete starting point. **Agent implementation work is required:** read the root [AGENTS.md](../AGENTS.md), not just the historical conversation.
+
+## 28 November continuation — shared operations, CLI and local MCP
+
+Development continues in `/home/carlosm/.codex/worktrees/6638/Py-Timelapse-Maker`, branch `codex/shared-operations`, based on handoff commit `e0c8296`. Check `git status` for the continuation changes; the checkpoint and installed-artifact identifiers below describe the inherited baseline.
+
+The first M2 slice now extracts scanning, editor snapshots, guarded project saves and sequential export into `operations.py` and `rendering.py`. The GUI uses these operations. `ProjectSession` adds monotonic revision checks; undo retains at most 100 snapshots. The subsequent schema-**8** slice persists UUID clip identities, migrates schemas 1–7 and retains offline/deselected clips even after their final override is reset. File fingerprints and cooperating Linux writer locks reject stale saves. The GUI asks before replacing exports; native and fallback publication preserve existing files on failure/cancellation. Cropped export requires the native bounds checks.
+
+The initial [CLI](CLI.md) exposes scan/create/inspect/edit/validate/render, JSON results, explicit overwrite and Ctrl+C cancellation, with no GTK import for headless commands. The [local MCP adapter](MCP.md) now adds scoped long-lived sessions, revision-checked atomic edits, scan/save/relink/history, cancellable render jobs and source/output frame inspection. It uses the official optional SDK over stdio; it is independent of a running GUI. At this checkpoint durable clip identity was implemented; the later M2 acceptance result below closes the source-level semantic/parity gate. Full operation coverage remains an incremental obligation through M6; cross-platform file locking remains portability work. See [shared operation scope and validation](SHARED_OPERATIONS.md). MCP qualification passes 300 focused regression checks, six SDK protocol checks and three guarded native checks, including real client/server rendering, RGB48 preview parity and cancellation preserving an existing output. The native worker and installed Flatpak are unchanged. This source change does not update the installed Flatpak or publish a release.
+
+The identity continuation passes 331 focused regressions and six SDK protocol checks; three guarded native/Wayland checks also pass; evidence is in `benchmarks/engine/identity-validation-2026-11-28.json`. Its source remains uninstalled. See [identity behavior and compatibility](SHARED_OPERATIONS.md#schema-8-identity-continuation--28-november-2026).
+
+The standalone preflight continuation adds CLI `validate` and MCP `render_validate` through the same export checks, returning planned paths without rendering. Its results explicitly name unchecked full-source decoding, Deflicker analysis/reference bounds and final destination capacity. 351 focused regressions, six SDK tests and five guarded native workflows pass. See [scope and current conventions](SHARED_OPERATIONS.md#standalone-native-preflight-and-m2-conventions--28-november-2026); no installed app or native algorithm changed.
+
+The [orientation continuation](SHARED_OPERATIONS.md#stored-raster-orientation-parity--28-november-2026) preserves stored-raster pixels and saved crop coordinates across native preview/export and fallback. It removes orientation metadata from prepared native frames and normalizes fallback input orientation before decoding, including mixed-tag sequences. All eight EXIF orientations pass on synthetic JPEG, TIFF, PNG and still WebP. **362 focused regressions and 50 guarded native/media checks pass**, including real MCP render/preview/cancel and existing color checks; native color assertions pass too. Evidence: `benchmarks/engine/orientation-validation-2026-11-28.json`. The candidate native binary changed and was compiled locally; the installed Flatpak remains unchanged. Its remaining M2 acceptance work is completed in the continuation below.
+
+The [M2 acceptance continuation](M2_ACCEPTANCE.md) now passes the **Linux/CPU source-level gate**: 368 focused regressions, four guarded media/preflight checks (including six separate/combined exports across GUI callbacks, CLI subprocess and real MCP), and six SDK protocol checks. It adds complete-edit/offline/conflict, one-drag undo and immutable-job acceptance without production changes. The first isolated protocol run lost a test dependency path; the unchanged suite passes in the host environment, with both reports retained. Requirement mapping and remaining milestone boundaries are explicit in the acceptance document; provenance is `benchmarks/engine/m2-validation-2026-11-28.json`. Next: **M3 verified relinking/workspace recovery**. This is not fresh visible-GUI, installed-release or hardware/platform acceptance.
+
+The [M3 verified relink continuation](VERIFIED_RELINK.md) adds schema-9 source identity, off-thread GUI candidate review/recheck and matching CLI/MCP operations. Only chosen complete candidates apply as one undo step; partial/unverified clips retain their references and edits. Ordinary scans keep incomplete recorded sequences offline instead of registering fragments. Existing schemas 1–8 remain readable, schema-8 IDs are preserved, and new saves are incompatible with older builds. Already-offline legacy projects without baselines cannot be verified. 405 focused checks, ten distinct guarded GUI/media checks and six MCP protocol checks pass, including actual GUI recovery/undo/redo, three-size dialog checks and real CLI/MCP/native pixel recovery; final evidence is in `benchmarks/engine/relink-validation-2026-11-28.json`. The source is uninstalled. Next within M3: richer inspector metadata, viewer Fit/zoom/pan, remaining workspace states and broader recovery/user acceptance.
+
+The [M3 inspector/viewer continuation](M3_WORKSPACE.md) adds bounded off-thread capture/color/type-specific metadata, Fit/zoom/pan and native 1:1 source tiles, shared CLI/MCP metadata and source-region inspection, and recovery fixes for New and viewing excluded clips. **459 focused checks, nine guarded GUI/media workflows and six MCP protocol checks pass**, including original-pixel parity, three-size layouts, dirty/offline Save As/reopen and playback/export regressions. Evidence: `benchmarks/engine/inspector-validation-2026-11-28.json`. At that checkpoint, source remained uninstalled and real-photo browsing, storage/format coverage and user visual acceptance remained open; see the continuation below.
+
+The [M3 real-photo acceptance continuation](M3_REAL_PHOTO_ACCEPTANCE.md) covers all **11,023 supplied MPO/JPEG headers and navigation indices across 19 sequences**, 57 settled/render-submitted source samples, brief real playback and copied-media recovery through GUI, CLI and real MCP. **251 focused regressions and seven distinct guarded checks pass** (five real-photo checks plus two viewer regressions). Acceptance fixed shared relink-root inference that could import rejected candidates on reopen, and GTK snapshot label mutation that hid Source controls. Originals and the installed application are unchanged. Evidence: `benchmarks/engine/m3-real-photo-validation-2026-11-28.json`. M3 remains open for other real formats/storage, longer sessions and user visual acceptance; this is not a fresh full-catalog pixel/export or installed-release qualification.
+
+The [M3 format/storage/session continuation](M3_FORMAT_STORAGE_SESSION.md) adds **251 focused regressions and four distinct guarded acceptance checks**. Eight copied/photo-derived format variants decode with GUI/CLI/MCP pixel parity; BigTIFF metadata reads but native pixel decoding remains unsupported. Actual local permission-denied/missing-parent saves preserve prior state, and Unicode/offline/split-folder recovery matches across adapters. A **605.8-second GUI/standalone MCP session completes 75 edit/play/inspect/save/reopen cycles** with bounded settled retention. The GUI now clears stale basic inspector details after failed previews. Evidence: `benchmarks/engine/m3-matrix-validation-2026-11-28.json`. User visual acceptance, camera-native alternate formats, physical removable/network storage and longer-duration qualification remain explicit boundaries. The native candidate and installed application are unchanged; malformed dimensions still have a misleading native memory-budget diagnostic.
 
 ## 1. Start with the correct revision and environment
 
 | Item | Current handoff baseline |
 | --- | --- |
-| Working directory | `/home/carlosm/.codex/worktrees/9ea7/Py-Timelapse-Maker` |
-| Branch | `codex/release-0.5.1` |
+| Current working directory | `/home/carlosm/.codex/worktrees/6638/Py-Timelapse-Maker` |
+| Inherited qualification workspace | `/home/carlosm/.codex/worktrees/9ea7/Py-Timelapse-Maker` (runtime/test artifacts; not the continuation source) |
+| Current branch | `codex/shared-operations` (inherited checkpoint from `codex/release-0.5.1`) |
 | Complete development checkpoint | `100bdb1ce110b2b2ffedd44bf26a6e716eddd049` — `Checkpoint native engine and approved workflow development` |
 | Older source base | `8381d6b89a783b3d9f68f5d2aa4f8471e89fc58d`; this predates most modern development |
 | Remote | `git@github.com:reelmesh/Py-Timelapse-Maker.git` |
@@ -26,7 +69,7 @@ The Git commit and Flatpak commit are different identifiers for different artifa
 Useful initial read-only commands:
 
 ```sh
-cd /home/carlosm/.codex/worktrees/9ea7/Py-Timelapse-Maker
+cd /home/carlosm/.codex/worktrees/6638/Py-Timelapse-Maker
 git status --short
 git log -3 --oneline
 git show --stat 100bdb1
@@ -61,7 +104,7 @@ Important behavioral decisions:
 - Straighten includes horizon guides and two-line/four-corner perspective correction. Flip belongs after Clear Guides with a separator, not a separate bulky section.
 - Lens Correction needs compatible profile selection, camera/focal information where available, an explicit manual-distortion enable switch and an independent grid toggle. Do not guess a profile from insufficient metadata.
 - Retime uses editable nodes with per-node handle behavior, not only a global smooth/linear curve toggle. Its core/editor are implemented.
-- Missing media must allow a native system folder chooser and offline continuation without discarding edits. Verified candidate matching and ambiguity review are not yet complete.
+- Missing media must allow a native system folder chooser and offline continuation without discarding edits. Verified candidate matching and ambiguity review are implemented; large-catalog and real-media acceptance remain open.
 - The full application must eventually expose the same meaningful operations through GUI, a user-facing CLI and local MCP, including visual inspection/results for agents. Internal worker arguments do not satisfy this requirement.
 - Linux GUI is Wayland-only. Windows/macOS ports are later goals and use their native display systems. Both NVIDIA CUDA and AMD HIP are desired; AMD execution remains unqualified until real hardware is available.
 - Preserve full-resolution processing, high-bit-depth intermediates and bounded resource usage. The user experienced a memory-pressure application termination and explicitly rejected weak safeguards or quality shortcuts.
@@ -99,30 +142,32 @@ For each visible slice, compare the actual app at normal, compact and maximized 
 | Area | Current source implements | Remaining work / limitations |
 | --- | --- | --- |
 | Import | First-open state, folder chooser/drop, asynchronous cancellable scanning, folder summaries, scrollable virtualized cards and responsive columns | Broader real-format/storage acceptance and all remaining visual states |
-| Sequences | Independent active/included clip state, virtualized cards and clip picker, filmstrip, separate/combined mode, ordered selection controls | Stable clip identity; combined editing timeline/preview; richer inspector data |
-| File inspector | File type, size and dimensions shown in the current UI; background metadata work | Approved capture/color/profile/bit-depth and format-specific details; displaying multipage/animation metadata must not imply editing support |
-| Framing | **Crop only:** source/output views, numeric bounds, direct box/edge/corner dragging, four built-in ratios (1:1, 9:16, 4:5, 16:9) | Saved crop preset CRUD/Undo, locked-ratio resizing, true viewer zoom/pan, Pan & Zoom, Straighten/perspective/Flip, Warp and Lens Correction |
+| Sequences | Independent active/included clip state, virtualized cards and clip picker, filmstrip, separate/combined mode, ordered selection controls | Combined editing timeline/preview; broader real-media browsing acceptance |
+| File inspector | Shared bounded header metadata for JPEG/MPO, PNG, TIFF/BigTIFF and WebP; capture/color/profile/depth and type-specific fields; scrollable optional details | Broader real-format acceptance; declarations/counts do not imply processing or multipage/animation editing support |
+| Framing | **Crop/Pan & Zoom/Straighten:** accepted source slices with retained edits, output-clock motion and correction. **Warp:** accepted full-canvas mesh editing. **Lens:** schema-14 explicit compatible profiles and independent manual distortion through shared GUI/CLI/MCP operations | [Lens source acceptance passes](M4_LENS.md); M5 timeline source acceptance also passes; user visual acceptance remains open |
 | Trim | Inclusive endpoints, endpoint previews, direct timeline guides, numeric fields, end hold, timeline zoom/scroll/Fit | Broader final acceptance; combined timeline integration |
 | Retime | Shared time map, speed nodes, Auto/Straight/Linked/Split Bézier handles, numeric editing, persistence, native preview/export parity | Combined timeline and broader visual/artistic acceptance; do not replace it with prototype-only curves |
 | Deflicker | Per-clip enable, reference-area selection, bounded graph, strength/window, bypass/comparison, disk-backed analysis/correction, saved projects and export integration | Broader real-world artistic, source/profile and hardware qualification |
-| Playback | Native stills/thumbnails, bounded windowed disk cache, prefetch, loop handling, sparse Retime preparation, retained CUDA worker and resource release | Uninterrupted presentation under all desktop activity is not established; combined preview/timeline and calibrated display agreement remain open |
+| Playback | Native stills/thumbnails, bounded windowed disk cache, prefetch, loop handling, sparse Retime preparation, retained CUDA worker and resource release | Uninterrupted presentation under all desktop activity is not established; [combined preview/timeline](M5_TIMELINES.md) passes source acceptance; calibrated display agreement remains open |
 | Export | Approved two-column composition, format-compatible codec choices, actual profile/bit-depth labels, CRF where applicable, resolution/destination/names, progress/log/cancel, presets, separate/combined output | Additional profiles and separately qualified hardware encoding; full CLI/MCP coverage |
 | Export presets | ProRes master/MP4 sharing, saved presets, explicit Update, removal/Undo, modified-state indication | Preserve delivery-only semantics; switching presets must not overwrite destination, naming or creative edits |
 | Preferences | Small General dialog with three persisted toggles: restore folders, hardware meters, canvas overlay | Full approved screen and meaningful viewer/default/resource/cache/backend settings wired to real jobs |
-| Projects | New/Open/Save/Save As, dirty-change protection, undo/redo, asynchronous save/load work, schema migrations, per-clip state | Stable identity/revisions for automation, bounded history policy, verified relink candidate matching |
-| Relink | Missing-path prompt, native folder chooser, offline continuation, exact-directory reference replacement and rescan | Complete/partial identity review, ambiguity handling and verified batch matching |
-| CLI/MCP | Reusable non-GTK model/planning/runner primitives and internal native command protocol | **No user-facing semantic CLI or MCP adapter/server is implemented** |
+| Projects | New/Open/Save/Save As, dirty-change protection, bounded undo/redo, asynchronous save/load, schema migrations, per-clip state, session revisions and guarded file writes | Connected GUI automation and broader recovery/workspace acceptance |
+| Relink | Native folder chooser, complete/partial/ambiguous review against schema-9 source records, explicit rechecked choices, one-step undo and offline continuation across GUI/CLI/MCP | Already-offline legacy projects without baselines; large ambiguous catalogs, real-media recovery and user acceptance |
+| CLI/MCP | Shared sessions/scanning/export; scan/create/inspect/edit/render CLI; local stdio MCP with scoped sessions, atomic edits, jobs and RGB48 frame previews; shared crop preset CRUD/Undo | GUI attachment, preset automation and CPU semantic coverage pass; installed x86_64/Python 3.14 SDK/bridge now qualified on the separate M6 branch |
 | Native engine | Direct FFmpeg-library rendering/preflight, managed SDR, high-bit-depth paths, CPU/CUDA processing, combined outputs and resource enforcement | AMD hardware, broader formats/profiles/devices, portable distribution and non-Linux runtime qualification |
 
-The current project schema is **7**. Older paragraphs mentioning schema 6, generated-proxy Timing, pending Deflicker, a vertical Export screen or “next improve cold Deflicker” are chronological evidence, not the current state. `IMPLEMENTATION_PLAN_0_5.md` is explicitly historical. `IMPLEMENTATION_PLAN.md` remains the milestone dependency plan, but its dated “Immediate next work” paragraphs require reconciliation with this table and newer validation records.
+The current source project schema is **14**. The separate installed `m6-qualification` branch supports it; the unchanged foundation/default build cannot open new schema-14 saves. Preserve older project copies with Save As when switching builds. Older paragraphs mentioning schema 6, generated-proxy Timing, pending Deflicker, a vertical Export screen or “next improve cold Deflicker” are chronological evidence, not the current state. `IMPLEMENTATION_PLAN_0_5.md` is explicitly historical. `IMPLEMENTATION_PLAN.md` remains the milestone dependency plan; its current execution checkpoint and immediate-next-work section are reconciled with this table. Older dated performance paragraphs remain historical evidence.
 
 ## 5. Source architecture and integration boundaries
 
 | File/module | Responsibility and guidance |
 | --- | --- |
 | [engine.py](../timelapse_maker/engine.py) | Frozen sequence/render settings, validators, scanning, codec/output planning and `TimingMap`. Reuse these semantics in all adapters. |
-| [project.py](../timelapse_maker/project.py) | Immutable project/crop/timing/reference state, schema-7 JSON, migrations, history, atomic save and relinking. One agent owns schema changes at a time. |
+| [project.py](../timelapse_maker/project.py) | Immutable project/crop/timing/motion/geometry/reference state, schema-14 JSON with source identity, crop locks, Pan & Zoom, Straighten, Warp and Lens, migrations, history and atomic save. One agent owns schema changes at a time. |
+| [relink.py](../timelapse_maker/relink.py), [relink_ui.py](../timelapse_maker/relink_ui.py) | Shared baseline capture/candidate verification/rechecked apply and virtualized GTK review. |
 | [app.py](../timelapse_maker/app.py) | GTK shell and much remaining application orchestration, asynchronous jobs, mutations, playback/export lifecycle. About 2,700 lines; major integration hotspot. |
+| [metadata.py](../timelapse_maker/metadata.py), [viewer.py](../timelapse_maker/viewer.py), [preview.py](../timelapse_maker/preview.py) | Shared bounded headers/source regions, transient viewport geometry and native inspection; no schema changes or pixel arrays for whole sequences. |
 | [framing.py](../timelapse_maker/framing.py) | Current crop geometry, hit testing and fitted image coordinates; drawing remains in `app.py`. Advanced transform tools do not exist here yet. |
 | [timing_ui.py](../timelapse_maker/timing_ui.py), [retime.py](../timelapse_maker/retime.py), [retime_ui.py](../timelapse_maker/retime_ui.py) | Trim editor, shared speed-curve model/integration, Retime graph/editor. |
 | [deflicker.py](../timelapse_maker/deflicker.py), [deflicker_ui.py](../timelapse_maker/deflicker_ui.py) | Analysis sessions, source signatures, disk samples/gains, ROI/graph/control UI. |
@@ -141,9 +186,9 @@ The current project schema is **7**. Older paragraphs mentioning schema 6, gener
 
 Important contracts to preserve:
 
-- `SequenceRef` currently identifies directory/prefix/suffix/first number/padding, **not a durable UUID**. Selected references are the canonical combined-export order; active reference is separate. Crops and timings are per reference. Relink updates references in all these places.
-- Projects contain edits and paths, not preview-cache pixels. Versions 1–7 load through the current migration path; unsupported newer versions fail. Invalid data must not silently replace an existing export or project.
-- `ProjectHistory` currently retains snapshot lists without a configured bound. Catalog path metadata also grows with catalog size. Bounded pixel processing does not mean every application structure has constant memory. Address history/session policy deliberately in M2.
+- `SequenceRef` currently identifies directory/prefix/suffix/first number/padding, with its durable UUID stored separately in `Project.clips`. Selected references are the canonical combined-export order; active reference is separate. Crops and timings are per reference. Relink updates references in all these places while preserving registry IDs and rejecting merges.
+- Projects contain edits and paths, not preview-cache pixels. Versions 1–8 load through the current migration path; unsupported newer versions fail. Invalid data must not silently replace an existing export or project.
+- `ProjectHistory` retains at most 100 undo snapshots by default. Catalog paths and the persisted clip registry still grow with discovered clips; this is a count bound on snapshots, not a byte budget or a constant-memory guarantee. The current semantic/session gate is mapped in [M2 acceptance](M2_ACCEPTANCE.md); catalog-scale and long-session qualification remain separate.
 - Trim is inclusive and zero-based in the core. Reuse existing UI conversions and `TimingMap`; do not create a second time model in an adapter or framing animation.
 - Retime integrates inverse speed through the trimmed domain, maps output ticks consistently and preserves final holds. Node/map caches have explicit caps and reject precision failures rather than silently degrading quality.
 - Deflicker analyzes every included source frame and applies the same high-precision correction before geometry. Do not estimate correction only from displayed preview frames.
@@ -285,9 +330,11 @@ Read the selected suite before scheduling it. Preserve compilation settings such
 
 The milestone plan is [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md), M0–M8. Foundation, project semantics, workspace, Timing and delivery have substantial implementations but are not wholly complete. Successful benchmarks do not complete missing product features.
 
-Recommended next focus is **M2 shared operations and safe project/session semantics**, followed by incremental automation and the missing UI workflows. This is a prioritization within accepted scope, not permission to redesign the app or remove approved features.
+The continuation has implemented shared operations and the CLI/MCP inspection and source-region operations described above. The [M2 source acceptance matrix](M2_ACCEPTANCE.md) now passes. The supplied-catalog browsing and copied-media recovery checks now pass. The available-local format/storage/ten-minute session checks also pass. The user explicitly authorized M4 while retaining those M3 boundaries. Crop locks/presets and Pan & Zoom have passed source acceptance. The [Straighten/perspective/Flip source gate](M4_STRAIGHTEN.md) also passes. The [Warp source acceptance gate](M4_WARP.md) passes. [M4 Lens Correction](M4_LENS.md) passes source acceptance. The [M5 timeline continuation](M5_TIMELINES.md) passes source acceptance; continue M6 delivery/Preferences/full automation while retaining broader M5 artistic/device acceptance. Keep M3 user visual, camera-native format, physical-storage and longer-duration acceptance open. Extend adapters alongside each feature; do not move all M6 automation ahead of the application. The [execution checkpoint](IMPLEMENTATION_PLAN.md#current-execution-checkpoint--28-november-2026) tracks unfinished obligations across M0–M8. This is a prioritization within accepted scope, not permission to redesign the app or remove approved features.
 
-### First integration slice
+### First integration slice (initial implementation now present)
+
+The shared scan/edit/save/export workflow, initial CLI and local MCP/frame-inspection workflow are implemented; the following describes the wider target, including remaining operation coverage and semantic acceptance. Durable identity is now implemented. See [current scope](SHARED_OPERATIONS.md).
 
 Extract the smallest display-independent application-operation layer needed for an existing vertical workflow: open/create project, scan/select/view clips, set crop/timing, save/reopen, preflight/render/cancel, inspect result. Reuse `Project`, validators, history, `native_command`, `ExposureSession`, `render_combined` and the runner. Do not create a second engine or duplicate GUI business logic in CLI/MCP handlers.
 
@@ -297,14 +344,18 @@ The acceptance test is the same saved edit state and rendered result through GUI
 
 ### Subsequent complete slices
 
+This is a feature backlog, not a new dependency order. Follow M3–M6 in the implementation plan; Preferences may proceed independently only after its shared settings contract is stable.
+
 | Priority | Deliverable | Completion check |
 | --- | --- | --- |
-| Crop/viewer finish | Viewer Fit/zoom/pan, ratio locking, saved/social crop preset selector and removal/Undo | Source coordinates remain invariant; save/reopen and preview/export match |
+| Crop/viewer finish — source slice implemented | Fit/zoom/pan, ratio locking, saved/social crop presets and removal/Undo are implemented; see [crop acceptance](M4_CROP.md) | Preserve source-coordinate/persistence/export parity; user visual acceptance remains open |
 | Preferences | Approved layout and real settings for relevant defaults, viewer, cache/resources/backend | Persisted settings reach actual operations and respect established safety ceilings |
-| Pan & Zoom | Direct Start/End source boxes sharing one aspect ratio, selection/swap, generous hit targets, motion preview | One shared time/coordinate model; final framing fixed during end hold; project/automation parity |
+| Pan & Zoom — source acceptance passed | Direct/numeric Start/End source boxes, selection/swap/bypass/reset, shared output clock, fixed crop/source canvas and native CPU RGB16 output | Preserve the [passed source gate](M4_PAN_ZOOM.md), End holds, project/automation parity and explicit display approximation |
+| Straighten — source acceptance passed | Horizon/manual rotation, opposite-edge/four-corner guides, auto-fill and flips; schema-12 per-clip state and shared operations | Passed [source acceptance](M4_STRAIGHTEN.md); preserve raw guide coordinates, corrected-canvas Crop/Pan & Zoom and native precision |
 | Recovery/inspector | Verified manual relink candidates with complete/partial/ambiguous review; richer real metadata | Preserve edits offline and after relocation; no guessed source identity or implied unsupported formats |
 | Combined timeline | Fit-all by default, scroll/zoom detail, entire-clip selection and active-clip navigation | Sequences remains owner of mode/order; preview/time mapping agrees with combined export |
-| Remaining geometry | Straighten/perspective/Flip, Warp, Lens Correction, one approved tool at a time | Neutral identity, calibrated/reference tests, smooth geometry, persistence/history, preview/export/automation parity |
+| Warp — source acceptance passed | Custom cell grids, retained normalized anchors, independent Influence/Diffusion, pinned smooth field, bounded inverse and shared schema-13 state | Passed [source acceptance](M4_WARP.md); preserve full-canvas editing, saved Crop/Pan & Zoom, no-fold checks and native precision |
+| Lens Correction — source acceptance passed | Explicit compatible Lensfun profile, independent manual distortion, transient alignment grid and portable schema-14 snapshots | Passed [guarded calibration/native/GUI/CLI/MCP checks](M4_LENS.md); continue M5 Timing/timelines |
 | Release closure | Broader source/device failures, accessibility/visual acceptance, portable GPU packaging, release provenance | Honest supported matrix and reproducible tagged source/artifacts; actual AMD validation when available |
 | Later ports | Windows/macOS process/loader/filesystem/UI packaging; platform GPU strategy | Actual target execution and project interchange, not merely cross-compilation |
 
@@ -341,8 +392,8 @@ If a task genuinely cannot be split or tools are unavailable, explain that brief
 - Windows/macOS application/native execution remains unqualified. Portable CI configuration and local GCC/Clang/sanitizer checks are not hosted Windows/MSVC or macOS evidence.
 - Portable GPU toolchain/driver packaging and distribution of resource containment are unfinished. The local policy must not be mistaken for a universal installed default.
 - Real-camera/LUT profiles, calibrated display agreement, HDR and broader format/color cases remain open within their documented boundaries.
-- Stable media identity, revisions/conflicts, bounded history and verified relink matching need implementation work; current project/menu/undo behavior should be reused, not rebuilt blindly.
-- Advanced Framing, full Preferences, combined preview/timeline and user-facing CLI/MCP remain product gaps despite polished mock-ups and many passing tests.
+- Session revision checks, cooperating-writer file conflicts and bounded history are implemented in the continuation. Persisted project-clip identity is implemented, but verified media matching remains unfinished; reuse current project/menu/undo behavior.
+- Full Preferences, full CLI/MCP coverage and GUI session attachment remain product gaps. M4 framing has recorded source gates; the M5 combined preview/timeline passes source acceptance, with broader visual/device acceptance still explicit.
 - Complete visible acceptance, keyboard/accessibility/HiDPI, cancellation/failure matrix and source/license/release packaging remain release gates.
 - Historical reports are scoped to their source/artifact/hardware. Read dates/hashes and limitations; do not advertise all past results as measurements of a new build.
 - Original photos, existing exports, project edits and atomic replacement behavior are protected throughout development. Never normalize destructive actions as a testing convenience.
@@ -354,8 +405,9 @@ Continue Timelapse Maker development from this project.
 
 Read AGENTS.md and docs/DEVELOPMENT_HANDOFF.md first. Verify the current
 branch/status and that the complete development checkpoint 100bdb1 and
-the subsequent handoff commit are present. The easiest local workspace is:
-/home/carlosm/.codex/worktrees/9ea7/Py-Timelapse-Maker
+the subsequent handoff commit are present. The current continuation workspace is:
+/home/carlosm/.codex/worktrees/6638/Py-Timelapse-Maker
+Branch: codex/shared-operations. Preserve and inspect its uncommitted work.
 
 Use agents proactively for substantive implementation, not only reviews.
 Assign independent workstreams and explicit file ownership early; keep
@@ -363,9 +415,28 @@ the primary responsible for integration and a concrete workstream.
 Agree shared interfaces first. Only one heavy build/render/media/GPU/GUI
 qualification may run at a time across the team, with all existing guards.
 
-Start with a short current-state check, then propose a concrete M2 shared
-operations/session slice and delegate its independent implementation
-packages. Reuse the existing immutable models, history, validators,
+Start with a short current-state check and read docs/AUDIT_MUST_FIXES.md, then docs/CODE_AUDIT_2026-11-29.md. Findings 1–3 are fixed with 42 targeted passing checks; findings 4–20 remain open. Preserve atomic publication and stale-save protection. The installed branches do not yet include these fixes.
+Use narrow agent briefs, targeted checks and concise handoffs. The user will
+commission broad review from another model; do not repeat a broad audit here.
+The preceding M4 source slices, including Lens Correction, passed their recorded
+gates. M5 adds the shared output timeline and combined preview transitions;
+378 focused and 33 additional distinct guarded checks pass. M6 Preferences now
+passes 71 targeted checks; delivery-preset automation passes 53 targeted checks.
+Software profiles/storage admission now pass 88 distinct targeted checks; The subsequent x265 multilib runtime now qualifies Main/Main 10.
+The running-GUI bridge now passes 27 distinct targeted checks. GUI file/playback/export actions now pass 104 distinct targeted checks. Final local CPU semantic acceptance now passes three targeted checks, including exact GUI/CLI/MCP RGB16 output parity. M6 runtime/installed-bridge qualification now passes 31 distinct targeted checks on the separate m6-qualification branch. Local NVIDIA hardware encoding now passes 48 distinct guarded checks on the updated qualification branch. Continue broader device/platform, combined GPU-processing/encoding and human acceptance work while retaining broader M5 artistic/device acceptance. Preserve the fixed full-source coordinate extent,
+Lens-corrected Straighten guides, corrected-canvas Crop/Pan & Zoom,
+output-clock End holds, native precision and the display/native distinction.
+Keep M3 user visual, camera-native format, physical-storage and longer-session
+limits documented in docs/M3_FORMAT_STORAGE_SESSION.md. M4 was explicitly
+authorized without claiming that those gates are closed. Do not repeat unchanged
+soaks; preserve safeguards and finish the remaining tools in planned order.
+Read docs/VERIFIED_RELINK.md before modifying recovery; verified review/apply is
+implemented, with explicit legacy-baseline and sampled-identity limits. Read docs/M2_ACCEPTANCE.md for the passed Linux/CPU
+source gate and retained release/visual/platform boundaries. Stored-raster
+orientation parity is checked on synthetic JPEG/TIFF/PNG/still WebP; preserve it. Standalone validation now exists. Schema-9 source identity and offline registry
+retention are implemented; read docs/SHARED_OPERATIONS.md. The shared operations
+and initial CLI/MCP already exist; extend them rather than recreate them.
+Delegate independent implementation packages after agreeing the contract. Reuse the existing immutable models, history, validators,
 native worker and runners. Develop CLI/MCP adapters against the same
 operations. Do not repeat unchanged long soaks instead of implementing
 missing approved functionality.
