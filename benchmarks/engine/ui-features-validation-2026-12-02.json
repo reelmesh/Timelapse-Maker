@@ -1,7 +1,7 @@
 {
   "date": "2026-12-02",
   "branch": "codex/ui-polish",
-  "commit": "d19f59adc36e97944e2617b2c54c313806e7ef91",
+  "commit": "e91e93000fe2ff10f1cf911b834c947d06943df1",
   "base_payload": "functional-fixes (verified identical to tag pre-ui-polish-2026-12-02 app sources and schema)",
   "source_sha256": {
     "app.py": "b09316aa57e5c87969338bbc0f124feeec6f1d5064488255fd9ccaac2ff75199",
@@ -22,7 +22,7 @@
     "rendering.py": "19c070326c2935109192bd9abdb380297230465d027d8773b7efd12b4ef3f790",
     "retime_ui.py": "7ca9a02b01b35ac5d8363a8eb08704dee03acc8b75ba961c0dcb37e8a8cab395",
     "shortcuts_ui.py": "299068c895f21929c625b54f13c7e3e7935312369a6016aee556b8063a1fcda4",
-    "straighten_ui.py": "be837242d5ec6460c1409d2a8b994054771e79b8e2d52aef8133fb991740a2b2",
+    "straighten_ui.py": "d6a505f258152493a7ef35f1fea7e7c9f83c948c2ad1c0d2673c211e3ec172ea",
     "timeline.py": "8bb8ba09032c47b91d175d2202c471f50febbe52abd059f93597a100e5a65947",
     "timeline_ui.py": "34109390eea3e8ff9791a121114daa2ffb0da17b255f118210a26bda75667b2a",
     "timing_ui.py": "d1d4ab761a9c8b1764cbb3d0b9d8225c513e1620abd40b04834e08b311093913",
@@ -34,7 +34,8 @@
   "source_checks": {
     "fast": "349 passed + monitoring 54",
     "gui_batches": "26 + 20 (1 skipped) + 131 passed, peak RSS < 850 MiB",
-    "split_review_fixes": "13 passed (compare/warp/lens)"
+    "split_review_fixes": "13 passed (compare/warp/lens)",
+    "straighten_event_fix": "tests/test_straighten_events.py 3 passed; test_straighten_gui 3 passed"
   },
   "limits": [
     "No installed export/render run",
@@ -60,19 +61,24 @@
       "bundle": "build-native-ui-features/TimelapseMaker-ui-features-2026-12-02.flatpak",
       "bundle_sha256": "9a634a42f1bf75f0fb183802e85cbbf14b569e3fb454d0c34351c32420b78a92",
       "current_default": "x86_64/foundation"
+    },
+    {
+      "branch": "ui-features",
+      "commit": "b145692f075088acd78f6064b0c6cc3f05025e63c0c188e6535477fd5c799080",
+      "payload_entries": 5174,
+      "all_payload_hashes_match": true,
+      "bundle": "build-native-ui-features/TimelapseMaker-ui-features-2026-12-02.flatpak",
+      "bundle_sha256": "347ae6b6497a12420c17a244a71339e21bb6be046947f35f35c89178628a7f3e",
+      "current_default": "x86_64/foundation"
     }
   ],
   "installed": {
     "branch": "ui-features",
-    "commit": "b145692f075088acd78f6064b0c6cc3f05025e63c0c188e6535477fd5c799080",
+    "commit": "f1ec6dde35829b7de90edfeecbc951d14f1208d721bb86f5ac185e6ea20bd050",
     "payload_entries": 5174,
     "all_payload_hashes_match": true,
     "bundle": "build-native-ui-features/TimelapseMaker-ui-features-2026-12-02.flatpak",
-    "bundle_sha256": "347ae6b6497a12420c17a244a71339e21bb6be046947f35f35c89178628a7f3e",
+    "bundle_sha256": "bd1883223306f3a47becde413c5e328ef32338a8e14fd8fb5e031bdd5e2b0483",
     "current_default": "x86_64/foundation"
-  },
-  "installed_checks": {
-    "capture": "installed-capture-4 passed, incl. split and frame-guide shots",
-    "meters_in_sandbox": "GPU ('Quadro RTX 3000', 10.0) via NVML; CPU and memory via /proc"
   }
 }
