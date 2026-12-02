@@ -1,10 +1,10 @@
 {
   "date": "2026-12-02",
   "branch": "codex/ui-polish",
-  "commit": "24e58bf210fcc0dec6baa27da3577547a5873588",
+  "commit": "d19f59adc36e97944e2617b2c54c313806e7ef91",
   "base_payload": "functional-fixes (verified identical to tag pre-ui-polish-2026-12-02 app sources and schema)",
   "source_sha256": {
-    "app.py": "dd126089ecb6f936b6e56cc7265123bb824fd306e1532b35c5dbf7106c98c72f",
+    "app.py": "b09316aa57e5c87969338bbc0f124feeec6f1d5064488255fd9ccaac2ff75199",
     "automation.py": "d69d6aec7741d8b71e02d06c4bfe0abf96ad7ac30e312dde45af6086a1de6236",
     "cli.py": "31eaa3e62c67d5523b5114b4e96886790ee5a8d4c2302d2dbe7f9f11e1d4a39a",
     "combined.py": "fbd3147505da64c6049c92e5b63d41c6bd6a9df7bdf6e8e50bc83304481a9d8f",
@@ -14,7 +14,7 @@
     "jobs.py": "be0fbaec8776a5bc596374caf594f08650b74fcba2d5daeddb00e1daffe782ed",
     "lens_ui.py": "e35731b4e2f29ddeb0a03f17ba6f984654fdc919d0d8078ed02f810c23a7aaef",
     "mcp_server.py": "f55ed21e03d2a486092fa1dd2c559f05ecab6607f74fb80d2ce9b874cfea618d",
-    "monitoring.py": "8dcfe2c562ff99812d2a0e9c62022ff60b725e888734c1045c07792d24f260f2",
+    "monitoring.py": "1c90433c5236f545c53224886b89bf5c7162f55e65fa362672bf3119a6b176ca",
     "naming.py": "996181a3eead6308c4d2e1e1c7a8c7423592c98001a7670421b7241d5eef21e7",
     "pan_zoom_ui.py": "3421587c3ddb89390a3748c80dcecb23b393a41b1f1258c47f2e0a5cd6c2e453",
     "preferences.py": "d200b994945e7b838f2f016bdf2acd70d81f686ebdeccf2d7c5c5f1eda6e5dd5",
@@ -32,34 +32,47 @@
   "schema_sha256": "ed4ba70287a85d53550eed72a5e69647bc49941b159ac8926cad20305d86011f",
   "native_changes": "none",
   "source_checks": {
-    "fast": "347 passed",
-    "gui_batches": "22 + 20 (1 skipped) + 131 passed, peak RSS < 800 MiB",
-    "meters": "tests/test_monitoring.py + Preferences GUI: pass; live /proc reading CPU 6%, memory 48%"
+    "fast": "349 passed + monitoring 54",
+    "gui_batches": "26 + 20 (1 skipped) + 131 passed, peak RSS < 850 MiB",
+    "split_review_fixes": "13 passed (compare/warp/lens)"
   },
   "limits": [
     "No installed export/render run",
-    "No human walkthrough"
+    "No human walkthrough",
+    "sysfs GPU path (AMD/Intel) unqualified"
   ],
-  "previous_install": {
-    "branch": "ui-features",
-    "commit": "c3934a257653357d6bca359bf87dc8a58e2414916914bb89a1d190efa7ef321e",
-    "payload_entries": 5175,
-    "all_payload_hashes_match": true,
-    "bundle": "build-native-ui-features/TimelapseMaker-ui-features-2026-12-02.flatpak",
-    "bundle_sha256": "8b4046194033386520cff799c8dc9a33457d37bd907b241f941f195a5efb59f1",
-    "preserved_branches_unchanged": true,
-    "current_default": "x86_64/foundation"
-  },
+  "previous_installs": [
+    {
+      "branch": "ui-features",
+      "commit": "c3934a257653357d6bca359bf87dc8a58e2414916914bb89a1d190efa7ef321e",
+      "payload_entries": 5175,
+      "all_payload_hashes_match": true,
+      "bundle": "build-native-ui-features/TimelapseMaker-ui-features-2026-12-02.flatpak",
+      "bundle_sha256": "8b4046194033386520cff799c8dc9a33457d37bd907b241f941f195a5efb59f1",
+      "preserved_branches_unchanged": true,
+      "current_default": "x86_64/foundation"
+    },
+    {
+      "branch": "ui-features",
+      "commit": "9e303fff4f1488b278c4bffd0b4d7c141bd091fd6f9ca73c373da1d8ae766e08",
+      "payload_entries": 5174,
+      "all_payload_hashes_match": true,
+      "bundle": "build-native-ui-features/TimelapseMaker-ui-features-2026-12-02.flatpak",
+      "bundle_sha256": "9a634a42f1bf75f0fb183802e85cbbf14b569e3fb454d0c34351c32420b78a92",
+      "current_default": "x86_64/foundation"
+    }
+  ],
   "installed": {
     "branch": "ui-features",
-    "commit": "9e303fff4f1488b278c4bffd0b4d7c141bd091fd6f9ca73c373da1d8ae766e08",
+    "commit": "b145692f075088acd78f6064b0c6cc3f05025e63c0c188e6535477fd5c799080",
     "payload_entries": 5174,
     "all_payload_hashes_match": true,
     "bundle": "build-native-ui-features/TimelapseMaker-ui-features-2026-12-02.flatpak",
-    "bundle_sha256": "9a634a42f1bf75f0fb183802e85cbbf14b569e3fb454d0c34351c32420b78a92",
+    "bundle_sha256": "347ae6b6497a12420c17a244a71339e21bb6be046947f35f35c89178628a7f3e",
     "current_default": "x86_64/foundation"
   },
   "installed_checks": {
-    "capture": "installed-capture-3 passed (installed-capture-2 hit a one-off empty snapshot of the shortcuts dialog); meters show CPU/Memory from /proc"
+    "capture": "installed-capture-4 passed, incl. split and frame-guide shots",
+    "meters_in_sandbox": "GPU ('Quadro RTX 3000', 10.0) via NVML; CPU and memory via /proc"
   }
 }
