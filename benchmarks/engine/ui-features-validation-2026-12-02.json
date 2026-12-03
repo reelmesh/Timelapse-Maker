@@ -1,10 +1,10 @@
 {
   "date": "2026-12-02",
   "branch": "codex/ui-polish",
-  "commit": "c6186c879ab432417a0c615cf9ad4e627594b850",
+  "commit": "07b4409036f73565c538252ab1235005152631bd",
   "base_payload": "functional-fixes (verified identical to tag pre-ui-polish-2026-12-02 app sources and schema)",
   "source_sha256": {
-    "app.py": "237783a29a8fef62c0e90a7062c550786d9eefe55b71a46ebd5c35e94e6d4e8e",
+    "app.py": "26025cad2a140eacd217031e1ace5a51f0afb1f594db931cd516afce5155731d",
     "automation.py": "00f1093a7588bd38ec13b059734f8ea606bde33c782b9e7d2c587ae80218ec00",
     "cli.py": "d4ba1d770b2aaa5876e74377fbd6d6a2ab220d70f4d1b59325e828fbb41441fd",
     "combined.py": "fbd3147505da64c6049c92e5b63d41c6bd6a9df7bdf6e8e50bc83304481a9d8f",
@@ -45,7 +45,8 @@
     "straighten_event_fix": "tests/test_straighten_events.py 3 passed; test_straighten_gui 3 passed",
     "audit_fixes": "native 59+66+186 pass (3 pre-existing failures: 1 lens composed case, 2 stale stubs fixed); new native tests fail on old renderer, pass on new; GUI 26+20(1 skip)+90 pass",
     "lens_parity": "lens 53 pass; Lensfun parity 4 pass; colour native 17 pass; native 60+66+188; GUI 26+20(1 skip)+128 and reruns; fast 476+",
-    "threading": "geometry/lens native 80 pass bit-exact; native 193 + 69 pass; 12 MP all lens corrections 13.8 -> 3.6 s/frame"
+    "threading": "geometry/lens native 80 pass bit-exact; native 193 + 69 pass; 12 MP all lens corrections 13.8 -> 3.6 s/frame",
+    "hang_diagnostics": "SIGUSR1 faulthandler stack dump; freeze not reproduced: 0.2 s max click latency during full-catalogue export"
   },
   "limits": [
     "No installed export/render run",
@@ -109,5 +110,14 @@
       "current_default": "x86_64/foundation"
     }
   ],
-  "renderer_sha256": "9bb4e262029a30aebe8658f24342501c9cdb4733ff48445727226f89ebd74ba5"
+  "renderer_sha256": "9bb4e262029a30aebe8658f24342501c9cdb4733ff48445727226f89ebd74ba5",
+  "installed": {
+    "branch": "ui-features",
+    "commit": "ecb22a389cb8c7bd975713ece38672ff7ac94584a9988f864c169fdc24b3bcdf",
+    "payload_entries": 5173,
+    "all_payload_hashes_match": true,
+    "bundle": "build-native-ui-features/TimelapseMaker-ui-features-2026-12-02.flatpak",
+    "bundle_sha256": "9cc64a6c8bb7803e51ef3496e9c7b8ed40631ec48dea5c1d2ffc6a0a00610fc2",
+    "current_default": "x86_64/foundation"
+  }
 }
