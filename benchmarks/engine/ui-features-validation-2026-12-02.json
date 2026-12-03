@@ -4,7 +4,7 @@
   "commit": "07b4409036f73565c538252ab1235005152631bd",
   "base_payload": "functional-fixes (verified identical to tag pre-ui-polish-2026-12-02 app sources and schema)",
   "source_sha256": {
-    "app.py": "26025cad2a140eacd217031e1ace5a51f0afb1f594db931cd516afce5155731d",
+    "app.py": "383c602bce9bf408c1dc6bdbc7ea459a0a70eeeaaf0b84f39e2ea2ab16e58244",
     "automation.py": "00f1093a7588bd38ec13b059734f8ea606bde33c782b9e7d2c587ae80218ec00",
     "cli.py": "d4ba1d770b2aaa5876e74377fbd6d6a2ab220d70f4d1b59325e828fbb41441fd",
     "combined.py": "fbd3147505da64c6049c92e5b63d41c6bd6a9df7bdf6e8e50bc83304481a9d8f",
@@ -29,7 +29,7 @@
     "rendering.py": "688142cf7ee2969bdeb16876b8d84554396afc45edf7e89aa5fe71c6d809e06c",
     "retime_ui.py": "7ca9a02b01b35ac5d8363a8eb08704dee03acc8b75ba961c0dcb37e8a8cab395",
     "shortcuts_ui.py": "299068c895f21929c625b54f13c7e3e7935312369a6016aee556b8063a1fcda4",
-    "straighten_ui.py": "d6a505f258152493a7ef35f1fea7e7c9f83c948c2ad1c0d2673c211e3ec172ea",
+    "straighten_ui.py": "de02fb1036cf3d3d0eef838ef9ba69419b4c8e2ea3054ae4dd6f55f6f537ed50",
     "timeline.py": "8bb8ba09032c47b91d175d2202c471f50febbe52abd059f93597a100e5a65947",
     "timeline_ui.py": "34109390eea3e8ff9791a121114daa2ffb0da17b255f118210a26bda75667b2a",
     "timing_ui.py": "d1d4ab761a9c8b1764cbb3d0b9d8225c513e1620abd40b04834e08b311093913",

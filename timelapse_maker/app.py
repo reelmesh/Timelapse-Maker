@@ -4021,7 +4021,16 @@ class MainWindow(Adw.ApplicationWindow):
         except GLib.Error as error: self._toast(f"Could not open the folder: {error.message}")
 
     def _toast(self, message: str) -> bool:
-        self.toast_overlay.add_toast(Adw.Toast(title=message))
+        # Show only the latest message: Adw queues toasts, so repeated errors (e.g. per drag motion) never drain.
+        previous = getattr(self, '_last_toast', None)
+        if previous is not None:
+            if previous.get_title() == message and getattr(self, '_last_toast_live', False):
+                return False
+            previous.dismiss()
+        toast = Adw.Toast(title=message)
+        toast.connect('dismissed', lambda t: setattr(self, '_last_toast_live', False) if t is self._last_toast else None)
+        self._last_toast, self._last_toast_live = toast, True
+        self.toast_overlay.add_toast(toast)
         return False
 
 

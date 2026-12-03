@@ -15,7 +15,7 @@ class StraightenEditor(Gtk.Box):
         self.owner = owner
         self._syncing = False
         self.pending = {}
-        self._drag = None
+        self._drag = None; self._drag_error = None
         self._angle_drag = False
         self._angle_blocked = False
         self.edge = 'a'
@@ -123,8 +123,9 @@ class StraightenEditor(Gtk.Box):
         try: self.apply(replace(self.owner._straighten, **values))
         except ValueError as error: self.owner._toast(str(error)); self.sync()
 
-    def apply(self, model, commit=True):
+    def apply(self, model, commit=True, quiet=False):
         self.owner.play_button.set_active(False)
+        self._drag_error = None
         try:
             validate_straighten(model.apply(self.owner._settings()), self.owner._preview_size)
             self.owner._straighten = model
@@ -132,7 +133,9 @@ class StraightenEditor(Gtk.Box):
             self.owner._redraw_viewers(); self.sync()
             return True
         except ValueError as error:
-            self.owner._toast(str(error)); self.sync(); return False
+            if quiet: self._drag_error = str(error)  # reported once on release, not per motion event
+            else: self.owner._toast(str(error))
+            self.sync(); return False
 
     def clear_guides(self):
         if self.finish_entry():
@@ -227,12 +230,14 @@ class StraightenEditor(Gtk.Box):
         if hypot(values[2]-values[0], values[3]-values[1]) < 2: return
         try:
             changes = {'straighten_horizon': tuple(values), 'straighten_angle': horizon_angle(values)} if name == 'horizon' else {'straighten_edge_'+name: tuple(values)}
-            self.apply(replace(old, **changes), commit=False)
-        except ValueError as error: self.owner._toast(str(error))
+            self.apply(replace(old, **changes), commit=False, quiet=True)
+        except ValueError as error: self._drag_error = str(error)
 
     def end(self, dx, dy):
         if self._drag is not None:
+            self._drag_error = None
             self.move(dx, dy); self._drag = None; self.owner._commit_project_from_ui()
+            if self._drag_error: self.owner._toast(self._drag_error)
 
     def key(self, key):
         if not self.owner._straighten.straighten_enabled or self.owner.preview_pixbuf is None: return False
