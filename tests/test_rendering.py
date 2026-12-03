@@ -357,7 +357,7 @@ def test_only_one_export_runs_per_machine(tmp_path, monkeypatch):
     monkeypatch.setenv("XDG_RUNTIME_DIR", str(tmp_path))
     calls = []
     monkeypatch.setattr(rendering, "_render_project", lambda *a, **k: calls.append(k.get("validate_only")) or "rendered")
-    lock = rendering._export_lock_path(); lock.parent.mkdir(parents=True)
+    lock = rendering._export_lock_path(); lock.parent.mkdir(parents=True, exist_ok=True)
     other = os.open(lock, os.O_RDWR | os.O_CREAT)  # another process's export holds the lock
     fcntl.flock(other, fcntl.LOCK_EX)
     runner = SimpleNamespace(_cancelled=threading.Event())

@@ -329,6 +329,23 @@ struct LensMap {
 
 // Radial vignetting gain on the full source raster, in linear light, before any geometry sampling.
 // Centers use the --lens-stages edge convention: pixel (x,y) has its center at (x+.5,y+.5).
+// Rows are independent and every helper used per pixel is const, so bands give bit-identical output.
+template <class Rows> void run_row_bands(int threads, int count, Rows &rows) {
+    const int n = std::clamp(threads, 1, std::max(1, count));
+    if (n == 1) { rows(0, count); return; }
+    std::vector<std::exception_ptr> errors(n);
+    auto band = [&](int i) {
+        try { rows(int(int64_t(count) * i / n), int(int64_t(count) * (i + 1) / n)); }
+        catch (...) { errors[i] = std::current_exception(); }
+    };
+    std::vector<std::thread> workers;
+    try { for (int i = 1; i < n; ++i) workers.emplace_back(band, i); }
+    catch (...) { for (auto &worker : workers) worker.join(); throw; }
+    band(0);
+    for (auto &worker : workers) worker.join();
+    for (auto &error : errors) if (error) std::rethrow_exception(error);
+}
+
 struct LensVignetting {
     double cx, cy, norm, k1, k2, k3, strength;
     int loaded = -1;
@@ -394,14 +411,14 @@ struct LensVignetting {
         return uint16_t(target-decode[i-1] < decode[i]-target ? i-1 : i);
     }
 
-    void apply(AVFrame *frame) {
+    void apply(AVFrame *frame, int threads = 1) {
         if (strength == 0 || (k1 == 0 && k2 == 0 && k3 == 0)) return;
         if (frame->format != AV_PIX_FMT_GBRP16LE) throw std::runtime_error("Lens vignetting requires planar RGB16 input");
         load(frame->color_trc);
         check(av_frame_make_writable(frame), "prepare lens vignetting frame");
         const double scale = norm*norm;
-        // shortcut: one single-threaded pass with pow() per pixel unless strength is 1; thread rows if export time matters.
-        for (int y = 0; y < frame->height; ++y) {
+        auto rows = [&](int first, int last) {
+        for (int y = first; y < last; ++y) {
             if (interrupt(nullptr)) throw std::runtime_error("cancelled");
             uint16_t *rows[3];
             for (int c = 0; c < 3; ++c) rows[c] = reinterpret_cast<uint16_t *>(frame->data[c] + size_t(y)*frame->linesize[c]);
@@ -415,6 +432,8 @@ struct LensVignetting {
                 for (int c = 0; c < 3; ++c) rows[c][x] = encode(decode[rows[c][x]]*gain);
             }
         }
+        };
+        run_row_bands(threads, frame->height, rows);
     }
 };
 
@@ -468,6 +487,7 @@ struct SpatialMap {
     std::unique_ptr<LensMap> lens;
     std::unique_ptr<LensVignetting> vignetting;
     std::unique_ptr<LensTCA> tca;
+    int threads = 1;  // admitted against the memory budget (one thread stack each)
     static constexpr int max_taps = 256;
 
     SpatialMap(const std::string &matrix, const std::string &size, const std::string &border,
@@ -558,8 +578,9 @@ struct SpatialMap {
         const auto &m = inverse;
         const double dx = double(crop_width) / output->width, dy = double(crop_height) / output->height;
         const double px = double(box[2])/crop_width, py = double(box[3])/crop_height;
+        auto rows = [&](int first, int last) {
         std::array<double, max_taps> wx{}, wy{};
-        for (int y = 0; y < output->height; ++y) {
+        for (int y = first; y < last; ++y) {
             if (interrupt(nullptr)) throw std::runtime_error("cancelled");
             uint16_t *destination[3];
             for (int c = 0; c < 3; ++c) destination[c] = reinterpret_cast<uint16_t *>(output->data[c] + size_t(y) * output->linesize[c]);
@@ -652,6 +673,8 @@ struct SpatialMap {
                 put(red[0], red[1], 2, 3);
             }
         }
+        };
+        run_row_bands(threads, output->height, rows);
     }
 };
 
@@ -706,7 +729,7 @@ struct PanZoom {
         check(av_frame_get_buffer(frame.p, 32), "allocate Pan & Zoom frame");
         check(av_frame_copy_props(frame.p, input), "copy Pan & Zoom metadata");
         if (spatial) {
-            if (spatial->vignetting) spatial->vignetting->apply(input);
+            if (spatial->vignetting) spatial->vignetting->apply(input, spatial->threads);
             spatial->sample(input, frame.p, box);
             return frame.p;
         }
@@ -1548,6 +1571,16 @@ int render(int argc, char **argv, GPU *retained = nullptr,
                         estimated += extra;
                         ++encoder_threads;
                     }
+                }
+                if (motion && motion->spatial) {
+                    // Geometry resampling is the CPU hot path (lens ~6 s/frame on 12 MP single-threaded).
+                    const int maximum = int(std::clamp(std::thread::hardware_concurrency(), 1u, 8u));
+                    const uint64_t stack = 8 * 1024 * 1024;
+                    while (motion->spatial->threads < maximum && stack <= budget - estimated) {
+                        estimated += stack;
+                        ++motion->spatial->threads;
+                    }
+                    std::cerr << "geometry_threads=" << motion->spatial->threads << "\n";
                 }
                 std::cerr << "working_memory_estimate=" << estimated << " budget=" << budget
                           << " source_depth=" << ready.depth
