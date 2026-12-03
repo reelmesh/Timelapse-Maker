@@ -4106,6 +4106,9 @@ def main() -> int:
         print("Timelapse Maker requires a Wayland session on Linux. "
               "Log in to a Wayland desktop and remove any GDK_BACKEND=x11 override.", file=sys.stderr)
         return 1
+    import faulthandler, signal
+    # A hang is diagnosable without a debugger: `pkill -USR1 -f timelapse_maker` prints every thread's stack.
+    faulthandler.register(signal.SIGUSR1, all_threads=True)
     app = TimelapseMaker()
     return app.run(sys.argv)
 

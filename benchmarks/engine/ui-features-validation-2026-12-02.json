@@ -1,7 +1,7 @@
 {
   "date": "2026-12-02",
   "branch": "codex/ui-polish",
-  "commit": "29907d1d4d2332a47a8d66b102426fba8f2342ea",
+  "commit": "c6186c879ab432417a0c615cf9ad4e627594b850",
   "base_payload": "functional-fixes (verified identical to tag pre-ui-polish-2026-12-02 app sources and schema)",
   "source_sha256": {
     "app.py": "237783a29a8fef62c0e90a7062c550786d9eefe55b71a46ebd5c35e94e6d4e8e",
@@ -37,14 +37,15 @@
     "workspace.css": "22fa05171a9d48e33441fe9a9045f1525851603790fb6173790ad2902987010e"
   },
   "schema_sha256": "90ec104ae3d55843b3e7ef2cff9bb6d23482e61ab34aa2852ff1bdc7e4642a78",
-  "native_changes": "renderer.cpp audit fixes 4-5 plus lens vignetting/TCA (build-native-audit-0212)",
+  "native_changes": "renderer.cpp audit fixes 4-5 plus lens vignetting/TCA (build-native-audit-0212); multi-threaded geometry/vignetting row bands",
   "source_checks": {
     "fast": "349 passed + monitoring 54",
     "gui_batches": "26 + 20 (1 skipped) + 131 passed, peak RSS < 850 MiB",
     "split_review_fixes": "13 passed (compare/warp/lens)",
     "straighten_event_fix": "tests/test_straighten_events.py 3 passed; test_straighten_gui 3 passed",
     "audit_fixes": "native 59+66+186 pass (3 pre-existing failures: 1 lens composed case, 2 stale stubs fixed); new native tests fail on old renderer, pass on new; GUI 26+20(1 skip)+90 pass",
-    "lens_parity": "lens 53 pass; Lensfun parity 4 pass; colour native 17 pass; native 60+66+188; GUI 26+20(1 skip)+128 and reruns; fast 476+"
+    "lens_parity": "lens 53 pass; Lensfun parity 4 pass; colour native 17 pass; native 60+66+188; GUI 26+20(1 skip)+128 and reruns; fast 476+",
+    "threading": "geometry/lens native 80 pass bit-exact; native 193 + 69 pass; 12 MP all lens corrections 13.8 -> 3.6 s/frame"
   },
   "limits": [
     "No installed export/render run",
@@ -97,20 +98,16 @@
       "bundle": "build-native-ui-features/TimelapseMaker-ui-features-2026-12-02.flatpak",
       "bundle_sha256": "ff93835c53c6e2c248f4d33f2f13e25baea1c6b554d7671d2500c88b23b2c3a4",
       "current_default": "x86_64/foundation"
+    },
+    {
+      "branch": "ui-features",
+      "commit": "4b20c7713a8eeb5f647c4d35531e693bf430aea383b50b9d153ca6611a33f374",
+      "payload_entries": 5173,
+      "all_payload_hashes_match": true,
+      "bundle": "build-native-ui-features/TimelapseMaker-ui-features-2026-12-02.flatpak",
+      "bundle_sha256": "155a33815eb3dfb7beb3497b6496a82ce91cb7f7d6686fd0b7a1eed4316670b4",
+      "current_default": "x86_64/foundation"
     }
   ],
-  "renderer_sha256": "5f8038acd3834b8ef1d640f2aa4be950dfe2856882938139da5b962471139197",
-  "installed": {
-    "branch": "ui-features",
-    "commit": "4b20c7713a8eeb5f647c4d35531e693bf430aea383b50b9d153ca6611a33f374",
-    "payload_entries": 5173,
-    "all_payload_hashes_match": true,
-    "bundle": "build-native-ui-features/TimelapseMaker-ui-features-2026-12-02.flatpak",
-    "bundle_sha256": "155a33815eb3dfb7beb3497b6496a82ce91cb7f7d6686fd0b7a1eed4316670b4",
-    "current_default": "x86_64/foundation"
-  },
-  "installed_checks": {
-    "lens": "installed-lens: 95 passed, 3 skipped (colour native, lens native, lens model against /app payload)",
-    "capture": "installed-capture-5 passed; Lens panel shows auto-applied interpolated 45-200 profile"
-  }
+  "renderer_sha256": "9bb4e262029a30aebe8658f24342501c9cdb4733ff48445727226f89ebd74ba5"
 }
