@@ -195,7 +195,7 @@ class PreferencesWindow(Adw.Window):
         self.clear_cache = Gtk.Button(label='Clear cache', sensitive=hasattr(owner, 'clear_preview_cache'))
         self.clear_cache.connect('clicked', self._clear_cache)
         usage.append(self.cache_usage); usage.append(self.clear_cache); resources.append(usage)
-        note = 'Applies to new jobs and playback sessions. Existing memory and disk safeguards stay in force. CPU is required for Lens, Straighten, Warp and Pan & Zoom; GPU processing requires a compatible installation.'
+        note = 'Applies to new jobs and playback sessions. Existing memory and disk safeguards stay in force. With Automatic or NVIDIA CUDA, Lens, Straighten and Warp exports run on the GPU; Pan & Zoom alone and previews stay on the CPU. GPU processing requires a compatible installation.'
         if os.environ.get('TIMELAPSE_BACKEND'):
             note += f" This session overrides the backend with {os.environ['TIMELAPSE_BACKEND']}."
         resources.append(Gtk.Label(label=note, wrap=True, xalign=0, css_classes=['dim-label']))

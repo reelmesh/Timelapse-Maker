@@ -13,6 +13,7 @@ inputs=$(mktemp -d "$build/cuda-inputs-XXXXXX")
 trap 'rm -rf -- "$inputs"' EXIT HUP INT TERM
 cp "$header" "$inputs/cuda.h"
 nvcc -ptx -O3 --fmad=false -arch=compute_75 native/kernels.cu -o "$inputs/timelapse-kernels.ptx"
+nvcc -ptx -O3 --fmad=false -arch=compute_75 native/spatial.cu -o "$inputs/timelapse-spatial.ptx"
 flatpak build --readonly --filesystem="$root" --env=PTM_CUDA_INPUTS="$inputs" --env=PTM_ROOT="$root" "$app" sh -eu -c '
     set -- /usr/lib/*/GL/nvidia*/lib/libcuda.so.1
     test "$#" = 1 && test -f "$1"
@@ -22,4 +23,5 @@ flatpak build --readonly --filesystem="$root" --env=PTM_CUDA_INPUTS="$inputs" --
 mkdir -p "$app/files/lib/timelapse-maker"
 install -m 755 "$inputs/timelapse-cuda.so" "$app/files/lib/timelapse-maker/"
 install -m 644 "$inputs/timelapse-kernels.ptx" "$app/files/lib/timelapse-maker/"
+install -m 644 "$inputs/timelapse-spatial.ptx" "$app/files/lib/timelapse-maker/"
 printf '%s\n' 'Built optional CUDA module with the Flatpak SDK; compiler headers and driver library are not bundled.'

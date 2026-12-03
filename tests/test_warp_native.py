@@ -39,7 +39,7 @@ def test_warp_planning_neutral_cpu_limits_and_source_bypass(tmp_path,monkeypatch
     edited=settings(warp_columns=2,warp_rows=16)
     command=native_command(sequence,edited,tmp_path/'output.mkv',[])
     assert command[command.index('--warp-grid')+1]=='2,16'
-    assert command[command.index('--backend')+1]=='cpu'
+    assert command[command.index('--backend')+1]=='auto'  # geometry may use the CUDA spatial module
     assert command[command.index('--geometry-border')+1]=='clamp'
     assert command[command.index('--filter')+1].endswith('format=gbrp16le')
     for view in ('source','output'):
@@ -47,7 +47,10 @@ def test_warp_planning_neutral_cpu_limits_and_source_bypass(tmp_path,monkeypatch
         frame_preview(Project(settings=edited),sequence,tmp_path/view,runner,view=view)
         assert ('--warp-points' in runner.commands[0])==(view=='output')
     monkeypatch.setenv('TIMELAPSE_BACKEND','cuda')
-    with pytest.raises(ValueError,match='CPU'):
+    cuda=native_command(sequence,edited,tmp_path/'output.mkv',[])
+    assert cuda[cuda.index('--backend')+1]=='cuda'
+    monkeypatch.setenv('TIMELAPSE_BACKEND','hip')
+    with pytest.raises(ValueError,match='CPU or CUDA'):
         native_command(sequence,edited,tmp_path/'output.mkv',[])
     monkeypatch.setenv('TIMELAPSE_RENDERER','ffmpeg')
     with pytest.raises(ValueError,match='native renderer'):

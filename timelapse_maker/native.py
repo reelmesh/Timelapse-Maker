@@ -52,14 +52,18 @@ def native_command(sequence: Sequence, settings: RenderSettings, destination: Pa
     backend = os.environ["TIMELAPSE_BACKEND"] if "TIMELAPSE_BACKEND" in os.environ else runtime_values()["processing-backend"]
     if backend not in {"auto", "cpu", "cuda", "hip"}:
         raise ValueError("TIMELAPSE_BACKEND must be auto, cpu, cuda or hip")
-    if (moving or straightening or warping or lensing) and backend not in {"auto", "cpu"}:
-        raise ValueError("Pan & Zoom, Lens, Straighten/perspective and Warp currently require the CPU backend")
-    if moving or straightening or warping or lensing:
+    source = trimmed_sequence(sequence, settings)
+    geometry_arguments = straighten_arguments(settings, source.frames[0]) if straightening or warping or lensing else []
+    geometric = bool(geometry_arguments)  # neutral settings emit no geometry and keep the plain path
+    # Geometry can run on the CUDA spatial module (auto falls back to CPU); plain Pan & Zoom stays CPU.
+    if geometric and backend not in {"auto", "cpu", "cuda"}:
+        raise ValueError("Lens, Straighten/perspective and Warp support the CPU or CUDA backend")
+    if moving and not geometric and backend not in {"auto", "cpu"}:
+        raise ValueError("Pan & Zoom currently requires the CPU backend")
+    if moving and not geometric:
         backend = "cpu"
     codec = CODECS[settings.codec_id]
     retime = retime_filter(settings, sequence.frame_count, settings.input_fps)
-    source = trimmed_sequence(sequence, settings)
-    geometry_arguments = straighten_arguments(settings, source.frames[0]) if straightening or warping or lensing else []
     filters = video_filters(settings, codec.pix_fmt, retime)
     post_filters = [f for f in filters if not f.startswith(("crop=", "scale="))]
     if moving or geometry_arguments:

@@ -115,7 +115,7 @@ Saved preset Save/Apply require available source metadata. Source reads and libr
 
 The existing revision-checked `project_edit` accepts the same per-clip `pan_zoom` patch as the [CLI](CLI.md#pan--zoom), including atomic `{"swap":true}`. No additional tool family or GUI attachment is needed. `project_inspect` returns the effective fields; project history, save/reopen and verified relink retain them. Crop and motion may be supplied together in one atomic patch.
 
-`frame_preview` output frames use the edited output clock, including retiming and final holds; source view bypasses motion. `render_validate` and render jobs use shared bounds/aspect validation and the native CPU RGB16 path. Invalid framing fails rather than being silently clamped. Capabilities expose Pan & Zoom support and its CPU backend. All existing path scopes, immutable jobs, expected revisions, cancellation and overwrite rules apply. See [M4 Pan & Zoom](M4_PAN_ZOOM.md) for pixel/GUI/protocol evidence and remaining limits.
+`frame_preview` output frames use the edited output clock, including retiming and final holds; source view bypasses motion. `render_validate` and render jobs use shared bounds/aspect validation and the native RGB16 path (CPU, or CUDA geometry when the processing backend allows it). Invalid framing fails rather than being silently clamped. Capabilities expose Pan & Zoom support and its CPU backend. All existing path scopes, immutable jobs, expected revisions, cancellation and overwrite rules apply. See [M4 Pan & Zoom](M4_PAN_ZOOM.md) for pixel/GUI/protocol evidence and remaining limits.
 
 
 ## Straighten, perspective and Flip

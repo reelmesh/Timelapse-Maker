@@ -28,4 +28,4 @@ Not applicable: darktable's *embedded metadata* corrections read maker data from
 - Lens names use exact/alias matching, not Lensfun's fuzzy matching.
 - With Lens active the geometry border is black; colour fringing at the very edge can sample a sub-pixel of black unless Auto scale is on.
 - Vignetting adds one single-threaded pass per frame; TCA makes lens resampling roughly 2–3× slower. Playback with auto-detected profiles on real 4592×2584 photos passes the existing playback checks.
-- AMD/HIP remains unqualified; lens correction is CPU-only as before.
+- AMD/HIP remains unqualified. Since 3 December, exports can run lens correction on CUDA: see [CUDA geometry](CUDA_GEOMETRY_2026-12-03.md).

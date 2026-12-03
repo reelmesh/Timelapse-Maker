@@ -51,14 +51,17 @@ def test_lens_planning_neutral_cpu_and_source_bypass(tmp_path, monkeypatch):
     assert straighten_arguments(settings(lens_manual_enabled=False),path)==[]
     command=native_command(sequence,settings(),tmp_path/'output.mkv',[])
     assert command[command.index('--geometry-border')+1]=='black'
-    assert command[command.index('--backend')+1]=='cpu'
+    assert command[command.index('--backend')+1]=='auto'  # geometry may use the CUDA spatial module
     assert len(command[command.index('--lens-stages')+1].split(','))==8
     for view in ('source','output'):
         runner=Runner()
         frame_preview(Project(settings=settings()),sequence,tmp_path/view,runner,view=view)
         assert ('--lens-stages' in runner.commands[0])==(view=='output')
     monkeypatch.setenv('TIMELAPSE_BACKEND','cuda')
-    with pytest.raises(ValueError,match='CPU'):
+    cuda=native_command(sequence,settings(),tmp_path/'output.mkv',[])
+    assert cuda[cuda.index('--backend')+1]=='cuda'
+    monkeypatch.setenv('TIMELAPSE_BACKEND','hip')
+    with pytest.raises(ValueError,match='CPU or CUDA'):
         native_command(sequence,settings(),tmp_path/'output.mkv',[])
     monkeypatch.setenv('TIMELAPSE_RENDERER','ffmpeg')
     with pytest.raises(ValueError,match='native renderer'):

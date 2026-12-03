@@ -39,6 +39,9 @@ if avcodec.found() and avformat.found() and avfilter.found() and avutil.found()
       custom_target('timelapse-kernels', input: 'kernels.cu', output: 'timelapse-kernels.ptx',
         command: [nvcc, '-ptx', '-O3', '--fmad=false', '-arch=' + get_option('gpu_cuda_arch'), '@INPUT@', '-o', '@OUTPUT@'],
         install: true, install_dir: gpu_dir)
+      custom_target('timelapse-spatial', input: 'spatial.cu', output: 'timelapse-spatial.ptx', depend_files: 'resample.hpp',
+        command: [nvcc, '-ptx', '-O3', '--fmad=false', '-arch=' + get_option('gpu_cuda_arch'), '@INPUT@', '-o', '@OUTPUT@'],
+        install: true, install_dir: gpu_dir)
     endif
   endif
   hipcc = find_program('hipcc', required: get_option('hip'))

@@ -20,11 +20,11 @@
     "metadata.py": "5d27ff503309d6f9b784d0a9224cfc3a07b3c87bc4259fedcbca5daa4cd0ef87",
     "monitoring.py": "1c90433c5236f545c53224886b89bf5c7162f55e65fa362672bf3119a6b176ca",
     "naming.py": "996181a3eead6308c4d2e1e1c7a8c7423592c98001a7670421b7241d5eef21e7",
-    "native.py": "d85e23e0eab955b8f0f284a0116702d27ec43655ee8ba9ebbd9b707e91a5add7",
+    "native.py": "fe29e35649e23ace62c5da44b8014da302e09407ff7aacf4a2d2b64a5cc1c506",
     "operations.py": "96d4d9072ed63ac83baf221f1d8d8da1980ef96d268228a162999059742a866e",
     "pan_zoom_ui.py": "3421587c3ddb89390a3748c80dcecb23b393a41b1f1258c47f2e0a5cd6c2e453",
     "preferences.py": "e07a7c33aa741b68db641bc2a1335f8e277a6971ad1979080dd95f1c96787e0e",
-    "preferences_ui.py": "67f1e3f0befcf289236d370cf84cbe252ced84caebfb46647c7c946383841cc5",
+    "preferences_ui.py": "be024f98e12bf32524c25a13a43b1f91a4dd939a560f25936f6c3e0e499dd75a",
     "project.py": "82064a251b8580469b5443bbf544159901221108b6ae10b266ffb6a2f50f138b",
     "rendering.py": "688142cf7ee2969bdeb16876b8d84554396afc45edf7e89aa5fe71c6d809e06c",
     "retime_ui.py": "7ca9a02b01b35ac5d8363a8eb08704dee03acc8b75ba961c0dcb37e8a8cab395",
@@ -110,7 +110,7 @@
       "current_default": "x86_64/foundation"
     }
   ],
-  "renderer_sha256": "9bb4e262029a30aebe8658f24342501c9cdb4733ff48445727226f89ebd74ba5",
+  "renderer_sha256": "5519aceafd8cccd441394ef39c917ac9adb8de313cf6cb437376bc51cbc619d3",
   "installed": {
     "branch": "ui-features",
     "commit": "ecb22a389cb8c7bd975713ece38672ff7ac94584a9988f864c169fdc24b3bcdf",
@@ -119,5 +119,10 @@
     "bundle": "build-native-ui-features/TimelapseMaker-ui-features-2026-12-02.flatpak",
     "bundle_sha256": "9cc64a6c8bb7803e51ef3496e9c7b8ed40631ec48dea5c1d2ffc6a0a00610fc2",
     "current_default": "x86_64/foundation"
+  },
+  "gpu_sha256": {
+    "timelapse-cuda.so": "640636c76d91295665fc9a65c37eeb6e952a273fc8a678ef209c09beac488514",
+    "timelapse-kernels.ptx": "5b14b648e52acdfd212942954f2455cdae33c15e213e21d902057ba26f9604bb",
+    "timelapse-spatial.ptx": "5bc1a58fd3b82cdd88fe64371ade0259d709f51d48bfe4b5dd933eb9dc3f4716"
   }
 }

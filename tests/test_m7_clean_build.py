@@ -22,7 +22,7 @@ def test_clean_cpu_payload_and_notices():
     import timelapse_maker.native as native
     assert Path(native.__file__).is_relative_to('/app/')
     assert native.native_executable() == Path('/app/bin/timelapse-render')
-    for filename in ('timelapse-cuda.so', 'timelapse-hip.so', 'timelapse-kernels.ptx'):
+    for filename in ('timelapse-cuda.so', 'timelapse-hip.so', 'timelapse-kernels.ptx', 'timelapse-spatial.ptx'):
         assert not list(Path('/app').rglob(filename)), f'Inherited GPU processing artifact: {filename}'
     notices = Path('/app/share/licenses/timelapse-maker')
     assert 'MIT License' in (notices / 'app/LICENSE').read_text()

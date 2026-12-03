@@ -678,6 +678,82 @@ struct SpatialMap {
     }
 };
 
+// Optional CUDA execution of SpatialMap (+ vignetting); the CPU SpatialMap stays the reference and fallback.
+struct SpatialGPU {
+    void *library = nullptr, *context = nullptr;
+    PtmSpatialProcess process = nullptr;
+    PtmSpatialDestroy destroy = nullptr;
+    ~SpatialGPU() {
+        if (context) destroy(context);
+        if (library) dlclose(library);
+    }
+    bool open(const SpatialMap &map, int dw, int dh, const fs::path &directory, uint64_t budget, std::string &message) {
+        library = dlopen((directory / "timelapse-cuda.so").c_str(), RTLD_NOW | RTLD_LOCAL);
+        if (!library) { message = dlerror(); return false; }
+        auto create = reinterpret_cast<PtmSpatialCreate>(dlsym(library, "ptm_gpu_spatial_create"));
+        process = reinterpret_cast<PtmSpatialProcess>(dlsym(library, "ptm_gpu_spatial_process"));
+        destroy = reinterpret_cast<PtmSpatialDestroy>(dlsym(library, "ptm_gpu_spatial_destroy"));
+        if (!create || !process || !destroy) { message = "GPU module has no spatial support"; return false; }
+        PtmSpatial s{};
+        s.width = map.width; s.height = map.height;
+        s.crop_x = map.crop_x; s.crop_y = map.crop_y; s.crop_width = map.crop_width; s.crop_height = map.crop_height;
+        s.dw = dw; s.dh = dh; s.clamp_border = map.clamp_border;
+        std::copy(map.inverse.begin(), map.inverse.end(), s.inverse);
+        if (map.lens) {
+            s.lens_stages = int(map.lens->stages.size());
+            for (int i = 0; i < s.lens_stages; ++i) std::copy(map.lens->stages[i].begin(), map.lens->stages[i].end(), s.lens[i]);
+        }
+        if (const auto &v = map.vignetting; v && v->strength != 0 && (v->k1 != 0 || v->k2 != 0 || v->k3 != 0)) {
+            s.vignetting = 1;
+            double values[7]{v->cx, v->cy, v->norm, v->k1, v->k2, v->k3, v->strength};
+            std::copy(values, values + 7, s.vignette);
+        }
+        if (const auto &t = map.tca) {
+            s.tca = 1;
+            double center[4]{t->cx, t->cy, t->norm, t->radius};
+            std::copy(center, center + 4, s.tca_center);
+            std::copy(t->red.begin(), t->red.end(), s.red); std::copy(t->blue.begin(), t->blue.end(), s.blue);
+        }
+        std::vector<double> anchors;
+        std::vector<int> offsets, indices;
+        if (const auto &w = map.warp) {
+            for (const auto &a : w->anchors) anchors.insert(anchors.end(), {a.x, a.y, a.dx, a.dy, a.left, a.right, a.up, a.down});
+            for (const auto &bin : w->bins) {
+                offsets.push_back(int(indices.size()));
+                for (auto index : bin) indices.push_back(int(index));
+            }
+            offsets.push_back(int(indices.size()));
+            s.warp_anchor_count = int(w->anchors.size());
+            s.warp_columns = w->columns; s.warp_rows = w->rows; s.warp_contraction = w->contraction;
+            s.warp_anchors = anchors.data(); s.warp_bin_offsets = offsets.data(); s.warp_bin_indices = indices.data();
+        }
+        char error[512]{};
+        context = create(&s, budget, directory.c_str(), error, sizeof(error));
+        if (!context) { message = error; return false; }
+        return true;
+    }
+    void sample(SpatialMap &map, const AVFrame *input, AVFrame *output, const std::array<int, 4> &box) {
+        if (input->width != map.width || input->height != map.height)
+            throw std::runtime_error("Geometry source dimensions changed after planning");
+        const double *decode = nullptr;
+        const uint32_t *start = nullptr;
+        int lut = -1;
+        if (auto &v = map.vignetting; v && v->strength != 0 && (v->k1 != 0 || v->k2 != 0 || v->k3 != 0)) {
+            v->load(input->color_trc);
+            decode = v->decode.data(); start = v->start.data(); lut = v->loaded;
+        }
+        const uint16_t *source[3];
+        uint16_t *destination[3];
+        for (int c = 0; c < 3; ++c) {
+            source[c] = reinterpret_cast<const uint16_t *>(input->data[c]);
+            destination[c] = reinterpret_cast<uint16_t *>(output->data[c]);
+        }
+        char error[512]{};
+        if (process(context, source, input->linesize, box.data(), decode, start, lut, destination, output->linesize, error, sizeof(error)))
+            throw std::runtime_error(error);
+    }
+};
+
 // Integer source edges match pan_zoom.py; the final delivery canvas stays fixed.
 struct PanZoom {
     std::array<int, 4> start{}, end{};
@@ -685,6 +761,7 @@ struct PanZoom {
     bool smooth = true;
     bool animated = true;
     std::unique_ptr<SpatialMap> spatial;
+    std::unique_ptr<SpatialGPU> gpu;
     SwsContext *scaler = nullptr;
     Frame frame;
     ~PanZoom() { sws_freeContext(scaler); }
@@ -728,6 +805,10 @@ struct PanZoom {
         frame.p->width = width; frame.p->height = height;
         check(av_frame_get_buffer(frame.p, 32), "allocate Pan & Zoom frame");
         check(av_frame_copy_props(frame.p, input), "copy Pan & Zoom metadata");
+        if (spatial && gpu) {
+            gpu->sample(*spatial, input, frame.p, box);
+            return frame.p;
+        }
         if (spatial) {
             if (spatial->vignetting) spatial->vignetting->apply(input, spatial->threads);
             spatial->sample(input, frame.p, box);
@@ -1155,8 +1236,10 @@ int render(int argc, char **argv, GPU *retained = nullptr,
         if (!lensing && (args.count("--lens-vignetting") || args.count("--lens-tca")))
             throw std::runtime_error("Lens vignetting and colour fringing correction require --lens-stages");
         if (animated || warping || lensing || args.count("--geometry-inverse") || args.count("--geometry-source") || args.count("--geometry-border")) {
-            if (cache || analyze || retained || (value("--backend") != "cpu" && value("--backend") != "auto"))
-                throw std::runtime_error("Pan & Zoom requires CPU export or still-preview processing");
+            const bool geometric = warping || lensing || args.count("--geometry-inverse") || args.count("--geometry-source") || args.count("--geometry-border");
+            const auto &requested = value("--backend");
+            if (cache || analyze || retained || (requested != "cpu" && requested != "auto" && !(geometric && requested == "cuda")))
+                throw std::runtime_error("Pan & Zoom requires CPU export or still-preview processing; geometry also accepts CUDA");
             motion = std::make_unique<PanZoom>();
             motion->animated = animated;
             if (animated) {
@@ -1241,11 +1324,13 @@ int render(int argc, char **argv, GPU *retained = nullptr,
         av_max_alloc(size_t(std::min<uint64_t>(budget, SIZE_MAX)));
         uint64_t gpu_budget = uint64_t(integer(value("--vram-mib"), 1, 1048576)) * 1024 * 1024;
         std::string backend = value("--backend");
+        // Geometry may run on the optional CUDA spatial module; every other stage of a motion job stays CPU.
+        const std::string spatial_request = motion && motion->spatial && backend != "cpu" ? backend : "cpu";
         if (motion) backend = "cpu";
         if (backend != "cpu" && backend != "auto" && backend != "cuda" && backend != "hip")
             throw std::runtime_error("unknown processing backend");
         const bool hardware_encoder = value("--encoder") == "h264_nvenc" || value("--encoder") == "hevc_nvenc";
-        const auto memory_backend = hardware_encoder ? "cuda" : backend;
+        const auto memory_backend = hardware_encoder || spatial_request != "cpu" ? "cuda" : backend;
         if (memory_backend != "cpu")
             require_gpu_memory_cgroup(budget);
         std::unique_ptr<MemoryBudget> memory;
@@ -1581,6 +1666,17 @@ int render(int argc, char **argv, GPU *retained = nullptr,
                         ++motion->spatial->threads;
                     }
                     std::cerr << "geometry_threads=" << motion->spatial->threads << "\n";
+                    if (spatial_request != "cpu") {
+                        std::string message;
+                        auto device = std::make_unique<SpatialGPU>();
+                        if (device->open(*motion->spatial, geometry.dw, geometry.dh, value("--gpu-dir"), gpu_budget, message))
+                            motion->gpu = std::move(device);
+                        else if (spatial_request == "cuda")
+                            throw std::runtime_error("requested GPU backend unavailable: " + message);
+                        else
+                            std::cerr << "cuda: " << message << "\n";
+                    }
+                    std::cerr << "spatial_backend=" << (motion->gpu ? "cuda" : "cpu") << "\n";
                 }
                 std::cerr << "working_memory_estimate=" << estimated << " budget=" << budget
                           << " source_depth=" << ready.depth

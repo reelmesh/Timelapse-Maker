@@ -62,6 +62,34 @@ using PtmProcess = int (*)(void *, const uint16_t *const *, const int *, uint16_
 using PtmDestroy = void (*)(void *);
 using PtmProcessExposure = int (*)(void *, const uint8_t *, int, const uint16_t *, uint16_t *const *,
                                    const int *, char *, int);
+
+// Optional spatial plugin boundary (renderer SpatialMap + LensVignetting/LensTCA/WarpMap, flattened).
+// All coordinates follow renderer.cpp exactly; pointers are only read during ptm_gpu_spatial_create.
+struct PtmSpatial {
+    int width, height;                                // source raster
+    int crop_x, crop_y, crop_width, crop_height;      // effective crop (full raster when uncropped)
+    int dw, dh;                                       // output size
+    int clamp_border;                                 // 1 clamp, 0 black
+    double inverse[9];                                // SpatialMap::inverse
+    int lens_stages;                                  // 0..2; LensMap::stages rows
+    double lens[2][8];
+    int vignetting;                                   // LensVignetting cx,cy,norm,k1,k2,k3,strength
+    double vignette[7];
+    int tca;                                          // LensTCA cx,cy,norm,radius; red/blue v,c,b
+    double tca_center[4], red[3], blue[3];
+    int warp_anchor_count;                            // 0 = no warp; WarpMap over crop_width x crop_height
+    int warp_columns, warp_rows;
+    double warp_contraction;
+    const double *warp_anchors;                       // anchor_count x {x,y,dx,dy,left,right,up,down}
+    const int *warp_bin_offsets;                      // columns*rows+1 prefix offsets into warp_bin_indices
+    const int *warp_bin_indices;                      // anchor indices per bin, in WarpMap::bins order
+};
+using PtmSpatialCreate = void *(*)(const PtmSpatial *, uint64_t, const char *, char *, int);
+// box = Pan & Zoom source rectangle; decode (65536 doubles) / start (65537) are the LensVignetting
+// tables, required iff vignetting; lut_id changes whenever the tables change (re-upload).
+using PtmSpatialProcess = int (*)(void *, const uint16_t *const *, const int *, const int *, const double *,
+                                  const uint32_t *, int, uint16_t *const *, const int *, char *, int);
+using PtmSpatialDestroy = void (*)(void *);
 inline void validate_geometry(const PtmGeometry &g) {
     if (g.sw < 2 || g.sh < 2 || g.sw > 32768 || g.sh > 32768 || g.dw < 2 || g.dh < 2 || g.dw > 32768 ||
         g.dh > 32768 || g.x < 0 || g.y < 0 || g.cw < 2 || g.ch < 2 || g.x > g.sw - g.cw || g.y > g.sh - g.ch)

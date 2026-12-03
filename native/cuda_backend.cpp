@@ -174,3 +174,192 @@ extern "C" int ptm_gpu_process_exposure(void *handle, const uint8_t *source, int
     return process(handle, nullptr, nullptr, source, source_stride, lookup, destination, destination_stride, message, length);
 }
 extern "C" void ptm_gpu_destroy(void *handle) { delete static_cast<Device *>(handle); }
+
+// Spatial resampling (renderer SpatialMap); kernels in timelapse-spatial.ptx.
+namespace {
+struct Spatial {
+    PtmSpatial s{};  // warp pointers hold device addresses
+    CUdevice device{};
+    CUcontext context = nullptr;
+    CUmodule module = nullptr;
+    CUfunction vignette = nullptr, sample = nullptr;
+    CUdeviceptr input = 0, output = 0, decode = 0, start = 0, anchors = 0, offsets = 0, indices = 0, error = 0;
+    bool lut_valid = false;
+    int lut = 0;
+    ~Spatial() {
+        if (context) {
+            cuCtxPushCurrent(context);
+            for (auto pointer : {input, output, decode, start, anchors, offsets, indices, error})
+                if (pointer)
+                    cuMemFree(pointer);
+            if (module)
+                cuModuleUnload(module);
+            CUcontext previous = nullptr;
+            cuCtxPopCurrent(&previous);
+            cuDevicePrimaryCtxRelease(device);
+        }
+    }
+};
+// Same texts as the CPU exceptions, indexed by spatial.cu's error codes.
+const char *spatial_error(int code) {
+    switch (code) {
+    case 1: return "Lens correction is unstable at the requested sample";
+    case 2: return "Warp inverse Jacobian is invalid";
+    case 3: return "Warp inverse did not converge within its pixel tolerance";
+    case 4: return "Straighten minification exceeds the supported 256-tap Lanczos footprint; use a larger output or milder correction";
+    case 5: return "Invalid geometry resampling footprint";
+    case 6: return "Invalid geometry resampling weights";
+    case 7: return "Lens vignetting model is not positive at the requested pixel";
+    default: return "GPU spatial resampling failed";
+    }
+}
+} // namespace
+extern "C" void *ptm_gpu_spatial_create(const PtmSpatial *spatial, uint64_t budget, const char *directory,
+                                        char *message, int length) {
+    try {
+        if (!spatial || !directory)
+            throw std::runtime_error("missing GPU spatial argument");
+        const auto &s = *spatial;
+        validate_geometry({s.width, s.height, s.crop_x, s.crop_y, s.crop_width, s.crop_height, s.dw, s.dh});
+        if (s.lens_stages < 0 || s.lens_stages > 2)
+            throw std::runtime_error("unsupported GPU lens stage count");
+        const bool warp = s.warp_anchor_count > 0;
+        if (warp && (s.warp_columns < 1 || s.warp_rows < 1 || s.warp_columns > 16 || s.warp_rows > 16 ||
+                     !s.warp_anchors || !s.warp_bin_offsets || !s.warp_bin_indices))
+            throw std::runtime_error("invalid GPU warp field");
+        const size_t bins = warp ? size_t(s.warp_columns) * s.warp_rows : 0;
+        const size_t anchor_bytes = warp ? size_t(s.warp_anchor_count) * 8 * sizeof(double) : 0;
+        const size_t offset_bytes = warp ? (bins + 1) * sizeof(int) : 0;
+        const size_t index_count = warp ? size_t(s.warp_bin_offsets[bins]) : 0;
+        if (warp)
+            for (size_t i = 0; i < bins; ++i)
+                if (s.warp_bin_offsets[i] < 0 || s.warp_bin_offsets[i] > s.warp_bin_offsets[i + 1])
+                    throw std::runtime_error("invalid GPU warp bins");
+        for (size_t i = 0; i < index_count; ++i)
+            if (s.warp_bin_indices[i] < 0 || s.warp_bin_indices[i] >= s.warp_anchor_count)
+                throw std::runtime_error("invalid GPU warp bins");
+        const uint64_t frame = uint64_t(s.width) * s.height * 6, out = uint64_t(s.dw) * s.dh * 6;
+        const uint64_t tables = s.vignetting ? 65536 * sizeof(double) + 65537 * sizeof(uint32_t) : 0;
+        const uint64_t bytes = frame + out + tables + anchor_bytes + offset_bytes + index_count * sizeof(int) + sizeof(int);
+        if (bytes + 128 * 1024 * 1024 > budget)
+            throw std::runtime_error("GPU spatial buffers exceed VRAM budget");
+        auto d = std::make_unique<Spatial>();
+        d->s = s;
+        check(cuInit(0));
+        check(cuDeviceGet(&d->device, 0));
+        check(cuDevicePrimaryCtxRetain(&d->context, d->device));
+        check(cuCtxPushCurrent(d->context));
+        try {
+            size_t free = 0, total = 0;
+            check(cuMemGetInfo(&free, &total));
+            if (bytes + 128 * 1024 * 1024 > free)
+                throw std::runtime_error("insufficient free VRAM");
+            check(cuModuleLoad(&d->module, (std::string(directory) + "/timelapse-spatial.ptx").c_str()));
+            check(cuModuleGetFunction(&d->vignette, d->module, "vignette"));
+            check(cuModuleGetFunction(&d->sample, d->module, "sample"));
+            check(cuMemAlloc(&d->input, frame));
+            check(cuMemAlloc(&d->output, out));
+            check(cuMemAlloc(&d->error, sizeof(int)));
+            if (s.vignetting) {
+                check(cuMemAlloc(&d->decode, 65536 * sizeof(double)));
+                check(cuMemAlloc(&d->start, 65537 * sizeof(uint32_t)));
+            }
+            if (warp) {
+                upload(d->anchors, s.warp_anchors, anchor_bytes);
+                upload(d->offsets, s.warp_bin_offsets, offset_bytes);
+                // An empty index list still needs a valid device address.
+                upload(d->indices, s.warp_bin_indices, std::max<size_t>(index_count, 1) * sizeof(int));
+            }
+        } catch (...) {
+            CUcontext old = nullptr;
+            cuCtxPopCurrent(&old);
+            throw;
+        }
+        d->s.warp_anchors = reinterpret_cast<const double *>(d->anchors);
+        d->s.warp_bin_offsets = reinterpret_cast<const int *>(d->offsets);
+        d->s.warp_bin_indices = reinterpret_cast<const int *>(d->indices);
+        CUcontext old = nullptr;
+        check(cuCtxPopCurrent(&old));
+        return d.release();
+    } catch (const std::exception &e) {
+        error(message, length, e);
+        return nullptr;
+    }
+}
+extern "C" int ptm_gpu_spatial_process(void *handle, const uint16_t *const *source, const int *source_stride,
+                                       const int *box, const double *decode, const uint32_t *start, int lut_id,
+                                       uint16_t *const *destination, const int *destination_stride, char *message,
+                                       int length) {
+    bool pushed = false;
+    try {
+        if (!handle || !source || !source_stride || !box || !destination || !destination_stride)
+            throw std::runtime_error("missing GPU spatial argument");
+        auto &d = *static_cast<Spatial *>(handle);
+        auto s = d.s;
+        if (s.vignetting && (!decode || !start))
+            throw std::runtime_error("missing GPU lens vignetting tables");
+        if (box[2] < 1 || box[3] < 1)
+            throw std::runtime_error("invalid GPU Pan & Zoom rectangle");
+        for (int c = 0; c < 3; ++c)
+            if (source_stride[c] < s.width * 2 || destination_stride[c] < s.dw * 2)
+                throw std::runtime_error("invalid GPU frame stride");
+        check(cuCtxPushCurrent(d.context));
+        pushed = true;
+        for (int c = 0; c < 3; ++c) {
+            CUDA_MEMCPY2D copy{};
+            copy.srcMemoryType = CU_MEMORYTYPE_HOST;
+            copy.srcHost = source[c];
+            copy.srcPitch = source_stride[c];
+            copy.dstMemoryType = CU_MEMORYTYPE_DEVICE;
+            copy.dstDevice = d.input + uint64_t(c) * s.width * s.height * 2;
+            copy.dstPitch = s.width * 2;
+            copy.WidthInBytes = s.width * 2;
+            copy.Height = s.height;
+            check(cuMemcpy2D(&copy));
+        }
+        check(cuMemsetD32(d.error, 0, 1));
+        if (s.vignetting) {
+            if (!d.lut_valid || d.lut != lut_id) {
+                d.lut_valid = false;
+                check(cuMemcpyHtoD(d.decode, decode, 65536 * sizeof(double)));
+                check(cuMemcpyHtoD(d.start, start, 65537 * sizeof(uint32_t)));
+                d.lut_valid = true;
+                d.lut = lut_id;
+            }
+            void *args[] = {&d.input, &s, &d.decode, &d.start, &d.error};
+            check(cuLaunchKernel(d.vignette, (s.width + 15) / 16, (s.height + 15) / 16, 1, 16, 16, 1, 0, nullptr,
+                                 args, nullptr));
+        }
+        int bx = box[0], by = box[1], bw = box[2], bh = box[3];
+        void *args[] = {&d.input, &d.output, &s, &bx, &by, &bw, &bh, &d.error};
+        check(cuLaunchKernel(d.sample, (s.dw + 15) / 16, (s.dh + 15) / 16, 1, 16, 16, 1, 0, nullptr, args, nullptr));
+        check(cuCtxSynchronize());
+        int code = 0;
+        check(cuMemcpyDtoH(&code, d.error, sizeof(int)));
+        if (code)
+            throw std::runtime_error(spatial_error(code));
+        for (int c = 0; c < 3; ++c) {
+            CUDA_MEMCPY2D copy{};
+            copy.srcMemoryType = CU_MEMORYTYPE_DEVICE;
+            copy.srcDevice = d.output + uint64_t(c) * s.dw * s.dh * 2;
+            copy.srcPitch = s.dw * 2;
+            copy.dstMemoryType = CU_MEMORYTYPE_HOST;
+            copy.dstHost = destination[c];
+            copy.dstPitch = destination_stride[c];
+            copy.WidthInBytes = s.dw * 2;
+            copy.Height = s.dh;
+            check(cuMemcpy2D(&copy));
+        }
+        CUcontext old = nullptr;
+        check(cuCtxPopCurrent(&old));
+        return 0;
+    } catch (const std::exception &e) {
+        if (pushed) {
+            CUcontext old = nullptr;
+            cuCtxPopCurrent(&old);
+        }
+        error(message, length, e);
+        return 1;
+    }
+}
+extern "C" void ptm_gpu_spatial_destroy(void *handle) { delete static_cast<Spatial *>(handle); }
