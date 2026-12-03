@@ -49,3 +49,4 @@ def test_toast_shows_only_the_latest_message():
     for message in ('pole', 'pole', 'pole', 'other'):
         MainWindow._toast(window, message)
     assert [toast.get_title() for toast in added] == ['pole', 'other']
+

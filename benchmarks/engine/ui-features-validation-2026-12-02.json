@@ -4,7 +4,7 @@
   "commit": "07b4409036f73565c538252ab1235005152631bd",
   "base_payload": "functional-fixes (verified identical to tag pre-ui-polish-2026-12-02 app sources and schema)",
   "source_sha256": {
-    "app.py": "383c602bce9bf408c1dc6bdbc7ea459a0a70eeeaaf0b84f39e2ea2ab16e58244",
+    "app.py": "56590a5fb80c27e05cdfd5bbcfe8ef7ca9bd45203f64254632abae4901b313df",
     "automation.py": "00f1093a7588bd38ec13b059734f8ea606bde33c782b9e7d2c587ae80218ec00",
     "cli.py": "d4ba1d770b2aaa5876e74377fbd6d6a2ab220d70f4d1b59325e828fbb41441fd",
     "combined.py": "fbd3147505da64c6049c92e5b63d41c6bd6a9df7bdf6e8e50bc83304481a9d8f",

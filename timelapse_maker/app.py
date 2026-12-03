@@ -4034,6 +4034,24 @@ class MainWindow(Adw.ApplicationWindow):
         return False
 
 
+def _register_hang_dump() -> Path | None:
+    """`pkill -USR1 -f timelapse_maker` appends every thread's stack to the cache dump (stderr if unwritable)."""
+    import faulthandler, signal
+    try:
+        path = Path(GLib.get_user_cache_dir()) / "timelapse-maker" / "hang-dump.txt"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        # The handler writes to this descriptor from the signal; it stays open for the process lifetime.
+        global _HANG_DUMP
+        _HANG_DUMP = path.open("a")
+        import time
+        print(f"--- pid {os.getpid()} started {time.strftime('%Y-%m-%d %H:%M:%S')}", file=_HANG_DUMP, flush=True)
+        faulthandler.register(signal.SIGUSR1, file=_HANG_DUMP, all_threads=True)
+        return path
+    except OSError:
+        faulthandler.register(signal.SIGUSR1, all_threads=True)
+        return None
+
+
 def _validate_source_crops(project: Project, sequences: list[Sequence]) -> None:
     def dimensions(path):
         info, width, height = GdkPixbuf.Pixbuf.get_file_info(str(path))
@@ -4115,9 +4133,7 @@ def main() -> int:
         print("Timelapse Maker requires a Wayland session on Linux. "
               "Log in to a Wayland desktop and remove any GDK_BACKEND=x11 override.", file=sys.stderr)
         return 1
-    import faulthandler, signal
-    # A hang is diagnosable without a debugger: `pkill -USR1 -f timelapse_maker` prints every thread's stack.
-    faulthandler.register(signal.SIGUSR1, all_threads=True)
+    _register_hang_dump()
     app = TimelapseMaker()
     return app.run(sys.argv)
 
