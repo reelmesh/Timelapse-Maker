@@ -186,6 +186,8 @@ struct Spatial {
     CUdeviceptr input = 0, output = 0, decode = 0, start = 0, anchors = 0, offsets = 0, indices = 0, error = 0;
     bool lut_valid = false;
     int lut = 0;
+    int stabilized = 0;  // set by the first ptm_gpu_spatial_shift (SpatialMap::stabilized)
+    double shift[2]{};
     ~Spatial() {
         if (context) {
             cuCtxPushCurrent(context);
@@ -221,6 +223,12 @@ extern "C" void *ptm_gpu_spatial_create(const PtmSpatial *spatial, uint64_t budg
             throw std::runtime_error("missing GPU spatial argument");
         const auto &s = *spatial;
         validate_geometry({s.width, s.height, s.crop_x, s.crop_y, s.crop_width, s.crop_height, s.dw, s.dh});
+        // SpatialMap::reduced_of: the full raster or a JPEG reduced decode ceil(full / 2^k), k <= 3.
+        bool reduced = false;
+        for (int k = 0; k <= 3; ++k)
+            reduced |= s.input_width == (s.width + (1 << k) - 1) >> k && s.input_height == (s.height + (1 << k) - 1) >> k;
+        if (!reduced)
+            throw std::runtime_error("GPU spatial input is not a reduced decode of the source");
         if (s.lens_stages < 0 || s.lens_stages > 2)
             throw std::runtime_error("unsupported GPU lens stage count");
         const bool warp = s.warp_anchor_count > 0;
@@ -238,7 +246,7 @@ extern "C" void *ptm_gpu_spatial_create(const PtmSpatial *spatial, uint64_t budg
         for (size_t i = 0; i < index_count; ++i)
             if (s.warp_bin_indices[i] < 0 || s.warp_bin_indices[i] >= s.warp_anchor_count)
                 throw std::runtime_error("invalid GPU warp bins");
-        const uint64_t frame = uint64_t(s.width) * s.height * 6, out = uint64_t(s.dw) * s.dh * 6;
+        const uint64_t frame = uint64_t(s.input_width) * s.input_height * 6, out = uint64_t(s.dw) * s.dh * 6;
         const uint64_t tables = s.vignetting ? 65536 * sizeof(double) + 65537 * sizeof(uint32_t) : 0;
         const uint64_t bytes = frame + out + tables + anchor_bytes + offset_bytes + index_count * sizeof(int) + sizeof(int);
         if (bytes + 128 * 1024 * 1024 > budget)
@@ -301,7 +309,7 @@ extern "C" int ptm_gpu_spatial_process(void *handle, const uint16_t *const *sour
         if (box[2] < 1 || box[3] < 1)
             throw std::runtime_error("invalid GPU Pan & Zoom rectangle");
         for (int c = 0; c < 3; ++c)
-            if (source_stride[c] < s.width * 2 || destination_stride[c] < s.dw * 2)
+            if (source_stride[c] < s.input_width * 2 || destination_stride[c] < s.dw * 2)
                 throw std::runtime_error("invalid GPU frame stride");
         check(cuCtxPushCurrent(d.context));
         pushed = true;
@@ -311,10 +319,10 @@ extern "C" int ptm_gpu_spatial_process(void *handle, const uint16_t *const *sour
             copy.srcHost = source[c];
             copy.srcPitch = source_stride[c];
             copy.dstMemoryType = CU_MEMORYTYPE_DEVICE;
-            copy.dstDevice = d.input + uint64_t(c) * s.width * s.height * 2;
-            copy.dstPitch = s.width * 2;
-            copy.WidthInBytes = s.width * 2;
-            copy.Height = s.height;
+            copy.dstDevice = d.input + uint64_t(c) * s.input_width * s.input_height * 2;
+            copy.dstPitch = s.input_width * 2;
+            copy.WidthInBytes = s.input_width * 2;
+            copy.Height = s.input_height;
             check(cuMemcpy2D(&copy));
         }
         check(cuMemsetD32(d.error, 0, 1));
@@ -327,11 +335,12 @@ extern "C" int ptm_gpu_spatial_process(void *handle, const uint16_t *const *sour
                 d.lut = lut_id;
             }
             void *args[] = {&d.input, &s, &d.decode, &d.start, &d.error};
-            check(cuLaunchKernel(d.vignette, (s.width + 15) / 16, (s.height + 15) / 16, 1, 16, 16, 1, 0, nullptr,
+            check(cuLaunchKernel(d.vignette, (s.input_width + 15) / 16, (s.input_height + 15) / 16, 1, 16, 16, 1, 0, nullptr,
                                  args, nullptr));
         }
         int bx = box[0], by = box[1], bw = box[2], bh = box[3];
-        void *args[] = {&d.input, &d.output, &s, &bx, &by, &bw, &bh, &d.error};
+        double shift_x = d.shift[0], shift_y = d.shift[1];
+        void *args[] = {&d.input, &d.output, &s, &bx, &by, &bw, &bh, &shift_x, &shift_y, &d.stabilized, &d.error};
         check(cuLaunchKernel(d.sample, (s.dw + 15) / 16, (s.dh + 15) / 16, 1, 16, 16, 1, 0, nullptr, args, nullptr));
         check(cuCtxSynchronize());
         int code = 0;
@@ -358,6 +367,36 @@ extern "C" int ptm_gpu_spatial_process(void *handle, const uint16_t *const *sour
             CUcontext old = nullptr;
             cuCtxPopCurrent(&old);
         }
+        error(message, length, e);
+        return 1;
+    }
+}
+extern "C" int ptm_gpu_spatial_inverse(void *handle, const double *inverse, char *message, int length) {
+    try {
+        if (!handle || !inverse)
+            throw std::runtime_error("missing GPU spatial argument");
+        for (int i = 0; i < 9; ++i)
+            if (!std::isfinite(inverse[i]))
+                throw std::runtime_error("Geometry matrix must contain bounded finite coefficients");
+        std::copy(inverse, inverse + 9, static_cast<Spatial *>(handle)->s.inverse);
+        return 0;
+    } catch (const std::exception &e) {
+        error(message, length, e);
+        return 1;
+    }
+}
+// Stabilize: later process calls sample S(p + shift), and crop taps may use the whole source.
+extern "C" int ptm_gpu_spatial_shift(void *handle, const double *shift, char *message, int length) {
+    try {
+        if (!handle || !shift)
+            throw std::runtime_error("missing GPU spatial argument");
+        if (!std::isfinite(shift[0]) || !std::isfinite(shift[1]))
+            throw std::runtime_error("Stabilize offset must be finite");
+        auto &d = *static_cast<Spatial *>(handle);
+        d.shift[0] = shift[0]; d.shift[1] = shift[1];
+        d.stabilized = 1;
+        return 0;
+    } catch (const std::exception &e) {
         error(message, length, e);
         return 1;
     }

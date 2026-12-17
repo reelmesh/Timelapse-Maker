@@ -95,7 +95,7 @@ def test_timeline_seek_reorder_modes_history_reopen_and_three_size_layout(tmp_pa
         prior_order = window.history.current.selected_sequences
         drag_revision = window.history.revision
         width = editor.area.get_width()
-        editor._begin(None, width / 4, 15)
+        editor._begin(None, width / 4, 39)  # clip title band, below the ruler
         editor._end(None, width / 2, 0); ready_preview(window)
         assert window.history.revision == drag_revision + 1
         assert window.history.current.selected_sequences == tuple(reversed(prior_order))
@@ -208,7 +208,7 @@ def test_combined_playback_crosses_holds_cuts_and_wraps_without_history_or_cache
         until(crossed_and_wrapped, seconds=20)
         window.play_button.set_active(False); editor.cancel_resume(); ready_preview(window)
         assert window.history.current == before and window.history.revision == revision
-        assert len(caches) >= 2
+        assert len(caches) >= 2 if deflicker else not caches  # source playback reads proxy media, no playback cache
         assert all(cache is window._playback_cache or cache.fd is None for cache in caches)
         # Pausing during a boundary preparation must not restart playback later.
         editor.seek(first.end_frame - 1); ready_preview(window)
@@ -259,8 +259,10 @@ def test_empty_timeline_clicks_and_checked_selector_preserve_excluded_browsing(t
         assert window.active_ref == SequenceRef.of(window.sequences[1])
         assert window.history.current.selected_sequences == (window.active_ref,)
         revision = window.history.revision
-        width = editor.area.get_width()
-        editor._begin(None, width / 2, 40); editor._end(None, 0, 0); ready_preview(window)
+        # The excluded clip stays on the timeline; click the middle of the exported one.
+        clip = next(clip for clip in editor.layout if clip.included)
+        x = editor._x(clip.start + editor.timeline.output_frames // 2 + .5, editor.area.get_width())
+        editor._begin(None, x, 40); editor._end(None, 0, 0); ready_preview(window)
         assert editor.position == editor.timeline.output_frames // 2
         assert window.history.revision == revision
     finally:

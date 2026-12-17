@@ -75,8 +75,6 @@ def test_horizon_perspective_corners_flip_pending_save_and_reopen(tmp_path, monk
         assert model(window).straighten_edge_b[2] == before.straighten_edge_b[2]-1
         assert window.history.revision == revision+1
         window._undo_project(); assert model(window) == before
-        editor.flips['horizontal'].set_active(True); editor.flips['vertical'].set_active(True)
-        assert model(window).straighten_flip_horizontal and model(window).straighten_flip_vertical
         assert Crop.of(window._settings()) == crop and PanZoom.of(window._settings()) == motion
         kept = model(window)
         editor.enabled.set_active(False); assert model(window) == replace(kept, straighten_enabled=False)
@@ -85,7 +83,6 @@ def test_horizon_perspective_corners_flip_pending_save_and_reopen(tmp_path, monk
         editor.enabled.set_active(True); assert model(window) == kept
         editor.clear.emit('clicked')
         assert model(window).straighten_edge_a is None and model(window).straighten_edge_b is None
-        assert model(window).straighten_flip_horizontal and model(window).straighten_flip_vertical
         window._undo_project(); assert model(window) == kept
         # Lens → Crop → Straighten → Pan & Zoom → Warp: each Source shows the preceding stages only.
         for tool, straightened in (('crop', False), ('pan_zoom', True), ('straighten', False)):
@@ -94,18 +91,17 @@ def test_horizon_perspective_corners_flip_pending_save_and_reopen(tmp_path, monk
             assert stage_settings(window._settings(), tool).straighten_enabled is straightened
         path = tmp_path/'geometry.tlmaker'; file = Gio.File.new_for_path(str(path))
         window._project_saved(SimpleNamespace(save_finish=lambda _: file), None); wait_io(window)
-        editor.mode.set_active_id('rotation'); editor.angle.set_text('7.25')
+        # The manual angle and flips moved to Transform (docs/TRANSFORM.md); they save and stay per clip.
+        window._change_transform(transform_enabled=True, transform_rotation=7.25,
+                                 transform_flip_horizontal=True, transform_flip_vertical=True)
         assert window.lookup_action('save-project').get_enabled()
-        editor.sync(); assert editor.angle.get_text() == '7.25'
         window._save_project_file(); wait_io(window)
-        assert load_project(path).settings_for(window.active_ref).straighten_angle == 7.25
-        original_bytes = path.read_bytes()
-        editor.angle.set_text('bad'); window._save_project_file(); wait_io(window)
-        assert path.read_bytes() == original_bytes
-        editor.angle.set_text('-3.5'); first = window.active_ref
+        saved_settings = load_project(path).settings_for(window.active_ref)
+        assert saved_settings.transform_rotation == 7.25 and saved_settings.transform_flip_vertical
+        window._change_transform(transform_rotation=-3.5); first = window.active_ref
         window._pick_clip(1); wait_preview(window)
-        assert window.history.current.settings_for(first).straighten_angle == -3.5
-        assert model(window) == Straighten()
+        assert window.history.current.settings_for(first).transform_rotation == -3.5
+        assert model(window) == Straighten() and not window._settings().transform_enabled
         window._pick_clip(0); wait_preview(window)
         window._save_project_file(); wait_io(window)
         saved = load_project(path)
@@ -142,8 +138,8 @@ def test_real_photo_geometry_three_size_layout_and_originals_unchanged(tmp_path,
             if name == 'maximized': window.maximize()
             settle()
             if name != 'maximized': assert window.get_height() <= height and window.get_width() <= width
-            for widget in (editor.enabled, editor.mode, *editor.edges.values(), editor.corner, editor.grid,
-                           editor.fill, editor.clear, *editor.flips.values(), window.source_view_controls):
+            for widget in (window.inspector.rows['straighten'].switch, editor.mode, *editor.edges.values(), editor.corner, editor.grid,
+                           editor.fill, editor.clear, window.source_view_controls):
                 valid,bounds = widget.compute_bounds(window)
                 assert valid and widget.get_mapped()
                 assert bounds.get_x() >= 0 and bounds.get_y() >= 0
@@ -151,7 +147,7 @@ def test_real_photo_geometry_three_size_layout_and_originals_unchanged(tmp_path,
                 assert bounds.get_y()+bounds.get_height() <= window.get_height()
             snapshot(window,tmp_path/f'straighten-{name}.png')
         editor.grid.set_active(False); assert window.history.current == before and window.history.revision == revision
-        editor.mode.set_active_id('rotation'); editor.angle.set_text('3'); editor.angle.emit('activate'); settle()
+        editor.mode.set_active_id('rotation'); settle()
         snapshot(window,tmp_path/'straighten-rotation.png')
         assert hashlib.sha256(original.read_bytes()).hexdigest() == digest
         (tmp_path/'real-photo-gui.json').write_text(json.dumps({'original':str(original),'sha256':digest,'unchanged':True,'matrix':matrix},indent=2))
@@ -187,10 +183,14 @@ def test_actual_output_flip_pixels_and_corrected_source_remain_visible(tmp_path,
         editor = open_tool(window,source); editor.grid.set_active(False)
         red = sample(window.output_area,'neutral')
         assert red[0] > 180 and max(red[1:]) < 80
-        editor.flips['horizontal'].set_active(True)
+        # Flips are Transform's (docs/TRANSFORM.md): its Result viewer shows them.
+        window.framing_tool.set_active_id('transform'); settle()
+        transform = window.transform_editor
+        transform.enabled.set_active(True); settle()
+        transform.flips['flip_horizontal'].set_active(True)
         green = sample(window.output_area,'horizontal')
         assert green[1] > 180 and max(green[0],green[2]) < 80
-        editor.flips['vertical'].set_active(True)
+        transform.flips['flip_vertical'].set_active(True)
         yellow = sample(window.output_area,'both')
         assert min(yellow[:2]) > 180 and yellow[2] < 80
         # End extends beyond the source frame, so the motion is invalid; Straighten precedes it.
@@ -200,5 +200,31 @@ def test_actual_output_flip_pixels_and_corrected_source_remain_visible(tmp_path,
         assert window._framing_error() and window._straighten_error() is None
         corrected = sample(window.preview_area,'corrected-invalid-motion')
         assert min(corrected[:2]) > 180 and corrected[2] < 80
+    finally:
+        window._stop_background_work(); window.destroy(); settle()
+
+
+def test_perspective_edge_b_is_armed_after_edge_a(tmp_path, monkeypatch):
+    source = image_sequence(tmp_path)
+    monkeypatch.setenv('XDG_CONFIG_HOME', str(tmp_path/'config'))
+    window = window_for_test(full=True)
+    monkeypatch.setattr(window, '_preview_cache_root', lambda: tmp_path/'cache')
+    try:
+        editor = open_tool(window, source)
+        editor.mode.set_active_id('perspective'); editor.arm()
+        assert editor.edge == 'a' and 'edge A' in editor.notice.get_label()
+        draw(window, (300,200), (320,1000))
+        assert model(window).straighten_edge_a is not None and model(window).straighten_edge_b is None
+        assert editor.edge == 'b' and editor.edges['b'].get_active() and not editor.edges['a'].get_active()
+        assert editor.notice.get_label().startswith('Now draw edge B')
+        draw(window, (1100,260), (1000,980))
+        assert model(window).straighten_edge_b == pytest.approx((1100,260,1000,980))
+        assert model(window).straighten_edge_a == pytest.approx((300,200,320,1000))
+        assert editor.edge == 'b'
+        # Refining A's endpoint selects A and keeps it; the selection does not jump back to B.
+        draw(window, (320,1000), (330,990))
+        assert model(window).straighten_edge_a[2:] == pytest.approx((330,990))
+        assert editor.edge == 'a' and editor.edges['a'].get_active()
+        editor.arm(); assert editor.edge == 'a'  # both set: arm keeps the selection
     finally:
         window._stop_background_work(); window.destroy(); settle()

@@ -31,7 +31,7 @@ def test_dirty_workspace_actions_wait_for_user_choice(action, response, monkeypa
     proceeded, saves = [], []
     window = SimpleNamespace(
         history=ProjectSession(original), saved_project=Project(), project_path=None,
-        _saving=False, _cancel_scan=lambda: None,
+        _saving=False, _cancel_scan=lambda: None, _remember_window_state=lambda: None,
         _reset_project=lambda: proceeded.append('new'),
         _choose_project=lambda: proceeded.append('open'),
         _discard_and_close=lambda: proceeded.append('close'),
@@ -105,7 +105,7 @@ def test_new_clears_external_catalog_even_when_input_root_is_empty(tmp_path):
         history=ProjectSession(previous), saved_project=previous,
         project_path=tmp_path / 'project.tlmaker', _project_file=object(),
         _missing_paths=['missing'], sequences=[object()], active_ref=ref,
-        input_entry=Widget(), output_entry=Widget(), tabs={'Import': Widget(False)},
+        input_entry=Widget(), output_entry=Widget(), tabs={'Import': Widget(False)}, crop_preset_editor=Widget(),
         _cancel_scan=lambda: None, _apply_render_settings=lambda _: None,
         _update_preview=lambda: None, _refresh_control_sensitivity=lambda: None,
         _refresh_document_state=lambda: None, _request_scan=requests.append, _toast=lambda _: None,
@@ -131,9 +131,10 @@ def test_excluding_every_clip_does_not_disable_viewing():
     window.selection_summary = Widget()
     window.preview_pixbuf = object()
     window.crop_presets = Widget()
+    window.tabs = {'Sequences': Widget(True)}  # the picker browses the whole catalog on the Sequences page
     MainWindow._refresh_control_sensitivity(window)
     assert window.clip_picker.sensitive
-    assert window.selection_summary.get_text() == '0 sequences checked for export'
+    assert window.selection_summary.get_text() == '0 in export · Change selection… to add or remove'
     window.sequences = []
     MainWindow._refresh_control_sensitivity(window)
     assert not window.clip_picker.sensitive

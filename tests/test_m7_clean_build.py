@@ -49,13 +49,13 @@ def test_clean_native_and_cli_delivery_catalog_agree():
 
 def test_clean_payload_contains_complete_preference_schema():
     from gi.repository import Gio
-    from timelapse_maker.preferences import DEFAULTS, SCHEMA_ID
+    from timelapse_maker.preferences import DEFAULTS, SCHEMA_ID, WINDOW_KEYS
 
     # Load only the packaged cache: test/runtime schema overrides must not hide omissions.
     source = Gio.SettingsSchemaSource.new_from_directory('/app/share/glib-2.0/schemas', None, False)
     schema = source.lookup(SCHEMA_ID, False)
     assert schema is not None, 'Application schema is absent from the installed compiled cache'
-    assert set(schema.list_keys()) == set(DEFAULTS)
+    assert set(schema.list_keys()) == set(DEFAULTS) | set(WINDOW_KEYS)
     for name, expected in DEFAULTS.items():
         actual = schema.get_key(name).get_default_value().unpack()
         assert type(actual) is type(expected) and actual == expected

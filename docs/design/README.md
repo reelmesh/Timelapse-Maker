@@ -1,5 +1,7 @@
 # Approved design baseline
 
+> **Superseding direction (approved 4 December 2026):** the Media · Edit · Deliver workspace in [workspace/](workspace/DESIGN.md), with its [prototype](workspace/prototype/index.html). Where it conflicts with the references below (layout, navigation, colour roles, density), it wins. The functional acceptance scenarios below still apply. Implementation status: [WORKSPACE_REDESIGN.md](../WORKSPACE_REDESIGN.md).
+
 These 17 exports preserve the reviewed layouts in the repository. `manifest.json` records their original study paths and SHA-256 hashes. They are design references, not screenshots of implemented features. The interaction requirements in [WORKFLOW_ROADMAP.md](../WORKFLOW_ROADMAP.md) take precedence where a static image predates a later adjustment.
 
 | Area and reference | Acceptance scenario | Milestone |

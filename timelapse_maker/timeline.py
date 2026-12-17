@@ -6,7 +6,20 @@ from .engine import Sequence, TimingMap
 from .project import Project, SequenceRef
 
 
-EDIT_KINDS = ('lens', 'crop', 'straighten', 'pan_zoom', 'warp', 'trim', 'retime', 'deflicker')
+# Inspector row order: frame family, then time family (docs/CLEANUP_TOOLS.md). Spots heals the source raster and
+# Stabilize shifts the source before the other geometry, so they lead the frame family.
+EDIT_KINDS = ('spots', 'stabilize', 'lens', 'crop', 'straighten', 'transform', 'pan_zoom', 'warp',
+              'trim', 'retime', 'deflicker', 'ramp', 'color_drift', 'denoise')
+
+
+def _neutral(position, zoom, rotation, flip_h, flip_v) -> bool:
+    # Zoom to fill only compensates a rotation, so it is neutral on its own.
+    return tuple(position) == (0, 0) and tuple(zoom) == (1, 1) and not rotation and not flip_h and not flip_v
+
+
+def overridden_pieces(settings) -> frozenset[int]:
+    """Piece indices with their own Transform values (overrides only apply while Transform is enabled)."""
+    return frozenset(piece[0] for piece in settings.transform_pieces) if settings.transform_enabled else frozenset()
 
 
 def edit_kinds(settings, *, frame_count: int | None = None, size: tuple[int, int] | None = None) -> frozenset[str]:
@@ -21,20 +34,33 @@ def edit_kinds(settings, *, frame_count: int | None = None, size: tuple[int, int
     if s.crop_enabled and s.crop_width and s.crop_height and (
             size is None or (s.crop_x, s.crop_y, s.crop_width, s.crop_height) != (0, 0, *size)):
         kinds.add('crop')
-    if s.straighten_enabled and (s.straighten_mode != 'rotation' or s.straighten_angle
-                                 or s.straighten_flip_horizontal or s.straighten_flip_vertical):
+    if s.straighten_enabled and (s.straighten_mode != 'rotation' or s.straighten_angle):
         kinds.add('straighten')
+    if s.transform_enabled and (not _neutral(s.transform_position, s.transform_zoom, s.transform_rotation,
+                                             s.transform_flip_horizontal, s.transform_flip_vertical)
+                                or any(not _neutral(p[1:3], p[3:5], *p[5:8]) for p in s.transform_pieces)):
+        kinds.add('transform')
     if s.pan_zoom_enabled:
         kinds.add('pan_zoom')
     if s.warp_enabled and s.warp_influence and s.warp_points:
         kinds.add('warp')
-    if s.trim_start or s.hold_seconds > 0 or (
+    if s.trim_start or s.trim_cuts or s.hold_seconds > 0 or (
             s.trim_end is not None and (frame_count is None or s.trim_end < frame_count - 1)):
         kinds.add('trim')
     if s.retime_enabled and (s.retime_preset != 'linear' or s.retime_speed != 1.0 or s.retime_nodes):
         kinds.add('retime')
     if s.deflicker_enabled and s.deflicker_strength > 0:
         kinds.add('deflicker')
+    if s.ramp_enabled:
+        kinds.add('ramp')
+    if s.color_drift_enabled and s.color_drift_strength > 0:
+        kinds.add('color_drift')
+    if s.spots_enabled and s.spots:
+        kinds.add('spots')
+    if s.stabilize_enabled:
+        kinds.add('stabilize')
+    if s.denoise_enabled and s.denoise_strength > 0:
+        kinds.add('denoise')
     return frozenset(kinds)
 
 
@@ -117,3 +143,50 @@ def build_timeline(project: Project, sequences, *, clip_id: str | None = None) -
         spans.append(TimelineSpan(identities[ref], ref, sequence, timing, start, end))
         start = end
     return Timeline(tuple(spans), project.settings.output_fps)
+
+
+@dataclass(frozen=True)
+class DisplayClip:
+    reference: SequenceRef
+    sequence: Sequence
+    timing: TimingMap
+    included: bool
+    span: TimelineSpan | None
+    start: int
+    end: int
+
+
+def display_layout(project: Project, sequences, timeline: Timeline | None) -> tuple[DisplayClip, ...]:
+    """Lay online clips end to end in display order, excluded ones included, on a display axis."""
+    available = {SequenceRef.of(sequence): sequence for sequence in sequences}
+    order = [ref for ref in project.display_order if ref in available]
+    if len(order) > 10000:
+        raise ValueError("Timeline supports at most 10,000 clips.")
+    spans = {span.reference: span for span in timeline.spans} if timeline is not None else {}
+    selected = set(project.selected_sequences)
+    clips, start = [], 0
+    for ref in order:
+        sequence = available[ref]
+        timing = TimingMap(project.settings_for(ref), sequence.frame_count)
+        end = start + timing.output_frames
+        if end > 10000000:
+            raise ValueError("Timeline supports at most ten million output frames.")
+        included = ref in selected
+        clips.append(DisplayClip(ref, sequence, timing, included, spans.get(ref) if included else None, start, end))
+        start = end
+    return tuple(clips)
+
+
+def output_to_display(layout, frame: int) -> int:
+    for clip in layout:
+        if clip.span is not None and clip.span.start_frame <= frame < clip.span.end_frame:
+            return clip.start + frame - clip.span.start_frame
+    raise ValueError("Output frame is outside the displayed clips.")
+
+
+def display_to_output(layout, display_frame: int) -> int | None:
+    """Output frame for a display frame, or None inside an excluded clip."""
+    for clip in layout:
+        if clip.start <= display_frame < clip.end:
+            return None if clip.span is None else clip.span.start_frame + display_frame - clip.start
+    raise ValueError("Display frame is outside the displayed clips.")

@@ -26,7 +26,8 @@ from .runner import FFmpegRunner
 
 
 def _parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Edit and render Timelapse Maker projects without a display.")
+    parser = argparse.ArgumentParser(description="Edit and render Timelapse Maker projects without a display.",
+                                     epilog="--diagnose alone prints a sanitized hardware report for bug reports.")
     parser.add_argument("--json", action="store_true", help="Write structured results; progress goes to stderr.")
     commands = parser.add_subparsers(dest="command", required=True)
     for action in ("inspect", "edit", "history", "viewer", "capture", "file", "playback", "export", "operation"):
@@ -127,7 +128,7 @@ def _parser() -> argparse.ArgumentParser:
                                  "(tokens: {prefix} {sequence} {folder} {codec} {fps} {size}) or \"legacy\". "
                                  "Combined exports use only {prefix}. Default: the export-name-template preference.")
         if name == "edit":
-            command.add_argument("--patch", required=True, help="JSON edit file, or - to read stdin. Exclusive framing_transfer object accepts source (clip selector), targets (array of selectors) and tools (unique array: crop, pan_zoom, straighten, warp, lens). All selected targets update atomically; geometry requires matching source dimensions. Per-clip pan_zoom accepts pan_zoom_enabled, pan_zoom_start/end [x,y,width,height], pan_zoom_motion, or exclusively {\"swap\":true}. Per-clip straighten accepts straighten_enabled/mode/angle/horizon/edge_a/edge_b/auto_fill/flip_horizontal/flip_vertical; guides are [x1,y1,x2,y2] in source pixels. Per-clip warp accepts warp_enabled/columns/rows/influence/diffusion/points; points are normalized [u,v,dx,dy], and [] resets the mesh. Per-clip lens accepts lens_profile (snapshot from frame-inspect or null), lens_manual_enabled, lens_manual_amount (-0.25..0.25), lens_distortion_strength, lens_vignetting_strength and lens_tca_strength (0..2), lens_vignetting_enabled, lens_tca_enabled and lens_auto_scale (booleans).")
+            command.add_argument("--patch", required=True, help="JSON edit file, or - to read stdin. Exclusive framing_transfer object accepts source (clip selector), targets (array of selectors) and tools (unique array: crop, pan_zoom, straighten, transform, warp, lens; transform copies clip values, not piece overrides). All selected targets update atomically; geometry requires matching source dimensions. Per-clip pan_zoom accepts pan_zoom_enabled, pan_zoom_start/end [x,y,width,height], pan_zoom_motion, or exclusively {\"swap\":true}. Per-clip straighten (Level) accepts straighten_enabled/mode/angle/horizon/edge_a/edge_b/auto_fill; guides are [x1,y1,x2,y2] in source pixels. Per-clip transform accepts transform_enabled, transform_position [x,y] (fractions of the crop/source canvas, -2..2), transform_zoom [x,y] (0.05..20), transform_rotation (-360..360 degrees, Level's sign), transform_flip_horizontal, transform_flip_vertical and transform_fill (booleans); or exclusively {\"piece\":P,\"values\":{x,y,zoom_x,zoom_y,rotation,flip_horizontal,flip_vertical,fill}} (partial; overrides piece P, 0..n-1) or {\"piece\":P,\"reset\":true}; piece edits need the clip online. Per-clip warp accepts warp_enabled/columns/rows/influence/diffusion/points; points are normalized [u,v,dx,dy], and [] resets the mesh. Per-clip lens accepts lens_profile (snapshot from frame-inspect or null), lens_manual_enabled, lens_manual_amount (-0.25..0.25), lens_distortion_strength, lens_vignetting_strength and lens_tca_strength (0..2), lens_vignetting_enabled, lens_tca_enabled and lens_auto_scale (booleans). Per-clip timing accepts trim_cuts (sorted, separate [start,end) zero-based source ranges removed between trim_start and trim_end) and trim_splits (source frames that start a new piece); moving trim_start/trim_end alone refits existing cuts. Alternatively one exclusive cut action: {\"split\":F}, {\"remove_piece\":F} (a head or tail piece moves In/Out instead), {\"restore_cut\":F} (cut containing or ending at F), {\"clear_cuts\":true}, {\"ripple\":{\"boundary\":B,\"side\":\"in\"|\"out\",\"delta\":D}} (move one side of an edit point; clip length changes), {\"roll\":{\"boundary\":B,\"delta\":D}} (shift an inner cut or split; length unchanged), {\"slip\":{\"piece\":P,\"delta\":D}} (piece P shows source frames shifted by D in place; neighbouring gaps or In/Out absorb it) or {\"slide\":{\"piece\":P,\"delta\":D}} (move inner piece P between its neighbours, which gain and lose D frames); F is a zero-based source frame, edit points B are 0 (In) .. n (Out) with 1..n-1 between pieces, pieces P are 0..n-1, D is clamped to the nearest valid frame, and the clip must be online. Per-clip markers take exactly one action: {\"add\":[F,...]}, {\"remove\":[F,...]}, {\"set\":[F,...]} or {\"clear\":true}, with zero-based source frames F.")
         if name == "frame-inspect":
             command.add_argument("--clip", required=True, help="Persisted clip UUID from inspect --json.")
         if name == "timeline-inspect":
@@ -271,8 +272,33 @@ def _gui_command(args):
     return result
 
 
+def _diagnose() -> str:
+    """Hardware, drivers, budgets and the newest stall dump, sanitized for a GitHub issue."""
+    from . import hardware
+    extra, contained = {}, False
+    try:
+        from .resources import budgets, read_memory
+        memory = read_memory()
+        contained = hardware.gpu_contained(memory)
+        extra = {**{f"memory.{k}": v for k, v in vars(memory).items()}, **{f"budget.{k}": v for k, v in vars(budgets(memory)).items()}}
+    except Exception as error:  # a diagnostic must still print when one reader fails
+        extra = {"memory": f"unavailable ({error})"}
+    try:
+        preference = read_preferences().get("values", {}).get("processing-backend", "auto")
+    except Exception:
+        preference = "auto"
+    gpus, probe = hardware.detect_gpus(), hardware.cuda_probe()
+    policy = hardware.choose(gpus, probe, contained=contained, preference=preference if preference in {"cpu", "cuda"} else "auto")
+    decode = hardware.decode_device(preference)
+    return hardware.diagnose_report(gpus, probe, policy, {"processing-backend preference": preference,
+                                                          "Preview decode": f"{decode} (VA-API)" if decode else "CPU", **extra})
+
+
 def main(argv=None) -> int:
     argv = sys.argv[1:] if argv is None else argv
+    if argv[:1] == ["--diagnose"]:
+        print(_diagnose(), end="")
+        return 0
     if argv and argv[0] == "mcp":
         try:
             from .mcp_server import main as mcp_main

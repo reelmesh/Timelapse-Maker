@@ -231,10 +231,12 @@ def apply_relink(project, review, choices, cancelled=None, check_path=None):
     return replace(project, input_folder=input_folder,
                    clips=tuple(replace(clip, reference=relocated(clip.reference)) for clip in project.clips),
                    selected_sequences=tuple(map(relocated, project.selected_sequences)),
+                   sequence_order=tuple(map(relocated, project.sequence_order)),
                    active_sequence=relocated(project.active_sequence),
                    crops=tuple((relocated(ref), crop) for ref, crop in project.crops),
                    timings=tuple((relocated(ref), timing) for ref, timing in project.timings),
                    pan_zooms=tuple((relocated(ref), pan_zoom) for ref, pan_zoom in project.pan_zooms),
                    straightens=tuple((relocated(ref), straighten) for ref, straighten in project.straightens),
+                   transforms=tuple((relocated(ref), transform) for ref, transform in project.transforms),
                    warps=tuple((relocated(ref), warp) for ref, warp in project.warps),
                    lenses=tuple((relocated(ref), lens) for ref, lens in project.lenses))

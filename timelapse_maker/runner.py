@@ -10,6 +10,7 @@ import subprocess
 import threading
 import tempfile
 import struct
+import atexit
 
 
 from ._scratch import scratch_directory, scratch_fds
@@ -29,6 +30,8 @@ def parse_progress_line(line: str) -> tuple[str, str] | None:
 
 class FFmpegRunner:
     persistent = False
+    background = False   # BackgroundRunner: speculative work that must yield to the user's own
+
     def __init__(self) -> None:
         self.process: subprocess.Popen[str] | None = None
         self._cancelled = threading.Event()
@@ -91,6 +94,8 @@ class FFmpegRunner:
         if self._cancelled.is_set():
             return -15
         command = _with_progress(command)
+        if self.background:
+            command = _with_low_priority(command)
         command = _with_memory_scope(command)
         creation_flags = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
         self.process = subprocess.Popen(
@@ -152,6 +157,7 @@ class PreviewWorkerRunner(FFmpegRunner):
         self._configuration = None
         self._stderr_lines = deque(maxlen=STDERR_TAIL_LINES)
         self._stderr_thread = None
+        self._log_end = threading.Event()
         self._request_lock = threading.Lock()
 
     def run(self, command, total_frames=None, on_progress=None, on_log=None):
@@ -159,9 +165,12 @@ class PreviewWorkerRunner(FFmpegRunner):
             raise ValueError('Preview worker already has a request')
         try:
             command = list(command)
-            if ('--preview-cache' not in command or command[command.index('--preview-cache')+1] != '1'
-                    or not 1 <= int(command[command.index('--frames')+1]) <= 24):
-                raise ValueError('Preview worker accepts only cache windows of at most 24 frames')
+            frames = int(command[command.index('--frames')+1])
+            cache = '--preview-cache' in command and command[command.index('--preview-cache')+1] == '1'
+            still = ('--preview-cache' not in command and '--still-preview' in command
+                     and command[command.index('--still-preview')+1] == '1')
+            if not (cache and 1 <= frames <= 24 or still and frames == 1):
+                raise ValueError('Preview worker accepts only still previews or cache windows of at most 24 frames')
             command[command.index('--backend')+1] = self.backend
             return super().run(command, total_frames, on_progress, on_log)
         finally:
@@ -171,20 +180,21 @@ class PreviewWorkerRunner(FFmpegRunner):
             self._request_lock.release()
 
     def _run(self, command, total_frames, on_progress, on_log):
-        keys = ('--backend', '--memory-mib', '--vram-mib', '--gpu-dir')
-        configuration = [command[0], *[part for key in keys for part in (key, command[command.index(key)+1])]]
+        configuration = _worker_configuration(command)
         if self._configuration is not None and configuration != self._configuration:
             raise ValueError('Preview worker configuration changed')
         payload = b''.join(os.fsencode(arg)+b'\0' for arg in command[1:])
         if not payload or len(payload) > 65536 or len(command) > 128 or any(not arg or '\0' in arg for arg in command[1:]):
             raise ValueError('Preview request exceeds its argument/64 KiB limit')
         self._stderr_lines.clear()
+        self._log_end.clear()
         if self.process is None:
             startup = [configuration[0], '--preview-worker', '--ptm-native=1', *configuration[1:]]
             self.process = subprocess.Popen(_with_memory_scope(startup), stdin=subprocess.PIPE,
                                             stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, errors="replace", bufsize=1)
             self._configuration = configuration
-            self._stderr_thread = threading.Thread(target=_drain, args=(self.process.stderr, self._stderr_lines), daemon=True)
+            self._stderr_thread = threading.Thread(target=_drain_worker, args=(self.process.stderr, self._stderr_lines, self._log_end),
+                                                   daemon=True)
             self._stderr_thread.start()
             if self._cancelled.is_set(): self.cancel()
             if self.process.stdout.readline().strip() != 'worker_ready=1':
@@ -206,6 +216,8 @@ class PreviewWorkerRunner(FFmpegRunner):
             elif key == 'worker_result':
                 result = int(value)
                 if result: self.process.wait(); self._stderr_thread.join(timeout=1)
+                # stderr is drained separately: wait for this request's lines (source_size=...) to arrive.
+                self._log_end.wait(timeout=2)
                 if on_log and self._stderr_lines: on_log(''.join(self._stderr_lines).strip())
                 return result
         self.process.wait()
@@ -226,10 +238,132 @@ class PreviewWorkerRunner(FFmpegRunner):
             self._release()
 
 
+def _worker_configuration(command):
+    keys = ('--backend', '--memory-mib', '--vram-mib', '--gpu-dir')
+    return [command[0], *[part for key in keys for part in (key, command[command.index(key)+1])]]
+
+
+STILL_WORKER_IDLE_SECONDS = 20.0
+# The native worker refuses these in still requests; such stills render one-shot.
+_ONE_SHOT_STILL_FLAGS = frozenset({
+    '--pan-start', '--pan-end', '--pan-motion', '--pan-moving', '--pan-frame', '--geometry-inverse',
+    '--geometry-source', '--geometry-border', '--geometry-pieces', '--warp-grid', '--warp-points',
+    '--lens-stages', '--denoise-frames', '--stabilize-file'})
+_still_lock = threading.Lock()
+_still_worker = None
+_still_timer = None
+_still_request = None   # the StillRunner whose still the shared worker is rendering
+
+
+class StillRunner(FFmpegRunner):
+    """Per-still request: plain still previews go to one shared CPU worker, everything else one-shot.
+
+    cancel() stops the shared worker only while it renders this request, as a one-shot still would stop:
+    a superseded still must not delay the next one. An idle worker stays.
+    """
+
+    def cancel(self):
+        super().cancel()
+        worker = _still_worker
+        if _still_request is self and worker is not None:
+            worker.cancel()   # _run_still then discards it; the next still starts a fresh worker
+
+    def run(self, command, total_frames=None, on_progress=None, on_log=None):
+        if self._cancelled.is_set():
+            return -15
+        if (os.environ.get('TIMELAPSE_STILL_WORKER') != '0' and '--still-preview' in command
+                and not _ONE_SHOT_STILL_FLAGS.intersection(command)):
+            try:
+                return _run_still(self, command, total_frames, on_progress, on_log)
+            except (ValueError, OSError):
+                if self._cancelled.is_set():
+                    return -15
+                # The worker was discarded; a worker problem must not cost the preview.
+        return super().run(command, total_frames, on_progress, on_log)
+
+
+def _run_still(request, command, total_frames, on_progress, on_log):
+    global _still_worker, _still_timer, _still_request
+    with _still_lock:
+        if request._cancelled.is_set():
+            return -15
+        if _still_timer is not None:
+            _still_timer.cancel()
+            _still_timer = None
+        worker = _still_worker
+        configuration = _worker_configuration(command)
+        configuration[2] = 'cpu'  # PreviewWorkerRunner('cpu') rewrites --backend.
+        if worker is not None and (worker._cancelled.is_set() or worker.process is None or worker.process.poll() is not None
+                                   or worker._configuration != configuration):
+            _discard_still_worker()
+            worker = None
+        if worker is None:
+            worker = _still_worker = PreviewWorkerRunner('cpu')
+        _still_request = request
+        try:
+            if request._cancelled.is_set():   # cancelled while this request waited for the lock
+                return -15
+            result = worker.run(command, total_frames, on_progress, on_log)
+        except BaseException:
+            _discard_still_worker()
+            raise
+        finally:
+            _still_request = None
+        if worker._cancelled.is_set() or worker.process is None or worker.process.poll() is not None:
+            _discard_still_worker()  # A nonzero worker_result ends the native worker.
+        else:
+            _still_timer = threading.Timer(STILL_WORKER_IDLE_SECONDS, _idle_close)
+            _still_timer.daemon = True
+            _still_timer.start()
+        return result
+
+
+def _idle_close():
+    global _still_timer
+    with _still_lock:
+        if _still_timer is threading.current_thread():  # Not superseded by a later request.
+            _still_timer = None
+            _discard_still_worker()
+
+
+def _discard_still_worker():
+    """Caller holds _still_lock."""
+    global _still_worker
+    worker, _still_worker = _still_worker, None
+    if worker is not None:
+        worker.close()
+
+
+def close_still_worker():
+    """Stop the shared still-preview worker (app shutdown); idempotent."""
+    global _still_timer
+    with _still_lock:
+        if _still_timer is not None:
+            _still_timer.cancel()
+            _still_timer = None
+        _discard_still_worker()
+
+
+atexit.register(close_still_worker)
+
+
 def playback_runner():
     backend = os.environ.get('TIMELAPSE_PREVIEW_BACKEND', 'cpu')
     if backend == 'cpu': return FFmpegRunner()
     return PreviewWorkerRunner(backend)
+
+
+class BackgroundRunner(FFmpegRunner):
+    """Runs background renders (finished preview windows) at low CPU and disk priority."""
+    background = True
+
+
+def _with_low_priority(command: list[str]) -> list[str]:
+    """Yield CPU (nice 10) and disk (best-effort, lowest level) to foreground work; tools missing = unchanged."""
+    prefix = []
+    if shutil.which('ionice'): prefix += ['ionice', '-c', '2', '-n', '7']
+    if shutil.which('nice'): prefix += ['nice', '-n', '10']
+    return [*prefix, *command]
 
 
 def _with_memory_scope(command: list[str]) -> list[str]:
@@ -284,6 +418,18 @@ def _drain(stream: object, lines: deque[str]) -> None:
         return
     for line in stream:
         lines.append(line)
+
+
+def _drain_worker(stream, lines, log_end):
+    """_drain for the preview worker: worker_log_end=N marks the end of one request's stderr."""
+    try:
+        for line in stream:
+            if line.startswith('worker_log_end='):
+                log_end.set()
+            else:
+                lines.append(line)
+    finally:
+        log_end.set()  # EOF: nothing more will come.
 
 
 def _kill_after_timeout(process: subprocess.Popen[str]) -> None:

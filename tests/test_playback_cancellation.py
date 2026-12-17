@@ -2,6 +2,7 @@
 import fcntl
 from pathlib import Path
 import threading
+import time
 
 import pytest
 
@@ -111,3 +112,24 @@ def test_cancellation_during_lock_acquisition_releases_lock(synthetic_playback, 
         playback._prepare_chunk(synthetic_playback, 0, tmp_path, runner)
     assert released.is_set() and runner.calls == 0
     assert not list(tmp_path.glob('chunk-*'))
+
+
+def test_interactive_decode_preempts_and_outranks_a_background_build():
+    lock = playback._DecodeLock()
+    build = DummyRunner(False)
+    assert lock.acquire_background(build)
+    got, done = threading.Event(), threading.Event()
+    waiter = threading.Thread(target=lambda: (lock.acquire(), got.set(), done.wait(5), lock.release()))
+    waiter.start()
+    while not build._cancelled.is_set():   # the still cancels the window holding the lock
+        time.sleep(0.001)
+    assert lock.waiting == 1
+    lock.release()
+    assert not lock.acquire_background(DummyRunner(False))   # still waiting (yield) or already holding the lock
+    assert got.wait(5)
+    done.set()
+    waiter.join()
+    assert lock.acquire_background(DummyRunner(False)) and lock.background is not None
+    lock.release()
+    assert lock.background is None and lock.acquire(blocking=False)
+    lock.release()

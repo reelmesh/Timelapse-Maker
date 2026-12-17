@@ -1,7 +1,7 @@
 """Bounded native frame inspection using the same timing, crop and exposure edits."""
 from __future__ import annotations
 
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from pathlib import Path
 import re
 import struct
@@ -11,7 +11,9 @@ import zlib
 from .preferences import freeze_runtime_preferences
 from .deflicker import ExposureSession, with_exposure
 from .engine import TimingMap, crop_filter, render_settings_from_dict, scale_filter
-from .native import pan_zoom_arguments, still_preview_command, straighten_arguments
+from .native import (cleanup_arguments, denoise_active, denoise_window, exposure_correcting, pan_zoom_arguments,
+                     stabilize_active, still_preview_command, straighten_arguments)
+from .stabilize import StabilizeSession, stabilize_offset_arguments
 from .playback import DECODE_LOCK
 from .project import SequenceRef
 
@@ -73,6 +75,9 @@ def frame_preview(project, sequence, cache_root, runner, *, output_frame=0, view
         source_index = sampled_source
     elif type(source_index) is not int or not settings.trim_start <= source_index <= timing.last_source:
         raise ValueError("Preview source override must be an included source frame.")
+    elif view == "output" and timing.kept_position(source_index) is None:
+        # Cut frames stay inspectable in the source view but never appear in the output.
+        raise ValueError("Preview source override is cut from the output.")
     source = sequence.frames[source_index]
     if not source.is_file():
         raise ValueError(f"Source frame is missing: {source}")
@@ -98,16 +103,25 @@ def frame_preview(project, sequence, cache_root, runner, *, output_frame=0, view
 
     with tempfile.TemporaryDirectory(prefix="frame-", dir=root) as directory:
         destination = Path(directory) / "frame.png"
-        exposure = ExposureSession()
+        exposure, stabilize = ExposureSession(), StabilizeSession()
         try:
             command = (preview_region_command(source, destination, region) if region is not None
                        else still_preview_command(source, destination, MAX_PREVIEW_SIZE))
             if view == "output":
+                analyzing = lambda frame, total: report("Analyzing", frame, total)
+                stabilizing = stabilize_active(settings)
+                if stabilizing:
+                    report("Analyzing", 0, timing.last_source - settings.trim_start + 1)
+                    stabilize.prepare(sequence, settings, Path(directory) / "motion", runner, analyzing)
+                    stabilize.verify(runner)
                 filters = [crop_filter(settings), scale_filter(settings), command[command.index("--filter") + 1]]
                 command[command.index("--filter") + 1] = ",".join(part for part in filters if part)
-                geometry_arguments = straighten_arguments(settings, source) if (getattr(settings, 'straighten_enabled', False)
+                geometry_arguments = straighten_arguments(
+                    settings, source, frame_count=sequence.frame_count, output_frame=output_frame,
+                    stabilize_zoom=(stabilize.zoom if settings.stabilize_fill else 1.) if stabilizing else None) if (
+                    getattr(settings, 'straighten_enabled', False) or getattr(settings, 'transform_enabled', False)
                     or getattr(settings, 'warp_enabled', False) or getattr(settings, 'lens_profile', None) is not None
-                    or getattr(settings, 'lens_manual_enabled', False)) else []
+                    or getattr(settings, 'lens_manual_enabled', False) or stabilizing) else []
                 if settings.pan_zoom_enabled or geometry_arguments:
                     from .pan_zoom import validate_pan_zoom
                     validate_pan_zoom(settings)
@@ -116,19 +130,30 @@ def frame_preview(project, sequence, cache_root, runner, *, output_frame=0, view
                     if settings.pan_zoom_enabled:
                         command += pan_zoom_arguments(settings, timing.moving_frames, output_frame=output_frame)
                     command += geometry_arguments
+                if stabilizing:
+                    command += stabilize_offset_arguments(stabilize, source)
                 if settings.crop_enabled:
                     for flag, value in (("--crop-x", settings.crop_x), ("--crop-y", settings.crop_y),
                                         ("--crop-width", settings.crop_width), ("--crop-height", settings.crop_height)):
                         command[command.index(flag) + 1] = str(value)
-                if settings.deflicker_enabled and settings.deflicker_strength > 0:
-                    report("Analyzing", 0, timing.trimmed_count)
-                    exposure.prepare(sequence, settings, Path(directory) / "analysis", runner,
-                                     lambda frame, total: report("Analyzing", frame, total))
+                first = source_index
+                if denoise_active(settings):
+                    # Decode the clipped neighbour window; --denoise-centre selects the shown frame.
+                    first, count, _ = denoise_window(settings, sequence.frame_count, source_index)
+                    window = replace(sequence, first_number=sequence.first_number + first,
+                                     frames=sequence.frames[first:first + count])
+                    for flag, value in (("--input", str(window.pattern)), ("--start", window.start_number),
+                                        ("--frames", str(count))):
+                        command[command.index(flag) + 1] = value
+                command += cleanup_arguments(settings, sequence.frame_count, source_index=source_index)
+                if exposure_correcting(settings):
+                    report("Analyzing", 0, timing.last_source - settings.trim_start + 1)
+                    exposure.prepare(sequence, settings, Path(directory) / "analysis", runner, analyzing)
                     exposure.verify(runner)
                     offset = exposure.index_of(source)
                     if offset is None:
                         raise ValueError("Preview frame is outside its exposure analysis.")
-                    command = with_exposure(command, exposure.curve, start=offset)
+                    command = with_exposure(command, exposure.curve, start=offset - (source_index - first))
             report("Previewing")
             with DECODE_LOCK:
                 code = runner.run(command, 1, lambda frame, total: report("Previewing", frame, total), receive_log)
@@ -151,3 +176,4 @@ def frame_preview(project, sequence, cache_root, runner, *, output_frame=0, view
             return metadata, data
         finally:
             exposure.close()
+            stabilize.close()

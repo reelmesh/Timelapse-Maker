@@ -373,3 +373,17 @@ def test_relink_rejects_collision_even_for_unselected_offline_clips():
     with pytest.raises(ValueError, match='merge existing clips'):
         apply_verified_relocation(project, '/old', '/new')
     assert project.known_refs() == (a, b)
+
+
+def test_history_group_is_one_undo_step():
+    from timelapse_maker.project import Project, ProjectHistory
+    first = Project()
+    history = ProjectHistory(first)
+    a, b, c = (Project(output_folder=n) for n in ('a', 'b', 'c'))
+    history.begin_group()
+    for step in (a, b, c): history.commit(step)
+    history.end_group()
+    assert history.current == c and history.undo() == first and not history.can_undo
+    assert history.redo() == c
+    history.begin_group(); history.end_group()  # an empty group pushes nothing
+    assert history.undo() == first

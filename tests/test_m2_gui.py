@@ -19,6 +19,7 @@ def test_crop_drag_commits_once_after_all_widget_signals(tmp_path):
     window._project_from_ui = lambda: MainWindow._project_from_ui(window)
     window._commit_project_from_ui = lambda: MainWindow._commit_project_from_ui(window)
     window._preview_sequence = lambda: sequence
+    window._update_viewer_cursor = lambda: None
     window._sequence_indices = {ref: 0}
     window._catalog = SimpleNamespace(get_item=lambda _: SimpleNamespace(ref=ref))
     window._included_indices = lambda: [0]
@@ -29,6 +30,7 @@ def test_crop_drag_commits_once_after_all_widget_signals(tmp_path):
     window._refresh_control_sensitivity = window._refresh_document_state = window._redraw_viewers = lambda: None
     window._toast = lambda text: (_ for _ in ()).throw(AssertionError(text))
     window._deflicker_visible = lambda: False
+    window._cleanup_viewer_tool = lambda: None
     hidden = SimpleNamespace(visible=lambda: False, finish_entry=lambda: True)
     window.pan_zoom_editor = window.straighten_editor = window.warp_editor = window.lens_editor = hidden
     window._finish_crop_entry = lambda: MainWindow._finish_crop_entry(window)
@@ -79,7 +81,7 @@ def test_queued_gui_export_keeps_project_order_and_destination_after_edits(tmp_p
         output_entry=Widget(str(output)), _project_from_ui=lambda: session.current,
         render_button=Widget(), play_button=Widget(True), progress=Widget(),
         _render_worker=lambda *_: None, _clear_playback=lambda: None,
-        _playback_building=False, _still_runner=None, _playback_closing=1,
+        _playback_building=False, _still_runner=None, _playback_closing=1, _discard_scrub_cache=lambda: None,
         _toast=lambda text: (_ for _ in ()).throw(AssertionError(text)),
     )
     window._start_queued_export = lambda: MainWindow._start_queued_export(window)

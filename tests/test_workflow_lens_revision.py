@@ -9,9 +9,7 @@ import pytest
 
 from timelapse_maker.engine import RenderSettings
 from timelapse_maker.lens import camera_choices, camera_lenses, lens_choices, validate_lens
-from timelapse_maker.project import Straighten, Warp
-from timelapse_maker.straighten import horizon_angle
-from timelapse_maker.straighten_ui import StraightenEditor
+from timelapse_maker.project import Warp
 from timelapse_maker.warp_ui import WarpEditor
 
 
@@ -31,53 +29,7 @@ def test_catalog_browsing_retains_calibration_constraints():
     assert not camera_lenses(camera | {'mount': 'Unknown'})
 
 
-def rotation_editor():
-    commits = []
-    owner = SimpleNamespace(_straighten=Straighten(True), _commit_project_from_ui=lambda: commits.append(1))
-    editor = SimpleNamespace(owner=owner, _syncing=False, _angle_drag=False, _angle_blocked=False,
-                             finish_entry=lambda: True, sync=lambda: None)
-    def apply(model, commit=True):
-        owner._straighten=model
-        if commit:owner._commit_project_from_ui()
-        return True
-    editor.apply=apply
-    return editor, commits
-
-
-def test_rotation_drag_previews_then_commits_once_and_keyboard_commits():
-    editor, commits = rotation_editor()
-    StraightenEditor.begin_rotation(editor)
-    for value in (1, 2.5, 3):
-        StraightenEditor.rotate(editor, SimpleNamespace(get_value=lambda v=value:v))
-        assert editor.owner._straighten.straighten_angle == value
-        assert not commits
-    StraightenEditor.end_rotation(editor)
-    assert len(commits) == 1
-    StraightenEditor.rotate(editor, SimpleNamespace(get_value=lambda:4))
-    assert len(commits) == 2
-
-
-def test_rotation_rejects_invalid_pending_text_before_drag():
-    editor, commits = rotation_editor()
-    editor.finish_entry=lambda:False
-    StraightenEditor.begin_rotation(editor)
-    StraightenEditor.rotate(editor, SimpleNamespace(get_value=lambda:10))
-    StraightenEditor.end_rotation(editor)
-    assert editor.owner._straighten.straighten_angle == 0
-    assert not commits
-
-
-def test_rotation_numeric_flush_precedes_slider_value_and_clears_guide():
-    editor, commits = rotation_editor()
-    def finish():
-        editor.owner._straighten=replace(editor.owner._straighten,straighten_angle=horizon_angle((0,0,20,2)),
-                                         straighten_horizon=(0,0,20,2))
-        return True
-    editor.finish_entry=finish
-    StraightenEditor.rotate(editor, SimpleNamespace(get_value=lambda:12))
-    assert editor.owner._straighten.straighten_angle == 12
-    assert editor.owner._straighten.straighten_horizon is None
-    assert len(commits) == 1
+# Level's manual rotation moved to Transform (docs/TRANSFORM.md); its drag tests are in tests/test_transform_ui.py.
 
 
 def test_show_mesh_draws_when_warp_is_bypassed():

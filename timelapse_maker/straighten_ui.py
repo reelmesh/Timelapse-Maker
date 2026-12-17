@@ -1,125 +1,77 @@
-"""Original-source guides for rotation and opposite-edge perspective correction."""
+"""Original-source guides for horizon levelling and opposite-edge perspective correction.
+
+The manual rotation angle and the flips live in Transform; Level's angle comes only from the Horizon guide."""
 from dataclasses import replace
-from math import hypot, isfinite
+from math import hypot
 
 from gi.repository import Gdk, Gtk
 
 from .export_ui import Choice
 from .project import Straighten
+from .palette import GUIDE, SELECTION, rgba
 from .straighten import horizon_angle, ordered_quad, validate_straighten
+
+
+def _label(text, widget=None):
+    """Inspector form label: dim 96 px column, wraps instead of widening the column."""
+    return Gtk.Label(label=text, xalign=0, wrap=True, max_width_chars=12, width_request=96,
+                     mnemonic_widget=widget, css_classes=['form-label'])
 
 
 class StraightenEditor(Gtk.Box):
     def __init__(self, owner):
-        super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=8, halign=Gtk.Align.CENTER)
+        super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=8, css_classes=['inspector-form'])
         self.owner = owner
         self._syncing = False
-        self.pending = {}
+        self.pending = {}  # no typed fields any more; kept for the window's unsaved-entry checks
         self._drag = None; self._drag_error = None
-        self._angle_drag = False
-        self._angle_blocked = False
         self.edge = 'a'
         self._ref = None
-        row = Gtk.Box(spacing=8, halign=Gtk.Align.CENTER)
         self.enabled = Gtk.CheckButton(label='Apply straighten', css_classes=['tool-enable'])
         self.enabled.connect('toggled', lambda w: self.change(straighten_enabled=w.get_active()))
-        row.append(self.enabled)
-        self.mode = Choice({'rotation': 'Single-line rotation', 'perspective': 'Two-line perspective'})
-        self.mode.set_hexpand(False)
+        self.append(self.enabled)
+        form = Gtk.Grid(row_spacing=6, column_spacing=8)
+        self.mode = Choice({'rotation': 'Horizon', 'perspective': 'Two-edge perspective'})
         self.mode.connect('changed', lambda w: self.change(straighten_mode=w.get_active_id()))
-        row.append(self.mode)
-        self.angle = Gtk.Entry(width_chars=7, max_width_chars=7)
-        self.angle.connect('changed', lambda w: self.typed('angle', w))
-        self.angle.connect('activate', lambda *_: self.finish_entry())
-        focus = Gtk.EventControllerFocus(); focus.connect('leave', lambda *_: self.finish_entry()); self.angle.add_controller(focus)
-        self.angle_label = Gtk.Label(label='Rotation °', margin_start=8)
-        row.append(self.angle_label)
-        self.rotation = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, -45, 45, .1)
-        self.rotation.set_size_request(200, -1); self.rotation.set_draw_value(False)
-        self.rotation.set_tooltip_text('Rotation in degrees; drag to preview, release to keep the change')
-        self.rotation.connect('value-changed', self.rotate)
-        pointer = Gtk.EventControllerLegacy()
-        pointer.set_propagation_phase(Gtk.PropagationPhase.CAPTURE)
-        pointer.connect('event', self.rotation_event); self.rotation.add_controller(pointer)
-        row.append(self.rotation); row.append(self.angle)
+        form.attach(_label('Mode', self.mode), 0, 0, 1, 1); form.attach(self.mode, 1, 0, 1, 1)
+        # Read-only: the Horizon guide sets the angle; a manual rotation belongs to Transform.
+        self.angle = Gtk.Label(xalign=0, selectable=True, css_classes=['numeric'],
+                               tooltip_text='Angle from the Horizon guide; use Transform to rotate by hand')
+        self.angle_label = _label('Angle')
+        self.angle.update_property([Gtk.AccessibleProperty.LABEL], ['Horizon angle'])
+        form.attach(self.angle_label, 0, 1, 1, 1); form.attach(self.angle, 1, 1, 1, 1)
+        # Perspective-only row; its controls hide in rotation mode (see sync), so it needs no label.
+        edges = Gtk.Box(css_classes=['linked'])
         self.edges = {}
         for name in ('a', 'b'):
             button = Gtk.ToggleButton(label='Edge ' + name.upper())
             if self.edges: button.set_group(self.edges['a'])
             button.connect('toggled', lambda w, n=name: self.select_edge(n) if w.get_active() else None)
-            row.append(button); self.edges[name] = button
+            edges.append(button); self.edges[name] = button
         self.corner = Choice({'0': 'Corner 1', '1': 'Corner 2'})
         self.corner.set_hexpand(False); self.corner.set_active_id('0')
         self.corner.connect('changed', lambda *_: self.sync())
-        row.append(self.corner)
-        self.append(row)
-        row = Gtk.Box(spacing=8, halign=Gtk.Align.CENTER)
+        form.attach(edges, 1, 2, 1, 1); edges.set_halign(Gtk.Align.START)
+        form.attach(self.corner, 1, 3, 1, 1); self.corner.set_halign(Gtk.Align.START)
+        row = Gtk.Box(spacing=8)
         self.grid = Gtk.CheckButton(label='Grid'); self.grid.set_active(True)
         self.grid.connect('toggled', lambda *_: owner._redraw_viewers()); row.append(self.grid)
         self.fill = Gtk.CheckButton(label='Auto-fill edges')
         self.fill.connect('toggled', lambda w: self.change(straighten_auto_fill=w.get_active()))
         row.append(self.fill)
-        self.clear = Gtk.Button(label='Clear guides')
-        self.clear.connect('clicked', lambda *_: self.clear_guides()); row.append(self.clear)
-        row.append(Gtk.Separator(orientation=Gtk.Orientation.VERTICAL, margin_start=4, margin_end=4))
-        row.append(Gtk.Label(label='Flip'))
-        self.flips = {}
-        for axis, label in [('horizontal', 'Left / right'), ('vertical', 'Top / bottom')]:
-            button = Gtk.ToggleButton(label=label)
-            button.connect('toggled', lambda w, a=axis: self.change(**{'straighten_flip_' + a: w.get_active()}))
-            row.append(button); self.flips[axis] = button
-        self.append(row)
-        self.notice = Gtk.Label(wrap=True)
+        form.attach(_label('Guides'), 0, 4, 1, 1); form.attach(row, 1, 4, 1, 1)
+        self.clear = Gtk.Button(label='Clear guides', halign=Gtk.Align.START)
+        self.clear.connect('clicked', lambda *_: self.clear_guides())
+        form.attach(self.clear, 1, 5, 1, 1)
+        self.append(form)
+        self.notice = Gtk.Label(wrap=True, xalign=0, max_width_chars=34)
         self.append(self.notice)
 
     def visible(self):
         return self.owner.tabs['Framing'].get_active() and self.owner.framing_tool.get_active_id() == 'straighten'
 
-    def typed(self, axis, widget):
-        if not self._syncing:
-            self.pending[axis] = widget.get_text(); self.owner._refresh_document_state()
-
-    def finish_entry(self):
-        if not self.pending: return True
-        text = self.pending.pop('angle')
-        try:
-            value = float(text.strip().replace(',', '.'))  # locale decimal comma or point
-            if not isfinite(value) or not -45 <= value <= 45: raise ValueError('Rotation must be between −45° and 45°.')
-            return self.apply(replace(self.owner._straighten, straighten_angle=value, straighten_horizon=None))
-        except ValueError as error:
-            self.owner._toast(str(error)); self.sync(); return False
-
-    def rotation_event(self, controller, event):
-        # PyGObject can pass None for the legacy event argument; the controller still knows the event.
-        event = event if event is not None else controller.get_current_event()
-        if event is None: return False
-        kind = event.get_event_type()
-        if kind in (Gdk.EventType.BUTTON_PRESS, Gdk.EventType.TOUCH_BEGIN):
-            self.begin_rotation()
-        elif kind in (Gdk.EventType.BUTTON_RELEASE, Gdk.EventType.TOUCH_END, Gdk.EventType.TOUCH_CANCEL):
-            self.end_rotation()
-        return False
-
-    def begin_rotation(self):
-        self._angle_blocked = not self.finish_entry()
-        self._angle_drag = not self._angle_blocked
-
-    def end_rotation(self):
-        if self._angle_drag:
-            self._angle_drag = False
-            self.owner._commit_project_from_ui()
-        self._angle_blocked = False
-        self.sync()
-
-    def rotate(self, widget):
-        if self._syncing or self._angle_blocked: return
-        value = widget.get_value()
-        if not self.finish_entry(): return
-        self.apply(replace(self.owner._straighten, straighten_angle=value, straighten_horizon=None),
-                   commit=not self._angle_drag)
-
     def change(self, **values):
-        if self._syncing or not self.finish_entry(): return
+        if self._syncing: return
         try: self.apply(replace(self.owner._straighten, **values))
         except ValueError as error: self.owner._toast(str(error)); self.sync()
 
@@ -138,16 +90,22 @@ class StraightenEditor(Gtk.Box):
             self.sync(); return False
 
     def clear_guides(self):
-        if self.finish_entry():
-            self.apply(replace(self.owner._straighten, straighten_angle=0., straighten_horizon=None,
-                               straighten_edge_a=None, straighten_edge_b=None))
+        self.apply(replace(self.owner._straighten, straighten_angle=0., straighten_horizon=None,
+                           straighten_edge_a=None, straighten_edge_b=None))
 
     def select_edge(self, name):
-        if self._syncing or not self.finish_entry(): return
+        if self._syncing: return
         self.edge = name; self.corner.set_active_id('0'); self.sync(); self.owner._redraw_viewers()
 
+    def arm(self):
+        """Ready the next image drag: in perspective mode target the first missing edge, else keep the selection."""
+        model = self.owner._straighten
+        if model.straighten_mode != 'perspective': return
+        missing = 'a' if model.straighten_edge_a is None else 'b' if model.straighten_edge_b is None else None
+        if missing and missing != self.edge: self.select_edge(missing)
+
     def sync(self):
-        if self._syncing or self.pending: return
+        if self._syncing: return
         self._syncing = True
         try:
             if self._ref != self.owner.active_ref:
@@ -157,20 +115,20 @@ class StraightenEditor(Gtk.Box):
             self.enabled.set_active(model.straighten_enabled); self.enabled.set_sensitive(available)
             self.mode.set_active_id(model.straighten_mode)
             perspective = model.straighten_mode == 'perspective'
-            self.angle.set_text(f'{model.straighten_angle:g}')
-            self.rotation.set_value(model.straighten_angle); self.rotation.set_visible(not perspective)
+            self.angle.set_label(f'{model.straighten_angle:.2f}°'.replace('-', '−'))
             self.angle.set_visible(not perspective); self.angle_label.set_visible(not perspective)
             for name, button in self.edges.items():
                 button.set_visible(perspective); button.set_active(name == self.edge)
             self.corner.set_visible(perspective)
             self.fill.set_active(model.straighten_auto_fill)
-            for axis, widget in self.flips.items(): widget.set_active(getattr(model, 'straighten_flip_' + axis))
-            for widget in (self.mode, self.angle, self.rotation, *self.edges.values(), self.corner, self.fill, self.clear, *self.flips.values()):
+            for widget in (self.mode, self.angle, *self.edges.values(), self.corner, self.fill, self.clear):
                 widget.set_sensitive(available and model.straighten_enabled)
-            message = ('Draw two opposite edges from corner to corner. Drag an endpoint; arrow keys adjust the selected corner.' if perspective else
+            message = ('Drag an endpoint to refine an edge; arrow keys adjust the selected corner.' if perspective else
                        'Draw along a horizontal or vertical edge. Drag either endpoint to refine it.')
-            if perspective and (model.straighten_edge_a is None or model.straighten_edge_b is None):
-                message = 'Draw Edge A and Edge B to apply perspective correction.'
+            if perspective and model.straighten_edge_a is None:
+                message = 'Draw edge A along one side of the subject, from corner to corner.'
+            elif perspective and model.straighten_edge_b is None:
+                message = 'Now draw edge B, opposite edge A, from corner to corner.'
             self.notice.set_label(message)
         finally: self._syncing = False
 
@@ -181,7 +139,7 @@ class StraightenEditor(Gtk.Box):
 
     def begin(self, sx, sy):
         self._drag = None
-        if not self.finish_entry() or not self.owner._straighten.straighten_enabled or self.owner.preview_pixbuf is None: return
+        if not self.owner._straighten.straighten_enabled or self.owner.preview_pixbuf is None: return
         self.owner.play_button.set_active(False)
         area = self.owner.preview_area; bounds = self.owner._preview_size
         ox, oy, scale = self.owner._framing_source_geometry(area, area.get_width(), area.get_height())
@@ -236,8 +194,13 @@ class StraightenEditor(Gtk.Box):
     def end(self, dx, dy):
         if self._drag is not None:
             self._drag_error = None
+            name = self._drag[0]
             self.move(dx, dy); self._drag = None; self.owner._commit_project_from_ui()
             if self._drag_error: self.owner._toast(self._drag_error)
+            model = self.owner._straighten
+            # Fewer clicks: once A exists and B is still missing, the next drag draws B.
+            if name == 'a' and model.straighten_edge_a is not None and model.straighten_edge_b is None:
+                self.select_edge('b')
 
     def key(self, key):
         if not self.owner._straighten.straighten_enabled or self.owner.preview_pixbuf is None: return False
@@ -258,7 +221,7 @@ class StraightenEditor(Gtk.Box):
         if model.straighten_mode == 'perspective' and model.straighten_edge_a and model.straighten_edge_b:
             try:
                 quad = ordered_quad(model.straighten_edge_a,model.straighten_edge_b)
-                ctx.set_source_rgba(.94,.94,.88,.7); ctx.set_line_width(1); ctx.set_dash([5,4])
+                ctx.set_source_rgba(*rgba(GUIDE,.7)); ctx.set_line_width(1); ctx.set_dash([5,4])
                 for i,(x,y) in enumerate(quad):
                     if i: ctx.line_to(ox+x*scale,oy+y*scale)
                     else: ctx.move_to(ox+x*scale,oy+y*scale)
@@ -267,7 +230,7 @@ class StraightenEditor(Gtk.Box):
         for name, line in self.lines().items():
             if line is None: continue
             selected = name in ('horizon', self.edge)
-            ctx.set_source_rgba(*((.77,.93,.57,1) if selected else (.94,.94,.88,.95)))
+            ctx.set_source_rgba(*(rgba(SELECTION,1) if selected else rgba(GUIDE,.95)))
             x,y,u,v = line; x,y,u,v = ox+x*scale,oy+y*scale,ox+u*scale,oy+v*scale
             ctx.set_line_width(1.5); ctx.move_to(x,y); ctx.line_to(u,v); ctx.stroke()
             for px,py in ((x,y),(u,v)):
@@ -277,7 +240,7 @@ class StraightenEditor(Gtk.Box):
 
     def draw_grid(self, ctx, x, y, width, height):
         if not self.grid.get_active(): return
-        ctx.set_source_rgba(.9,.94,.85,.35); ctx.set_line_width(1)
+        ctx.set_source_rgba(*rgba(GUIDE,.35)); ctx.set_line_width(1)
         for fraction in (.25,.5,.75):
             ctx.move_to(x+width*fraction,y); ctx.line_to(x+width*fraction,y+height)
             ctx.move_to(x,y+height*fraction); ctx.line_to(x+width,y+height*fraction)

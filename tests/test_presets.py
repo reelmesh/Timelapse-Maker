@@ -176,7 +176,7 @@ def test_export_presets_preserve_creative_settings_and_filename():
                              crop_width=200, crop_height=100, crop_ratio=(2, 1), trim_start=3, trim_end=30,
                              lens_manual_enabled=True, lens_manual_amount=.11,
                              warp_enabled=True, warp_points=((.5,.5,.02,0.),),
-                             straighten_enabled=True, straighten_angle=2., straighten_flip_vertical=True,
+                             straighten_enabled=True, straighten_angle=2., transform_enabled=True, transform_flip_vertical=True,
                              pan_zoom_enabled=True, pan_zoom_start=(0,0,200,100), pan_zoom_end=(50,25,100,50),
                              retime_enabled=True, retime_speed=2, hold_seconds=.5,
                              deflicker_enabled=True, deflicker_region=(0, 0, 20, 20))

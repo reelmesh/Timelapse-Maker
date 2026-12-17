@@ -9,9 +9,10 @@ from timelapse_maker.warp import compile_warp
 
 def settings(**changes):
     return replace(RenderSettings(crop_enabled=True,crop_x=10,crop_y=8,crop_width=64,crop_height=40,
-        straighten_enabled=True,straighten_flip_horizontal=True,straighten_auto_fill=False,
+        straighten_enabled=True,straighten_auto_fill=False,transform_enabled=True,transform_flip_horizontal=True,
         pan_zoom_enabled=True,pan_zoom_start=(10,8,64,40),pan_zoom_end=(18,12,32,20),
-        warp_enabled=True,warp_points=((.5,.5,.01,.01),),lens_manual_enabled=True,lens_manual_amount=.02),**changes)
+        warp_enabled=True,warp_points=((.5,.5,.01,.01),),lens_manual_enabled=True,lens_manual_amount=.02,
+        spots_enabled=True,spots=((5.,5.,2.),),stabilize_enabled=True),**changes)
 
 
 @pytest.mark.parametrize('tool',TOOLS)
@@ -21,7 +22,7 @@ def test_stage_source_is_previous_output_and_retains_saved_edits(tool):
     after=stage_settings(original,tool,output=True)
     index=TOOLS.index(tool)
     if index: assert before==stage_settings(original,TOOLS[index-1],output=True)
-    for i,name in enumerate(('lens_manual_enabled','crop_enabled','straighten_enabled','pan_zoom_enabled','warp_enabled')):
+    for i,name in enumerate(('spots_enabled','stabilize_enabled','lens_manual_enabled','crop_enabled','straighten_enabled','transform_enabled','pan_zoom_enabled','warp_enabled')):
         assert getattr(before,name)==(i<index)
         assert getattr(after,name)==(i<=index)
     assert before.pan_zoom_start==original.pan_zoom_start

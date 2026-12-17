@@ -29,7 +29,7 @@ def test_workflow_selection_navigation_and_layout(tmp_path):
         assert window.import_selection.get_selection().get_size() == 2
         window._confirm_import(); settle()
         assert len(window.history.current.selected_sequences) == 2
-        assert window.order_model.get_n_items() == 2
+        assert window.order_model.get_n_items() == 2  # the review lists only the chosen sequences
         first_item = window.order_model.get_item(0)
         window._refresh_sequence_order()
         assert window.order_model.get_item(0) is first_item
@@ -59,7 +59,7 @@ def test_workflow_selection_navigation_and_layout(tmp_path):
             for page in ('Import', 'Sequences', 'Framing', 'Timing', 'Export'):
                 window.tabs[page].set_active(True); settle()
                 if page == 'Framing':
-                    assert list(window.framing_tool.buttons) == ['lens', 'crop', 'straighten', 'pan_zoom', 'warp']
+                    assert list(window.framing_tool.buttons) == ['lens', 'crop', 'straighten', 'transform', 'pan_zoom', 'warp', 'spots', 'stabilize']
                     assert window.framing_tool.buttons['crop'].get_height() <= 33
                     assert window.source_view_controls.get_first_child().get_height() <= 27
                     assert window.source_dimensions.get_parent() is window.source_header

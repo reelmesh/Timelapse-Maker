@@ -35,12 +35,44 @@ def settle():
         time.sleep(.005)
 
 
+def window_drawn(window, seconds=.5):
+    """Frames GTK painted for `window` in `seconds` while a redraw is always pending."""
+    clock = window.get_frame_clock() if window.get_mapped() else None
+    if clock is None:
+        return 0
+    painted = [0]
+    handler = clock.connect('after-paint', lambda *_: painted.__setitem__(0, painted[0] + 1))
+    try:
+        deadline = time.monotonic() + seconds
+        while time.monotonic() < deadline:
+            window.queue_draw()
+            while GLib.MainContext.default().pending():
+                GLib.MainContext.default().iteration(False)
+            time.sleep(.005)
+    finally:
+        clock.disconnect(handler)
+    return painted[0]
+
+
+def require_drawn(window, seconds=.5, minimum=5):
+    """Fail clearly when the compositor is not drawing the test window: Wayland stops frame callbacks for hidden
+    or occluded windows, which otherwise shows up as stalled playback or "did not finish allocating" much later."""
+    painted = window_drawn(window, seconds)
+    if painted < minimum:
+        pytest.fail(f'Test window is not being drawn: {painted} frames in {seconds:g} s (mapped={window.get_mapped()}, '
+                    f'active={window.is_active()}). Wayland pauses hidden or covered windows; keep the test window '
+                    'visible on the current workspace and rerun. This is the test environment, not an app failure.',
+                    pytrace=False)
+    return painted
+
+
 def window_for_test(full=False):
     application = Adw.Application(application_id='org.example.RelinkReview.t' + uuid4().hex, flags=Gio.ApplicationFlags.NON_UNIQUE)
     application.register(None)
     if full:
         from timelapse_maker.app import MainWindow
         window = MainWindow(application)
+        window.unmaximize()  # layout tests size windows themselves, whatever the monitor or the last session
         window.set_default_size(1440, 960)
     else:
         window = Adw.ApplicationWindow(application=application, default_width=1440, default_height=960)
@@ -115,3 +147,14 @@ def test_relink_review_layout_normal_compact_maximized(tmp_path):
             dialog.close(); settle()
     finally:
         window._stop_background_work(); window.destroy(); settle()
+
+
+def test_require_drawn_tells_a_hidden_window_apart():
+    window = window_for_test()
+    try:
+        assert require_drawn(window) >= 5
+        window.set_visible(False); settle()
+        with pytest.raises(pytest.fail.Exception, match='not being drawn'):
+            require_drawn(window)
+    finally:
+        window.destroy()

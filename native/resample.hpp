@@ -83,6 +83,10 @@ struct PtmSpatial {
     const double *warp_anchors;                       // anchor_count x {x,y,dx,dy,left,right,up,down}
     const int *warp_bin_offsets;                      // columns*rows+1 prefix offsets into warp_bin_indices
     const int *warp_bin_indices;                      // anchor indices per bin, in WarpMap::bins order
+    // Appended (modules without ptm_gpu_spatial_shift ignore them): the decoded raster the kernel reads.
+    // Equal to width x height, or a JPEG reduced decode ceil(width/2^k) x ceil(height/2^k). Every coordinate
+    // above stays in full-source pixels; only the final tap lookup maps (u+.5)*input_width/width-.5.
+    int input_width, input_height;
 };
 using PtmSpatialCreate = void *(*)(const PtmSpatial *, uint64_t, const char *, char *, int);
 // box = Pan & Zoom source rectangle; decode (65536 doubles) / start (65537) are the LensVignetting
@@ -90,6 +94,10 @@ using PtmSpatialCreate = void *(*)(const PtmSpatial *, uint64_t, const char *, c
 using PtmSpatialProcess = int (*)(void *, const uint16_t *const *, const int *, const int *, const double *,
                                   const uint32_t *, int, uint16_t *const *, const int *, char *, int);
 using PtmSpatialDestroy = void (*)(void *);
+// Replaces the 9 inverse coefficients for later ptm_gpu_spatial_process calls (Transform pieces).
+using PtmSpatialInverse = int (*)(void *, const double *, char *, int);
+// Stabilize: full-source translation (dx, dy) added after crop handling and before Lens, for later process calls.
+using PtmSpatialShift = int (*)(void *, const double *, char *, int);
 inline void validate_geometry(const PtmGeometry &g) {
     if (g.sw < 2 || g.sh < 2 || g.sw > 32768 || g.sh > 32768 || g.dw < 2 || g.dh < 2 || g.dw > 32768 ||
         g.dh > 32768 || g.x < 0 || g.y < 0 || g.cw < 2 || g.ch < 2 || g.x > g.sw - g.cw || g.y > g.sh - g.ch)

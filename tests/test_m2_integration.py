@@ -43,7 +43,7 @@ def test_gui_cli_mcp_state_and_separate_combined_pixels_agree(clips, tmp_path, m
             'crop_ratio': ratio}
     motion = {'pan_zoom_enabled': True, 'pan_zoom_start': (3, 4, 80, 48),
               'pan_zoom_end': (23, 16, 40, 24), 'pan_zoom_motion': 'ease_in_out'} if moving else {}
-    straighten = {'straighten_enabled': True, 'straighten_angle': 4.0, 'straighten_flip_horizontal': True} if geometry else {}
+    straighten = {'straighten_enabled': True, 'straighten_angle': 4.0, 'transform_enabled': True, 'transform_flip_horizontal': True} if geometry else {}
     warp = {'warp_enabled': True, 'warp_columns': 2, 'warp_rows': 2, 'warp_points': ((.5,.5,.04,-.02),)} if warping else {}
     lens = {'lens_manual_enabled': True, 'lens_manual_amount': .11} if lensing else {}
     timing = {'input_fps': 12, 'trim_start': 1, 'trim_end': 6, 'retime_enabled': True,

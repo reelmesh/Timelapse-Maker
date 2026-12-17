@@ -6,6 +6,7 @@ from collections import OrderedDict
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 import threading
+import time
 import fcntl
 from pathlib import Path
 import shutil
@@ -19,7 +20,64 @@ from .preferences import runtime_values
 CACHE_MAX_BYTES = 5 * 1024**3
 HEADER = struct.Struct('<8s6I')
 CHUNK_FRAMES = 24
-DECODE_LOCK = threading.Lock()
+
+
+class _DecodeLock:
+    """One native preview decoder at a time. Interactive decodes (stills, thumbnails, playback, export) come first:
+    a blocking acquire cancels the background cache build holding the lock, whose window is retried later."""
+
+    def __init__(self):
+        self._lock, self._count, self.waiting, self.background = threading.Lock(), threading.Lock(), 0, None
+
+    def acquire(self, blocking=True, timeout=-1):
+        with self._count:
+            self.waiting += 1
+            holder = self.background
+        try:
+            if holder is not None and blocking:
+                holder.cancel()
+            return self._lock.acquire(blocking, timeout)
+        finally:
+            with self._count:
+                self.waiting -= 1
+
+    def acquire_background(self, runner):
+        """Non-blocking; refused while anyone waits, since the builder retakes the lock between windows."""
+        with self._count:
+            if self.waiting or not self._lock.acquire(blocking=False):
+                return False
+            self.background = runner
+            return True
+
+    def release(self):
+        with self._count:
+            self.background = None
+            self._lock.release()
+
+    def locked(self):
+        return self._lock.locked()
+
+    def __enter__(self):
+        self.acquire()
+
+    def __exit__(self, *_):
+        self.release()
+
+
+DECODE_LOCK = _DecodeLock()
+
+
+def read_still(path, max_size):
+    """(rgb24 bytes, width, height, source size) of a still written by still_preview_command(display=True)."""
+    with open(path, 'rb') as file:
+        data = file.read(HEADER.size + max_size * max_size * 3 + 1)
+    if len(data) < HEADER.size:
+        raise ValueError('Incomplete still preview')
+    magic, version, sw, sh, width, height, count = HEADER.unpack_from(data)
+    if (magic != b'PTMCACHE' or version != 1 or count != 1 or not 2 <= width <= max_size or not 2 <= height <= max_size
+            or not (2 <= sw <= 32768 and 2 <= sh <= 32768) or len(data) != HEADER.size + width * height * 3):
+        raise ValueError('Invalid still preview size or frame')
+    return data[HEADER.size:], width, height, (sw, sh)
 
 
 class PlaybackCache:
@@ -87,16 +145,29 @@ def _chunk_bounds(count, index):
             ((slot + 1) * count + windows - 1) // windows)
 
 
+def _kept_index(timing, position):
+    """Kept index of the first kept frame at or after a slice position (None past Out).
+
+    Playback windows index the contiguous In..Out slice; cut frames are never shown.
+    """
+    source = timing.settings.trim_start + position
+    start = next((max(a, source) for a, b in timing.kept_ranges if b > source), None)
+    return None if start is None else timing.kept_position(start)
+
+
 def _window_indices(timing, start, end):
     if timing is None:
         return None
+    first = timing.settings.trim_start
     # Quantized timestamps can share a tick; only its last source frame is displayed.
     return tuple(i - start for i in range(start, end)
-                 if (tick := timing.source_tick(i)) < timing.moving_frames
-                 and timing.source_index(tick) == timing.settings.trim_start + i)
+                 if (kept := timing.kept_position(first + i)) is not None
+                 and (tick := timing.source_tick(kept)) < timing.moving_frames
+                 and timing.source_index(tick) == first + i)
 
 
-def _prepare_chunk(sequence, start, root, runner, progress=None, indices=None, exposure=None):
+def _prepare_chunk(sequence, start, root, runner, progress=None, indices=None, exposure=None, *, max_size=1280, decode_scale=1,
+                   command_hook=None, background=False):
     _, end = _chunk_bounds(sequence.frame_count, start)
     chunk = replace(sequence, first_number=sequence.first_number + start,
                     frames=sequence.frames[start:end])
@@ -107,14 +178,19 @@ def _prepare_chunk(sequence, start, root, runner, progress=None, indices=None, e
     try:
         before = signature()
         logs = []
-        command = playback_cache_command(chunk, Path(directory.name) / 'frames.ptmcache', indices=indices)
+        sizing = {} if (max_size, decode_scale) == (1280, 1) else {'max_size': max_size, 'decode_scale': decode_scale}
+        command = playback_cache_command(chunk, Path(directory.name) / 'frames.ptmcache', indices=indices, **sizing)
+        if command_hook is not None:   # e.g. the finished-frame cache adds the edit stack for this window
+            command = command_hook(command, start)
         if exposure is not None:
             from .deflicker import with_exposure
             command = with_exposure(command, exposure.curve, start=chunk.first_number - exposure.first_number)
         # Only one native preview decoder may allocate source buffers at a time.
         while not runner._cancelled.is_set():
-            if DECODE_LOCK.acquire(timeout=0.1):
+            if DECODE_LOCK.acquire_background(runner) if background else DECODE_LOCK.acquire(timeout=0.1):
                 break
+            if background:
+                time.sleep(0.1)
         else:
             raise ValueError('Playback preparation cancelled')
         try:
@@ -138,7 +214,7 @@ class PlaybackSession:
     """A bounded disk LRU plus one builder; pixel reads still allocate only one frame."""
     index_of = PlaybackCache.index_of
 
-    def __init__(self, directory, sequence, start, chunk, lease, timing=None, exposure=None, worker=None):
+    def __init__(self, directory, sequence, start, chunk, lease, timing=None, exposure=None, worker=None, reserved_bytes=0):
         self.directory, self.sequence, self.lease = directory, sequence, lease
         self.timing = timing
         self.exposure = exposure
@@ -147,6 +223,8 @@ class PlaybackSession:
         self.frame_bytes = chunk.frame_bytes
         # Tiny images must not turn the disk allowance into unbounded descriptors/metadata.
         budget = min(CACHE_MAX_BYTES, runtime_values()["preview-cache-mib"] * 1024**2)
+        # The scrub cache's current share (trimmed to at most half before Play starts) comes off the allowance.
+        budget = max(budget // 2, budget - reserved_bytes) if reserved_bytes else budget
         self._slots = min(128, budget // (HEADER.size + CHUNK_FRAMES * self.frame_bytes))
         if self._slots < 2:
             raise ValueError('Playback budget must fit the current and next window')
@@ -154,6 +232,16 @@ class PlaybackSession:
         self._executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix='playback-builder')
         self._future = self._runner = self._pending = None
         self._cancelled = threading.Event()
+
+    @property
+    def capacity(self):
+        """Disk bytes this session may grow to (its window slots)."""
+        return self._slots * (HEADER.size + CHUNK_FRAMES * self.frame_bytes)
+
+    @property
+    def usage(self):
+        """Disk bytes held by built windows (the scrub cache gets what is left)."""
+        return len(self._chunks) * (HEADER.size + CHUNK_FRAMES * self.frame_bytes)
 
     @property
     def fd(self):
@@ -232,7 +320,8 @@ class PlaybackSession:
         data = chunk.read(index - start)
         timing = self.timing
         if timing is not None:
-            tick = timing.source_tick(next_start) if next_start < self.sequence.frame_count else timing.moving_frames
+            kept = _kept_index(timing, next_start) if next_start < self.sequence.frame_count else None
+            tick = timing.moving_frames if kept is None else timing.source_tick(kept)
             next_index = timing.source_index(tick if tick < timing.moving_frames else 0) - timing.settings.trim_start
             next_start, _ = _chunk_bounds(self.sequence.frame_count, next_index)
         elif next_start >= self.sequence.frame_count:
@@ -267,10 +356,10 @@ class PlaybackSession:
                     self.lease = None
 
 
-def prepare_playback(sequence, root, runner, progress=None, start_index=0, timing=None, exposure=None):
+def prepare_playback(sequence, root, runner, progress=None, start_index=0, timing=None, exposure=None, reserved_bytes=0):
     if type(start_index) is not int or not 0 <= start_index < sequence.frame_count:
         raise ValueError('Playback start index out of range')
-    if timing is not None and timing.trimmed_count != sequence.frame_count:
+    if timing is not None and timing.last_source - timing.settings.trim_start + 1 != sequence.frame_count:
         raise ValueError('Playback timing must match the trimmed source domain')
     root = Path(root) / 'playback'
     root.mkdir(parents=True, exist_ok=True)
@@ -291,7 +380,7 @@ def prepare_playback(sequence, root, runner, progress=None, start_index=0, timin
             indices = None
         chunk = _prepare_chunk(sequence, start, directory.name, runner, progress, indices, exposure)
         worker = runner if getattr(runner, 'persistent', False) else None
-        session = PlaybackSession(directory, sequence, start, chunk, lease, timing, exposure, worker)
+        session = PlaybackSession(directory, sequence, start, chunk, lease, timing, exposure, worker, reserved_bytes)
         lease = None
         return session
     except Exception:

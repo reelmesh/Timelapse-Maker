@@ -8,13 +8,17 @@ from uuid import UUID, uuid4
 from .framing import validate_crop_ratio
 from .pan_zoom import normalize_pan_zoom
 from .straighten import normalize_straighten
+from .transform import normalize_transform
 from .warp import normalize_warp
 from .lens import LensProfile, normalize_lens, validate_lens
 from ._storage import atomic_write_text
 from .engine import RetimeNode, RenderSettings, Sequence, render_settings_from_dict
 
 
-PROJECT_VERSION = 16  # 16: lens strengths, vignetting/TCA switches, auto scale (older files load with defaults)
+PROJECT_VERSION = 21  # 21: clean-up tools in Timing; 20: Transform, Level's manual angle and flips move into it when loaded
+# 19: per-clip markers at source frames (older files load without them)
+# 18: trim_cuts/trim_splits remove or split portions inside a clip (older files load without them)
+# 17: sequence_order keeps excluded clips in their display place (older files load without it)
 
 
 @dataclass(frozen=True)
@@ -118,8 +122,6 @@ class Straighten:
     straighten_edge_a: tuple[float, float, float, float] | None = None
     straighten_edge_b: tuple[float, float, float, float] | None = None
     straighten_auto_fill: bool = True
-    straighten_flip_horizontal: bool = False
-    straighten_flip_vertical: bool = False
 
     def __post_init__(self):
         for name, value in normalize_straighten(self).items():
@@ -131,6 +133,52 @@ class Straighten:
 
     def apply(self, settings: RenderSettings) -> RenderSettings:
         return replace(settings, **asdict(self))
+
+
+@dataclass(frozen=True)
+class Transform:
+    transform_enabled: bool = False
+    transform_position: tuple[float, float] = (0., 0.)
+    transform_zoom: tuple[float, float] = (1., 1.)
+    transform_rotation: float = 0.
+    transform_flip_horizontal: bool = False
+    transform_flip_vertical: bool = False
+    transform_fill: bool = False
+    transform_pieces: tuple[tuple[int, float, float, float, float, float, bool, bool, bool], ...] = ()
+
+    def __post_init__(self):
+        for name, value in normalize_transform(self).items():
+            object.__setattr__(self, name, value)
+
+    @classmethod
+    def of(cls, settings: RenderSettings) -> Transform:
+        return cls(**{name: getattr(settings, name) for name in cls.__dataclass_fields__})
+
+    def apply(self, settings: RenderSettings) -> RenderSettings:
+        return replace(settings, **{name: getattr(self, name) for name in self.__dataclass_fields__})
+
+
+def migrate_level(data: dict) -> tuple[dict, dict]:
+    """Version 19 and older: move Level's manual angle and flips to Transform with an identical picture.
+
+    Returns the Straighten data without the moved values and the Transform fields that received them.
+    """
+    data = dict(data)
+    flips = {"transform_flip_horizontal": data.pop("straighten_flip_horizontal", False),
+             "transform_flip_vertical": data.pop("straighten_flip_vertical", False)}
+    moved = {name: value for name, value in flips.items() if value is not False}
+    mode, horizon = data.get("straighten_mode", "rotation"), data.get("straighten_horizon")
+    angle = data.get("straighten_angle", 0.)
+    if mode == "rotation" and horizon is None and angle != 0:
+        moved.update(transform_rotation=angle, transform_fill=data.get("straighten_auto_fill", True))
+        data["straighten_angle"] = 0.
+    if moved:
+        moved["transform_enabled"] = data.get("straighten_enabled", False)
+        level = horizon is not None if mode == "rotation" else (
+            data.get("straighten_edge_a") is not None and data.get("straighten_edge_b") is not None)
+        if not level:
+            data["straighten_enabled"] = False
+    return data, moved
 
 
 @dataclass(frozen=True)
@@ -186,12 +234,29 @@ class Timing:
     retime_nodes: tuple[RetimeNode, ...] = ()
     trim_start: int = 0
     trim_end: int | None = None
+    trim_cuts: tuple[tuple[int, int], ...] = ()
+    trim_splits: tuple[int, ...] = ()
     hold_seconds: float = 0.0
     hold_saved_seconds: float = 1.0
     deflicker_enabled: bool = False
     deflicker_strength: float = .7
     deflicker_window: int = 25
     deflicker_region: tuple[int, int, int, int] | None = None
+    # Clean-up tools (docs/CLEANUP_TOOLS.md) share Deflicker's per-clip group; older files load the defaults.
+    ramp_enabled: bool = False
+    ramp_window: int = 31
+    color_drift_enabled: bool = False
+    color_drift_strength: float = 1.
+    color_drift_window: int = 25
+    spots_enabled: bool = False
+    spots: tuple[tuple[float, float, float], ...] = ()
+    stabilize_enabled: bool = False
+    stabilize_smoothing: int = 0
+    stabilize_region: tuple[int, int, int, int] | None = None
+    stabilize_fill: bool = True
+    denoise_enabled: bool = False
+    denoise_frames: int = 3
+    denoise_strength: float = .5
 
     @classmethod
     def of(cls, settings: RenderSettings) -> Timing:
@@ -217,8 +282,15 @@ class Project:
     straightens: tuple[tuple[SequenceRef, Straighten], ...] = ()
     warps: tuple[tuple[SequenceRef, Warp], ...] = ()
     lenses: tuple[tuple[SequenceRef, Lens], ...] = ()
+    sequence_order: tuple[SequenceRef, ...] = ()  # display order of included and excluded clips; () = not materialised
+    # Source frame indices, so a marker stays on its picture when the clip is trimmed or cut; not a render setting.
+    markers: tuple[tuple[SequenceRef, tuple[int, ...]], ...] = ()
+    transforms: tuple[tuple[SequenceRef, Transform], ...] = ()
 
     def __post_init__(self):
+        _validate_markers(self.markers)
+        if self.sequence_order:
+            self._normalise_sequence_order()
         if not isinstance(self.clips, tuple):
             raise ValueError("Clip identities must be an immutable tuple.")
         ids, refs = set(), set()
@@ -254,11 +326,71 @@ class Project:
         if additions:
             object.__setattr__(self, "clips", self.clips + tuple(additions))
 
+    def _normalise_sequence_order(self):
+        order = list(self.sequence_order)
+        if len(order) > 10000:
+            raise ValueError("Sequence order supports at most 10,000 clips.")
+        if len(set(order)) != len(order):
+            raise ValueError("Sequence order must not contain duplicates.")
+        if len(set(self.selected_sequences)) != len(self.selected_sequences):
+            raise ValueError("Selected sequences must not contain duplicates.")
+        for ref in order:
+            if not isinstance(ref, SequenceRef):
+                raise ValueError("Invalid sequence order reference.")
+            _sequence_ref_from_dict(asdict(ref))
+        present = set(order)
+        order.extend(ref for ref in self.selected_sequences if ref not in present)
+        # Selected order is authoritative for included clips; excluded clips keep their slots.
+        selected, refill = set(self.selected_sequences), iter(self.selected_sequences)
+        order = [next(refill) if ref in selected else ref for ref in order]
+        if len(order) > 10000:
+            raise ValueError("Sequence order supports at most 10,000 clips.")
+        # Canonical form: with nothing excluded the order adds nothing, so GUI, CLI and MCP edits stay equal.
+        object.__setattr__(self, "sequence_order", tuple(order) if len(order) > len(selected) else ())
+
+    @property
+    def display_order(self) -> tuple[SequenceRef, ...]:
+        if self.sequence_order:
+            # Clips discovered after the order was saved (rescan, relink) follow it, excluded.
+            ordered = set(self.sequence_order)
+            return (*self.sequence_order, *(clip.reference for clip in self.clips if clip.reference not in ordered))
+        selected = set(self.selected_sequences)
+        return (*self.selected_sequences, *(clip.reference for clip in self.clips if clip.reference not in selected))
+
+    @property
+    def excluded_sequences(self) -> tuple[SequenceRef, ...]:
+        selected = set(self.selected_sequences)
+        return tuple(ref for ref in self.display_order if ref not in selected)
+
+    def with_included(self, ref: SequenceRef, included: bool) -> Project:
+        order = list(self.display_order)
+        known = ref in order
+        if not known:
+            order.append(ref)
+        wanted = set(self.selected_sequences) | {ref} if included else set(self.selected_sequences) - {ref}
+        selected = tuple(item for item in order if item in wanted)
+        if known and selected == self.selected_sequences:
+            return self
+        return replace(self, sequence_order=tuple(order), selected_sequences=selected)
+
     def _referenced_clips(self):
-        return (*self.selected_sequences, *(ref for ref, _ in self.crops),
+        return (*self.selected_sequences, *self.sequence_order, *(ref for ref, _ in self.crops),
                 *(ref for ref, _ in self.timings), *(ref for ref, _ in self.pan_zooms), *(ref for ref, _ in self.straightens),
-                *(ref for ref, _ in self.warps), *(ref for ref, _ in self.lenses),
+                *(ref for ref, _ in self.transforms),
+                *(ref for ref, _ in self.warps), *(ref for ref, _ in self.lenses), *(ref for ref, _ in self.markers),
                 *((self.active_sequence,) if self.active_sequence is not None else ()))
+
+    def markers_for(self, ref: SequenceRef) -> tuple[int, ...]:
+        return dict(self.markers).get(ref, ())
+
+    def with_markers(self, ref: SequenceRef, frames) -> Project:
+        markers = dict(self.markers)
+        frames = tuple(sorted(set(frames)))
+        if frames:
+            markers[ref] = frames
+        else:
+            markers.pop(ref, None)
+        return replace(self, markers=tuple(markers.items()))
 
     def known_refs(self) -> tuple[SequenceRef, ...]:
         return tuple(clip.reference for clip in self.clips)
@@ -284,16 +416,27 @@ class Project:
     def move_sequence(self, ref: SequenceRef, offset: int) -> Project:
         if offset not in (-1, 1):
             raise ValueError("Sequence move must be one position up or down.")
-        order = list(self.selected_sequences)
+        order = list(self.display_order)
         index = order.index(ref)
         target = index + offset
         if not 0 <= target < len(order): return self
         order[index], order[target] = order[target], order[index]
-        return replace(self, selected_sequences=tuple(order))
+        selected = set(self.selected_sequences)
+        return replace(self, sequence_order=tuple(order),
+                       selected_sequences=tuple(item for item in order if item in selected))
+
+    def move_sequence_to(self, ref: SequenceRef, index: int) -> Project:
+        """Drag-reorder in display order (excluded and offline clips included) as one rebuild."""
+        order = list(self.display_order)
+        order.remove(ref)
+        order.insert(max(0, min(int(index), len(order))), ref)
+        selected = set(self.selected_sequences)
+        return replace(self, sequence_order=tuple(order),
+                       selected_sequences=tuple(item for item in order if item in selected))
 
     def override_maps(self):
         return tuple(map(dict, (self.crops, self.timings, self.pan_zooms,
-                               self.straightens, self.warps, self.lenses)))
+                               self.straightens, self.transforms, self.warps, self.lenses)))
 
     def settings_for(self, ref: SequenceRef, *, overrides=None) -> RenderSettings:
         settings = self.settings
@@ -304,6 +447,23 @@ class Project:
         return settings
 
 
+def _validate_markers(markers) -> None:
+    if not isinstance(markers, tuple):
+        raise ValueError("Markers must be an immutable tuple.")
+    refs = set()
+    for entry in markers:
+        if not isinstance(entry, tuple) or len(entry) != 2:
+            raise ValueError("Invalid marker entry.")
+        ref, frames = entry
+        if not isinstance(ref, SequenceRef) or ref in refs:
+            raise ValueError("Marker clip references must be unique sequence references.")
+        refs.add(ref)
+        if (not isinstance(frames, tuple) or not frames
+                or any(type(frame) is not int or frame < 0 for frame in frames)
+                or any(a >= b for a, b in zip(frames, frames[1:]))):
+            raise ValueError("Markers must be a nonempty, sorted, unique tuple of non-negative source frames.")
+
+
 class ProjectHistory:
     def __init__(self, project: Project | None = None, *, max_history: int = 100) -> None:
         if type(max_history) is not int or max_history < 1:
@@ -312,16 +472,27 @@ class ProjectHistory:
         self._undo: list[Project] = []
         self._redo: list[Project] = []
         self.current = project or Project()
+        self._group = None  # None, or whether the open group has already pushed its undo step
+
+    def begin_group(self) -> None:
+        """Commits until end_group() form one undo step (a whole drag of a number field)."""
+        self._group = False
+
+    def end_group(self) -> None:
+        self._group = None
 
     def commit(self, project: Project) -> None:
         if project == self.current:
             return
-        self._undo.append(self.current)
-        del self._undo[:-self.max_history]
+        if not self._group:
+            self._undo.append(self.current)
+            del self._undo[:-self.max_history]
+            if self._group is False: self._group = True
         self.current = project
         self._redo.clear()
 
     def undo(self) -> Project:
+        self._group = None
         if self._undo:
             self._redo.append(self.current)
             self.current = self._undo.pop()
@@ -355,6 +526,8 @@ def serialized_project_text(project: Project) -> str:
         render_settings_from_dict(asdict(pan_zoom))
     for _, straighten in project.straightens:
         render_settings_from_dict(asdict(straighten))
+    for _, transform in project.transforms:
+        render_settings_from_dict(asdict(transform))
     for _, lens in project.lenses:
         render_settings_from_dict(asdict(lens))
     for _, warp in project.warps:
@@ -368,6 +541,7 @@ def serialized_project_text(project: Project) -> str:
         "timings": [{"sequence": asdict(ref), "timing": asdict(timing)} for ref, timing in project.timings],
         "pan_zooms": [{"sequence": asdict(ref), "pan_zoom": asdict(pan_zoom)} for ref, pan_zoom in project.pan_zooms],
         "straightens": [{"sequence": asdict(ref), "straighten": asdict(straighten)} for ref, straighten in project.straightens],
+        "transforms": [{"sequence": asdict(ref), "transform": asdict(transform)} for ref, transform in project.transforms],
         "lenses": [{"sequence": asdict(ref), "lens": asdict(lens)} for ref, lens in project.lenses],
         "warps": [{"sequence": asdict(ref), "warp": asdict(warp)} for ref, warp in project.warps],
         "input_folder": project.input_folder,
@@ -375,6 +549,10 @@ def serialized_project_text(project: Project) -> str:
         "settings": settings,
         "selected_sequences": [asdict(ref) for ref in project.selected_sequences],
     }
+    if project.markers:
+        payload["markers"] = [{"sequence": asdict(ref), "frames": list(frames)} for ref, frames in project.markers]
+    if project.sequence_order:
+        payload["sequence_order"] = [asdict(ref) for ref in project.sequence_order]
     return json.dumps(payload, indent=2)
 
 
@@ -400,6 +578,9 @@ def load_project(path: Path | str) -> Project:
     settings_data = dict(settings_data)
     if version < 15:
         settings_data.pop("hold_saved_seconds", None)
+    if version < 18:
+        settings_data.pop("trim_cuts", None)
+        settings_data.pop("trim_splits", None)
     if version < 10:
         settings_data.pop("crop_ratio", None)
     if version < 11:
@@ -414,6 +595,9 @@ def load_project(path: Path | str) -> Project:
     if version < 13:
         for name in Warp.__dataclass_fields__:
             settings_data.pop(name, None)
+    if version < 20:
+        settings_data, moved = migrate_level(settings_data)
+        settings_data.update(moved)
     if version < 2 and "retime_enabled" not in settings_data:
         # v1 stored retime at the top level; fold it into settings as a constant speed.
         settings_data["retime_enabled"] = payload.get("retime_enabled", False)
@@ -425,6 +609,10 @@ def load_project(path: Path | str) -> Project:
     if not isinstance(ref_data, list):
         raise ValueError("Selected sequences must be a JSON array.")
     refs = tuple(_sequence_ref_from_dict(item) for item in ref_data)
+    order_data = payload.get("sequence_order", []) if version >= 17 else []
+    if not isinstance(order_data, list):
+        raise ValueError("Sequence order must be a JSON array.")
+    sequence_order = tuple(_sequence_ref_from_dict(item) for item in order_data)
     entries = payload.get("crops", [])
     if not isinstance(entries, list):
         raise ValueError("Sequence crops must be an array.")
@@ -453,6 +641,9 @@ def load_project(path: Path | str) -> Project:
         timing_data = dict(item["timing"])
         if version < 15:
             timing_data.pop("hold_saved_seconds", None)
+        if version < 18:
+            timing_data.pop("trim_cuts", None)
+            timing_data.pop("trim_splits", None)
         timings[ref] = Timing.of(render_settings_from_dict(timing_data))
     entries = payload.get("pan_zooms", []) if version >= 11 else []
     if not isinstance(entries, list):
@@ -468,14 +659,32 @@ def load_project(path: Path | str) -> Project:
     entries = payload.get("straightens", []) if version >= 12 else []
     if not isinstance(entries, list):
         raise ValueError("Sequence Straighten settings must be an array.")
-    straightens = {}
+    straightens, transforms = {}, {}
+    legacy = {"straighten_flip_horizontal", "straighten_flip_vertical"} if version < 20 else set()
     for item in entries:
         if not isinstance(item, dict) or set(item) != {"sequence", "straighten"} or not isinstance(item["straighten"], dict):
             raise ValueError("Invalid sequence Straighten settings.")
         ref = _sequence_ref_from_dict(item["sequence"])
-        if ref in straightens or item["straighten"].keys() - Straighten.__dataclass_fields__.keys():
+        if ref in straightens or item["straighten"].keys() - Straighten.__dataclass_fields__.keys() - legacy:
             raise ValueError("Duplicate or invalid sequence Straighten settings.")
-        straightens[ref] = Straighten(**item["straighten"])
+        data = item["straighten"]
+        if version < 20:
+            # The clip's old Straighten replaced every default Level value, its flips and angle included.
+            data, moved = migrate_level(data)
+            transform = Transform(**moved)
+            if transform != Transform.of(settings):
+                transforms[ref] = transform
+        straightens[ref] = Straighten(**data)
+    entries = payload.get("transforms", []) if version >= 20 else []
+    if not isinstance(entries, list):
+        raise ValueError("Sequence Transform settings must be an array.")
+    for item in entries:
+        if not isinstance(item, dict) or set(item) != {"sequence", "transform"} or not isinstance(item["transform"], dict):
+            raise ValueError("Invalid sequence Transform settings.")
+        ref = _sequence_ref_from_dict(item["sequence"])
+        if ref in transforms or item["transform"].keys() - Transform.__dataclass_fields__.keys():
+            raise ValueError("Duplicate or invalid sequence Transform settings.")
+        transforms[ref] = Transform(**item["transform"])
     entries = payload.get("warps", []) if version >= 13 else []
     if not isinstance(entries, list):
         raise ValueError("Sequence Warp settings must be an array.")
@@ -498,6 +707,14 @@ def load_project(path: Path | str) -> Project:
         if ref in lenses or item["lens"].keys() - Lens.__dataclass_fields__.keys():
             raise ValueError("Duplicate or invalid sequence Lens settings.")
         lenses[ref] = Lens(**item["lens"])
+    entries = payload.get("markers", []) if version >= 19 else []
+    if not isinstance(entries, list):
+        raise ValueError("Sequence markers must be an array.")
+    markers = []
+    for item in entries:
+        if not isinstance(item, dict) or set(item) != {"sequence", "frames"} or not isinstance(item["frames"], list):
+            raise ValueError("Invalid sequence markers.")
+        markers.append((_sequence_ref_from_dict(item["sequence"]), tuple(item["frames"])))
     combined = payload.get("combine_sequences", False) if version >= 7 else False
     if type(combined) is not bool:
         raise ValueError("Combined output mode must be true or false.")
@@ -524,7 +741,8 @@ def load_project(path: Path | str) -> Project:
             identities.append(ClipIdentity(item["id"], _sequence_ref_from_dict(item["reference"]), source))
         clips = tuple(identities)
         registered = {clip.reference for clip in clips}
-        required = {*refs, *crops, *timings, *pan_zooms, *straightens, *warps, *lenses}
+        required = {*refs, *sequence_order, *crops, *timings, *pan_zooms, *straightens, *transforms, *warps, *lenses,
+                    *(ref for ref, _ in markers)}
         if active_ref is not None:
             required.add(active_ref)
         if not required <= registered:
@@ -537,12 +755,15 @@ def load_project(path: Path | str) -> Project:
         timings=tuple(timings.items()),
         pan_zooms=tuple(pan_zooms.items()),
         straightens=tuple(straightens.items()),
+        transforms=tuple(transforms.items()),
         warps=tuple(warps.items()),
         lenses=tuple(lenses.items()),
         input_folder=payload.get("input_folder", ""),
         output_folder=payload.get("output_folder", ""),
         settings=settings,
         selected_sequences=refs,
+        sequence_order=sequence_order,
+        markers=tuple(markers),
     )
 
 

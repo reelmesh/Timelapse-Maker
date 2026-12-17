@@ -160,6 +160,7 @@ def test_actual_warp_pixels_source_bypass_strength_and_seam_free_constant(tmp_pa
         window.framing_tool.set_active_id('warp');settle()
         # Constant texture exposes dark antialias seams across the whole display mesh.
         constant=GdkPixbuf.Pixbuf.new(GdkPixbuf.Colorspace.RGB,False,8,600,400);constant.fill(0xe6a05aff)
+        window._finished_failed=True  # this checks the GTK mesh (drag aid); finished frames would replace it
         window.preview_pixbuf=constant;window._redraw_viewers()
         actual=capture_area(window,window.output_area,tmp_path/'constant.png')
         ox,oy,sx,sy=editor.transform()
@@ -188,7 +189,7 @@ def test_real_photo_warp_three_size_layout_and_original_unchanged(tmp_path,monke
             if name=='maximized':window.maximize()
             settle()
             if name!='maximized':assert window.get_height()<=height and window.get_width()<=width
-            for widget in (*editor.counts.values(),*editor.sliders.values(),editor.show,editor.enabled,editor.reset_point,editor.reset_mesh,editor.notice,window.source_view_controls):
+            for widget in (*editor.counts.values(),*editor.sliders.values(),editor.show,window.inspector.rows['warp'].switch,editor.reset_point,editor.reset_mesh,editor.notice,window.source_view_controls):
                 valid,bounds=widget.compute_bounds(window)
                 assert valid and widget.get_mapped()
                 assert bounds.get_x()>=0 and bounds.get_y()>=0
@@ -217,8 +218,8 @@ def test_warp_playback_changes_textures_bounds_cache_and_releases_it(tmp_path,mo
         window.input_fps.set_value(3);window.output_fps.set_value(3);window._commit_project_from_ui()
         before=window.history.current
         window.play_button.set_active(True)
-        until(lambda:window._playback_cache is not None)
-        cache=window._playback_cache;seen=set();deadline=time.monotonic()+2
+        until(lambda:window._proxy_play and not window._proxy_waiting,seconds=30)  # plays from proxy media
+        assert window._playback_cache is None;seen=set();deadline=time.monotonic()+2
         while time.monotonic()<deadline:
             while GLib.MainContext.default().pending():GLib.MainContext.default().iteration(False)
             seen.add(window._preview_index)
@@ -231,7 +232,7 @@ def test_warp_playback_changes_textures_bounds_cache_and_releases_it(tmp_path,mo
         assert rgb(output,ox+300*sx,oy+200*sy)==pytest.approx(tuple(window.preview_pixbuf.get_pixels()[:3]),abs=2)
         assert window.history.current==before and window._warp_preview.nodes
         window._clear_playback()
-        until(lambda:cache.fd is None and not window._playback_closing)
+        until(lambda:not window._playback_closing)
         assert not window._playing and window._play_source is None and not window._warp_preview.nodes
         assert not list((tmp_path/'cache/playback').glob('session-*'))
     finally:window._stop_background_work();window.destroy();settle()

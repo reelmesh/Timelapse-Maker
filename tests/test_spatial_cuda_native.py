@@ -6,6 +6,7 @@ must agree within one 16-bit code value.
 from dataclasses import replace
 import math
 import os
+import struct
 import subprocess
 
 import pytest
@@ -116,3 +117,86 @@ def test_auto_falls_back_to_cpu_without_cuda_module(detailed_sequence, tmp_path,
     code, logs = run(monkeypatch, 'cuda', detailed_sequence, tmp_path/'cuda.mkv', LENS, {})
     assert code != 0 and 'requested GPU backend unavailable' in logs, logs
     assert not (tmp_path/'cuda.mkv').exists() and not list(tmp_path.glob('.ptm-job-*'))
+
+
+# Reduced JPEG decodes: odd sizes make ceil(full/2^k) and fractional crop tap limits non-trivial.
+JW, JH = 98, 66
+JNORM = 1/math.hypot(JW/2, JH/2)
+JCROP = {'crop_enabled': True, 'crop_x': 10, 'crop_y': 6, 'crop_width': 72, 'crop_height': 48}
+# Perspective guides must lie inside the crop (Straighten validates them against the cropped frame).
+JPERSPECTIVE = {**PERSPECTIVE, 'straighten_edge_a': (14., 10., 12., 50.), 'straighten_edge_b': (78., 8., 80., 52.)}
+REDUCED = {  # decode scale, settings, flag overrides, output size
+    'lens_vignetting_tca': (4, {**LENS, 'lens_manual_amount': -.12},
+                            {'--lens-vignetting': f'49,33,{JNORM!r},-0.3,0.1,-0.02,1',
+                             '--lens-tca': f'49,33,{JNORM!r},1.01,0,0,0.99,0,0'}, (JW, JH)),
+    'lens_crop': (2, {**LENS, **JCROP}, {}, (72, 48)),
+    'perspective_crop_clamp': (4, {**JPERSPECTIVE, **JCROP, 'straighten_auto_fill': True, 'scale': 'custom',
+                                   'custom_width': 24, 'custom_height': 16}, {}, (24, 16)),
+    'perspective_crop_black': (8, {**JPERSPECTIVE, **JCROP, 'straighten_auto_fill': False}, {}, (72, 48)),
+}
+
+
+@pytest.fixture
+def jpeg_sequence(tmp_path, native_binary):
+    np = pytest.importorskip('numpy'); rng = np.random.default_rng(99)
+    y, x = np.mgrid[:JH, :JW]
+    image = np.stack([x*255/(JW-1), y*255/(JH-1), ((x//5+y//5) % 2)*255.], axis=-1)
+    image[18:40, 30:66] = (255, 0, 255)
+    image = np.clip(image+rng.normal(0, 6, image.shape), 0, 255).astype('u1')
+    folder = tmp_path/'jpeg'; folder.mkdir()
+    subprocess.run(['ffmpeg', '-v', 'error', '-nostdin', '-f', 'rawvideo', '-pixel_format', 'rgb24',
+                    '-video_size', f'{JW}x{JH}', '-i', 'pipe:0', '-frames:v', '1', '-c:v', 'mjpeg', '-q:v', '2',
+                    '-pix_fmt', 'yuvj444p', str(folder/'J0001.jpg')], input=image.tobytes(), capture_output=True, check=True)
+    return find_sequences(folder)[0]
+
+
+@pytest.mark.parametrize('case', REDUCED)
+def test_cuda_spatial_matches_cpu_on_reduced_decode(jpeg_sequence, tmp_path, monkeypatch, case):
+    """Still preview of a JPEG IDCT-reduced decode: geometry in full-source pixels, taps in decoded pixels."""
+    np = pytest.importorskip('numpy'); scale, changes, overrides, size = REDUCED[case]
+    decoded = {}
+    for backend in ('cpu', 'cuda'):
+        path = tmp_path/backend/'still.png'; path.parent.mkdir()
+        arguments = command(jpeg_sequence, path, changes, overrides)
+        while '--option' in arguments:
+            index = arguments.index('--option'); del arguments[index:index+3]
+        gpu_filter = arguments[arguments.index('--gpu-filter')+1].replace('format=gbrp16le', 'format=rgb48be')
+        # As preview.py: the sampler reads the decode directly; scaling happens in the geometry pass.
+        for flag, value in {'--input': str(jpeg_sequence.frames[0]), '--encoder': 'png', '--pixel-format': 'rgb48be',
+                            '--backend': backend, '--filter': 'format=gbrp16le', '--gpu-filter': gpu_filter}.items():
+            arguments[arguments.index(flag)+1] = value
+        arguments += ['--still-preview', '1', '--decode-scale', str(scale)]
+        logs = []
+        code = FFmpegRunner().run(arguments, on_log=logs.append)
+        logs = '\n'.join(logs)
+        assert code == 0, logs
+        assert f'spatial_backend={backend}' in logs and f'decode_lowres={scale.bit_length()-1}' in logs, logs
+        decoded[backend] = pixels(path, *size).astype('int32')
+    cpu, cuda = decoded['cpu'], decoded['cuda']
+    assert cpu.shape == cuda.shape and cpu.max() > 30000
+    error = int(np.abs(cpu-cuda).max())
+    assert error <= 1, (case, error, np.argwhere(np.abs(cpu-cuda) > 1)[:8].tolist())
+
+
+@pytest.mark.parametrize('fill', [False, True])
+def test_cuda_spatial_matches_cpu_with_stabilize_shift(detailed_sequence, tmp_path, monkeypatch, fill):
+    """Per-frame shifts, the first one zero: a stabilized crop samples the whole source on both backends."""
+    np = pytest.importorskip('numpy')
+    offsets = tmp_path/'offsets'
+    rows = ((0., 0.), (3.25, -2.5), (-1.5, 4.))
+    offsets.write_bytes(struct.pack('<8sII', b'PTMSTAB1', len(rows), 16) + b''.join(struct.pack('<2d', *r) for r in rows))
+    changes = {'straighten_enabled': True, 'straighten_angle': 2., 'straighten_auto_fill': fill,
+               'crop_enabled': True, 'crop_x': 8, 'crop_y': 6, 'crop_width': 72, 'crop_height': 48}
+    overrides = {'--stabilize-file': str(offsets), '--stabilize-start': '0'}
+    decoded = {}
+    # Explicit --backend cuda still rejects Stabilize; auto must pick the CUDA module.
+    for backend, expected in (('cpu', 'cpu'), ('auto', 'cuda')):
+        path = tmp_path/f'{backend}.mkv'
+        code, logs = run(monkeypatch, backend, detailed_sequence, path, changes, overrides)
+        assert code == 0, logs
+        assert f'spatial_backend={expected}' in logs, logs
+        decoded[expected] = pixels(path, 72, 48).astype('int32')
+    cpu, cuda = decoded['cpu'], decoded['cuda']
+    assert cpu.shape == cuda.shape and len(cpu) == 3
+    error = int(np.abs(cpu-cuda).max())
+    assert error <= 1, (fill, error, np.argwhere(np.abs(cpu-cuda) > 1)[:8].tolist())

@@ -29,7 +29,7 @@ def loaded(window, tmp_path):
         window._pick_clip(window._sequence_indices[ref]); wait_preview(window)
         window._set_timing_settings(replace(window._settings(),
             crop_enabled=True, crop_x=8, crop_y=4, crop_width=64, crop_height=48,
-            straighten_enabled=True, straighten_flip_horizontal=True, input_fps=4, output_fps=8))
+            straighten_enabled=True, transform_enabled=True, transform_flip_horizontal=True, input_fps=4, output_fps=8))
         wait_preview(window)
     return folder
 

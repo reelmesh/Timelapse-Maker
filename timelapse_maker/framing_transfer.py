@@ -2,7 +2,7 @@
 from dataclasses import replace
 
 from .metadata import inspect_file
-from .project import Crop, Lens, PanZoom, SequenceRef, Straighten, Warp
+from .project import Crop, Lens, PanZoom, SequenceRef, Straighten, Transform, Warp
 from .rendering import validate_project_sources
 
 
@@ -10,6 +10,7 @@ FRAMING_TOOLS = {
     'crop': ('crops', Crop),
     'pan_zoom': ('pan_zooms', PanZoom),
     'straighten': ('straightens', Straighten),
+    'transform': ('transforms', Transform),
     'warp': ('warps', Warp),
     'lens': ('lenses', Lens),
 }
@@ -44,6 +45,8 @@ def transfer_framing(project, source, targets, tools, sequences, *, source_setti
     for tool in tools:
         field, model = FRAMING_TOOLS[tool]
         copied = model.of(source_settings)
+        if tool == 'transform':  # piece overrides belong to the source's own cuts; paste the clip values only
+            copied = replace(copied, transform_pieces=())
         values = dict(getattr(project, field))
         for ref in targets:
             if copied == model.of(project.settings):

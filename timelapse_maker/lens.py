@@ -478,6 +478,7 @@ def _profile_norm(size, profile):
     return 2*math.sqrt(profile.aspect_ratio**2+1)/math.hypot(full_width,full_height)*ratio
 
 
+@lru_cache(maxsize=64)  # every RenderSettings validation reruns this; scrubbing builds settings dozens of times a step
 def _check_color_corrections(size, vignetting, tca):
     """Reject what the native worker would reject (renderer.cpp LensVignetting/LensTCA), before any render."""
     width, height = size
@@ -534,7 +535,7 @@ def _compile(size, profile, amount, distance=None, settings=None):
             vr, vb, cr, cb, br, bb = terms if model == 'poly3' else (*terms, 0., 0., 0., 0.)
             tca = (width/2, height/2, norm, 1+strength*(vr-1), strength*cr, strength*br,
                    1+strength*(vb-1), strength*cb, strength*bb)
-    _check_color_corrections(size, vignetting, tca)
+    _check_color_corrections(tuple(size), vignetting, tca)
     if option('lens_auto_scale', False):
         # mod-coord.cpp: a 1/1000 margin, and another for subpixel (TCA) shifts.
         scale = (_auto_scale(size, stages)*1.001 if stages else 1.)*(1.001 if tca else 1.)
@@ -577,9 +578,11 @@ def compile_lens(settings, size, metadata=None):
             raise ValueError(f'Vignetting was resolved for f/{profile.aperture:g} but this photo was taken at f/{frame_aperture:g}. '
                              'Turn off Vignetting or apply the profile again.')
     distance = None
-    if getattr(settings, 'straighten_enabled', False) and (profile or (settings.lens_manual_enabled and settings.lens_manual_amount)):
-        from .straighten import inverse_matrix, straighten_matrix
-        matrix = inverse_matrix(straighten_matrix(settings, size))
+    if ((getattr(settings, 'straighten_enabled', False) or getattr(settings, 'transform_enabled', False))
+            and (profile or (settings.lens_manual_enabled and settings.lens_manual_amount))):
+        from .straighten import inverse_matrix
+        from .transform import geometry_matrix
+        matrix = inverse_matrix(geometry_matrix(settings, size))
         width, height = size
         distances = []
         from .pan_zoom import pan_zoom_domain

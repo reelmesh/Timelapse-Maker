@@ -7,13 +7,13 @@
     "--disable-everything", "--disable-autodetect", "--disable-programs", "--disable-doc",
     "--enable-shared", "--disable-static", "--enable-gpl", "--enable-pthreads",
     "--enable-libx264", "--enable-libx265", "--enable-libvpx", "--enable-zlib", "--enable-lzma",
-    "--enable-ffnvcodec", "--enable-nvenc",
+    "--enable-ffnvcodec", "--enable-nvenc", "--enable-vaapi", "--enable-hwaccel=mjpeg_vaapi",
     "--enable-protocol=file", "--enable-demuxer=image2",
     "--enable-parser=mjpeg,png,webp",
     "--enable-decoder=mjpeg,png,tiff,webp",
     "--enable-encoder=libx264,libx265,libvpx_vp9,prores_ks,dnxhd,ffv1,png,h264_nvenc,hevc_nvenc",
     "--enable-muxer=mov,mp4,matroska,webm,image2pipe",
-    "--enable-filter=buffer,buffersink,crop,scale,format,setpts,settb,tpad,fps,trim"
+    "--enable-filter=buffer,buffersink,crop,scale,format,setpts,settb,tpad,fps,trim,hwdownload"
   ],
   "sources": [{
     "type": "archive",

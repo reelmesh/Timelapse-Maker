@@ -104,7 +104,8 @@ def test_apply_render_settings_round_trips_every_field() -> None:
         pan_zoom_motion='linear',
         straighten_enabled=True,
         straighten_angle=3.5,
-        straighten_flip_horizontal=True,
+        transform_enabled=True, transform_position=(.1, -.05), transform_zoom=(1.2, 1.2),
+        transform_rotation=-2.5, transform_flip_horizontal=True,
         lens_manual_enabled=True, lens_manual_amount=.11,
         warp_enabled=True, warp_columns=2, warp_rows=3, warp_points=((.5,.5,.02,-.01),),
         retime_enabled=True,
@@ -214,6 +215,7 @@ def test_render_selected_starts_only_one_worker(tmp_path: Path, monkeypatch, pla
         _render_worker=lambda *_: None,
         _toast=lambda _message: None,
         export_issue=Widget(), _append_log=lambda _message: None,
+        _discard_scrub_cache=lambda: None,
     )
     monkeypatch.setattr(app.threading, "Thread", Thread)
 
@@ -277,6 +279,7 @@ def test_render_selected_unlocks_when_worker_thread_cannot_start(tmp_path: Path,
         _project_from_ui=lambda: Project(selected_sequences=tuple(app.SequenceRef.of(seq) for seq in window.sequences)),
         _render_worker=lambda *_: None,
         _toast=lambda message: messages.append(message) or False,
+        _discard_scrub_cache=lambda: None,
     )
     window._render_finished = lambda message, result=None: MainWindow._render_finished(window, message, result)
     monkeypatch.setattr(app.threading, "Thread", Thread)
@@ -311,7 +314,7 @@ def test_cancel_keeps_render_locked_until_worker_finishes() -> None:
 def test_close_request_cancels_without_preventing_close() -> None:
     calls = []
     window = SimpleNamespace(_cancel=lambda: calls.append("export"), _stop_background_work=lambda: calls.append("preview"),
-                             _saving=False, _cancel_scan=lambda: None,
+                             _saving=False, _cancel_scan=lambda: None, _remember_window_state=lambda: None,
                              history=SimpleNamespace(current=Project()), saved_project=Project())
 
     result = MainWindow._close_requested(window)
@@ -458,12 +461,13 @@ def test_still_preview_coalesces_scrubbing_and_discards_stale_results(monkeypatc
     worker_threads = []
     window = SimpleNamespace(_preview_path=None, _still_generation=0, _still_pending=None, _still_runner=None, _image_executor=None,
                              _start_thumbnail=lambda: None, _current_exposure=lambda: None, _show_metadata=lambda _: None,
+                             _preview_frames=[], _show_scrub_frame=lambda _path: False, _still_sizing=lambda _path: (1280, 1),
                              deflicker_editor=SimpleNamespace(sync_region=lambda: None))
     for name in ('_cancel_still_preview', '_request_still_preview', '_start_still_preview', '_still_preview_done', '_submit_image_work'):
         setattr(window, name, MethodType(getattr(MainWindow, name), window))
     window._update_preview = lambda: displayed.append(window.preview_pixbuf)
     window._refresh_control_sensitivity = lambda: None
-    def worker(generation, path, runner, exposure=None):
+    def worker(generation, path, runner, exposure=None, sizing=None):
         worker_threads.append(threading.current_thread())
         started.put(path)
         assert release.wait(5)
@@ -520,6 +524,7 @@ def test_playback_clock_replaces_tick_and_waits_without_catchup(monkeypatch, tim
     monkeypatch.setattr(app.GLib, 'get_monotonic_time', lambda: now[0])
     button = Widget(True); button.set_icon_name = lambda *_: None
     window = SimpleNamespace(_rendering=False, _pending_export=None, _playback_generation=0, _play_source=None, play_button=button,
+                             _preview_path=None, _scrub_cache_for=lambda _path: None,
                              _playback_sequence=lambda: object(), _preview_is_transcoded=False, _wants_exposure=lambda: False,
                              _playback_cache=object(), _playback_pending=None, _playback_building=False,
                              _play_ready=None, _play_requested_index=None, _play_wait_label=None, preview_label=Widget('Frame 24'),
@@ -586,6 +591,8 @@ def test_thumbnails_share_worker_prioritize_viewer_and_bound_cache(monkeypatch):
                              _thumbnail_visible=lambda area: area.get_mapped(),
                              _thumbnail_pending=OrderedDict(), _thumbnail_cache=OrderedDict(),
                              _update_preview=lambda: None, _refresh_control_sensitivity=lambda: None, _current_exposure=lambda: None, _show_metadata=lambda _: None,
+                             _preview_frames=[], _show_scrub_frame=lambda _path: False, _still_sizing=lambda _path: (1280, 1),
+                             _scrub_fill=lambda: None, _discard_scrub_cache=lambda: None,
                              deflicker_editor=SimpleNamespace(sync_region=lambda: None, cancel=lambda **kw: None))
     for name in ('_cancel_still_preview', '_request_still_preview', '_start_still_preview',
                  '_still_preview_done', '_still_preview_worker', '_stop_image_previews',
@@ -663,7 +670,7 @@ def test_save_snapshot_keeps_edits_made_during_write(tmp_path, monkeypatch):
     window = SimpleNamespace(project_path=None, sequences=[], _saving=False, _scan_busy=False,
                              history=ProjectHistory(original), saved_project=original, _project_file=None,
                              _refresh_document_state=lambda: None, _project_from_ui=lambda: original,
-                             _toast=notices.append, _guard_edits=guards.append)
+                             _toast=notices.append, _guard_edits=guards.append, _remember_window_state=lambda: None)
     for name in ('_write_project', '_save_project_worker', '_project_write_done'):
         setattr(window, name, MethodType(getattr(MainWindow, name), window))
     save = app.ProjectFile.save
@@ -931,7 +938,7 @@ def test_export_overwrite_dialog_defaults_to_cancel_and_passes_permission(tmp_pa
     window = SimpleNamespace(_rendering=False, sequences=[sequence], _included_indices=lambda: [0],
                              output_entry=Widget(str(tmp_path)), _project_from_ui=lambda: project,
                              _toast=lambda _: None, render_button=Widget(), play_button=Widget(True),
-                             progress=Widget(), _start_queued_export=lambda: None)
+                             progress=Widget(), _start_queued_export=lambda: None, _discard_scrub_cache=lambda: None)
     window._render_selected = MethodType(MainWindow._render_selected, window)
     window._render_selected()
     assert len(dialogs) == 1 and not window._rendering and not queued

@@ -1,6 +1,5 @@
 """Sequential native combined export; one encoder, no intermediate video files."""
 from contextlib import ExitStack
-from dataclasses import replace
 from pathlib import Path
 import os
 import json
@@ -11,10 +10,11 @@ from .preferences import freeze_runtime_preferences
 from ._scratch import scratch_directory
 from ._storage import check_output_storage
 from .engine import CODECS, TimingMap, _safe_slug, trimmed_sequence
-from .native import native_command
+from .native import analysis_free, exposure_correcting, native_command, stabilize_active
+from .stabilize import StabilizeSession
 from .project import SequenceRef
 from .runner import _filter_files
-from .deflicker import HEADER, GAIN, ExposureSession, _signature, with_exposure
+from .deflicker import HEADER, GAIN3, ExposureSession, _signature, with_exposure
 from .playback import DECODE_LOCK
 
 PLAN_LIMIT = 64 * 1024**2
@@ -29,15 +29,18 @@ def delivery_comment(project, sequences):
         settings = project.settings_for(SequenceRef.of(sequence))
         timing = TimingMap(settings, sequence.frame_count)
         clips.append(dict(name=sequence.frames[0].stem[:128], source_frames=sequence.frame_count,
-            trim=[settings.trim_start, timing.last_source], output_frames=timing.output_frames,
+            trim=[settings.trim_start, timing.last_source], cuts=[list(cut) for cut in settings.trim_cuts], output_frames=timing.output_frames,
             input_fps=settings.input_fps, output_fps=settings.output_fps, hold_seconds=settings.hold_seconds,
             speed=settings.retime_speed if settings.retime_enabled else 1,
             crop=[settings.crop_x, settings.crop_y, settings.crop_width, settings.crop_height] if settings.crop_enabled else None,
             effects=[name for name, enabled in (
                 ('lens', settings.lens_profile is not None or settings.lens_manual_enabled),
-                ('crop', settings.crop_enabled), ('straighten', settings.straighten_enabled),
+                ('crop', settings.crop_enabled), ('straighten', settings.straighten_enabled), ('transform', settings.transform_enabled),
                 ('pan_zoom', settings.pan_zoom_enabled), ('warp', settings.warp_enabled),
-                ('retime', settings.retime_enabled), ('deflicker', settings.deflicker_enabled)) if enabled]))
+                ('retime', settings.retime_enabled), ('deflicker', settings.deflicker_enabled),
+                ('exposure_ramp', settings.ramp_enabled), ('color_drift', settings.color_drift_enabled),
+                ('spots', settings.spots_enabled), ('stabilize', settings.stabilize_enabled),
+                ('denoise', settings.denoise_enabled)) if enabled]))
     return json.dumps(dict(application=APP_NAME, version=VERSION,
         mode='combined' if project.combine_sequences else 'separate',
         sequence_count=len(sequences), omitted_sequences=max(0, len(sequences)-len(clips)), clips=clips),
@@ -67,7 +70,8 @@ def render_combined(project, sequences, directory, runner, cache_root, *, status
     total_output = sum(TimingMap(project.settings_for(SequenceRef.of(seq)), seq.frame_count).output_frames for seq in ordered)
     if total_output > 10000000:
         raise ValueError('Combined export supports at most ten million output frames.')
-    total_input = sum(TimingMap(project.settings_for(SequenceRef.of(seq)), seq.frame_count).trimmed_count for seq in ordered)
+    # Native progress counts decoded frames: the contiguous In..Out slice, cut frames included.
+    total_input = sum(trimmed_sequence(seq, project.settings_for(SequenceRef.of(seq))).frame_count for seq in ordered)
     destination = combined_path(project, directory, name_template)
     destination.parent.mkdir(parents=True, exist_ok=True)
     root = Path(cache_root); root.mkdir(parents=True, exist_ok=True)
@@ -75,7 +79,7 @@ def render_combined(project, sequences, directory, runner, cache_root, *, status
         if runner._cancelled.is_set(): raise ValueError('Combined export cancelled.')
     def report(phase, name, frame=0, total=None):
         if status: status(phase, name, frame, total)
-    first = native_command(ordered[0], replace(project.settings_for(SequenceRef.of(ordered[0])), deflicker_enabled=False), destination, [])
+    first = native_command(ordered[0], analysis_free(project.settings_for(SequenceRef.of(ordered[0]))), destination, [])
     if not first: raise ValueError('Combined export requires the native renderer.')
     keys = ('--backend', '--memory-mib', '--vram-mib', '--gpu-dir', '--output', '--temporary', '--overwrite', '--encoder')
     common = {key: first[first.index(key)+1] for key in keys}
@@ -85,7 +89,7 @@ def render_combined(project, sequences, directory, runner, cache_root, *, status
         command = [first[0], '--combined', str(manifest), '--ptm-native=1']
         command.extend(('--comment', delivery_comment(project, ordered)))
         for key, value in common.items(): command.extend((key, value))
-        curves, signatures = {}, []
+        curves, motions, signatures = {}, {}, []
         def write_plan(stack):
             plan_bytes = 0
             with manifest.open('wb') as output:
@@ -93,7 +97,8 @@ def render_combined(project, sequences, directory, runner, cache_root, *, status
                 for index, seq in enumerate(ordered):
                     check_cancel()
                     settings = project.settings_for(SequenceRef.of(seq))
-                    clip = native_command(seq, replace(settings, deflicker_enabled=False), destination, [])
+                    clip = native_command(seq, analysis_free(settings, keep_stabilize=index in motions), destination, [],
+                                          stabilize=motions.get(index))
                     for key, value in common.items(): clip[clip.index(key)+1] = value
                     if index in curves: clip = with_exposure(clip, curves[index])
                     plan_bytes += sum(len(os.fsencode(arg))+1 for arg in clip)
@@ -118,8 +123,19 @@ def render_combined(project, sequences, directory, runner, cache_root, *, status
         for index, seq in enumerate(ordered):
             check_cancel()
             settings = project.settings_for(SequenceRef.of(seq))
-            if not settings.deflicker_enabled or not settings.deflicker_strength: continue
-            expected = HEADER.size + TimingMap(settings,seq.frame_count).trimmed_count*GAIN.size
+            if stabilize_active(settings):
+                motion = StabilizeSession()
+                try:
+                    report('Analyzing', seq.frames[0].stem)
+                    motion.prepare(seq,settings,root,runner,lambda frame,total:report('Analyzing',seq.frames[0].stem,frame,total))
+                    motion.verify(runner)
+                    motions[index] = motion.plan(Path(scratch)/f'motion-{index}.ptm')
+                    curve_bytes += motions[index].path.stat().st_size
+                    signatures.append((seq,settings,motion.analysis.source_signature))
+                finally:
+                    motion.close()
+            if not exposure_correcting(settings): continue
+            expected = HEADER.size + trimmed_sequence(seq,settings).frame_count*GAIN3.size
             if curve_bytes + expected > CURVE_LIMIT or shutil.disk_usage(root).free < CURVE_LIMIT + expected:
                 raise ValueError('Insufficient bounded scratch space for combined Deflicker curves (5 GiB budget/reserve).')
             exposure = ExposureSession()

@@ -159,7 +159,7 @@ def test_native_analysis_and_correction_failures_preserve_destination(photos,tmp
         if damage=='short': curve.write_bytes(HEADER.pack(b'PTMEXPO1',1,8))
         if damage=='count': curve.write_bytes(HEADER.pack(b'PTMEXPO1',10_000_001,8)+GAIN.pack(0))
         if damage in ('nan','excessive'):
-            curve.write_bytes(HEADER.pack(b'PTMEXPO1',1,8)+GAIN.pack(float('nan') if damage=='nan' else 2))
+            curve.write_bytes(HEADER.pack(b'PTMEXPO1',1,8)+GAIN.pack(float('nan') if damage=='nan' else 5))  # limit is ±4 stops
         if damage=='start': command[-1]='1'
     logs=[]
     assert runner.run(command,on_progress=progress,on_log=logs.append)!=0,logs

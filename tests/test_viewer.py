@@ -40,7 +40,7 @@ def test_detail_worker_launch_failure_and_stale_result_do_not_stick_or_publish()
     window = SimpleNamespace(_closed=False, _rendering=False, _playing=False, _detail_timeout=None,
         _still_runner=None, _detail_runner=None, _detail_key=None, _detail_generation=4,
         _preview_size=(200, 200), _preview_path=Path('source.png'), preview_pixbuf=object(), preview_area=area,
-        _viewer_enabled=lambda: True, _viewer_geometry=lambda *args: (-50, -50, 1),
+        _viewer_enabled=lambda: True, _viewer_geometry=lambda *args: (-50, -50, 1), _corrected_source=lambda: False,
         _submit_image_work=lambda *args: (_ for _ in ()).throw(RuntimeError('No worker thread')),
         _detail_worker=lambda *args: None, _update_view_labels=lambda: None)
     window._detail_done = MethodType(MainWindow._detail_done, window)
@@ -59,8 +59,8 @@ def test_snapshot_geometry_does_not_change_labels_or_view_state():
         view_label = SimpleNamespace(set_label=lambda text: (_ for _ in ()).throw(AssertionError('Label changed during snapshot')))
     area = Area()
     window = SimpleNamespace(tabs={'Framing': SimpleNamespace(get_active=lambda: True)},
-                             _viewer_enabled=lambda: True, _viewports={})
-    assert MainWindow._viewer_geometry(window, area, 600, 400, 1200, 600) == (0, 0, .5)
+                             _viewer_enabled=lambda: True, _viewer_zoomable=lambda: True, _viewports={})
+    assert MainWindow._viewer_geometry(window, area, 600, 400, 1200, 600) == (0, 50, .5)  # fitted and centred
     assert window._viewports == {}
     window._viewports[area] = Viewport(scale=1)
     assert MainWindow._viewer_geometry(window, area, 600, 400, 1200, 600) == (-300, -100, 1)

@@ -18,8 +18,7 @@ from timelapse_maker.project import PROJECT_VERSION
 ALIGN = {'straighten_enabled': True, 'straighten_mode': 'rotation',
          'straighten_angle': 3.5, 'straighten_horizon': None,
          'straighten_edge_a': None, 'straighten_edge_b': None,
-         'straighten_auto_fill': True, 'straighten_flip_horizontal': True,
-         'straighten_flip_vertical': False}
+         'straighten_auto_fill': True}
 
 
 def alignment(settings):
@@ -45,7 +44,7 @@ def test_cli_straighten_partial_guides_bypass_flips_and_persistence(workspace):
     partial = alignment(load_project(path).settings_for(ref))
     assert partial['straighten_edge_a'] == [20.5, 20, 30, 460] and partial['straighten_edge_b'] is None
     edit({'clip': identifier, 'straighten': {'straighten_edge_b': [620, 30, 610, 450],
-        'straighten_flip_vertical': True}})
+        'straighten_auto_fill': False}})
     complete = alignment(load_project(path).settings_for(ref))
     edit({'clip': identifier, 'straighten': {'straighten_enabled': False}})
     assert alignment(load_project(path).settings_for(ref)) == {**complete, 'straighten_enabled': False}
@@ -69,12 +68,12 @@ def test_cli_horizon_and_angle_edits_share_one_consistent_operation(workspace):
     edit({'clip': identifier, 'straighten': {'straighten_angle': 2}})
     settings = load_project(path).settings_for(ref)
     assert settings.straighten_angle == 2 and settings.straighten_horizon is None
-    assert settings.straighten_flip_horizontal
+    assert settings.straighten_auto_fill
 
 
 @pytest.mark.parametrize('bad', [
     {'straighten_enabled': 1}, {'straighten_auto_fill': 0},
-    {'straighten_flip_horizontal': 'true'}, {'straighten_flip_vertical': 1},
+    {'straighten_flip_horizontal': True}, {'straighten_auto_fill': 'true'},
     {'straighten_mode': 'unknown'}, {'straighten_mode': True},
     {'straighten_angle': True}, {'straighten_angle': '3'}, {'straighten_angle': 45.1},
     {'straighten_angle': float('nan')}, {'straighten_angle': float('inf')},
@@ -137,7 +136,7 @@ def test_standalone_straighten_mcp_cli_persistence_and_failure_parity(workspace)
     cache = writable / 'mcp-cache'; target = writable / 'mcp.tlmaker'
     server = StdioServerParameters(command=sys.executable, args=['-m', 'timelapse_maker', 'mcp',
         '--read-root', str(source), '--write-root', str(writable), '--cache-dir', str(cache)], cwd=str(repo), env=environment)
-    final_patch = {'straighten_enabled': False, 'straighten_flip_vertical': True}
+    final_patch = {'straighten_enabled': False, 'straighten_auto_fill': False}
 
     async def check():
         with anyio.fail_after(35):

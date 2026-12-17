@@ -35,9 +35,9 @@ def test_entire_real_catalog_browsing_and_stale_requests(tmp_path, monkeypatch):
     original_done, original_scan = window._still_preview_done, window._scan_done
     original_load, original_snapshot = window._load_still, window.preview_area._snapshot_func
     pixel_paths, pixel_lock = OrderedDict(), threading.Lock()
-    def load(path, runner, max_size, exposure=None):
-        result = original_load(path, runner, max_size, exposure)
-        if max_size == 1280 and result[0] is not None:
+    def load(path, runner, max_size, exposure=None, **kwargs):
+        result = original_load(path, runner, max_size, exposure, **kwargs)
+        if max_size > 220 and result[0] is not None:  # viewer-sized stills (thumbnails are 220 px)
             with pixel_lock:
                 pixel_paths[id(result[0])] = path
                 while len(pixel_paths) > 32: pixel_paths.popitem(last=False)
@@ -48,11 +48,21 @@ def test_entire_real_catalog_browsing_and_stale_requests(tmp_path, monkeypatch):
         if window.preview_pixbuf is not None and window._viewer_enabled():
             paints += 1
             with pixel_lock: decoded_path = pixel_paths.get(id(window._texture_pixbuf))
-            if decoded_path != window._preview_path:
+            loading = window._still_pending or window._still_runner or getattr(window, '_scrub_waiting', None)
+            if decoded_path != window._preview_path and not (loading and decoded_path is not None):
+                # The previous frame may stay on screen while the next one loads; anything else is stale.
                 report['errors'].append('Painted texture did not match the current source request')
             else:
                 painted_paths.add(decoded_path)
     monkeypatch.setattr(window, '_load_still', load)
+    original_scrub = window._show_scrub_frame
+    def scrub_frame(path):
+        before = window.preview_pixbuf
+        shown = original_scrub(path)
+        if shown and window.preview_pixbuf is not before:
+            with pixel_lock: pixel_paths[id(window.preview_pixbuf)] = path
+        return shown
+    monkeypatch.setattr(window, '_show_scrub_frame', scrub_frame)
     window.preview_area._snapshot_func = painted
     def done(generation, pixbuf, size, error, file_bytes=None, metadata=None):
         nonlocal stale
@@ -81,7 +91,8 @@ def test_entire_real_catalog_browsing_and_stale_requests(tmp_path, monkeypatch):
     def wait(predicate, timeout=30):
         deadline = time.monotonic() + timeout
         while not predicate() and time.monotonic() < deadline: pump(.005)
-        assert predicate(), (phase, window.preview_label.get_text(), report['errors'])
+        assert predicate(), (phase, window.preview_label.get_text(), report['errors'], str(window._preview_path),
+                             window._still_pending, window._still_runner, getattr(window, '_scrub_waiting', None), len(painted_paths))
     def frame(index):
         nonlocal requests
         begin = time.monotonic(); window.preview_slider.set_value(index)
@@ -105,6 +116,7 @@ def test_entire_real_catalog_browsing_and_stale_requests(tmp_path, monkeypatch):
         phase = 'catalog-scroll'
         for index in range(19):
             window.samples.scroll_to(index, Gtk.ListScrollFlags.NONE, None); pump(.025)
+        window._confirm_import(); pump(.05)  # Review sequences: Sequences opens only after the import is confirmed
         window.tabs['Sequences'].set_active(True)
         phase = 'settled-previews'
         for number, sequence in enumerate(window.sequences):
@@ -180,11 +192,12 @@ def test_real_photo_detail_playback_and_saved_workspace(tmp_path, monkeypatch):
     started = time.monotonic()
     try:
         window._drop_folder(None, Gio.File.new_for_path(str(source)), 0, 0); wait_preview(window)
+        window._confirm_import(); settle(); wait_preview(window)  # Edit opens only after Review sequences
         window.tabs['Framing'].set_active(True); settle()
         window._set_crop((100, 200, 640, 480)); window._commit_project_from_ui()
         project, revision = window.history.current, window.history.revision
         window.play_button.set_active(True)
-        until(lambda: window._playback_cache is not None, seconds=30)
+        until(lambda: window._proxy_play and not window._proxy_waiting, seconds=60)  # plays from proxy media
         seen = set()
         def advanced():
             if window.preview_pixbuf is not None: seen.add(window._preview_index)
@@ -193,6 +206,9 @@ def test_real_photo_detail_playback_and_saved_workspace(tmp_path, monkeypatch):
         window.play_button.set_active(False); wait_preview(window)
         report['distinct_playback_frames'] = len(seen)
         assert window.history.current == project and window.history.revision == revision
+        # Imports auto-apply a lens profile, so later stages show a corrected (tile-less) source; 1:1 tiles
+        # are inspected on the Lens stage, as in test_m3_session.
+        window.framing_tool.set_active_id('lens'); settle(); wait_preview(window)
         window._viewer_zoom(window.preview_area, 'actual')
         until(lambda: bool(window._detail_tiles) and window._detail_runner is None, seconds=30)
         report['detail_tiles'] = [rect for rect,_texture in window._detail_tiles]
@@ -215,9 +231,9 @@ def test_real_photo_detail_playback_and_saved_workspace(tmp_path, monkeypatch):
         path = tmp_path / 'workspace.tlmaker'
         window._write_project(path); wait_io(window)
         assert load_project(path) == project
-        cache = window._playback_cache
+        assert window._playback_cache is None  # Play read proxies
         window._reset_project()
-        until(lambda: cache.fd is None and not window._playback_closing)
+        until(lambda: not window._playback_closing)
         window._request_scan(_ScanRequest('open', path=path)); wait_preview(window)
         assert window.history.current == window.saved_project == project
         assert window._crop_rect() == (100, 200, 640, 480)

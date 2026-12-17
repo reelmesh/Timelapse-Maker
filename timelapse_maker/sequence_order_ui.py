@@ -6,6 +6,12 @@ gi.require_version('Gtk', '4.0')
 gi.require_version('Gdk', '4.0')
 gi.require_version('Graphene', '1.0')
 from gi.repository import Gdk, GLib, Graphene, Gtk
+from .ui_scale import current_scale, scale_css
+
+
+def _row_gap() -> int:
+    """The 8 px .sequence-order row gap in workspace.css, after the Interface scale."""
+    return int(scale_css("8px", current_scale())[:-2])
 
 
 def row_shift(position, source, target):
@@ -110,7 +116,7 @@ class SequenceOrderDrag:
             row.remove_tick_callback(row._tick)
             row._tick = 0
         if previous is not None:
-            row.offset = previous - item.get_position() * (max(1, row.get_height()) + 8)
+            row.offset = previous - item.get_position() * (max(1, row.get_height()) + _row_gap())
             row._target = row.offset
             row.animate_to(0)
         elif self.source is None:
@@ -134,7 +140,7 @@ class SequenceOrderDrag:
         self.source_ref = row.item.get_item().ref
         self.source_position = row.item.get_position()
         # Include the 8 px gap defined by .sequence-order row in workspace.css.
-        self.source_height = max(1, row.get_height()) + 8
+        self.source_height = max(1, row.get_height()) + _row_gap()
         row.ghost = True
         row.queue_draw()
 
@@ -152,7 +158,7 @@ class SequenceOrderDrag:
         return Gdk.DragAction.MOVE
 
     def _drop(self, value, target):
-        self._settling = {row.item.get_item().ref: row.item.get_position() * (max(1, row.get_height()) + 8) + row.offset
+        self._settling = {row.item.get_item().ref: row.item.get_position() * (max(1, row.get_height()) + _row_gap()) + row.offset
                           for row in self.rows if row.item.get_item() is not None}
         self.source = None
         accepted = self.commit(value, target.item)

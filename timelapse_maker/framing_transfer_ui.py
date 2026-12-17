@@ -57,7 +57,7 @@ def paste_framing(owner):
     content.append(Gtk.Label(label='Tools', xalign=0, css_classes=['heading']))
     tool_checks = {}
     for key, label in (('crop', 'Crop'), ('pan_zoom', 'Pan & Zoom'),
-                       ('straighten', 'Straighten'), ('warp', 'Warp'), ('lens', 'Lens Correction')):
+                       ('straighten', 'Straighten'), ('transform', 'Transform'), ('warp', 'Warp'), ('lens', 'Lens Correction')):
         check = Gtk.CheckButton(label=label, active=True)
         tool_checks[key] = check
         content.append(check)

@@ -7,7 +7,7 @@ from .preferences import runtime_values
 import shutil
 import uuid
 
-from .engine import CODECS, RenderSettings, Sequence, TimingMap, retime_filter, scale_filter, trimmed_sequence, video_filters
+from .engine import CODECS, RenderSettings, Sequence, TimingMap, cut_select_filter, retime_filter, scale_filter, trimmed_sequence, video_filters
 
 
 def native_executable() -> Path | None:
@@ -26,24 +26,70 @@ def native_executable() -> Path | None:
     return development if development.is_file() and os.access(development, os.X_OK) else None
 
 
-def native_command(sequence: Sequence, settings: RenderSettings, destination: Path, fallback: list[str], *, exposure=None) -> list[str]:
-    from .engine import validate_deflicker
+def deflicker_active(settings) -> bool:
+    return settings.deflicker_enabled and settings.deflicker_strength > 0
+
+
+def ramp_active(settings) -> bool:
+    return getattr(settings, 'ramp_enabled', False)
+
+
+def color_drift_active(settings) -> bool:
+    return getattr(settings, 'color_drift_enabled', False) and settings.color_drift_strength > 0
+
+
+def exposure_correcting(settings) -> bool:
+    """Any per-frame exposure curve: Deflicker, Exposure ramp or Colour drift."""
+    return deflicker_active(settings) or ramp_active(settings) or color_drift_active(settings)
+
+
+def spots_active(settings) -> bool:
+    return getattr(settings, 'spots_enabled', False) and bool(settings.spots)
+
+
+def denoise_active(settings) -> bool:
+    return getattr(settings, 'denoise_enabled', False) and settings.denoise_strength > 0
+
+
+def stabilize_active(settings) -> bool:
+    return getattr(settings, 'stabilize_enabled', False)
+
+
+def analysis_free(settings, *, keep_stabilize=False):
+    """Settings for planning/preflight before any analysis pass exists."""
+    from dataclasses import replace
+    return replace(settings, deflicker_enabled=False, ramp_enabled=False, color_drift_enabled=False,
+                   stabilize_enabled=keep_stabilize and settings.stabilize_enabled)
+
+
+def native_command(sequence: Sequence, settings: RenderSettings, destination: Path, fallback: list[str], *,
+                   exposure=None, stabilize=None) -> list[str]:
+    """``exposure`` is a prepared ExposureSession; ``stabilize`` a StabilizeSession or StabilizePlan."""
+    from .engine import validate_cleanup, validate_deflicker
     validate_deflicker(settings)
-    correcting = settings.deflicker_enabled and settings.deflicker_strength > 0
+    validate_cleanup(settings)
+    correcting = exposure_correcting(settings)
+    stabilizing = stabilize_active(settings)
+    cleaning = spots_active(settings) or denoise_active(settings) or stabilizing
     executable = native_executable()
     moving = getattr(settings, 'pan_zoom_enabled', False)
     straightening = getattr(settings, 'straighten_enabled', False)
     warping = getattr(settings, 'warp_enabled', False)
     lensing = getattr(settings, 'lens_profile', None) is not None or getattr(settings, 'lens_manual_enabled', False)
-    if (straightening or warping or lensing) and executable is None:
-        raise ValueError("Lens, Straighten/perspective and Warp require the native renderer for 16-bit processing")
+    transforming = getattr(settings, 'transform_enabled', False)
+    if (straightening or warping or lensing or transforming) and executable is None:
+        raise ValueError("Lens, Straighten/perspective, Transform and Warp require the native renderer for 16-bit processing")
     if moving:
         from .pan_zoom import validate_pan_zoom
         validate_pan_zoom(settings)
         if executable is None:
             raise ValueError("Pan & Zoom requires the native renderer for 16-bit processing")
     if correcting and (executable is None or exposure is None):
-        raise ValueError("Deflicker export requires a prepared native exposure analysis")
+        raise ValueError("Deflicker, Exposure ramp and Colour drift export require a prepared native exposure analysis")
+    if cleaning and executable is None:
+        raise ValueError("Spots, Stabilize and Denoise require the native renderer")
+    if stabilizing and stabilize is None:
+        raise ValueError("Stabilize export requires a prepared motion analysis")
     if executable is None:
         if CODECS[settings.codec_id].hardware:
             raise ValueError("Hardware encoding requires the native renderer and GPU memory containment")
@@ -52,18 +98,39 @@ def native_command(sequence: Sequence, settings: RenderSettings, destination: Pa
     backend = os.environ["TIMELAPSE_BACKEND"] if "TIMELAPSE_BACKEND" in os.environ else runtime_values()["processing-backend"]
     if backend not in {"auto", "cpu", "cuda", "hip"}:
         raise ValueError("TIMELAPSE_BACKEND must be auto, cpu, cuda or hip")
+    from .hardware import gpu_allowed, worker_limits
+    if backend == "auto" and not gpu_allowed("auto"):
+        backend = "cpu"   # Automatic never fails for want of a GPU memory limit; Preferences explains why
+    limits = worker_limits()
     source = trimmed_sequence(sequence, settings)
-    geometry_arguments = straighten_arguments(settings, source.frames[0]) if straightening or warping or lensing else []
+    if stabilizing:
+        from .stabilize import analysis_key, offsets_key
+        if stabilize.path is None:
+            raise ValueError("Stabilize export requires a prepared motion analysis")
+        if stabilize.key != analysis_key(sequence, settings) or stabilize.offsets_key != offsets_key(settings):
+            raise ValueError("Motion analysis does not match the export settings")
+        if backend not in {"auto", "cpu"}:
+            raise ValueError("Stabilize currently requires the CPU backend")
+    geometry_arguments = (straighten_arguments(settings, source.frames[0], frame_count=sequence.frame_count,
+                                               stabilize_zoom=(stabilize.zoom if settings.stabilize_fill else 1.) if stabilizing else None)
+                          if straightening or warping or lensing or transforming or stabilizing else [])
     geometric = bool(geometry_arguments)  # neutral settings emit no geometry and keep the plain path
     # Geometry can run on the CUDA spatial module (auto falls back to CPU); plain Pan & Zoom stays CPU.
     if geometric and backend not in {"auto", "cpu", "cuda"}:
-        raise ValueError("Lens, Straighten/perspective and Warp support the CPU or CUDA backend")
+        raise ValueError("Lens, Straighten/perspective, Transform and Warp support the CPU or CUDA backend")
     if moving and not geometric and backend not in {"auto", "cpu"}:
         raise ValueError("Pan & Zoom currently requires the CPU backend")
     if moving and not geometric:
         backend = "cpu"
     codec = CODECS[settings.codec_id]
     retime = retime_filter(settings, sequence.frame_count, settings.input_fps)
+    # Native decodes the contiguous In..Out slice (pts = decode index) and applies deflicker per
+    # decode index before --filter, so the exposure curve stays in that contiguous domain. Cuts
+    # drop frames here, ahead of setpts, so N, fps, Pan & Zoom progress (counted on --filter
+    # output) and --pan-moving all see only kept frames. Geometry is per frame and index-free.
+    cuts = cut_select_filter(settings)
+    if cuts:
+        retime = f"{cuts},{retime}"
     filters = video_filters(settings, codec.pix_fmt, retime)
     post_filters = [f for f in filters if not f.startswith(("crop=", "scale="))]
     if moving or geometry_arguments:
@@ -90,12 +157,15 @@ def native_command(sequence: Sequence, settings: RenderSettings, destination: Pa
         "--crop-y", str(settings.crop_y if settings.crop_enabled else 0),
         "--crop-width", str(settings.crop_width if settings.crop_enabled else 0),
         "--crop-height", str(settings.crop_height if settings.crop_enabled else 0),
-        "--memory-mib", os.environ.get("TIMELAPSE_MEMORY_MIB", "4096"),
-        "--vram-mib", os.environ.get("TIMELAPSE_VRAM_MIB", "1024"),
+        "--memory-mib", limits[0], "--vram-mib", limits[1],
     ]
     if moving:
         command += pan_zoom_arguments(settings, TimingMap(settings, sequence.frame_count).moving_frames)
     command += geometry_arguments
+    if stabilizing:
+        from .stabilize import stabilize_arguments
+        command += stabilize_arguments(stabilize)
+    command += cleanup_arguments(settings, sequence.frame_count)
     if codec.crf is not None:
         command += ["--option", codec.quality, str(settings.crf)]
     if codec.preset:
@@ -103,20 +173,57 @@ def native_command(sequence: Sequence, settings: RenderSettings, destination: Pa
     for key, value in zip(codec.extra[::2], codec.extra[1::2]):
         command += ["--option", key.lstrip("-").removesuffix(":v"), value]
     if correcting:
-        from .deflicker import with_exposure
-        if exposure.key != exposure.analysis_key(sequence, settings) or exposure.curve_key != (settings.deflicker_strength, settings.deflicker_window):
+        from .deflicker import curve_key, with_exposure
+        if (exposure.analysis is None or exposure.key != exposure.analysis_key(sequence, settings)
+                or exposure.curve_key != curve_key(settings)):
             raise ValueError("Exposure analysis does not match the export settings")
         command = with_exposure(command, exposure.curve)
     return command
 
 
-def straighten_arguments(settings, source):
-    """Compose shared Straighten/Warp geometry; native rechecks bounded source dimensions."""
+def straighten_arguments(settings, source, *, frame_count=None, output_frame=None, stabilize_zoom=None):
+    """Compose shared Straighten/Transform/Warp geometry; native rechecks bounded source dimensions.
+
+    Export passes ``frame_count``: a Transform with per-piece overrides then adds a
+    ``--geometry-pieces`` schedule keyed by output tick. A single-frame preview passes
+    ``output_frame`` (and ``frame_count``) and gets only the matrix of the piece showing it.
+    ``stabilize_zoom`` (Stabilize on; 1 = no fill) always emits geometry, because the native
+    stabilize shift is applied after ``--geometry-inverse``; a fill zoom >1 about the source
+    centre is folded into that inverse, ahead of the rest of the geometry.
+    """
     from .metadata import inspect_file
     from .straighten import inverse_matrix, straighten_matrix
     metadata = inspect_file(source)
     size = metadata['width'], metadata['height']
-    matrix = straighten_matrix(settings, size)
+    identity = (1., 0., 0., 0., 1., 0., 0., 0., 1.)
+    schedule = ((0, 0),)  # (first output tick, TimingMap piece index)
+    if getattr(settings, 'transform_enabled', False):
+        from .transform import geometry_matrix, piece_ticks, uniform
+        if not uniform(settings):
+            if frame_count is None:
+                raise ValueError("Per-piece Transform geometry requires the clip frame count")
+            ticks = {}
+            for tick, piece in piece_ticks(settings, frame_count):
+                ticks[tick] = piece  # FFmpeg fps keeps the last input when pieces share a tick
+            schedule = tuple(sorted(ticks.items()))
+            if output_frame is not None:
+                schedule = ((0, [piece for tick, piece in schedule if tick <= output_frame][-1]),)
+        matrices = [geometry_matrix(settings, size, piece=piece) for _, piece in schedule]
+        # Only changes of matrix need a schedule entry; pieces without overrides share the clip's.
+        kept = [i for i, matrix in enumerate(matrices) if i == 0 or matrix != matrices[i - 1]]
+        schedule, matrices = tuple(schedule[i] for i in kept), [matrices[i] for i in kept]
+    else:
+        matrices = [straighten_matrix(settings, size)]
+    inverses = [inverse_matrix(matrix) for matrix in matrices]
+    if stabilize_zoom is not None:
+        if not (isinstance(stabilize_zoom, (int, float)) and 1 <= stabilize_zoom <= 2):
+            raise ValueError("Camera motion is too large for Stabilize zoom to fill; use Smooth or turn off Zoom to fill")
+        k = 1 / stabilize_zoom
+        cx, cy = size[0] / 2, size[1] / 2
+        # Inverse fill: q -> c + (q - c)/zoom, applied after the other inverse geometry.
+        fill = (k, 0., cx*(1-k), 0., k, cy*(1-k), 0., 0., 1.)
+        inverses = [tuple(sum(fill[3*r + j] * inverse[3*j + c] for j in range(3)) for r in range(3) for c in range(3))
+                    for inverse in inverses]
     lens_arguments = []
     if getattr(settings, 'lens_profile', None) is not None or getattr(settings, 'lens_manual_enabled', False):
         from .lens import compile_lens
@@ -138,12 +245,57 @@ def straighten_arguments(settings, source):
             warp_arguments = ['--warp-grid', f'{settings.warp_columns},{settings.warp_rows}',
                               '--warp-strength', f'{settings.warp_influence!r},{settings.warp_diffusion!r}',
                               '--warp-points', ';'.join(','.join(repr(value) for value in point) for point in field.points)]
-    if not lens_arguments and not warp_arguments and matrix == (1., 0., 0., 0., 1., 0., 0., 0., 1.):
+    if stabilize_zoom is None and not lens_arguments and not warp_arguments and all(matrix == identity for matrix in matrices):
         return []
-    return ['--geometry-inverse', ','.join(repr(value) for value in inverse_matrix(matrix)),
+    clamp = not lens_arguments and (not settings.straighten_enabled or settings.straighten_auto_fill)
+    if stabilize_zoom is not None and not settings.stabilize_fill:
+        clamp = False  # moving edges stay visible as black rather than smeared
+    if clamp and getattr(settings, 'transform_enabled', False):
+        # Clip-wide rule, so a preview's single piece samples edges exactly as the export does.
+        from .transform import geometry_border
+        clamp = geometry_border(settings, size) == 'clamp'
+    pieces = (['--geometry-pieces', ';'.join(f'{tick}:' + ','.join(repr(value) for value in inverse)
+                                            for (tick, _), inverse in zip(schedule, inverses))]
+              if len(schedule) > 1 else [])
+    if pieces and len(pieces[1]) > 120_000:  # one argv string is capped at 128 KiB on Linux
+        raise ValueError("Too many Transform piece overrides for one export; reduce the per-piece overrides")
+    return ['--geometry-inverse', ','.join(repr(value) for value in inverses[0]),
             '--geometry-source', ','.join(map(str, size)),
-            '--geometry-border', 'clamp' if not lens_arguments and (not settings.straighten_enabled or settings.straighten_auto_fill) else 'black',
-            *warp_arguments, *lens_arguments]
+            '--geometry-border', 'clamp' if clamp else 'black',
+            *pieces, *warp_arguments, *lens_arguments]
+
+
+def denoise_breaks(settings, frame_count):
+    """Decode indices (In = 0) where a piece or a cut starts; Denoise never averages across them."""
+    timing = TimingMap(settings, frame_count)
+    first = settings.trim_start
+    return sorted(({start - first for start, _ in timing.pieces} | {a - first for a, _ in settings.trim_cuts}) - {0})
+
+
+def denoise_window(settings, frame_count, source_index):
+    """(first source index, frame count, centre) of a single-frame Denoise window, clipped at
+    the sequence ends, cuts and piece boundaries."""
+    half = settings.denoise_frames // 2
+    timing = TimingMap(settings, frame_count)
+    start, end = next(((a, b) for a, b in timing.pieces if a <= source_index < b), (source_index, source_index + 1))
+    first, last = max(start, source_index - half), min(end, source_index + half + 1)
+    return first, last - first, source_index - first
+
+
+def cleanup_arguments(settings, frame_count, *, source_index=None):
+    """Spots and Denoise flags; a single-frame preview passes ``source_index`` (Denoise then needs
+    the caller to decode ``denoise_window``) and gets ``--denoise-centre`` instead of breaks."""
+    arguments = []
+    if spots_active(settings):
+        arguments += ['--spots', ';'.join(','.join(repr(float(v)) for v in spot) for spot in settings.spots)]
+    if denoise_active(settings):
+        arguments += ['--denoise-frames', str(settings.denoise_frames),
+                      '--denoise-strength', repr(float(settings.denoise_strength))]
+        if source_index is not None:
+            arguments += ['--denoise-centre', str(denoise_window(settings, frame_count, source_index)[2])]
+        elif breaks := denoise_breaks(settings, frame_count):
+            arguments += ['--denoise-breaks', ','.join(map(str, breaks))]
+    return arguments
 
 
 def pan_zoom_arguments(settings, moving_frames, *, output_frame=None):
@@ -158,10 +310,19 @@ def pan_zoom_arguments(settings, moving_frames, *, output_frame=None):
     return arguments
 
 
-def still_preview_command(source: Path, destination: Path, max_size: int = 1280) -> list[str]:
-    """Bounded source-view image; source coordinates remain separate from preview pixels."""
+def still_preview_command(source: Path, destination: Path, max_size: int = 1280, *, decode_scale: int = 1,
+                          display: bool = False) -> list[str]:
+    """Bounded source-view image; source coordinates remain separate from preview pixels.
+
+    decode_scale > 1 asks the renderer for a reduced JPEG (IDCT) decode; the reported
+    source size stays the full stored raster. Uncropped, geometry-free views only.
+    display writes one 8-bit playback-cache frame (read with playback.read_still) instead of a 16-bit PNG:
+    the same 8-bit pixels as a playback-cache frame, without the PNG encode and decode (about half a still's time).
+    """
     if type(max_size) is not int or not 2 <= max_size <= 1280:
         raise ValueError("Still preview size must be an integer between 2 and 1280")
+    if type(decode_scale) is not int or decode_scale not in {1, 2, 4, 8}:
+        raise ValueError("Decode scale must be 1, 2, 4 or 8")
     sequence = Sequence(source.parent, "", source.suffix, 0, 1, (source,))
     command = native_command(sequence, RenderSettings(codec_id="ffv1_mkv", input_fps=1, output_fps=1), destination, [])
     if not command:
@@ -171,17 +332,123 @@ def still_preview_command(source: Path, destination: Path, max_size: int = 1280)
         del command[index:index + 3]
     factor = f"min(1,min({max_size}/iw,{max_size}/ih))"
     filters = f"scale=w='max(2,round(iw*{factor}))':h='max(2,round(ih*{factor}))':flags=lanczos,format=rgb48be"
-    for flag, value in {"--input": str(source), "--backend": "cpu", "--encoder": "png",
+    for flag, value in {"--input": str(source), "--backend": "cpu", "--encoder": "ptm-display" if display else "png",
                         "--pixel-format": "rgb48be", "--filter": filters, "--gpu-filter": filters}.items():
         command[command.index(flag) + 1] = value
     # Disposable transport: compression costs more than the decode/scale on real photographs.
-    return [*command, "--still-preview", "1", "--option", "compression_level", "0"]
+    scaled = ["--decode-scale", str(decode_scale)] if decode_scale != 1 else []
+    if scaled:
+        from .hardware import decode_device
+        device = decode_device(runtime_values().get('processing-backend', 'auto'))
+        scaled += ["--hw-decode", device] if device else []
+    return [*command, "--still-preview", "1", *scaled, *([] if display else ["--option", "compression_level", "0"])]
 
 
-def playback_cache_command(sequence: Sequence, destination: Path, cache_mib: int = 5120, *, indices=None) -> list[str]:
+IDENTITY_GEOMETRY = '1.0,0.0,0.0,0.0,1.0,0.0,0.0,0.0,1.0'
+
+
+def finished_window_recipe(sequence: Sequence, settings, *, exposure=None, stabilize=None, files=None):
+    """(key, plan, hook) that turns a playback cache window of ``sequence`` into finished viewer frames, or None.
+
+    ``sequence`` is the trimmed clip (decode index 0 = In), the domain of the exposure and motion analyses.
+    ``hook(command, start)`` edits a ``playback_cache_command`` for the window starting at ``start``. Analysis
+    files are copied into ``files`` (a directory) so a later re-analysis cannot change a window mid-build.
+    None when the stack changes no pixels (proxies already show it) or cannot be cached per source frame:
+    animated Pan & Zoom (its progress is an output tick), per-piece Transform, Denoise (temporal).
+    """
+    import hashlib
+    import json
+    import shutil
+    from .engine import scale_filter
+    from .metadata import inspect_file
+    if getattr(settings, 'pan_zoom_enabled', False) or denoise_active(settings):
+        return None
+    if getattr(settings, 'transform_enabled', False):
+        from .transform import uniform
+        if not uniform(settings):
+            return None
+    stabilizing = stabilize_active(settings) and stabilize is not None and stabilize.path is not None
+    correcting = exposure_correcting(settings) and exposure is not None and exposure.curve is not None
+    if stabilize_active(settings) and not stabilizing or exposure_correcting(settings) and not correcting:
+        return None   # its analysis is not ready yet: the viewer keeps the proxy until it is
+    geometry = straighten_arguments(settings, sequence.frames[0], stabilize_zoom=(
+        (stabilize.zoom if settings.stabilize_fill else 1.) if stabilizing else None))
+    spots = cleanup_arguments(settings, sequence.frame_count) if spots_active(settings) else []
+    crop = settings.crop_enabled
+    if not (geometry or spots or crop or stabilizing or correcting):
+        return None
+    metadata = inspect_file(sequence.frames[0])
+    size = metadata['width'], metadata['height']
+    if not geometry:  # a reduced decode samples crops through the geometry stage
+        geometry = ['--geometry-inverse', IDENTITY_GEOMETRY, '--geometry-source', f'{size[0]},{size[1]}',
+                    '--geometry-border', 'clamp']
+    delivery = scale_filter(settings)
+    region = max(settings.crop_width, settings.crop_height) if crop else max(size)
+    scale = next((s for s in (8, 4, 2, 1) if region / s >= 1024), 1)
+    plan = (max(2, min(1280, -(-region // scale))), scale)
+    crop_flags = [(flag, str(value)) for flag, value in (
+        ('--crop-x', settings.crop_x), ('--crop-y', settings.crop_y),
+        ('--crop-width', settings.crop_width), ('--crop-height', settings.crop_height))] if crop else []
+    parts = {'v': 1, 'geometry': geometry, 'spots': spots, 'crop': crop_flags, 'delivery': delivery, 'plan': plan,
+             'stabilize': [str(stabilize.key), stabilize.offsets_key] if stabilizing else None,
+             'exposure': [str(exposure.key), exposure.curve_key] if correcting else None}
+    key = hashlib.sha256(json.dumps(parts, default=str).encode()).hexdigest()[:24]
+    offsets = curve = None
+    if files is not None and (stabilizing or correcting):
+        folder = Path(files) / key
+        folder.mkdir(parents=True, exist_ok=True)
+        if stabilizing:
+            offsets = folder / 'offsets.ptm'
+            if not offsets.exists(): shutil.copyfile(stabilize.path, offsets)
+        if correcting:
+            curve = folder / 'exposure.ptm'
+            if not curve.exists(): shutil.copyfile(exposure.curve, curve)
+    else:
+        offsets, curve = (stabilize.path if stabilizing else None), (exposure.curve if correcting else None)
+    motion_first = stabilize.index_of(sequence.frames[0]) if stabilizing else 0
+    exposure_first = exposure.index_of(sequence.frames[0]) if correcting else 0
+    if motion_first is None or exposure_first is None:
+        return None
+
+    # Geometry runs on the NVIDIA card when the hardware policy allows it (probe passed, memory limit in force).
+    # Cache windows need an explicit backend; a window that fails is not retried and the viewer keeps the mesh.
+    from .hardware import gpu_allowed
+    backend = os.environ.get('TIMELAPSE_PREVIEW_BACKEND') or (
+        'cuda' if gpu_allowed(runtime_values().get('processing-backend', 'auto')) else 'cpu')
+
+    state = {'backend': backend}
+
+    def fallback():
+        """After a failed window: render on the CPU from now on (this recipe only); True when that changed."""
+        if state['backend'] == 'cpu':
+            return False
+        state['backend'] = 'cpu'
+        return True
+
+    def hook(command, start):
+        command = list(command)
+        viewer = command[command.index('--filter') + 1]
+        command[command.index('--filter') + 1] = 'format=gbrp16le'
+        command[command.index('--gpu-filter') + 1] = ','.join(part for part in (delivery, viewer) if part)
+        command[command.index('--backend') + 1] = state['backend']
+        for flag, value in crop_flags:
+            command[command.index(flag) + 1] = value
+        command += geometry + spots
+        if stabilizing:
+            command += ['--stabilize-file', str(offsets), '--stabilize-start', str(motion_first + start)]
+        if correcting:
+            from .deflicker import with_exposure
+            command = with_exposure(command, curve, start=exposure_first + start)
+        return command
+    hook.fallback = fallback   # Recipe.fallback; the (key, plan, hook) shape stays for callers
+    return key, plan, hook
+
+
+def playback_cache_command(sequence: Sequence, destination: Path, cache_mib: int = 5120, *, indices=None,
+                           max_size: int = 1280, decode_scale: int = 1) -> list[str]:
     if type(cache_mib) is not int or not 1 <= cache_mib <= 5120:
         raise ValueError("Playback disk budget must be between 1 and 5120 MiB")
-    command = still_preview_command(sequence.frames[0], destination)
+    command = still_preview_command(sequence.frames[0], destination, max_size, decode_scale=decode_scale)
     for flag, value in {"--input": str(sequence.pattern), "--start": sequence.start_number,
                         "--frames": str(sequence.frame_count)}.items():
         command[command.index(flag) + 1] = value

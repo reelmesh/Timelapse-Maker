@@ -1,128 +1,381 @@
-/* Timelapse Maker workspace theme.
- * Tokens: surfaces (bg < surface < surface-raised; well = previews/log; field = inputs),
- * states (hover, selected-bg), lines (border, border-strong), text (text, text-dim)
- * and accent (accent, accent-hover, on-accent = text on lime). Every colour below is a token. */
-@define-color bg #1b1f1e;
-@define-color surface #242927;
-@define-color surface_raised #303633;
-@define-color hover #303932;
-@define-color selected_bg #35412f;
-@define-color well #111412;
-@define-color field #252d27;
-@define-color border #424e43;
-@define-color border_strong #526057;
-@define-color text #eceee8;
-@define-color text_dim #a6afa9;
-@define-color accent #c8ef96;
-@define-color accent_hover #d7f4b4;
-@define-color on_accent #1f2a19;
+/* Timelapse Maker workspace theme (redesign/DESIGN.md: "The Long Exposure").
+ * Flat graphite ladder (app < panel < panel_2 < raised < hover), 1px lines, no panel shadows.
+ * Selection Blue selects; Lime is only the brand and .render-action; family hues live only in icons.
+ * Sizes are px only: ui_scale.py multiplies px lengths for the Interface scale preference. */
 
-/* Base */
-window { background: @bg; color: @text; font-family: "Inter", "Sans"; font-size: 14px; }
-separator { background: @border; min-width: 1px; min-height: 1px; }
-button, menubutton > button { background: @surface_raised; border-radius: 5px; box-shadow: none; }
-button:focus-visible { outline: 2px solid @accent; outline-offset: 1px; }
-button.flat { background: transparent; }
-button.suggested-action { background: @accent; color: @on_accent; font-weight: 600; padding: 8px 20px; }
-entry, spinbutton { background: @field; border: 1px solid @border; border-radius: 5px; }
-checkbutton check:checked, checkbutton radio:checked { background: @accent; color: @on_accent; border-color: @accent; }
-scale trough { min-height: 3px; background: @border; }
-scale highlight { background: @accent; }
-scale slider { background: @accent; min-width: 18px; min-height: 18px; margin: -7px; }
-progressbar trough { background: @border; min-height: 4px; }
-progressbar progress { background: @accent; }
+/* Surfaces */
+@define-color app #111314;
+@define-color panel #1a1c1e;
+@define-color panel_2 #212427;
+@define-color stage #0b0c0d;
+@define-color line #2f3437;
+@define-color line_strong #41474b;
+/* Text */
+@define-color ink #e9ecea;
+@define-color muted #a6aeb1;
+@define-color dim #8a9397;
+/* Roles */
+@define-color selection #8fb6e3;
+@define-color selection_hover #a7c6ea;
+@define-color selection_bg #253446;
+@define-color selection_line #5d86b3;
+@define-color selection_ink #0f1823;
+@define-color lime #c5ee91;
+@define-color lime_hover #d3f3aa;
+@define-color lime_ink #14190e;
+@define-color guide #e6dfcf;
+@define-color curve #84c8d1;
+@define-color amber #ebc48a;
+@define-color playhead #ea8f88;
+@define-color marker #6cb6f5;   /* timeline markers (palette.MARKER) */
+@define-color snap #e57d74;     /* the snapping magnet when on */
+@define-color success #9bc7ac;
+@define-color error #eeaaa0;
+/* Icon family hues: icon accents only, never text, backgrounds or state */
+@define-color hue_frame #b6a5f3;
+@define-color hue_time #eba3cf;
+@define-color hue_media #7ccfc0;
+@define-color hue_deliver #c5ee91;
+
+/* Legacy token names, kept for existing rules and modules; `accent` is now Selection Blue. */
+@define-color bg @app;
+@define-color surface @panel;
+@define-color surface_raised #2a2e31;
+@define-color raised #2a2e31;
+@define-color hover #33383c;
+@define-color selected_bg @selection_bg;
+@define-color well @stage;
+@define-color field @app;
+@define-color border @line;
+@define-color border_strong @line_strong;
+@define-color text @ink;
+@define-color text_dim @muted;
+@define-color accent @selection;
+@define-color accent_hover @selection_hover;
+@define-color on_accent @selection_ink;
+
+/* libadwaita palette, so popovers, dialogs and stock widgets share the ladder */
+:root {
+  --accent-bg-color: #8fb6e3; --accent-fg-color: #0f1823; --accent-color: #8fb6e3;
+  --window-bg-color: #111314; --window-fg-color: #e9ecea;
+  --view-bg-color: #1a1c1e; --view-fg-color: #e9ecea;
+  --headerbar-bg-color: #1a1c1e; --headerbar-fg-color: #e9ecea; --headerbar-shade-color: #2f3437;
+  --popover-bg-color: #212427; --popover-fg-color: #e9ecea;
+  --dialog-bg-color: #1a1c1e; --dialog-fg-color: #e9ecea;
+  --card-bg-color: #1a1c1e; --card-fg-color: #e9ecea;
+  --sidebar-bg-color: #1a1c1e; --sidebar-fg-color: #e9ecea;
+}
+
+/* Base: 12px body, tabular numerals where numbers change */
+window { background: @app; color: @ink; font-family: "Adwaita Sans", "Inter", "Cantarell", sans-serif; font-size: 12px; }
+separator { background: @line; min-width: 1px; min-height: 1px; }
+tooltip { font-size: 11px; }
+button, menubutton > button, dropdown > button {
+  background: @surface_raised; color: @ink; min-height: 26px; padding: 0 10px;
+  border-radius: 4px; box-shadow: none; }
+button:hover { background: @hover; }
+/* State (toggle) buttons look pressed in: sunk, tinted and outlined. Momentary buttons darken while held. */
+button:checked { background: @selection_bg; color: @ink;
+  box-shadow: inset 0 1px 3px rgba(0,0,0,0.55), inset 0 0 0 1px @selection_line; }
+button:checked:hover { background: shade(@selection_bg, 1.15); }
+button:active { background: @stage; box-shadow: inset 0 1px 3px rgba(0,0,0,0.6); }
+button:disabled { opacity: 0.5; }
+button.image-button { min-width: 30px; min-height: 28px; padding: 0; }
+button:focus-visible { outline: 2px solid @selection; outline-offset: 1px; }
+button.flat { background: transparent; color: @muted; }
+button.flat:hover { background: @hover; color: @ink; }
+button.flat:checked { background: @selection_bg; color: @ink;
+  box-shadow: inset 0 1px 3px rgba(0,0,0,0.55), inset 0 0 0 1px @selection_line; }
+/* Primary, non-final actions */
+button.suggested-action { background: @selection; color: @selection_ink; font-weight: 600; }
+button.suggested-action:hover { background: @selection_hover; }
+/* The one lime button: the final Export/Render action */
+button.render-action { background: @lime; color: @lime_ink; font-weight: 600; min-height: 32px; padding: 0 16px; }
+button.render-action:hover { background: @lime_hover; }
+button.render-action:disabled { background: @surface_raised; color: @muted; }
+entry, spinbutton { background: @app; color: @ink; border: 1px solid @line; border-radius: 4px; min-height: 24px; font-feature-settings: "tnum"; }
+entry { padding: 0 7px; }
+entry:focus-within, spinbutton:focus-within { border-color: @selection_line; outline: none; }
+spinbutton > button { min-height: 22px; min-width: 18px; padding: 0; background: transparent; border-radius: 0; }
+spinbutton > button:hover { background: @hover; }
+checkbutton check, checkbutton radio { background: @app; border: 1px solid @line_strong; box-shadow: none; }
+checkbutton check:checked, checkbutton radio:checked { background: @selection; color: @selection_ink; border-color: @selection; }
+switch { background: @line_strong; border-radius: 9px; }
+switch:checked { background: @selection; color: @selection_ink; }
+switch slider { background: @ink; box-shadow: none; }
+scale trough { min-height: 3px; background: @line_strong; border-radius: 2px; }
+scale highlight { background: @selection; }
+/* Slider thumbs may carry the one small shadow (they sit over images). */
+scale slider { background: @ink; min-width: 12px; min-height: 12px; margin: -5px; border-radius: 6px; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5); }
+progressbar trough { background: @line_strong; min-height: 4px; border-radius: 2px; }
+progressbar progress { background: @selection; border-radius: 2px; }
+dropdown popover, popover contents { font-size: 12px; }
 gridview { background: transparent; }
-gridview > child { padding: 0; border-radius: 5px; }
+gridview > child { padding: 0; border-radius: 4px; }
 
 /* Typography */
-.page-title { font-size: 32px; font-weight: 600; }
-.section-title { font-size: 21px; font-weight: 600; }
+.page-title { font-size: 17px; font-weight: 600; }
+.section-title { font-size: 13px; font-weight: 600; }
 .heading { font-weight: 600; }
-.dim-label { color: @text_dim; opacity: 1; }
-.lime { color: @accent; }
+.dim-label { color: @muted; opacity: 1; }
+/* Neutral emphasis for folder glyphs and links; Lime stays on the brand and .render-action only. */
+.lime { color: @muted; }
+.app-brand .lime { color: @lime; }
 .numeric { font-feature-settings: "tnum"; }
-.monospace { font-feature-settings: "tnum"; font-size: 12px; color: @text_dim; }
-.badge { font-size: 11px; padding: 1px 6px; border-radius: 8px; background: @selected_bg; color: @accent; }
+.monospace { font-feature-settings: "tnum"; font-size: 11px; color: @muted; }
+.badge { font-size: 10px; font-weight: 600; padding: 0 5px; border-radius: 3px; background: @selection_bg; color: @selection; }
+.error { color: @error; }
 
-/* Header and connected workflow tabs */
-.workspace-header { background: @surface; min-height: 64px; box-shadow: none; padding: 0 20px; }
-.workspace-header windowtitle title { font-size: 17px; }
-.workspace-header windowtitle subtitle { color: @text_dim; }
-.workspace-header windowtitle .subtitle { margin-top: 4px; }
-.workspace-header button { border-radius: 6px; }
-.workspace-header windowcontrols button { background: transparent; box-shadow: none; border: none; }
+/* Header (40px) */
+.workspace-header, .app-header { background: @panel; color: @ink; min-height: 40px; padding: 0 8px 0 12px; box-shadow: none; border-bottom: 1px solid @line; }
+.app-header windowhandle > box { min-height: 40px; padding-top: 0; padding-bottom: 0; }
+.app-header button { min-height: 28px; }
+.app-header button.image-button, .app-header button.flat { min-width: 30px; padding: 0 6px; background: transparent; color: @muted; }
+.app-header button.image-button:hover, .app-header button.flat:hover { background: @hover; color: @ink; }
+.app-brand { font-size: 13px; font-weight: 600; color: @ink; }
+.project-title .title, .workspace-header windowtitle .title { font-size: 12px; font-weight: 600; }
+.project-title .subtitle, .workspace-header windowtitle .subtitle { font-size: 11px; color: @dim; opacity: 1; font-feature-settings: "tnum"; }
+.workspace-header windowcontrols button, .app-header windowcontrols button { background: transparent; box-shadow: none; border: none; min-height: 24px; min-width: 24px; padding: 0; }
 .workspace-header windowcontrols button image { background: transparent; box-shadow: none; }
-.workspace-header windowcontrols button:hover { background: @selected_bg; border-radius: 50%; }
-.workflow-tabs { background: transparent; border-radius: 0; padding: 12px 0 0; margin-bottom: -6px; }
-.workflow-tabs button { background: transparent; color: @text_dim; box-shadow: none; padding: 10px 14px; border-radius: 8px 8px 0 0; font-size: 15px; }
-.workflow-tabs button:checked { background: @bg; color: @accent; box-shadow: none; }
-.workflow-tabs button:hover { background: @hover; }
+.workspace-header windowcontrols button:hover { background: @hover; border-radius: 12px; }
+
+/* Interim sub-tabs strip (32px) with segmented context tabs */
+.page-context { background: @panel; min-height: 32px; padding: 0 12px; border-bottom: 1px solid @line; }
+.page-context box.linked, .context-tabs, .segmented { background: @app; border: 1px solid @line; border-radius: 4px; padding: 1px; }
+.context-tab, .segmented button {
+  background: transparent; color: @muted; min-height: 22px; padding: 0 10px;
+  border: none; border-radius: 3px; box-shadow: none; }
+.context-tab:hover, .segmented button:hover { background: @panel_2; color: @ink; }
+.context-tab:checked, .segmented button:checked { background: @surface_raised; color: @ink; }
+
+/* Page bar (40px, bottom): Media · Edit · Deliver */
+.page-bar { background: @panel; color: @dim; min-height: 46px; padding: 0 14px; border-top: 1px solid @line; }
+.page-button { background: transparent; color: @muted; min-height: 30px; padding: 0 16px; border-radius: 4px; font-weight: 500; box-shadow: none; }
+.page-button:hover { background: @panel_2; color: @ink; }
+.page-button:checked { background: @surface_raised; color: @ink; }
+.status-strip { font-size: 11px; color: @dim; font-feature-settings: "tnum"; }
+
+/* Legacy connected workflow tabs */
+.workflow-tabs { background: transparent; padding: 0; }
+.workflow-tabs button { background: transparent; color: @muted; min-height: 26px; padding: 0 12px; border-radius: 4px; }
+.workflow-tabs button:hover { background: @panel_2; color: @ink; }
+.workflow-tabs button:checked { background: @surface_raised; color: @ink; }
+
+/* Two-tone icon families. -gtk-icon-palette is inherited, so the class may sit on the image or any ancestor.
+ * Icons (icons/symbolic/tm-*-symbolic.svg) mark the accent part class="success", Edit's track class="warning". */
+.fam-frame { -gtk-icon-palette: success @hue_frame, warning @hue_frame; }
+.fam-time { -gtk-icon-palette: success @hue_time, warning @hue_time; }
+.fam-media { -gtk-icon-palette: success @hue_media, warning @hue_media; }
+.fam-edit { -gtk-icon-palette: success @hue_frame, warning @hue_time; }
+.fam-deliver { -gtk-icon-palette: success @hue_deliver, warning @hue_deliver; }
+/* Monochrome (window class): accents follow each image's own foreground; the active page or tool turns blue. */
+/* Timeline snapping (a red magnet with light poles when on, a dim crossed one when off) and markers (marker blue;
+   the button lights up while the playhead is on a marker). */
+.tl-snap image { -gtk-icon-palette: success currentColor, warning currentColor; opacity: .55; }
+.tl-snap:checked image { -gtk-icon-palette: success @snap, warning @ink; opacity: 1; }
+.tl-marker image { -gtk-icon-palette: success @marker; }
+.tl-marker.on-marker, .tl-marker.on-marker:hover { background: alpha(@marker, .2); box-shadow: inset 0 0 0 1px alpha(@marker, .65); }
+.icons-mono image { -gtk-icon-palette: success currentColor, warning currentColor; }
+.icons-mono .tl-snap:checked image { -gtk-icon-palette: success currentColor, warning currentColor; }
+.icons-mono .page-button:checked image, .icons-mono .tool-active image, .icons-mono image.tool-active { color: @selection; }
 
 /* Pages */
-.workspace-page { margin: 18px 36px 12px; }
-.workspace-footer { background: @surface; margin: 8px -36px 0; padding: 18px 36px; }
-.folder-card { background: @surface; border-radius: 10px; padding: 18px 20px; margin: 12px 0 18px; }
-.drop-zone { background: @field; border: 1px dashed @border_strong; border-radius: 18px; }
-.empty-state { color: @text_dim; font-size: 13px; }
-.empty-state .title { font-size: 15px; font-weight: 600; color: @text; }
+.workspace-page { margin: 12px; }
+.workspace-footer { background: @panel; margin: 8px -12px 0; padding: 12px; border-top: 1px solid @line; }
+.folder-card { background: @panel; border: 1px solid @line; border-radius: 4px; padding: 12px; margin: 8px 0 12px; }
+.drop-zone { background: @app; border: 1px dashed @line_strong; border-radius: 4px; }
+.empty-state { color: @muted; font-size: 12px; }
+.empty-state .title { font-size: 13px; font-weight: 600; color: @ink; }
 
 /* Sources and sequences */
-.sample-grid { border-spacing: 14px 20px; }
+.sample-grid { border-spacing: 8px 12px; }
 .sample-grid > child:hover, .sample-card:hover { background: @hover; }
-.sample-card { background: transparent; border: 1px solid @border; border-radius: 6px; padding: 8px; font-weight: normal; }
-.sequence-grid { border-spacing: 12px 14px; }
-.sequence-grid > child:selected { outline: 1px solid @accent; background: @selected_bg; }
-.sequence-card { background: @surface; border-radius: 5px; }
+.sample-card { background: transparent; border: 1px solid @line; border-radius: 4px; padding: 6px; font-weight: normal; }
+/* Included: a 2 px Selection Blue border and the selection background; padding absorbs the extra pixel. */
+.sample-card.selected { border: 2px solid @selection; background: @selection_bg; padding: 5px; }
+.sample-card.selected:hover { background: shade(@selection_bg, 1.12); }
+/* Output mode: decides the downstream stages, so it is larger than the other toolbars' segmented controls. */
+.output-mode .heading { font-size: 13px; font-weight: 600; }
+.output-mode .tool-tabs button { min-height: 34px; padding: 0 18px; font-weight: 600; }
+.output-mode .tool-tabs button:checked { background: @selection_bg; color: @ink; box-shadow: inset 0 0 0 1px @selection_line; }
+.output-mode .tool-tabs button:disabled { opacity: .45; }
+.sequence-grid { border-spacing: 8px 10px; }
+.sequence-grid > child:selected { outline: 2px solid @selection; outline-offset: -2px; background: @selection_bg; }
+.sequence-card { background: @panel; border-radius: 4px; }
 .sequence-order { background: transparent; }
-.sequence-order row { border: none; padding: 0; border-radius: 6px; margin-bottom: 8px; }
+/* sequence_order_ui.py depends on the 8px row gap. */
+.sequence-order row { border: none; padding: 0; border-radius: 4px; margin-bottom: 8px; }
 .sequence-order row:hover { background: @hover; }
-.sequence-order row:selected { background: @selected_bg; }
-.sequence-order .drop-target { outline: 1px solid @accent; outline-offset: -1px; }
-.sequence-row { padding: 8px; border: 1px solid @border; border-radius: 6px; }
+.sequence-order row:selected { background: @selection_bg; }
+.sequence-order .drop-target { outline: 1px solid @selection; outline-offset: -1px; }
+.sequence-row { padding: 6px 8px; border: 1px solid @line; border-radius: 4px; }
 
 /* Previews and editing tools */
-.viewport, .trim-preview { border: 1px solid @border; }
-.trim-preview { background: @well; }
+.viewport, .trim-preview { border: 1px solid @line; background: @stage; }
 .viewer-header { padding: 0; margin-bottom: 4px; }
+.render-note { color: @amber; font-size: 0.86em; }
 .viewer-title { font-weight: 600; }
-.viewer-meta { font-feature-settings: "tnum"; font-size: 12px; color: @text_dim; }
-.toolbar-preview { background: @surface; border-radius: 8px; padding: 8px; }
+.viewer-meta { font-feature-settings: "tnum"; font-size: 11px; color: @dim; }
+.toolbar-preview { background: @panel; border: 1px solid @line; border-radius: 4px; padding: 6px; }
 .tool-tabs { padding: 0; }
-.tool-tabs button, .compact-toolbar button { min-height: 24px; padding: 3px 10px; }
-.tool-tabs button { border-radius: 5px; border: 1px solid transparent; background: @surface_raised; }
-.tool-tabs button:hover { background: @hover; }
-.tool-tabs button:checked { color: @on_accent; background: @accent; border-color: @accent; }
-.tool-tabs button:checked:hover { background: @accent_hover; }
-/* Tool buttons whose edit is active on the current clip get an accent underline. */
-.tool-tabs button.edited { box-shadow: inset 0 -2px @accent; }
-.tool-tabs button.edited:checked { box-shadow: inset 0 -2px @on_accent; }
+.tool-tabs button, .compact-toolbar button { min-height: 24px; padding: 0 10px; }
+.tool-tabs button { border-radius: 4px; border: 1px solid transparent; background: @surface_raised; color: @muted; }
+.tool-tabs button:hover { background: @hover; color: @ink; }
+.tool-tabs button:checked { color: @ink; background: @selection_bg; border-color: @selection_line; }
+.tool-tabs button:checked:hover { background: @selection_bg; }
+/* Tool buttons whose edit is active on the current clip get a blue underline. */
+.tool-tabs button.edited { box-shadow: inset 0 -2px @selection; }
+.tool-tabs button.edited:checked { box-shadow: inset 0 -2px @selection; }
 .tool-enable { padding: 4px 0; }
-.viewer-zoom button { min-height: 20px; min-width: 24px; padding: 2px 6px; }
+.viewer-zoom button { min-height: 22px; min-width: 24px; padding: 0 6px; }
 .compact-spin button { min-height: 20px; min-width: 16px; padding: 0 2px; }
-.compact-spin text { min-width: 0; padding: 2px; }
-.compact-button { min-height: 24px; padding: 3px 4px; }
-.compact-button.selected { background: @accent; color: @on_accent; }
+.compact-spin text { min-width: 0; padding: 0 2px; }
+.compact-button { min-height: 24px; padding: 0 4px; }
+.compact-button.selected { background: @selection; color: @selection_ink; }
 .crop-panel { border: none; padding: 8px 0; }
-.framing-settings { border-top: 1px solid @border; padding-top: 12px; }
-.timeline-panel { border: 1px solid @border_strong; border-radius: 6px; padding: 0 8px; margin-bottom: 5px; }
-.hold-card { background: @selected_bg; color: @accent; padding: 14px; border-radius: 5px; }
-switch.deflicker-switch:checked { background: @accent; color: @on_accent; }
-switch.deflicker-switch:checked slider { background: @on_accent; }
+.framing-settings { border-top: 1px solid @line; padding-top: 12px; }
+.hold-card { background: @panel_2; color: @amber; padding: 12px; border-radius: 4px; }
+switch.deflicker-switch:checked { background: @selection; color: @selection_ink; }
+switch.deflicker-switch:checked slider { background: @selection_ink; }
 
 /* Delivery */
-.delivery-page { margin-bottom: 17px; }
+.delivery-page { margin-bottom: 12px; }
 .delivery-page button:disabled { opacity: 0.5; }
-.delivery-profile { background: @field; border: 1px solid @border; border-radius: 5px; padding: 10px; }
+.delivery-profile { background: @app; border: 1px solid @line; border-radius: 4px; padding: 10px; }
 .delivery-files { background: transparent; }
-.delivery-file { padding: 10px 2px; border-bottom: 1px solid @border; }
-.render-log { border: 1px solid @border; border-radius: 5px; background: @well; }
-.render-log textview, .render-log textview text { background: @well; font-family: monospace; font-size: 12px; }
+.delivery-file { padding: 8px 2px; border-bottom: 1px solid @line; }
+.render-log { border: 1px solid @line; border-radius: 4px; background: @stage; }
+.render-log textview, .render-log textview text { background: @stage; font-family: monospace; font-size: 11px; }
 
 /* Preferences */
-.prefs-row { padding: 12px 0; border-bottom: 1px solid @border; }
+.prefs-row { padding: 10px 0; border-bottom: 1px solid @line; }
 .prefs-row:last-child { border-bottom: none; }
-.prefs-footer { background: @surface; border-top: 1px solid @border; padding: 12px 24px; }
-.segmented button { border: 1px solid @border_strong; border-radius: 0; }
-.segmented button:first-child { border-radius: 5px 0 0 5px; }
-.segmented button:last-child { border-radius: 0 5px 5px 0; }
-.segmented button:checked { background: @selected_bg; color: @accent; }
+.prefs-footer { background: @panel; border-top: 1px solid @line; padding: 10px 16px; }
+
+/* ---------- Edit page (slice 2) ---------- */
+.edit-body { background: @app; }
+.edit-center { background: @panel; min-width: 640px; }
+.viewer-bar { min-height: 36px; padding: 0 8px 0 10px; border-bottom: 1px solid @line; background: @panel; }
+.viewer-bar button { min-height: 24px; padding: 0 8px; }
+.view-modes button:checked { background: @selection_bg; color: @ink; box-shadow: inset 0 0 0 1px @selection_line; }
+/* Comparison states get their own colour: amber looks at the past (Wipe, Before), violet at another frame (Reference). */
+.view-modes button.mode-wipe:checked, button.compare-before:checked {
+  background: alpha(@amber, 0.2); color: @amber; box-shadow: inset 0 1px 3px rgba(0,0,0,0.5), inset 0 0 0 1px @amber; }
+.view-modes button.mode-reference:checked, button.reference-overlay:checked {
+  background: alpha(@hue_frame, 0.2); color: @hue_frame; box-shadow: inset 0 1px 3px rgba(0,0,0,0.5), inset 0 0 0 1px @hue_frame; }
+.reference-controls scale highlight { background: @hue_frame; }
+.transform-target { font-weight: 600; }
+.edit-stage { padding: 6px; background: @panel; }
+.curve-panel { background: @panel; border-top: 1px solid @line; }
+.curve-panel .panel-header, .inspector .panel-header { padding: 8px 12px; border-bottom: 1px solid @line; font-weight: 600; }
+.curve-panel .panel-header .dim-label { font-weight: normal; }
+.edit-body paned > separator { min-width: 1px; min-height: 1px; background: @line; }
+.timeline-panel { background: @panel; border-top: 1px solid @line; }
+.inspector-form { margin: 0; }
+.form-label { color: @dim; font-size: 12px; }
+.framing-settings { margin: 0; }
+
+/* Edit page: tool rail */
+.tool-rail { background: @panel; border-right: 1px solid @line; padding: 8px 0; min-width: 56px; }
+.tool-rail > separator { min-height: 1px; margin: 6px 14px; background: @line; }
+button.rail-tool { min-width: 44px; min-height: 44px; padding: 0; margin: 1px 6px; border-radius: 4px; background: transparent; color: @muted; font-size: 10px; }
+button.rail-tool image { -gtk-icon-size: 18px; margin-bottom: 3px; }
+button.rail-tool:hover { background: @panel_2; color: @ink; }
+button.rail-tool:checked { background: @selection_bg; color: @ink; box-shadow: inset 0 0 0 1px @selection_line; }
+.rail-dot { min-width: 5px; min-height: 5px; border-radius: 3px; background: @selection; margin: 5px 6px 0 0; }
+
+/* Edit page: inspector */
+.inspector { background: @panel; border-left: 1px solid @line; font-size: 12px; }
+.inspector-clip { padding: 10px 12px; border-bottom: 1px solid @line; }
+.inspector-clip picture { border-radius: 3px; }
+.inspector-clip .heading { font-size: 13px; font-weight: 600; }
+.inspector-clip .dim-label { color: @dim; font-size: 11px; }
+.inspector-row { border-bottom: 1px solid @line; }
+button.inspector-row-header { min-height: 34px; padding: 0 8px 0 6px; border-radius: 0; background: transparent; color: @ink; }
+button.inspector-row-header:hover { background: @panel_2; }
+button.inspector-row-header .heading { font-weight: 600; }
+.inspector-row.off button.inspector-row-header .heading { color: @muted; }
+.inspector-row.expanded button.inspector-row-header { background: @selection_bg; }
+.inspector-row.expanded button.inspector-row-header .heading { color: @ink; }
+.inspector-row-header image { -gtk-icon-size: 16px; }
+.inspector-row-header .rail-dot { margin: 0; }
+.inspector-summary { color: @dim; font-size: 11px; font-feature-settings: "tnum"; }
+.inspector-row.expanded .inspector-summary { color: @muted; }  /* 4.5:1 on the selection background */
+.inspector-body { padding: 6px 12px 12px 12px; }
+.inspector-footer { border-top: 1px solid @line; padding: 8px 12px; color: @dim; font-size: 11px; }
+
+/* Edit page: timeline transport */
+.transport-header { padding: 4px 12px; min-height: 42px; background: @panel; border-top: 1px solid @line; }
+.transport-header .timecode { font-size: 20px; font-weight: 600; font-feature-settings: "tnum"; letter-spacing: .02em; }
+.transport-header .numeric, .timeline-panel .numeric { font-feature-settings: "tnum"; }
+/* Timeline panel toolbar (prototype .tlbar): 32 px, title + dim summary, flat icon buttons. */
+.timeline-bar { min-height: 32px; padding: 0 10px 0 12px; border-bottom: 1px solid @line; }
+.timeline-bar .heading { font-size: 12px; font-weight: 600; }
+.timeline-bar > .dim-label { color: @dim; font-size: 11px; }
+.timeline-bar separator { margin: 8px 2px; background: @line; min-width: 1px; }
+.timeline-bar button { min-height: 24px; min-width: 24px; padding: 0 6px; }
+.timeline-bar .caption b, .timeline-bar .caption { color: @dim; }
+paned.edit-split > separator, .edit-split > separator { min-height: 1px; background: @line; }
+
+/* ---------- Media and Deliver pages (slices 3–4) ---------- */
+.media-panel { background: @panel; }
+.media-panel > .panel-header, .delivery-page > .panel-header { min-height: 36px; padding: 0 12px; border-bottom: 1px solid @line; }
+.media-panel > .panel-header .heading { font-weight: 600; }
+.media-main { padding: 10px 12px; background: @panel; }
+.sequence-pool { border-top: 1px solid @line; }
+.sequence-pool > .panel-header { padding: 0 12px; }
+.tree-slot { background: @panel; border-right: 1px solid @line; }
+.queue-actions { padding-top: 6px; }
+.delivery-page paned > separator, .workspace-page paned > separator, paned > separator { min-width: 1px; min-height: 1px; background: @line; }
+
+/* Media: folder tree */
+.folder-tree { font-size: 12px; }
+.folder-tree .panel-header { padding: 8px 12px; border-bottom: 1px solid @line; font-weight: 600; }
+.folder-tree listview { background: transparent; padding: 6px; }
+.folder-tree listview > row { padding: 0; border-radius: 4px; }
+.folder-tree listview > row:selected { background: transparent; }
+.folder-row { min-height: 26px; padding: 0 6px; border-radius: 4px; color: @muted; }
+.folder-row image { color: @dim; }
+.folder-tree listview > row:hover .folder-row { background: @panel_2; color: @ink; }
+.folder-row.current { background: @selection_bg; color: @ink; }
+.folder-count { color: @dim; font-size: 11px; }
+.folder-tree-footer { border-top: 1px solid @line; padding: 10px; }
+.folder-tree-footer > label { font-size: 11px; }
+
+.inspector-row-top { padding-right: 8px; }
+.inspector-row.expanded .inspector-row-top { background: @selection_bg; }
+switch.inspector-switch { margin-left: 6px; }
+switch.inspector-switch:checked { background: @selection; }
+
+/* Background preview caching: shown only while it runs (status bar), thin and quiet. */
+.cache-status { margin-left: 18px; }
+.cache-status progressbar trough { min-height: 4px; min-width: 90px; border-radius: 2px; background: @line; }
+.cache-status progressbar progress { min-height: 4px; border-radius: 2px; background: @success; }
+
+
+/* Proxy media state on sequence cards and review rows: green ready, yellow building or waiting, red failed or no space.
+   The state colour replaces the selection blue once a sequence is imported; the badge names the state. */
+.proxy-badge {
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 0.94em;   /* about 15 % larger than the first version */
+  font-weight: 600;
+  background-color: alpha(@stage, 0.86);
+  border: 1px solid @line;
+  color: @muted;
+}
+.proxy-badge.proxy-ready { color: @success; border-color: alpha(@success, 0.55); }
+.proxy-badge.proxy-caching { color: @amber; border-color: alpha(@amber, 0.65); }
+.proxy-badge.proxy-queued { color: alpha(@amber, 0.8); border-color: alpha(@amber, 0.35); }
+.proxy-badge.proxy-over { color: @error; border-color: alpha(@error, 0.6); }
+
+.sample-card.proxy-ready, .sequence-row.proxy-ready { border: 2px solid @success; background: alpha(@success, 0.14); }
+.sample-card.proxy-caching, .sequence-row.proxy-caching { border: 2px solid @amber; background: alpha(@amber, 0.14); }
+.sample-card.proxy-queued, .sequence-row.proxy-queued { border: 2px solid alpha(@amber, 0.40); background: alpha(@amber, 0.04); }
+.sample-card.proxy-over, .sequence-row.proxy-over { border: 2px solid @error; background: alpha(@error, 0.14); }
+.sample-card.proxy-ready, .sample-card.proxy-caching, .sample-card.proxy-queued, .sample-card.proxy-over { padding: 5px; }
+.sequence-row.proxy-ready, .sequence-row.proxy-caching, .sequence-row.proxy-queued, .sequence-row.proxy-over { padding: 5px 7px; }
+
+/* Clean-up tools and Editor-ready check (docs/CLEANUP_TOOLS.md) */
+.editor-check-output { padding: 8px 10px; border: 1px solid @line; border-radius: 6px; background: @panel_2; }
+.editor-check-warning { color: @amber; font-size: 12px; }

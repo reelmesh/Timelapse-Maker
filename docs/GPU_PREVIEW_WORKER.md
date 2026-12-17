@@ -1,5 +1,7 @@
 # Reusable GPU preview worker — 26 November 2026
 
+**17 December:** the same worker also serves plain still previews on the CPU backend; see [Still previews](#still-previews-17-december-2026) below.
+
 **Follow-up:** [Flatpak CUDA qualification](FLATPAK_GPU.md) now covers the local installed candidate and actual Wayland presentation. The host measurements below remain historical evidence.
 
 The host development path now reuses one native GPU worker across the existing bounded cache windows. A two-minute corrected real-photo test delivered **24.00 fps** through 25 loops while repeatedly evicting and rebuilding the cache. This qualifies **headless cache delivery**, not GTK/Wayland presentation or the installed Flatpak. The default remains CPU.
@@ -69,3 +71,50 @@ systemd-run --user --scope --quiet --collect --no-ask-password --expand-environm
 ```
 
 See [machine-readable evidence](../benchmarks/engine/gpu-worker-validation-2026-11-26.json). The installed foundation Flatpak was not updated; no push or release was made.
+
+## Still previews (17 December 2026)
+
+The worker also accepts plain still previews (`--still-preview 1`, `--frames 1`, no `--preview-cache`); Pan & Zoom,
+geometry and Denoise stay refused in worker mode, so those stills keep one process each. `runner.StillRunner` sends
+the viewer still and thumbnails (`app._load_still`) to one app-wide CPU worker (`PreviewWorkerRunner('cpu')`) under the
+existing `DECODE_LOCK`. Cancelling the still the worker is rendering stops that worker, as a one-shot still would stop,
+so a superseded still never delays the next one; the next still starts a fresh worker. An idle worker survives cancels.
+The worker is replaced after a failed request or a configuration change, closed after 20 s idle, at window close and
+at exit; if it cannot start, the still runs as its own process. `TIMELAPSE_STILL_WORKER=0` forces one process per
+still. The renderer keeps one VA-API device open for its lifetime (`HwDecode`), and prints `worker_log_end=<code>` on
+stderr before each `worker_result` so the client has the whole log (`source_size=`) before returning.
+
+Guarded measurement (`qualification/test_still_worker_live.py`, `still-worker.json`; 12 real 4592 × 2584 photos, output
+byte-identical to one-shot stills):
+
+| Still | One process each | Worker |
+|---|---:|---:|
+| VA-API decode, 1/4 | 88 ms | 68 ms |
+| VA-API decode, 1/2 | 108 ms | 85 ms |
+| CPU decode, 1/4 | 92 ms | 78 ms |
+| CPU decode, 1/2 | 123 ms | 118 ms |
+
+These times are the renderer's only. The app then read the 16-bit PNG with GdkPixbuf, which took another 31–39 ms.
+
+### 8-bit display frames instead of PNG
+
+GdkPixbuf shows 8 bits, so the app's viewer stills now ask for one 8-bit playback-cache frame
+(`still_preview_command(..., display=True)`, renderer `--encoder ptm-display`, read by `playback.read_still`). That
+drops the PNG encode in the renderer and the PNG decode in the app. The full source size comes from the frame header
+instead of the log. PNG stays the format for the CLI/MCP `frame_inspect`, Stabilize and Deflicker references.
+
+Display stills use the playback cache's conversion (the high byte of each RGB48 sample), so a still and a playback
+frame of the same photo are now identical. 8-bit sources reach RGB48 as `v << 8`, which this returns exactly; rounding
+to the nearest of 65535 levels was tried and shifted flat 8-bit colours down a level. GdkPixbuf's PNG loader differs from
+both by one level on about a quarter of samples (`qualification/test_png_truth.py`, `png-truth.json`), so the old
+PNG stills and playback frames could differ by a level; now they cannot.
+
+Guarded measurement through the shared worker with VA-API (`qualification/test_still_profile.py`, `still-profile.json`;
+12 real photos, render plus the app's read):
+
+| Still | PNG | Display frame |
+|---|---:|---:|
+| 1/4 decode | 49.8 + 34.4 = 84 ms | 37.1 + 0.9 = 38 ms |
+| 1/2 decode | 66.6 + 31.8 = 98 ms | 54.7 + 0.8 = 55 ms |
+
+An earlier run of the same test measured 101 → 48 ms and 110 → 64 ms; the saving (45–55 ms) holds between runs.

@@ -38,9 +38,12 @@ An edit file is a JSON object. Use `--patch -` to read it from stdin. Unknown ke
 }
 ```
 
-- `clip` chooses the target of partial `crop`, `timing`, `pan_zoom`, `straighten`, `warp` and `lens` edits. Omitted fields retain their effective value. Crop coordinates are stored source pixels, before scaling; EXIF tags do not rotate/flip them (see [orientation policy](SHARED_OPERATIONS.md#stored-raster-orientation-parity--28-november-2026)). Trim endpoints are inclusive and zero-based.
+- `clip` chooses the target of partial `crop`, `timing`, `pan_zoom`, `straighten`, `transform`, `warp` and `lens` edits. Omitted fields retain their effective value. Crop coordinates are stored source pixels, before scaling; EXIF tags do not rotate/flip them (see [orientation policy](SHARED_OPERATIONS.md#stored-raster-orientation-parity--28-november-2026)). Trim endpoints are inclusive and zero-based.
+- Mid-clip cuts: `timing` also accepts `trim_cuts` (sorted, separate `[start, end)` source ranges removed between the trim endpoints) and `trim_splits` (source frames that start a new piece without removing anything). Moving only `trim_start`/`trim_end` refits existing cuts and splits. Instead of fields, `timing` may hold exactly one action on an online clip: `{"split": F}`, `{"remove_piece": F}` (removing the first or last piece moves In/Out instead), `{"restore_cut": F}` (the cut containing or ending at F; its edges remain as splits) `{"clear_cuts": true}`, `{"ripple": {"boundary": B, "side": "in"|"out", "delta": D}}`, `{"roll": {"boundary": B, "delta": D}}`, `{"slip": {"piece": P, "delta": D}}` or `{"slide": {"piece": P, "delta": D}}`. `F` is a zero-based source frame. Edit points `B` of a clip with n pieces are 0 (the In edge), n (the Out edge) and 1..n-1 (the cut or split between two pieces). Ripple moves one side of an edit point and changes the clip's length: point 0 takes only `"in"` (In, which may also move earlier into unused frames), point n only `"out"` (Out); at an inner point `"out"` moves the end of the left piece (only into the cut; reaching its far side leaves a split) and `"in"` the start of the right piece. Roll shifts an inner cut or split by D frames and keeps the length. Pieces `P` are numbered 0..n-1. Slip keeps piece P in place but shows the source frames D later (or earlier): the cuts or splits on either side shrink or grow (an empty one opens only when the shift removes more frames), and for the first or last piece In or Out moves instead. Slide moves an inner piece P along the timeline: the previous piece ends D frames later and the next starts D frames later, so one neighbour gains what the other loses; the first and last pieces cannot slide. Both keep the length. Each piece keeps at least one frame, and D is clamped to the nearest valid value instead of failing. The MCP `project_edit` patch is identical.
+- Markers: `{"clip": C, "markers": A}` edits a clip's markers, where `A` is exactly one action: `{"add": [F, ...]}`, `{"remove": [F, ...]}`, `{"set": [F, ...]}` or `{"clear": true}`. `F` is a zero-based source frame, so a marker stays on its picture when the clip is trimmed or cut. `add` and `set` need the clip online and reject frames outside `0..frame_count-1`; frames are stored sorted without duplicates, and removing absent frames is a no-op. Markers are saved with the project (format 19; older files load without markers), are undoable, and do not affect rendering. `inspect` lists each clip's `markers`. The MCP `project_edit` patch is identical.
 - `select` replaces inclusion and export order. `[]` deselects all clips; saved per-clip edits are retained. `view` changes the active clip independently, or accepts `null`.
 - `combine_sequences` controls separate/combined mode. Export inherits this project setting.
+- Clean-up tools also live in `timing`: `deflicker_*`, `ramp_enabled`, `ramp_window`, `color_drift_enabled`, `color_drift_strength`, `color_drift_window`, `spots_enabled`, `spots` (`[[x, y, radius], ...]` in source pixels, at most 512), `stabilize_enabled`, `stabilize_smoothing` (0 = Lock, else an odd window), `stabilize_region`, `stabilize_fill`, `denoise_enabled`, `denoise_frames` (3, 5 or 7) and `denoise_strength`. See [CLEANUP_TOOLS.md](CLEANUP_TOOLS.md).
 - `settings` updates project defaults using existing `RenderSettings` fields. Per-clip framing/timing overrides take precedence; use the corresponding clip edit to change them.
 - Clip selectors accept a saved clip ID, an integer index or the complete `reference` object from inspection. Partial references, booleans, invented clips and duplicate selected clips fail.
 
@@ -99,19 +102,41 @@ Pass this JSON through the existing `edit --patch` command. Partial fields prese
 `frame-preview --output-frame N`, `validate` and `render` consume the same saved motion. Output motion advances after retiming and stays at End throughout holds; source preview bypasses framing. The native CPU renderer is required; automatic backend selection uses CPU for motion and explicit GPU requests fail clearly. See [Pan & Zoom behavior and qualification](M4_PAN_ZOOM.md). Schema-11 saves cannot be opened by older builds.
 
 
-## Straighten, perspective and Flip
+## Level (Straighten) and perspective
 
 Schema 12 adds the per-clip `straighten` object to `edit --patch`:
 
 ```json
-{"clip":"CLIP_UUID","straighten":{"straighten_enabled":true,"straighten_mode":"rotation","straighten_angle":3.5,"straighten_auto_fill":true,"straighten_flip_horizontal":false,"straighten_flip_vertical":false}}
+{"clip":"CLIP_UUID","straighten":{"straighten_enabled":true,"straighten_mode":"rotation","straighten_angle":3.5,"straighten_auto_fill":true}}
 ```
 
 Every field is optional in a partial edit. `straighten_mode` is `rotation` or `perspective`; `straighten_angle` is a finite number from −45 to 45 degrees. A rotation can also be set with `straighten_horizon: [x1,y1,x2,y2]`. Editing only the horizon derives the angle; editing only the angle clears the stored horizon. Supplying both requires agreement. Guides use finite stored-source pixel coordinates, with a line at least one pixel long. EXIF metadata does not rotate those coordinates.
 
-Perspective uses two opposing lines, `straighten_edge_a` and `straighten_edge_b`, each `[x1,y1,x2,y2]`. A single line is retained while constructing the second and does not apply perspective correction. Completed crossing or degenerate guides fail validation. Set guide fields to `null` to clear them. `straighten_enabled:false` bypasses the correction while retaining guides, angle, auto-fill and flip choices. Horizontal and vertical flips are independent boolean fields; they belong to the same bypassable correction.
+Perspective uses two opposing lines, `straighten_edge_a` and `straighten_edge_b`, each `[x1,y1,x2,y2]`. A single line is retained while constructing the second and does not apply perspective correction. Completed crossing or degenerate guides fail validation. Set guide fields to `null` to clear them. `straighten_enabled:false` bypasses the correction while retaining guides, angle and auto-fill. Flips and manual rotation belong to [Transform](#transform) since schema 20.
 
 The correction preserves source canvas dimensions and runs before Crop and Pan & Zoom. Existing crop and motion coordinates remain unchanged on that corrected canvas. `straighten_auto_fill:true` fills the frame; disabling it permits uncovered black edges. Output frame previews and export apply the correction; `frame-preview --source` continues to return the stored source. Editing validates field and guide geometry without decoding photos; source-aware preview/export additionally checks the guides against actual image dimensions. All edits retain the existing atomic save, clip identity, history and path protections. Native CPU rendering is required for active correction; this does not qualify GPU correction or automatic lens calibration. Schema-12 saves require a compatible build.
+
+
+## Transform
+
+Schema 20 adds the per-clip `transform` object (Position, Zoom, Rotation, Flip), applied after Level and before Pan & Zoom:
+
+```json
+{"clip":"CLIP_UUID","transform":{"transform_enabled":true,"transform_position":[0.05,0],"transform_zoom":[1.1,1.1],"transform_rotation":3.5,"transform_flip_horizontal":false,"transform_flip_vertical":false,"transform_fill":true}}
+```
+
+Every field is optional. `transform_position` offsets the image centre in fractions of the crop (or source) canvas width and height, each from −2 to 2. `transform_zoom` scales X and Y from 0.05 to 20. `transform_rotation` is in degrees from −360 to 360 with the same sign as Level's angle. Uncovered canvas is black; `transform_fill:true` adds the smallest uniform zoom that hides the edges a rotation opens (rotation only, so a moved position can still uncover edges).
+
+Each piece between cuts can override the clip's values:
+
+```json
+{"clip":"CLIP_UUID","transform":{"piece":1,"values":{"rotation":-2,"zoom_x":1.2,"zoom_y":1.2}}}
+{"clip":"CLIP_UUID","transform":{"piece":1,"reset":true}}
+```
+
+`piece` is the zero-based piece index (as in `slip`/`slide`), and the clip must be online. `values` takes any of `x`, `y`, `zoom_x`, `zoom_y`, `rotation`, `flip_horizontal`, `flip_vertical` and `fill`; omitted values come from the piece's current values. Overrides are stored in `transform_pieces` and only apply while `transform_enabled` is true. Cut actions keep them with their pieces: `split` copies the piece's override to the new piece, `remove_piece` drops it, `clear_cuts` keeps only piece 0's, and ripple, roll, slip and slide keep the indices. `inspect --json` reports each clip's `transform` values and its `pieces` overrides.
+
+Opening a schema-19 or older project converts it with the same picture: Level's flips move to Transform, and a manual rotation angle (rotation mode without a horizon guide) moves to `transform_rotation` with `transform_fill` taken from Level's auto fill. A horizon-driven angle and perspective stay in Level. Schema-20 saves cannot be opened by older builds.
 
 
 ## Warp

@@ -24,7 +24,12 @@ def test_backend_preference_environment_precedence_and_batch_snapshot(tmp_path, 
     batch()
     assert backend() == 'cpu'
     monkeypatch.setenv('TIMELAPSE_BACKEND', 'auto')
+    from timelapse_maker import hardware
+    monkeypatch.setattr(hardware, 'gpu_allowed', lambda preference='auto': True)
     assert backend() == 'auto'
+    # Automatic never asks for the GPU where the hardware policy refuses it (no probe or no memory limit).
+    monkeypatch.setattr(hardware, 'gpu_allowed', lambda preference='auto': False)
+    assert backend() == 'cpu'
 
 
 def test_cache_preference_caps_slots_without_raising_existing_limit(monkeypatch):

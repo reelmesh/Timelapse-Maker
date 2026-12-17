@@ -2,6 +2,10 @@
 #include "color.hpp"
 #include "exposure.hpp"
 #include "memory.hpp"
+#include "motion.hpp"
+#include "spots.hpp"
+#include "denoise.hpp"
+#include <deque>
 #include <csignal>
 #include <array>
 #include <exception>
@@ -32,6 +36,7 @@ extern "C" {
 #include <libavutil/imgutils.h>
 #include <libavutil/opt.h>
 #include <libavutil/pixdesc.h>
+#include <libavutil/hwcontext.h>
 }
 namespace fs = std::filesystem;
 namespace {
@@ -352,7 +357,9 @@ struct LensVignetting {
     std::vector<double> decode;   // 16-bit code -> linear light, strictly increasing
     std::vector<uint32_t> start;  // first code whose linear value reaches bucket j/65536
 
-    LensVignetting(const std::string &text, int width, int height) {
+    int full_width = 0, full_height = 0;  // the stored raster; a reduced decode maps its pixels onto it
+
+    LensVignetting(const std::string &text, int width, int height) : full_width(width), full_height(height) {
         std::vector<double> v;
         try { v = WarpMap::numbers(text, 7); }
         catch (const std::exception &) { throw std::runtime_error("Lens vignetting requires cx,cy,norm,k1,k2,k3,strength as finite numbers"); }
@@ -417,14 +424,15 @@ struct LensVignetting {
         load(frame->color_trc);
         check(av_frame_make_writable(frame), "prepare lens vignetting frame");
         const double scale = norm*norm;
+        const double fx = double(full_width)/frame->width, fy = double(full_height)/frame->height;
         auto rows = [&](int first, int last) {
         for (int y = first; y < last; ++y) {
             if (interrupt(nullptr)) throw std::runtime_error("cancelled");
             uint16_t *rows[3];
             for (int c = 0; c < 3; ++c) rows[c] = reinterpret_cast<uint16_t *>(frame->data[c] + size_t(y)*frame->linesize[c]);
-            const double dy = y+.5-cy;
+            const double dy = (y+.5)*fy-cy;
             for (int x = 0; x < frame->width; ++x) {
-                const double dx = x+.5-cx, s = (dx*dx+dy*dy)*scale;
+                const double dx = (x+.5)*fx-cx, s = (dx*dx+dy*dy)*scale;
                 const double denominator = 1+s*(k1+s*(k2+s*k3));
                 if (!(denominator > 0)) throw std::runtime_error("Lens vignetting model is not positive at the requested pixel");
                 const double gain = strength == 1 ? 1/denominator : std::pow(denominator, -strength);
@@ -479,7 +487,9 @@ struct LensTCA {
 };
 
 struct SpatialMap {
-    std::array<double, 9> inverse{};
+    std::array<double, 9> inverse{};  // the selected piece's matrix
+    std::vector<std::pair<int, std::array<double, 9>>> pieces;  // (first output tick, inverse), ascending
+    static constexpr size_t max_pieces = 4096;
     int width = 0, height = 0;
     int crop_x = 0, crop_y = 0, crop_width = 0, crop_height = 0;
     bool clamp_border = false;
@@ -489,23 +499,14 @@ struct SpatialMap {
     std::unique_ptr<LensTCA> tca;
     int threads = 1;  // admitted against the memory budget (one thread stack each)
     static constexpr int max_taps = 256;
+    // Stabilize: this frame's source translation, applied after the matrix and before Lens.
+    bool stabilized = false;
+    std::array<double, 2> shift{};
 
     SpatialMap(const std::string &matrix, const std::string &size, const std::string &border,
                int x, int y, int cw, int ch) {
         if (border != "clamp" && border != "black") throw std::runtime_error("Geometry border must be clamp or black");
         clamp_border = border == "clamp";
-        size_t offset = 0;
-        for (int i = 0; i < 9; ++i) {
-            auto comma = matrix.find(',', offset);
-            if ((i < 8) != (comma != std::string::npos))
-                throw std::runtime_error("Geometry requires nine inverse matrix coefficients");
-            auto text = matrix.substr(offset, comma == std::string::npos ? comma : comma - offset);
-            size_t end = 0;
-            inverse[i] = std::stod(text, &end);
-            if (end != text.size() || !std::isfinite(inverse[i]) || std::abs(inverse[i]) > 1e12)
-                throw std::runtime_error("Geometry matrix must contain bounded finite coefficients");
-            offset = comma + 1;
-        }
         auto comma = size.find(',');
         if (comma == std::string::npos || size.find(',', comma + 1) != std::string::npos)
             throw std::runtime_error("Geometry requires expected source width,height");
@@ -513,7 +514,25 @@ struct SpatialMap {
         height = integer(size.substr(comma + 1), 2, 32768);
         crop_x=x; crop_y=y; crop_width=cw ? cw : width; crop_height=ch ? ch : height;
         validate_geometry({width,height,crop_x,crop_y,crop_width,crop_height,2,2});
-        const auto &m = inverse;
+        inverse = parse(matrix);
+        pieces = {{0, inverse}};
+    }
+
+    // Nine bounded, non-singular coefficients with no projective pole over the corrected canvas.
+    std::array<double, 9> parse(const std::string &matrix) const {
+        std::array<double, 9> m{};
+        size_t offset = 0;
+        for (int i = 0; i < 9; ++i) {
+            auto comma = matrix.find(',', offset);
+            if ((i < 8) != (comma != std::string::npos))
+                throw std::runtime_error("Geometry requires nine inverse matrix coefficients");
+            auto text = matrix.substr(offset, comma == std::string::npos ? comma : comma - offset);
+            size_t end = 0;
+            m[i] = std::stod(text, &end);
+            if (end != text.size() || !std::isfinite(m[i]) || std::abs(m[i]) > 1e12)
+                throw std::runtime_error("Geometry matrix must contain bounded finite coefficients");
+            offset = comma + 1;
+        }
         double determinant = m[0] * (m[4]*m[8] - m[5]*m[7]) - m[1] * (m[3]*m[8] - m[5]*m[6]) + m[2] * (m[3]*m[7] - m[4]*m[6]);
         if (!std::isfinite(determinant) || std::abs(determinant) < 1e-12)
             throw std::runtime_error("Geometry matrix is singular");
@@ -523,6 +542,36 @@ struct SpatialMap {
             if (std::abs(denominator) < 1e-9 || (denominator > 0) != positive)
                 throw std::runtime_error("Geometry has a projective pole inside the corrected canvas");
         }
+        return m;
+    }
+
+    // --geometry-pieces "tick:m0,...,m8;...": per-piece inverse matrices keyed by first output tick.
+    void schedule(const std::string &text) {
+        pieces.clear();
+        size_t offset = 0;
+        while (offset <= text.size()) {
+            auto semicolon = text.find(';', offset);
+            auto entry = text.substr(offset, semicolon == std::string::npos ? semicolon : semicolon - offset);
+            auto colon = entry.find(':');
+            if (colon == std::string::npos || pieces.size() >= max_pieces)
+                throw std::runtime_error("Geometry pieces require at most 4096 tick:matrix entries");
+            int tick = integer(entry.substr(0, colon), 0, 10000000);
+            if (pieces.empty() ? tick != 0 : tick <= pieces.back().first)
+                throw std::runtime_error("Geometry piece ticks must ascend from 0");
+            pieces.emplace_back(tick, parse(entry.substr(colon + 1)));
+            if (semicolon == std::string::npos) break;
+            offset = semicolon + 1;
+        }
+        inverse = pieces.front().second;
+    }
+
+    // Matrix of the piece containing output tick; returns whether it changed.
+    bool select(int tick) {
+        auto chosen = pieces.front().second;
+        for (const auto &[first, m] : pieces) if (first <= tick) chosen = m;
+        if (chosen == inverse) return false;
+        inverse = chosen;
+        return true;
     }
 
     static double lanczos(double distance) {
@@ -534,7 +583,11 @@ struct SpatialMap {
     }
 
     void validate_footprint(const std::array<int, 4> &start, const std::array<int, 4> &end, int dw, int dh) const {
-        const auto &m = inverse;
+        for (const auto &piece : pieces) validate_footprint(piece.second, start, end, dw, dh);
+    }
+
+    void validate_footprint(const std::array<double, 9> &m, const std::array<int, 4> &start, const std::array<int, 4> &end,
+                            int dw, int dh) const {
         double minimum = std::numeric_limits<double>::infinity(), ux = 0, uy = 0, vx = 0, vy = 0;
         std::array<std::array<double,2>,4> projected{};
         size_t corner = 0;
@@ -572,9 +625,19 @@ struct SpatialMap {
         return count;
     }
 
+    // A JPEG reduced decode (IDCT scaling) is ceil(full / 2^k) on both axes.
+    bool reduced_of(int w, int h) const {
+        for (int k = 0; k <= 3; ++k)
+            if (w == AV_CEIL_RSHIFT(width, k) && h == AV_CEIL_RSHIFT(height, k)) return true;
+        return false;
+    }
+
     void sample(const AVFrame *input, AVFrame *output, const std::array<int, 4> &box) const {
-        if (input->width != width || input->height != height)
+        if (!reduced_of(input->width, input->height))
             throw std::runtime_error("Geometry source dimensions changed after planning");
+        // Every coordinate below is in full-source pixels; the input raster may be a reduced decode of it.
+        const int in_w = input->width, in_h = input->height;
+        const double rx = double(in_w) / width, ry = double(in_h) / height;
         const auto &m = inverse;
         const double dx = double(crop_width) / output->width, dy = double(crop_height) / output->height;
         const double px = double(box[2])/crop_width, py = double(box[3])/crop_height;
@@ -600,10 +663,12 @@ struct SpatialMap {
                 double vx = (m[3]*denominator-m[6]*nv)/square, vy = (m[4]*denominator-m[7]*nv)/square;
                 bool cropped = crop_x || crop_y || crop_width != width || crop_height != height;
                 // Without Lens, taps must stay inside the crop; Lens maps the crop to uncropped source pixels.
-                const bool tap_crop = cropped && !lens;
-                const int left = tap_crop ? crop_x : 0, top = tap_crop ? crop_y : 0;
-                const int right = tap_crop ? crop_x + crop_width - 1 : width - 1;
-                const int bottom = tap_crop ? crop_y + crop_height - 1 : height - 1;
+                // A stabilized crop moves over the source, so its taps may use the whole source.
+                const bool tap_crop = cropped && !lens && !stabilized;
+                // Tap limits in input pixels (identical to the crop edges at full decode).
+                const int left = tap_crop ? int(std::floor(crop_x * rx)) : 0, top = tap_crop ? int(std::floor(crop_y * ry)) : 0;
+                const int right = tap_crop ? std::min(in_w, int(std::ceil((crop_x + crop_width) * rx))) - 1 : in_w - 1;
+                const int bottom = tap_crop ? std::min(in_h, int(std::ceil((crop_y + crop_height) * ry))) - 1 : in_h - 1;
                 if (cropped && !clamp_border && (u+.5 < crop_x || v+.5 < crop_y ||
                         u+.5 > crop_x+crop_width || v+.5 > crop_y+crop_height)) {
                     for (int c=0;c<3;++c) destination[c][x]=0;
@@ -613,6 +678,8 @@ struct SpatialMap {
                     u=std::clamp(u,double(crop_x),double(crop_x+crop_width-1));
                     v=std::clamp(v,double(crop_y),double(crop_y+crop_height-1));
                 }
+                // S'(p) = S(p + d): the crop belongs to the stabilized source, so shift after crop handling.
+                u += shift[0]; v += shift[1];
                 if (lens) {
                     auto corrected=lens->map(u+.5,v+.5);
                     u=corrected[0]-.5; v=corrected[1]-.5;
@@ -620,20 +687,23 @@ struct SpatialMap {
                     vx=corrected[4]*hx+corrected[5]*vx; vy=corrected[4]*hy+corrected[5]*vy;
                     hx=a; hy=b;
                 }
-                double sx = std::max(1., std::hypot((hx*unwarped[2]+hy*unwarped[4])*dx,
-                                                  (hx*unwarped[3]+hy*unwarped[5])*dy));
-                double sy = std::max(1., std::hypot((vx*unwarped[2]+vy*unwarped[4])*dx,
-                                                  (vx*unwarped[3]+vy*unwarped[5])*dy));
+                const double fsx = std::hypot((hx*unwarped[2]+hy*unwarped[4])*dx, (hx*unwarped[3]+hy*unwarped[5])*dy);
+                const double fsy = std::hypot((vx*unwarped[2]+vy*unwarped[4])*dx, (vx*unwarped[3]+vy*unwarped[5])*dy);
+                double sx = std::max(1., fsx), sy = std::max(1., fsy);
                 if (!std::isfinite(u) || !std::isfinite(v) || !std::isfinite(sx) || !std::isfinite(sy) ||
                     sx > (max_taps - 2) / 6. || sy > (max_taps - 2) / 6.)
                     throw std::runtime_error("Straighten minification exceeds the supported 256-tap Lanczos footprint; use a larger output or milder correction");
-                // Sample planes [c0,c1) at (u,v); every channel shares the border and crop-tap rules.
+                // Input-pixel footprint: the full-source footprint scaled to the decoded raster.
+                const double isx = std::max(1., fsx * rx), isy = std::max(1., fsy * ry);
+                // Sample planes [c0,c1) at full-source (u,v); every channel shares the border and crop-tap rules.
                 auto put = [&](double u, double v, int c0, int c1) {
+                    const double sx = isx, sy = isy;
+                    if (in_w != width || in_h != height) { u = (u + .5) * rx - .5; v = (v + .5) * ry - .5; }
                     // Black outside the source; avoid converting far-off projective coordinates to integers.
                     if (clamp_border) {
-                        u = std::clamp(u, -3*sx, width-1+3*sx);
-                        v = std::clamp(v, -3*sy, height-1+3*sy);
-                    } else if (u + 3*sx < 0 || v + 3*sy < 0 || u - 3*sx >= width || v - 3*sy >= height) {
+                        u = std::clamp(u, -3*sx, in_w-1+3*sx);
+                        v = std::clamp(v, -3*sy, in_h-1+3*sy);
+                    } else if (u + 3*sx < 0 || v + 3*sy < 0 || u - 3*sx >= in_w || v - 3*sy >= in_h) {
                         for (int c = c0; c < c1; ++c) destination[c][x] = 0;
                         return;
                     }
@@ -683,19 +753,35 @@ struct SpatialGPU {
     void *library = nullptr, *context = nullptr;
     PtmSpatialProcess process = nullptr;
     PtmSpatialDestroy destroy = nullptr;
+    PtmSpatialInverse set_inverse = nullptr;
+    PtmSpatialShift set_shift = nullptr;  // also marks reduced-decode input support
+    std::array<double, 9> uploaded{};
+    std::array<double, 2> uploaded_shift{};
+    int input_width = 0, input_height = 0;
     ~SpatialGPU() {
         if (context) destroy(context);
         if (library) dlclose(library);
     }
-    bool open(const SpatialMap &map, int dw, int dh, const fs::path &directory, uint64_t budget, std::string &message) {
+    bool open(const SpatialMap &map, int dw, int dh, int iw, int ih, const fs::path &directory, uint64_t budget,
+              std::string &message) {
         library = dlopen((directory / "timelapse-cuda.so").c_str(), RTLD_NOW | RTLD_LOCAL);
         if (!library) { message = dlerror(); return false; }
         auto create = reinterpret_cast<PtmSpatialCreate>(dlsym(library, "ptm_gpu_spatial_create"));
         process = reinterpret_cast<PtmSpatialProcess>(dlsym(library, "ptm_gpu_spatial_process"));
         destroy = reinterpret_cast<PtmSpatialDestroy>(dlsym(library, "ptm_gpu_spatial_destroy"));
         if (!create || !process || !destroy) { message = "GPU module has no spatial support"; return false; }
+        set_inverse = reinterpret_cast<PtmSpatialInverse>(dlsym(library, "ptm_gpu_spatial_inverse"));
+        if (map.pieces.size() > 1 && !set_inverse) { message = "GPU module has no per-piece geometry support"; return false; }
+        set_shift = reinterpret_cast<PtmSpatialShift>(dlsym(library, "ptm_gpu_spatial_shift"));
+        if ((map.stabilized || iw != map.width || ih != map.height) && !set_shift) {
+            message = "GPU module has no Stabilize or reduced-decode support"; return false;
+        }
+        uploaded = map.inverse;
+        if (map.stabilized) uploaded_shift = {std::nan(""), std::nan("")};  // NaN != any shift: the first sample uploads
+        input_width = iw; input_height = ih;
         PtmSpatial s{};
         s.width = map.width; s.height = map.height;
+        s.input_width = iw; s.input_height = ih;
         s.crop_x = map.crop_x; s.crop_y = map.crop_y; s.crop_width = map.crop_width; s.crop_height = map.crop_height;
         s.dw = dw; s.dh = dh; s.clamp_border = map.clamp_border;
         std::copy(map.inverse.begin(), map.inverse.end(), s.inverse);
@@ -733,7 +819,7 @@ struct SpatialGPU {
         return true;
     }
     void sample(SpatialMap &map, const AVFrame *input, AVFrame *output, const std::array<int, 4> &box) {
-        if (input->width != map.width || input->height != map.height)
+        if (input->width != input_width || input->height != input_height)
             throw std::runtime_error("Geometry source dimensions changed after planning");
         const double *decode = nullptr;
         const uint32_t *start = nullptr;
@@ -749,6 +835,15 @@ struct SpatialGPU {
             destination[c] = reinterpret_cast<uint16_t *>(output->data[c]);
         }
         char error[512]{};
+        if (map.inverse != uploaded) {
+            // A new piece: the kernel receives PtmSpatial by value, so the next launch uses these coefficients.
+            if (set_inverse(context, map.inverse.data(), error, sizeof(error))) throw std::runtime_error(error);
+            uploaded = map.inverse;
+        }
+        if (map.shift != uploaded_shift) {
+            if (set_shift(context, map.shift.data(), error, sizeof(error))) throw std::runtime_error(error);
+            uploaded_shift = map.shift;
+        }
         if (process(context, source, input->linesize, box.data(), decode, start, lut, destination, output->linesize, error, sizeof(error)))
             throw std::runtime_error(error);
     }
@@ -798,8 +893,11 @@ struct PanZoom {
     AVFrame *process(AVFrame *input, int tick, int width, int height) {
         if (input->format != AV_PIX_FMT_GBRP16LE)
             throw std::runtime_error("Pan & Zoom requires planar RGB16 input");
-        auto box = at(preview_frame >= 0 ? preview_frame : tick);
-        validate_geometry({input->width, input->height, box[0], box[1], box[2], box[3], width, height});
+        if (preview_frame >= 0) tick = preview_frame;
+        auto box = at(tick);
+        if (spatial) spatial->select(tick);
+        validate_geometry({spatial ? spatial->width : input->width, spatial ? spatial->height : input->height,
+                           box[0], box[1], box[2], box[3], width, height});
         av_frame_unref(frame.p);
         frame.p->format = AV_PIX_FMT_GBRP16LE;
         frame.p->width = width; frame.p->height = height;
@@ -987,16 +1085,114 @@ void display_cache_frame(Output &out, const AVFrame *frame, const PtmGeometry &g
     row.resize(size_t(frame->width) * 3);
     for (int y = 0; y < frame->height; ++y) {
         auto source = frame->data[0] + size_t(y) * frame->linesize[0];
-        // Match GdkPixbuf's 16-bit PNG display conversion; working/export precision stays 16-bit.
+        // The high byte, for cache frames and display stills alike: 8-bit sources reach RGB48 as v << 8 here, so
+        // this returns them exactly; working/export precision stays 16-bit.
         for (size_t x = 0; x < row.size(); ++x)
             row[x] = source[x * 2];
         check(Output::write(&out, row.data(), row.size()), "write playback frame");
     }
 }
+// VA-API JPEG decode for reduced previews: the Intel GPU decodes, each worker downloads and area-scales to the
+// IDCT-lowres size. Exports never use it: the hardware returns 4:2:0, which would halve a 4:2:2 photo's vertical chroma.
+struct HwDecode {
+    struct Scaler {
+        AVFilterGraph *graph = nullptr;
+        AVFilterContext *source = nullptr, *sink = nullptr;
+    };
+    AVBufferRef *device = nullptr;
+    std::array<Scaler, 2> scalers;  // one per decode worker: each decoder owns its own surface pool
+    int width, height;
+    std::atomic<bool> reported{false};
+    HwDecode(const std::string &node, int width, int height) : width(width), height(height) {
+        // Opened once per process: the preview worker reuses it for every still and cache window.
+        static AVBufferRef *opened = nullptr;
+        static std::string opened_node;
+        if (!opened || opened_node != node) {
+            av_buffer_unref(&opened);
+            check(av_hwdevice_ctx_create(&opened, AV_HWDEVICE_TYPE_VAAPI, node.c_str(), nullptr, 0), "open VA-API device");
+            opened_node = node;
+        }
+        device = av_buffer_ref(opened);
+        if (!device) throw std::bad_alloc();
+    }
+    ~HwDecode() {
+        for (auto &scaler : scalers) avfilter_graph_free(&scaler.graph);
+        av_buffer_unref(&device);
+    }
+    static AVPixelFormat pick(AVCodecContext *, const AVPixelFormat *formats) {
+        for (; *formats != AV_PIX_FMT_NONE; ++formats)
+            if (*formats == AV_PIX_FMT_VAAPI) return *formats;
+        return AV_PIX_FMT_NONE;  // never a silent full-size software decode; the caller reopens with lowres
+    }
+    void build(Scaler &scaler, const AVFrame *frame) {
+        auto &graph = scaler.graph;
+        auto &source = scaler.source;
+        auto &sink = scaler.sink;
+        graph = avfilter_graph_alloc();
+        if (!graph) throw std::bad_alloc();
+        graph->nb_threads = 1;
+        source = avfilter_graph_alloc_filter(graph, avfilter_get_by_name("buffer"), "source");
+        sink = avfilter_graph_alloc_filter(graph, avfilter_get_by_name("buffersink"), "sink");
+        AVBufferSrcParameters *parameters = av_buffersrc_parameters_alloc();
+        if (!source || !sink || !parameters) { av_free(parameters); throw std::bad_alloc(); }
+        parameters->format = AV_PIX_FMT_VAAPI;
+        parameters->width = frame->width;
+        parameters->height = frame->height;
+        parameters->time_base = {1, 1};
+        parameters->hw_frames_ctx = frame->hw_frames_ctx;
+        parameters->color_space = frame->colorspace;
+        parameters->color_range = frame->color_range;
+        int result = av_buffersrc_parameters_set(source, parameters);
+        av_free(parameters);
+        check(result, "describe VA-API frames");
+        check(avfilter_init_str(source, nullptr), "create VA-API source");
+        check(avfilter_init_str(sink, nullptr), "create VA-API sink");
+        // The Intel scaler ignores its quality mode and lands 1.2-3.9 levels from a box reference (an area scale of
+        // the downloaded frame: 0.6, closer than the CPU's IDCT lowres at 0.75); the GPU only decodes.
+        // 4:2:2 out, as the CPU lowres decode hands over: the serial colour stage then costs the same (8.2 -> 4.1 ms).
+        const std::string chain = "hwdownload,format=nv12,scale=w=" + std::to_string(width) + ":h=" +
+                                  std::to_string(height) + ":flags=area,format=yuv422p";
+        AVFilterInOut *outputs = avfilter_inout_alloc(), *inputs = avfilter_inout_alloc();
+        if (outputs && inputs) {
+            outputs->name = av_strdup("in");
+            outputs->filter_ctx = source;
+            inputs->name = av_strdup("out");
+            inputs->filter_ctx = sink;
+            result = avfilter_graph_parse_ptr(graph, chain.c_str(), &inputs, &outputs, nullptr);
+        } else result = AVERROR(ENOMEM);
+        avfilter_inout_free(&inputs);
+        avfilter_inout_free(&outputs);
+        check(result, "build VA-API scaler");
+        check(avfilter_graph_config(graph, nullptr), "configure VA-API scaler");
+    }
+    // Replaces the VA-API frame with a host NV12 frame of width x height, keeping its colour description.
+    void download(AVFrame *frame, int slot) {
+        const AVColorRange range = frame->color_range;
+        const AVColorSpace space = frame->colorspace;
+        const AVColorPrimaries primaries = frame->color_primaries;
+        const AVColorTransferCharacteristic transfer = frame->color_trc;
+        const AVChromaLocation siting = frame->chroma_location;
+        const AVRational aspect = frame->sample_aspect_ratio;  // the CPU lowres decode keeps it; scale would round it
+        auto &scaler = scalers.at(slot);
+        if (!scaler.graph) build(scaler, frame);
+        check(av_buffersrc_add_frame(scaler.source, frame), "submit VA-API frame");
+        check(av_buffersink_get_frame(scaler.sink, frame), "download VA-API frame");
+        if (frame->width != width || frame->height != height)
+            throw std::runtime_error("VA-API scaler returned the wrong size");
+        frame->color_range = range;
+        frame->colorspace = space;
+        frame->color_primaries = primaries;
+        frame->color_trc = transfer;
+        frame->chroma_location = siting;
+        frame->sample_aspect_ratio = aspect;
+        if (!reported.exchange(true)) std::cerr << "decode_device=vaapi\n";
+    }
+};
 struct Input {
     AVFormatContext *format = nullptr;
     AVCodecContext *decoder = nullptr;
-    void open_decoder(const AVCodec *codec, const AVCodecParameters *parameters, uint64_t budget, int threads) {
+    void open_decoder(const AVCodec *codec, const AVCodecParameters *parameters, uint64_t budget, int threads,
+                      int lowres = 0, AVBufferRef *device = nullptr) {
         decoder = avcodec_alloc_context3(codec);
         if (!decoder)
             throw std::bad_alloc();
@@ -1004,6 +1200,12 @@ struct Input {
         decoder->thread_count = threads;
         decoder->max_pixels = (budget - 64 * 1024 * 1024) / 64;
         decoder->err_recognition = AV_EF_CRCCHECK | AV_EF_BITSTREAM | AV_EF_BUFFER;
+        decoder->lowres = lowres;
+        if (device) {
+            decoder->hw_device_ctx = av_buffer_ref(device);
+            if (!decoder->hw_device_ctx) throw std::bad_alloc();
+            decoder->get_format = HwDecode::pick;
+        }
         check(avcodec_open2(decoder, codec, nullptr), "open decoder");
     }
     ~Input() {
@@ -1023,9 +1225,11 @@ class ImageDecoder {
     std::thread worker_;
 
   public:
-    ImageDecoder(const AVCodec *codec, const AVCodecParameters *parameters, uint64_t budget) {
-        input_.open_decoder(codec, parameters, budget, 1);
-        worker_ = std::thread([this] {
+    ImageDecoder(const AVCodec *codec, const AVCodecParameters *parameters, uint64_t budget, int lowres,
+                 HwDecode *hw = nullptr, int slot = 0) {
+        AVBufferRef *device = hw ? hw->device : nullptr;
+        input_.open_decoder(codec, parameters, budget, 1, device ? 0 : lowres, device);
+        worker_ = std::thread([this, hw, slot] {
             std::unique_lock<std::mutex> lock(mutex_);
             for (;;) {
                 wake_.wait(lock, [this] { return requested_ || stopped_; });
@@ -1036,6 +1240,7 @@ class ImageDecoder {
                 try {
                     check(avcodec_send_packet(input_.decoder, packet_.p), "send image packet");
                     check(avcodec_receive_frame(input_.decoder, frame_.p), "decode source image");
+                    if (hw) hw->download(frame_.p, slot);  // in the worker, so both copies overlap
                 } catch (...) {
                     error = std::current_exception();
                 }
@@ -1115,7 +1320,7 @@ void caps() {
     }
     std::cout << "},\"combined_export\":true,\"preflight\":true,\"icc_sdr\":true,\"still_preview\":"
               << (avcodec_find_encoder_by_name("png") && av_guess_format("image2pipe", nullptr, nullptr) ? "true" : "false")
-              << ",\"preview_cache\":true,\"exposure_analysis\":true,\"pan_zoom\":true,\"pan_zoom_backend\":\"cpu-rgb16-lanczos\",\"straighten\":true,\"straighten_backend\":\"cpu-rgb16-projective-lanczos\",\"warp\":true,\"warp_max_controls\":256,\"lens_correction\":true,\"lens_models\":[\"poly3\",\"poly5\",\"ptlens\",\"manual-radial\"],\"lens_vignetting\":true,\"lens_tca\":true,\"geometry_max_axis_taps\":256,\"gpu_memory_policy\":\"cgroup-v2-required\",\"lcms_"
+              << ",\"preview_cache\":true,\"decode_scale\":[1,2,4,8],\"exposure_analysis\":true,\"pan_zoom\":true,\"pan_zoom_backend\":\"cpu-rgb16-lanczos\",\"straighten\":true,\"straighten_backend\":\"cpu-rgb16-projective-lanczos\",\"warp\":true,\"warp_max_controls\":256,\"lens_correction\":true,\"lens_models\":[\"poly3\",\"poly5\",\"ptlens\",\"manual-radial\"],\"lens_vignetting\":true,\"lens_tca\":true,\"geometry_max_axis_taps\":256,\"geometry_pieces\":true,\"exposure_channels\":true,\"spots\":true,\"motion_analysis\":true,\"stabilize\":true,\"stabilize_backend\":\"cpu\",\"denoise\":true,\"gpu_memory_policy\":\"cgroup-v2-required\",\"lcms_"
                  "version\":"
               << cmsGetEncodedCMMversion() << "}\n";
 }
@@ -1190,14 +1395,19 @@ int render(int argc, char **argv, GPU *retained = nullptr,
                 pair.first != "--memory-mib" && pair.first != "--vram-mib" && pair.first != "--overwrite" &&
                 pair.first != "--preflight" && pair.first != "--still-preview" &&
                 pair.first != "--preview-cache" && pair.first != "--cache-mib" && pair.first != "--preview-indices" &&
+                pair.first != "--decode-scale" && pair.first != "--hw-decode" &&
                 pair.first != "--pan-start" && pair.first != "--pan-end" && pair.first != "--pan-motion" &&
                 pair.first != "--pan-moving" && pair.first != "--pan-frame" &&
                 pair.first != "--geometry-inverse" && pair.first != "--geometry-source" &&
-                pair.first != "--geometry-border" &&
+                pair.first != "--geometry-border" && pair.first != "--geometry-pieces" &&
                 pair.first != "--warp-grid" && pair.first != "--warp-strength" && pair.first != "--warp-points" &&
                 pair.first != "--lens-stages" && pair.first != "--lens-vignetting" && pair.first != "--lens-tca" &&
                 pair.first != "--comment" &&
-                pair.first != "--analyze-luminance" && pair.first != "--exposure-file" && pair.first != "--exposure-start")
+                pair.first != "--analyze-luminance" && pair.first != "--exposure-file" && pair.first != "--exposure-start" &&
+                pair.first != "--channels-output" && pair.first != "--analyze-motion" &&
+                pair.first != "--stabilize-file" && pair.first != "--stabilize-start" && pair.first != "--stabilize-offset" &&
+                pair.first != "--spots" && pair.first != "--denoise-frames" && pair.first != "--denoise-strength" &&
+                pair.first != "--denoise-breaks" && pair.first != "--denoise-centre")
                 throw std::runtime_error("unknown argument: " + pair.first);
         auto value = [&](const std::string &key) -> const std::string & {
             auto it = args.find(key);
@@ -1219,15 +1429,58 @@ int render(int argc, char **argv, GPU *retained = nullptr,
         if (retained) {
             for (const auto &[key, setting] : *configuration)
                 if (value(key) != setting) throw std::runtime_error("preview worker configuration changed");
-            if (value("--preview-cache") != "1" || integer(value("--frames"), 1, 24) < 1 ||
-                args.count("--preflight") || args.count("--still-preview") || args.count("--analyze-luminance"))
-                throw std::runtime_error("preview worker accepts only bounded cache windows");
+            // Plain still previews too (Pan & Zoom, geometry and Denoise are refused below in worker mode).
+            const bool still = args.count("--still-preview") && value("--still-preview") == "1" &&
+                               !args.count("--preview-cache") &&
+                               integer(value("--frames"), 1, 1) == 1;
+            if ((!still && (value("--preview-cache") != "1" || integer(value("--frames"), 1, 24) < 1)) ||
+                args.count("--preflight") || args.count("--analyze-luminance"))
+                throw std::runtime_error("preview worker accepts only bounded cache windows and still previews");
         }
         bool preflight = args.count("--preflight") && integer(value("--preflight"), 0, 1);
         bool preview = args.count("--still-preview") && integer(value("--still-preview"), 0, 1);
         bool cache = args.count("--preview-cache") && integer(value("--preview-cache"), 0, 1);
-        bool analyze = args.count("--analyze-luminance") && integer(value("--analyze-luminance"), 0, 1);
+        // A still written as one 8-bit display-cache frame: no PNG encode here and no PNG decode in the app.
+        const bool display = cache || (preview && value("--encoder") == "ptm-display");
+        bool analyze_luma = args.count("--analyze-luminance") && integer(value("--analyze-luminance"), 0, 1);
+        bool analyze_motion = args.count("--analyze-motion") && integer(value("--analyze-motion"), 0, 1);
+        bool analyze = analyze_luma || analyze_motion;
+        if (analyze_luma && analyze_motion) throw std::runtime_error("luminance and motion analysis are separate passes");
+        if (args.count("--channels-output") && !analyze_luma)
+            throw std::runtime_error("channel analysis requires --analyze-luminance");
         bool correct = args.count("--exposure-file");
+        std::vector<spots::Spot> spot_list;
+        if (args.count("--spots")) spot_list = spots::parse(value("--spots"));
+        int denoise_frames = 0, denoise_centre = -1;
+        double denoise_strength = 0;
+        if (args.count("--denoise-frames") || args.count("--denoise-strength") || args.count("--denoise-breaks") ||
+            args.count("--denoise-centre")) {
+            denoise_frames = integer(value("--denoise-frames"), 3, 7);
+            if (!(denoise_frames & 1)) throw std::runtime_error("Denoise uses 3, 5 or 7 frames");
+            size_t end = 0;
+            const auto &text = value("--denoise-strength");
+            try { denoise_strength = std::stod(text, &end); } catch (const std::exception &) { end = 0; }
+            if (text.empty() || end != text.size() || !std::isfinite(denoise_strength) || denoise_strength < 0 || denoise_strength > 1)
+                throw std::runtime_error("Denoise strength must be between zero and one");
+            if (analyze || cache || retained)
+                throw std::runtime_error("Denoise requires an export or still-preview pass");
+            if (args.count("--denoise-centre") && (!preview || args.count("--denoise-breaks")))
+                throw std::runtime_error("Denoise centre is a still-preview option without breaks");
+            if (preview && !args.count("--denoise-centre"))
+                throw std::runtime_error("Denoise still preview requires --denoise-centre");
+        }
+        const bool stabilizing = args.count("--stabilize-file") || args.count("--stabilize-start") || args.count("--stabilize-offset");
+        if (stabilizing) {
+            if (args.count("--stabilize-offset") == bool(args.count("--stabilize-file")) ||
+                args.count("--stabilize-file") != args.count("--stabilize-start"))
+                throw std::runtime_error("Stabilize requires --stabilize-file with --stabilize-start, or --stabilize-offset");
+            if (args.count("--stabilize-offset") && !preview)
+                throw std::runtime_error("Stabilize offset is a still-preview option");
+            if (!args.count("--geometry-inverse"))
+                throw std::runtime_error("Stabilize requires --geometry-inverse and --geometry-source");
+            if (value("--backend") == "hip")
+                throw std::runtime_error("Stabilize runs on the CPU or CUDA; use --backend cpu, cuda or auto");
+        }
         std::unique_ptr<PanZoom> motion;
         bool animated = args.count("--pan-start") || args.count("--pan-end") || args.count("--pan-motion") ||
                         args.count("--pan-moving") || args.count("--pan-frame");
@@ -1238,8 +1491,12 @@ int render(int argc, char **argv, GPU *retained = nullptr,
         if (animated || warping || lensing || args.count("--geometry-inverse") || args.count("--geometry-source") || args.count("--geometry-border")) {
             const bool geometric = warping || lensing || args.count("--geometry-inverse") || args.count("--geometry-source") || args.count("--geometry-border");
             const auto &requested = value("--backend");
-            if (cache || analyze || retained || (requested != "cpu" && requested != "auto" && !(geometric && requested == "cuda")))
+            if (analyze || retained || (cache && !geometric) ||
+                (requested != "cpu" && requested != "auto" && !(geometric && requested == "cuda")))
                 throw std::runtime_error("Pan & Zoom requires CPU export or still-preview processing; geometry also accepts CUDA");
+            // Cache windows are source frames: animation progress is an output tick no window knows.
+            if (cache && animated)
+                throw std::runtime_error("Pan & Zoom animation is not available in playback cache windows");
             motion = std::make_unique<PanZoom>();
             motion->animated = animated;
             if (animated) {
@@ -1255,6 +1512,19 @@ int render(int argc, char **argv, GPU *retained = nullptr,
                 motion->spatial = std::make_unique<SpatialMap>(value("--geometry-inverse"), value("--geometry-source"), value("--geometry-border"),
                     integer(value("--crop-x"),0,32768),integer(value("--crop-y"),0,32768),
                     integer(value("--crop-width"),0,32768),integer(value("--crop-height"),0,32768));
+            if (args.count("--geometry-pieces")) {
+                if (!motion->spatial) throw std::runtime_error("Geometry pieces require --geometry-inverse");
+                motion->spatial->schedule(value("--geometry-pieces"));
+            }
+            if (stabilizing) {
+                motion->spatial->stabilized = true;
+                if (args.count("--stabilize-offset")) {
+                    auto offset = WarpMap::numbers(value("--stabilize-offset"), 2);
+                    if (std::abs(offset[0]) > 32768 || std::abs(offset[1]) > 32768)
+                        throw std::runtime_error("Stabilize offset exceeds the source bounds");
+                    motion->spatial->shift = {offset[0], offset[1]};
+                }
+            }
             if (warping)
                 motion->spatial->warp = std::make_unique<WarpMap>(motion->spatial->crop_width, motion->spatial->crop_height,
                     value("--warp-grid"), value("--warp-strength"), value("--warp-points"));
@@ -1284,10 +1554,23 @@ int render(int argc, char **argv, GPU *retained = nullptr,
                 throw std::runtime_error("combined encoder options must match");
             combined->options = options;
         }
+        const int decode_scale = args.count("--decode-scale") ? integer(value("--decode-scale"), 1, 8) : 1;
+        if (args.count("--decode-scale") && (decode_scale & (decode_scale - 1)))
+            throw std::runtime_error("decode scale must be 1, 2, 4 or 8");
+        if (args.count("--decode-scale") && !preview && !cache)
+            throw std::runtime_error("decode scale requires still-preview or playback cache mode");
+        if (args.count("--hw-decode") && decode_scale < 2)
+            throw std::runtime_error("hardware decode requires a decode scale of 2, 4 or 8");
+        // Crop, Pan & Zoom and geometry are expressed in full-source pixels; only the geometry sampler maps them
+        // onto a reduced decode (pass an identity --geometry-inverse for a plain crop).
+        if (decode_scale > 1 && !(motion && motion->spatial) &&
+            (motion || value("--crop-x") != "0" || value("--crop-y") != "0" ||
+             value("--crop-width") != "0" || value("--crop-height") != "0"))
+            throw std::runtime_error("decode scale with a crop or Pan & Zoom requires --geometry-inverse");
         if (correct != bool(args.count("--exposure-start")))
             throw std::runtime_error("exposure file and start must be supplied together");
         if (analyze && (preview || cache || preflight || correct || value("--backend") != "cpu"))
-            throw std::runtime_error("luminance analysis requires a standalone CPU source pass");
+            throw std::runtime_error("luminance and motion analysis require a standalone CPU source pass");
         if (!cache && args.count("--cache-mib"))
             throw std::runtime_error("cache budget requires playback cache mode");
         if (cache && (preview || preflight || (value("--backend") != "cpu" && value("--backend") != "cuda" && value("--backend") != "hip") ||
@@ -1314,9 +1597,12 @@ int render(int argc, char **argv, GPU *retained = nullptr,
             }
         }
         int selected_frames = preview_indices.empty() ? frames : int(preview_indices.size());
-        if (preview && (frames != 1 || (value("--backend") != "cpu" && value("--backend") != "cuda" && value("--backend") != "hip") || value("--encoder") != "png" ||
+        if (args.count("--denoise-centre")) denoise_centre = integer(value("--denoise-centre"), 0, 6);
+        if (denoise_centre >= frames || (denoise_centre >= 0 && frames > denoise_frames))
+            throw std::runtime_error("Denoise centre must lie inside a preview window of at most --denoise-frames");
+        if (preview && ((denoise_centre < 0 && frames != 1) || (value("--backend") != "cpu" && value("--backend") != "cuda" && value("--backend") != "hip") || (value("--encoder") != "png" && value("--encoder") != "ptm-display") ||
                         value("--pixel-format") != "rgb48be"))
-            throw std::runtime_error("still preview requires one frame, an explicit backend and 16-bit RGB PNG output");
+            throw std::runtime_error("still preview requires one frame, an explicit backend and 16-bit RGB PNG or display output");
         integer(value("--start"), 0, 2147483647);
         auto input_fps = rate(value("--input-fps")), output_fps = rate(value("--output-fps"));
         AVRational input_tb = av_inv_q(input_fps);
@@ -1338,13 +1624,30 @@ int render(int argc, char **argv, GPU *retained = nullptr,
         exposure::Curve exposure_curve;
         if (correct)
             exposure_curve.open(value("--exposure-file"), integer(value("--exposure-start"), 0, 10000000), frames);
+        exposure::Curve stabilize_curve;
+        if (args.count("--stabilize-file"))
+            stabilize_curve.open(value("--stabilize-file"), integer(value("--stabilize-start"), 0, 10000000), frames, true);
+        std::vector<int> denoise_breaks;
+        if (args.count("--denoise-breaks")) denoise_breaks = denoise::breaks(value("--denoise-breaks"), frames);
+        Output channels;
+        if (args.count("--channels-output")) {
+            channels.destination = fs::absolute(value("--channels-output")).lexically_normal();
+            channels.temporary = fs::absolute(value("--temporary")).lexically_normal();
+            channels.temporary += ".rgb";
+            channels.overwrite = integer(value("--overwrite"), 0, 1) != 0;
+            if (channels.destination.parent_path() != fs::absolute(value("--output")).lexically_normal().parent_path() ||
+                channels.destination == fs::absolute(value("--output")).lexically_normal() || fs::is_directory(channels.destination))
+                throw std::runtime_error("channel analysis must be a separate file beside the luminance analysis");
+            if (!channels.overwrite && fs::exists(channels.destination)) throw std::runtime_error("channel output exists");
+        }
 #ifdef PTM_SANITIZED
         std::cerr << "memory_enforcement=rss-watchdog-only-sanitizer\n";
 #else
         std::cerr << "memory_enforcement=" << (memory_backend == "cpu" ? "address-space" : "data-segment")
                   << "+rss-watchdog budget=" << budget << "\n";
 #endif
-        const AVCodec *codec = avcodec_find_encoder_by_name(value("--encoder").c_str());
+        // Display output has no encoder; PNG stands in so the RGB48 format checks below still apply.
+        const AVCodec *codec = avcodec_find_encoder_by_name(display ? "png" : value("--encoder").c_str());
         if (!codec)
             throw std::runtime_error("encoder unavailable in this FFmpeg build: " + value("--encoder"));
         AVPixelFormat pixel_format = av_get_pix_fmt(value("--pixel-format").c_str());
@@ -1394,7 +1697,7 @@ int render(int argc, char **argv, GPU *retained = nullptr,
         av_dict_set(&dict, "start_number", value("--start").c_str(), 0);
         av_dict_set(&dict, "start_number_range", "1", 0);
         av_dict_set(&dict, "framerate", value("--input-fps").c_str(), 0);
-        if (preview)
+        if (preview && denoise_centre < 0)
             av_dict_set(&dict, "pattern_type", "none", 0);
         int code =
             avformat_open_input(&in.format, value("--input").c_str(), av_find_input_format("image2"), &dict);
@@ -1420,11 +1723,46 @@ int render(int argc, char **argv, GPU *retained = nullptr,
             parameters->height > 32768 ||
             uint64_t(parameters->width) * parameters->height * 64 + 64 * 1024 * 1024 > budget)
             throw std::runtime_error("source exceeds configured working-memory budget");
+        // Denoise keeps its window, one output and one conversion frame; motion keeps its transforms.
+        uint64_t retained_bytes = denoise_frames ? (uint64_t(denoise_frames) + 2) * parameters->width * parameters->height * 6 : 0;
+        if (analyze_motion) retained_bytes += motion::bytes(parameters->width, parameters->height);
+        int denoise_threads = 1;
+        {
+            const uint64_t base = uint64_t(parameters->width) * parameters->height * 64 + 64 * 1024 * 1024 + retained_bytes;
+            if (base > budget) throw std::runtime_error("Denoise window or motion analysis exceeds the configured working-memory budget");
+            const int maximum = denoise_frames ? int(std::clamp(std::thread::hardware_concurrency(), 1u, 8u)) : 1;
+            while (denoise_threads < maximum && base + uint64_t(denoise_threads) * 8 * 1024 * 1024 <= budget)
+                ++denoise_threads;
+            if (denoise_frames) retained_bytes += uint64_t(denoise_threads - 1) * 8 * 1024 * 1024;
+        }
         auto input_description = av_pix_fmt_desc_get(static_cast<AVPixelFormat>(parameters->format));
         bool parallel_decode = (cache || analyze) && selected_frames > 1 && decoder->id == AV_CODEC_ID_MJPEG &&
                                 input_description && input_description->comp[0].depth == 8;
+        // MJPEG IDCT scaling; other codecs decode at full size and rely on the scale filter.
+        const int lowres = decoder->id == AV_CODEC_ID_MJPEG
+            ? std::min(av_log2(unsigned(decode_scale)), int(decoder->max_lowres)) : 0;
+        const int full_width = parameters->width, full_height = parameters->height;
+        std::unique_ptr<HwDecode> hw;
+        if (args.count("--hw-decode")) {
+            std::string reason;
+            const AVCodecHWConfig *config = nullptr;
+            for (int i = 0; decoder->id == AV_CODEC_ID_MJPEG && (config = avcodec_get_hw_config(decoder, i)); ++i)
+                if (config->device_type == AV_HWDEVICE_TYPE_VAAPI &&
+                    config->methods & AV_CODEC_HW_CONFIG_METHOD_HW_DEVICE_CTX) break;
+            if (!config) reason = "no VA-API JPEG decoder in this build";
+            else try {
+                hw = std::make_unique<HwDecode>(value("--hw-decode"), AV_CEIL_RSHIFT(full_width, lowres),
+                                                AV_CEIL_RSHIFT(full_height, lowres));
+            } catch (const std::exception &error) { reason = error.what(); }
+            if (!hw) std::cerr << "decode_device=cpu reason=" << reason << "\n";
+        }
+        // The hardware decodes at full size and scales on the GPU; lowres stays the size contract.
+        auto open_sequential = [&] { in.open_decoder(decoder, parameters, budget, hw ? 1 : 2, hw ? 0 : lowres,
+                                                     hw ? hw->device : nullptr); };
         if (!parallel_decode)
-            in.open_decoder(decoder, parameters, budget, 2);
+            open_sequential();
+        if (args.count("--decode-scale"))
+            std::cerr << "decode_lowres=" << lowres << "\n";
         if (cache)
             std::cerr << "preview_decode_workers=" << (parallel_decode ? 2 : 1) << "\n";
         if (analyze)
@@ -1447,7 +1785,10 @@ int render(int argc, char **argv, GPU *retained = nullptr,
         Frame decoded, filtered, converted, gpu_frame, exposure_frame, motion_input;
         Graph cpu, pre, post, exposure_graph;
         std::unique_ptr<exposure::Pixels> exposure_pixels;
-        if (analyze || correct) exposure_pixels = std::make_unique<exposure::Pixels>();
+        if (analyze_luma || correct) exposure_pixels = std::make_unique<exposure::Pixels>();
+        // Spots, exposure gains, Denoise and analysis share one RGB48 source frame.
+        const bool rgb_stage = analyze || correct || !spot_list.empty() || denoise_frames;
+        std::unique_ptr<motion::Analyzer> motion_analyzer;
         ManagedColor color;
         int source_format = -1, source_width = 0, source_height = 0;
         GPU local_gpu;
@@ -1469,7 +1810,7 @@ int render(int argc, char **argv, GPU *retained = nullptr,
                 if (result == AVERROR(EAGAIN) || result == AVERROR_EOF)
                     break;
                 check(result, "receive processed frame");
-                if (cache) {
+                if (display) {
                     if (output_count >= selected_frames)
                         throw std::runtime_error("playback cache produced too many frames");
                     display_cache_frame(out, filtered.p, geometry, cache_row);
@@ -1498,6 +1839,14 @@ int render(int argc, char **argv, GPU *retained = nullptr,
                 if (result == AVERROR(EAGAIN) || result == AVERROR_EOF) break;
                 check(result, "receive timed Pan & Zoom frame");
                 if (motion_count >= 10000000) throw std::runtime_error("Pan & Zoom output frame limit exceeded");
+                if (args.count("--stabilize-file")) {
+                    auto tag = av_dict_get(motion_input.p->metadata, "ptm_decode_index", nullptr, 0);
+                    if (!tag) throw std::runtime_error("Stabilize lost the frame's decode index");
+                    const int decoded_index = integer(tag->value, 0, frames - 1);
+                    // Selected cache frames are numbered in decode order; the offsets are per source frame.
+                    auto shift = stabilize_curve.read(uint32_t(preview_indices.empty() ? decoded_index : preview_indices.at(decoded_index)));
+                    motion->spatial->shift = {shift[0], shift[1]};
+                }
                 AVFrame *sampled = motion->process(motion_input.p, motion_count, geometry.dw, geometry.dh);
                 sampled->pts = motion_count;
                 sampled->sample_aspect_ratio = motion_aspect;
@@ -1514,12 +1863,17 @@ int render(int argc, char **argv, GPU *retained = nullptr,
             bool managed;
             std::unique_ptr<std::array<uint16_t, 65536>> lookup;
         };
-        const bool gpu_exposure = correct && (value("--backend") == "cuda" || value("--backend") == "hip");
+        // The GPU applies one shared LUT after any CPU stage; per-channel curves, Denoise (which must follow
+        // the gains) and geometry jobs (which never open the GPU context) apply exposure on the CPU.
+        const bool gpu_exposure = correct && !motion && !denoise_frames && exposure_curve.channels() == 1 &&
+                                  (value("--backend") == "cuda" || value("--backend") == "hip");
         auto prepare = [&](int index) {
             if (cancelled || memory_exceeded.load())
                 throw std::runtime_error("cancelled");
             if (decoded.p->flags & AV_FRAME_FLAG_CORRUPT)
                 throw std::runtime_error("corrupt source frame");
+            if (hw && decoded.p->format == AV_PIX_FMT_VAAPI)  // sequential path; HwDecode::pick refuses software
+                hw->download(decoded.p, 0);
             auto description = av_pix_fmt_desc_get(static_cast<AVPixelFormat>(decoded.p->format));
             if (!description || description->flags & AV_PIX_FMT_FLAG_FLOAT)
                 throw std::runtime_error("floating-point source images are not yet supported");
@@ -1533,26 +1887,32 @@ int render(int argc, char **argv, GPU *retained = nullptr,
             source_width = decoded.p->width; source_height = decoded.p->height;
             decoded.p->pts = index;
             decoded.p->duration = 1;
+            // Travels through colour management, retime and format filters to the geometry stage.
+            check(av_dict_set_int(&decoded.p->metadata, "ptm_decode_index", index, 0), "tag decode index");
             // Saved crops use the stored raster; do not forward an unapplied display rotation.
             av_frame_remove_side_data(decoded.p, AV_FRAME_DATA_DISPLAYMATRIX);
             AVFrame *working = color.apply(decoded.p);
             // Record colour management before the deflicker frame replaces the working pointer.
             const bool managed = working != decoded.p;
             auto ready = std::make_unique<PreparedFrame>();
-            if (exposure_pixels) {
-                exposure::validate_color(working);
+            if (rgb_stage) {
+                if (exposure_pixels) exposure::validate_color(working);
+                else if (description->flags & AV_PIX_FMT_FLAG_ALPHA)
+                    throw std::runtime_error("Spots, Denoise and motion analysis do not yet support alpha images");
                 if (!exposure_graph.graph)
                     exposure_graph.init(working, input_tb, input_fps, "format=rgb48be");
                 check(av_buffersrc_add_frame_flags(exposure_graph.source, working, AV_BUFFERSRC_FLAG_KEEP_REF),
                       "convert deflicker input");
                 check(av_buffersink_get_frame(exposure_graph.sink, exposure_frame.p), "receive deflicker input");
                 working = exposure_frame.p;
+                if (!spot_list.empty())
+                    spots::heal(working, spot_list, double(working->width) / full_width, double(working->height) / full_height);
                 if (correct) {
                     int source_index = preview_indices.empty() ? index : preview_indices.at(index);
-                    double stops = exposure_curve.read(source_index);
+                    auto stops = exposure_curve.read(source_index);
                     if (gpu_exposure) {
                         ready->lookup = std::make_unique<std::array<uint16_t, 65536>>();
-                        exposure_pixels->lookup(*ready->lookup, stops, working->color_trc == AVCOL_TRC_LINEAR);
+                        exposure_pixels->lookup(*ready->lookup, stops[0], working->color_trc == AVCOL_TRC_LINEAR);
                     } else exposure_pixels->apply(working, stops);
                 }
             }
@@ -1573,18 +1933,36 @@ int render(int argc, char **argv, GPU *retained = nullptr,
                     if (!geometry.cw) geometry.cw = geometry.sw;
                     if (!geometry.ch) geometry.ch = geometry.sh;
                     validate_geometry(geometry);
-                    out.file = std::fopen(out.temporary.c_str(), "wbx");
-                    if (!out.file) throw std::runtime_error("cannot exclusively create luminance analysis");
-                    out.owns = true;
-                    std::array<uint8_t, 16> header{'P','T','M','L','U','M','A','1'};
-                    exposure::put32(header.data()+8, frames); exposure::put32(header.data()+12, 16);
-                    check(Output::write(&out, header.data(), header.size()), "write luminance header");
+                    if (analyze_motion) motion_analyzer = std::make_unique<motion::Analyzer>(geometry.cw, geometry.ch);
+                    auto create = [&](Output &file, const char *magic, uint32_t stride) {
+                        file.file = std::fopen(file.temporary.c_str(), "wbx");
+                        if (!file.file) throw std::runtime_error("cannot exclusively create analysis output");
+                        file.owns = true;
+                        std::array<uint8_t, 16> header{};
+                        std::memcpy(header.data(), magic, 8);
+                        exposure::put32(header.data()+8, frames); exposure::put32(header.data()+12, stride);
+                        check(Output::write(&file, header.data(), header.size()), "write analysis header");
+                    };
+                    create(out, analyze_motion ? "PTMMOTN1" : "PTMLUMA1", analyze_motion ? 24 : 16);
+                    if (channels.destination != fs::path()) create(channels, "PTMRGB01", 32);
                     initialized = true;
                 }
-                auto measurement = exposure_pixels->measure(working, geometry.x, geometry.y, geometry.cw, geometry.ch);
-                uint8_t bytes[16];
-                exposure::put_double(bytes, measurement[0]); exposure::put_double(bytes+8, measurement[1]);
-                check(Output::write(&out, bytes, sizeof(bytes)), "write luminance measurement");
+                if (analyze_motion) {
+                    auto shift = motion_analyzer->add(working, geometry.x, geometry.y, geometry.cw, geometry.ch);
+                    uint8_t bytes[24];
+                    for (int i = 0; i < 3; ++i) exposure::put_double(bytes + 8 * i, shift[i]);
+                    check(Output::write(&out, bytes, sizeof(bytes)), "write motion measurement");
+                } else {
+                    auto measurement = exposure_pixels->measure(working, geometry.x, geometry.y, geometry.cw, geometry.ch);
+                    uint8_t bytes[32];
+                    exposure::put_double(bytes, measurement[0]); exposure::put_double(bytes+8, measurement[1]);
+                    check(Output::write(&out, bytes, 16), "write luminance measurement");
+                    if (channels.file) {
+                        for (int c = 0; c < 3; ++c) exposure::put_double(bytes + 8 * c, measurement[2 + c]);
+                        exposure::put_double(bytes + 24, measurement[1]);
+                        check(Output::write(&channels, bytes, 32), "write channel measurement");
+                    }
+                }
                 ++input_count; ++output_count;
                 std::cout << "frame=" << (combined ? combined->inputs + input_count : input_count) << "\n" << std::flush;
                 return;
@@ -1597,8 +1975,10 @@ int render(int argc, char **argv, GPU *retained = nullptr,
                     : (av_pix_fmt_desc_get(pixel_format)->flags & AV_PIX_FMT_FLAG_RGB ? AVCOL_SPC_RGB
                                                                                       : AVCOL_SPC_BT709);
             if (!initialized) {
-                geometry = {working->width,
-                            working->height,
+                // Geometry plans in full-source pixels; its sampler reads a reduced decode directly.
+                const bool full_plan = motion && motion->spatial && lowres;
+                geometry = {full_plan ? full_width : working->width,
+                            full_plan ? full_height : working->height,
                             integer(value("--crop-x"), 0, 32768),
                             integer(value("--crop-y"), 0, 32768),
                             integer(value("--crop-width"), 0, 32768),
@@ -1644,7 +2024,7 @@ int render(int argc, char **argv, GPU *retained = nullptr,
                     motion->spatial->validate_footprint(motion->start, motion->end, geometry.dw, geometry.dh);
                 // Reject impossible geometry before allocating the remaining processing buffers.
                 uint64_t estimated = uint64_t(geometry.sw) * geometry.sh * 64 +
-                                     uint64_t(geometry.dw) * geometry.dh * 64 + 64 * 1024 * 1024;
+                                     uint64_t(geometry.dw) * geometry.dh * 64 + 64 * 1024 * 1024 + retained_bytes;
                 if (estimated > budget)
                     throw std::runtime_error("processing geometry exceeds configured working-memory budget");
                 int encoder_threads = 2;
@@ -1669,7 +2049,8 @@ int render(int argc, char **argv, GPU *retained = nullptr,
                     if (spatial_request != "cpu") {
                         std::string message;
                         auto device = std::make_unique<SpatialGPU>();
-                        if (device->open(*motion->spatial, geometry.dw, geometry.dh, value("--gpu-dir"), gpu_budget, message))
+                        if (device->open(*motion->spatial, geometry.dw, geometry.dh, working->width, working->height,
+                                         value("--gpu-dir"), gpu_budget, message))
                             motion->gpu = std::move(device);
                         else if (spatial_request == "cuda")
                             throw std::runtime_error("requested GPU backend unavailable: " + message);
@@ -1722,10 +2103,17 @@ int render(int argc, char **argv, GPU *retained = nullptr,
                     } else
                         backend = "cpu";
                 }
+                // Callers map preview pixels to the full stored source, not the reduced decode raster.
+                PtmGeometry reported = geometry;
+                if (lowres) {
+                    if (working->width != AV_CEIL_RSHIFT(full_width, lowres) || working->height != AV_CEIL_RSHIFT(full_height, lowres))
+                        throw std::runtime_error("reduced decode produced unexpected dimensions");
+                    reported.sw = full_width; reported.sh = full_height;
+                }
                 std::cerr << "processing_backend=" << backend << " output=" << geometry.dw << "x"
-                          << geometry.dh << " source_size=" << geometry.sw << "x" << geometry.sh << "\n";
-                if (cache) {
-                    open_display_cache(out, geometry, selected_frames, cache_limit);
+                          << geometry.dh << " source_size=" << reported.sw << "x" << reported.sh << "\n";
+                if (display) {
+                    open_display_cache(out, reported, selected_frames, cache ? cache_limit : UINT64_MAX);
                 } else if (combined && out.encoder) {
                     if (out.encoder->width != geometry.dw || out.encoder->height != geometry.dh ||
                         out.encoder->pix_fmt != pixel_format ||
@@ -1852,10 +2240,71 @@ int render(int argc, char **argv, GPU *retained = nullptr,
             else drain();
             std::cout << "frame=" << (combined ? combined->inputs + input_count : input_count) << "\n" << std::flush;
         };
+        // Denoise holds the centred window (never across an end or a break) and emits each frame once its
+        // last neighbour is prepared. A still preview decodes its window and emits only --denoise-centre.
+        const bool denoising = denoise_frames && !preflight;
+        std::deque<std::unique_ptr<PreparedFrame>> window;
+        int window_first = 0, next_out = 0, decoded_count = 0;
+        auto emit = [&](bool flush) {
+            const int radius = denoise_frames / 2;
+            while (next_out < window_first + int(window.size())) {
+                int low = 0, high = selected_frames;
+                for (int b : denoise_breaks) { if (b <= next_out) low = b; else { high = b; break; } }
+                const int available = window_first + int(window.size()) - 1;
+                int last = std::min(next_out + radius, high - 1);
+                if (last > available) { if (!flush) return; last = available; }
+                const int first = std::max(next_out - radius, low);
+                while (window_first < first) { window.pop_front(); ++window_first; }
+                if (denoise_centre < 0 || next_out == denoise_centre) {
+                    std::vector<const AVFrame *> frames_in;
+                    for (int k = first; k <= last; ++k) frames_in.push_back(window[k - window_first]->frame.p);
+                    const auto &centre = *window[next_out - window_first];
+                    auto result = std::make_unique<PreparedFrame>();
+                    result->depth = centre.depth; result->managed = centre.managed;
+                    AVFrame *output = result->frame.p;
+                    output->format = AV_PIX_FMT_RGB48BE;
+                    output->width = centre.frame.p->width; output->height = centre.frame.p->height;
+                    check(av_frame_get_buffer(output, 32), "allocate denoise frame");
+                    check(av_frame_copy_props(output, centre.frame.p), "copy denoise metadata");
+                    auto rows = [&](int a, int b) {
+                        if (interrupt(nullptr)) throw std::runtime_error("cancelled");
+                        denoise::rows(frames_in, size_t(next_out - first), denoise_strength, output, a, b);
+                    };
+                    run_row_bands(denoise_threads, output->height, rows);
+                    process(*result);
+                }
+                ++next_out;
+            }
+        };
+        auto deliver = [&](std::unique_ptr<PreparedFrame> ready) {
+            ++decoded_count;
+            if (!denoising) { process(*ready); return; }
+            window.push_back(std::move(ready));
+            emit(false);
+        };
+        if (parallel_decode && hw) {
+            // The first frame decides before both hardware workers start; a JPEG the hardware refuses (progressive,
+            // unusual sampling) falls back to the CPU workers. Image2 rewinds to its first file.
+            open_sequential();
+            check(read_packet(), "read source packet");
+            int probe = avcodec_send_packet(in.decoder, packet.p);
+            if (probe >= 0) probe = avcodec_receive_frame(in.decoder, decoded.p);
+            av_frame_unref(decoded.p);
+            av_packet_unref(packet.p);
+            avcodec_free_context(&in.decoder);
+            if (probe < 0) {
+                char error[AV_ERROR_MAX_STRING_SIZE];
+                av_strerror(probe, error, sizeof(error));
+                std::cerr << "decode_device=cpu reason=" << error << "\n";
+                hw.reset();
+            }
+            check(av_seek_frame(in.format, stream, 0, AVSEEK_FLAG_BACKWARD), "rewind sequence");
+            source_packets = 0;
+        }
         if (parallel_decode) {
             std::array<std::unique_ptr<ImageDecoder>, 2> workers;
-            for (auto &worker : workers)
-                worker = std::make_unique<ImageDecoder>(decoder, parameters, budget);
+            for (int slot = 0; slot < 2; ++slot)
+                workers[slot] = std::make_unique<ImageDecoder>(decoder, parameters, budget, lowres, hw.get(), slot);
             auto submit = [&](int slot) {
                 check(read_packet(), "read source packet");
                 workers[slot]->submit(packet.p);
@@ -1881,9 +2330,10 @@ int render(int argc, char **argv, GPU *retained = nullptr,
                     process(*ready);
             }
             if (pending.valid()) pending.get();
+            decoded_count = input_count;
         } else {
             bool eof = false;
-            while (input_count < selected_frames && !interrupt(nullptr)) {
+            while (decoded_count < selected_frames && !interrupt(nullptr)) {
                 if (!eof) {
                     int result = read_packet();
                     if (result == AVERROR_EOF) {
@@ -1891,7 +2341,19 @@ int render(int argc, char **argv, GPU *retained = nullptr,
                         check(avcodec_send_packet(in.decoder, nullptr), "drain decoder");
                     } else {
                         check(result, "read source packet");
-                        check(avcodec_send_packet(in.decoder, packet.p), "send decoder packet");
+                        int sent = avcodec_send_packet(in.decoder, packet.p);
+                        // A JPEG the hardware cannot decode (progressive, unusual sampling) is found on the first
+                        // frame; reopen the CPU lowres decoder. A later failure fails the job, and the app retries.
+                        if (sent < 0 && hw && !hw->reported && decoded_count == 0) {
+                            char error[AV_ERROR_MAX_STRING_SIZE];
+                            av_strerror(sent, error, sizeof(error));
+                            std::cerr << "decode_device=cpu reason=" << error << "\n";
+                            avcodec_free_context(&in.decoder);
+                            hw.reset();
+                            open_sequential();
+                            sent = avcodec_send_packet(in.decoder, packet.p);
+                        }
+                        check(sent, "send decoder packet");
                         av_packet_unref(packet.p);
                     }
                 }
@@ -1900,13 +2362,12 @@ int render(int argc, char **argv, GPU *retained = nullptr,
                     if (result == AVERROR(EAGAIN) || result == AVERROR_EOF)
                         break;
                     check(result, "decode image");
-                    auto ready = prepare(input_count);
-                    process(*ready);
+                    deliver(prepare(decoded_count));
                     if (preflight && initialized) {
                         std::cout << "preflight=ok\n";
                         return 0;
                     }
-                    if (input_count == selected_frames)
+                    if (decoded_count == selected_frames)
                         break;
                 }
                 if (eof)
@@ -1915,9 +2376,11 @@ int render(int argc, char **argv, GPU *retained = nullptr,
         }
         if (cancelled || memory_exceeded.load())
             throw std::runtime_error("cancelled");
-        if (input_count != selected_frames)
+        if (decoded_count != selected_frames)
             throw std::runtime_error("sequence ended before selected frame count");
+        if (denoising) emit(true);
         if (analyze) {
+            if (channels.file) channels.finish();
             out.finish();
             std::cout << "progress=end\n";
             return 0;
@@ -1928,7 +2391,7 @@ int render(int argc, char **argv, GPU *retained = nullptr,
             check(av_buffersrc_close(post.source, motion_count, AV_BUFFERSRC_FLAG_PUSH), "close Pan & Zoom output");
         }
         drain();
-        if (!cache && !combined) {
+        if (!display && !combined) {
             check(avcodec_send_frame(out.encoder, nullptr), "drain encoder");
             packets();
         }
@@ -1944,7 +2407,7 @@ int render(int argc, char **argv, GPU *retained = nullptr,
             return 0;
         }
         // Session caches are disposable; persistent output still requires fsync.
-        out.finish(!cache);
+        out.finish(!display);
         std::cerr << "encoded_frames=" << output_count << "\n";
         std::cout << "progress=end\n";
         return 0;
@@ -2081,6 +2544,8 @@ int main(int argc, char **argv) {
                 arguments.push_back(payload.data() + offset); offset = end + 1;
             }
             int result = render(int(arguments.size()), arguments.data(), &gpu, &configuration);
+            // stderr is drained on another thread: this marker tells the client the request's log is complete.
+            std::cerr << "worker_log_end=" << result << "\n" << std::flush;
             std::cout << "worker_result=" << result << "\n" << std::flush;
             if (result) return result;
         }

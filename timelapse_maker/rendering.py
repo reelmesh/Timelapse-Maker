@@ -14,8 +14,9 @@ from ._storage import check_output_storage
 from .preferences import freeze_runtime_preferences
 from .combined import combined_path, render_combined, delivery_comment
 from .deflicker import ExposureSession
-from .engine import TimingMap, ffmpeg_command, output_path, render_settings_from_dict
-from .native import native_command
+from .engine import TimingMap, ffmpeg_command, kept_frames, output_path, render_settings_from_dict, trimmed_sequence
+from .native import analysis_free, exposure_correcting, native_command, stabilize_active
+from .stabilize import StabilizeSession
 from .playback import DECODE_LOCK
 from .project import SequenceRef
 from .pan_zoom import validate_pan_zoom
@@ -51,15 +52,14 @@ def validate_project_sources(project, sequences, dimensions=None, *, check_files
             from .metadata import inspect_file
             # Calibrations are fixed for a clip. Every consumed photo must match;
             # headers only, cancellable, before an output file is created.
-            timing = TimingMap(settings, sequence.frame_count)
-            for frame in sequence.frames[settings.trim_start:timing.last_source + 1]:
+            for frame in kept_frames(sequence, settings):
                 info = inspect_file(frame, cancelled=cancelled)
                 validate_lens(settings, (info['width'], info['height']), info)
         if check_files:
             for frame in sequence.frames:
                 if not frame.is_file():
                     raise ValueError(f"Source frame is missing: {frame}")
-        if dimensions is None or not (settings.deflicker_region or settings.crop_enabled or settings.pan_zoom_enabled or settings.straighten_enabled or settings.warp_enabled or settings.lens_profile or (settings.lens_manual_enabled and settings.lens_manual_amount)):
+        if dimensions is None or not (settings.deflicker_region or settings.stabilize_region or settings.spots or settings.crop_enabled or settings.pan_zoom_enabled or settings.straighten_enabled or settings.transform_enabled or settings.warp_enabled or settings.lens_profile or (settings.lens_manual_enabled and settings.lens_manual_amount)):
             continue
         size = dimensions(sequence.frames[0])
         if size is None:
@@ -73,6 +73,12 @@ def validate_project_sources(project, sequences, dimensions=None, *, check_files
             x, y, w, h = settings.deflicker_region
             if x + w > width or y + h > height:
                 raise ValueError(f"The reference area for {sequence.frames[0].name} extends beyond its source frame.")
+        if settings.stabilize_region is not None:
+            x, y, w, h = settings.stabilize_region
+            if x + w > width or y + h > height:
+                raise ValueError(f"The Stabilize area for {sequence.frames[0].name} extends beyond its source frame.")
+        if any(x > width or y > height for x, y, _ in settings.spots):
+            raise ValueError(f"A spot for {sequence.frames[0].name} lies outside its source frame.")
         if settings.crop_enabled and settings.crop_width and settings.crop_height:
             if settings.crop_x + settings.crop_width > width or settings.crop_y + settings.crop_height > height:
                 raise ValueError(f"The crop for {sequence.frames[0].name} extends beyond its {width} × {height} frame.")
@@ -261,8 +267,8 @@ def _render_project(project, sequences, output_dir, runner, cache_root, *, overw
                 if runner._cancelled.is_set():
                     return result("Render cancelled.")
                 settings = project.settings_for(SequenceRef.of(sequence))
-                planning = replace(settings, deflicker_enabled=False)
-                command = [] if settings.pan_zoom_enabled or settings.straighten_enabled or settings.warp_enabled or settings.lens_profile or (settings.lens_manual_enabled and settings.lens_manual_amount) else ffmpeg_command(sequence, directory, planning)[0]
+                planning = analysis_free(settings)
+                command = [] if settings.pan_zoom_enabled or settings.straighten_enabled or settings.transform_enabled or settings.warp_enabled or settings.lens_profile or (settings.lens_manual_enabled and settings.lens_manual_amount) else ffmpeg_command(sequence, directory, planning)[0]
                 command = native_command(sequence, planning, current, command)
                 native = "--ptm-native=1" in command
                 comment = delivery_comment(project, [sequence])
@@ -274,8 +280,8 @@ def _render_project(project, sequences, output_dir, runner, cache_root, *, overw
                     raise ValueError("Standalone validation requires the native renderer.")
                 if settings.crop_enabled and not native:
                     raise ValueError("Cropped export requires the native renderer to validate source bounds.")
-                if settings.deflicker_enabled and settings.deflicker_strength > 0 and not native:
-                    raise ValueError("Deflicker export requires the native renderer")
+                if exposure_correcting(settings) and not native:
+                    raise ValueError("Deflicker, Exposure ramp and Colour drift export require the native renderer")
                 if native:
                     command = _overwrite_command(command, overwrite)
                     report("Checking", index, len(selected), current.name)
@@ -285,7 +291,7 @@ def _render_project(project, sequences, output_dir, runner, cache_root, *, overw
                     if code or runner._cancelled.is_set():
                         return result(f"Export checks failed for {current.name}; see the log.")
                 timing = TimingMap(settings, sequence.frame_count)
-                jobs.append((sequence, command, current, timing.trimmed_count if native else timing.output_frames))
+                jobs.append((sequence, command, current, trimmed_sequence(sequence, settings).frame_count if native else timing.output_frames))
             if validate_only:
                 return RenderResult(message="Native preflight passed.", planned=outputs, unchecked=unchecked)
             for index, (sequence, command, current, total) in enumerate(jobs, 1):
@@ -293,20 +299,29 @@ def _render_project(project, sequences, output_dir, runner, cache_root, *, overw
                     return result("Render cancelled.")
                 settings = project.settings_for(SequenceRef.of(sequence))
                 check_output_storage(directory)
-                exposure = ExposureSession()
+                exposure, stabilize = ExposureSession(), StabilizeSession()
                 try:
                     write_log(f"Rendering {current.name}")
                     report("Rendering", index, len(jobs), current.name)
-                    if settings.deflicker_enabled and settings.deflicker_strength > 0:
-                        write_log(f"Analyzing brightness for {current.name}")
-                        exposure.prepare(sequence, settings, cache_root, runner,
-                            lambda frame, total: report("Analyzing", index, len(jobs), current.name, frame, total))
+                    analyzing = lambda frame, total: report("Analyzing", index, len(jobs), current.name, frame, total)
+                    if exposure_correcting(settings):
+                        write_log(f"Analyzing exposure for {current.name}")
+                        exposure.prepare(sequence, settings, cache_root, runner, analyzing)
                         exposure.verify(runner)
-                        command = native_command(sequence, settings, current, command, exposure=exposure)
+                    if stabilize_active(settings):
+                        write_log(f"Analyzing camera motion for {current.name}")
+                        stabilize.prepare(sequence, settings, cache_root, runner, analyzing)
+                        stabilize.verify(runner)
+                    if exposure_correcting(settings) or stabilize_active(settings):
+                        command = native_command(sequence, settings, current, command,
+                                                 exposure=exposure if exposure_correcting(settings) else None,
+                                                 stabilize=stabilize if stabilize_active(settings) else None)
+                        command.extend(('--comment', delivery_comment(project, [sequence])))
                     code = _run_separate(runner, command, current, total, overwrite,
                         lambda frame, total: report("Rendering", index, len(jobs), current.name, frame, total), log)
                 finally:
                     exposure.close()
+                    stabilize.close()
                 if code:
                     return result(f"Render failed for {current.name}; see the log.")
                 completed.append(current)

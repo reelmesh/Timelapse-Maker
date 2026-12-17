@@ -47,6 +47,7 @@ def test_prepared_playback_reuses_cache_preserves_crop_and_cleans_up(tmp_path, m
     application = Adw.Application(application_id='org.example.PreparedPlaybackTest', flags=Gio.ApplicationFlags.NON_UNIQUE)
     application.register(None)
     window = MainWindow(application); window.present()
+    monkeypatch.setattr(window, '_scrub_cache_for', lambda path: None)  # the playback cache path (Deflicker exposure)
     monkeypatch.setattr(window, '_preview_cache_root', lambda: tmp_path / 'cache')
     def until(predicate, timeout=10):
         deadline = time.monotonic() + timeout
@@ -207,10 +208,10 @@ def test_managed_thumbnails_are_lazy_and_shared_with_filmstrip(tmp_path, monkeyp
     _profiled_png(bad, np.full((20, 20, 3), 10000, dtype='uint16'), b'bad ICC')
     calls = []
     load = MainWindow._load_still
-    def observed_load(window, path, runner, max_size):
+    def observed_load(window, path, runner, max_size, *args, **kwargs):
         assert threading.current_thread() is not threading.main_thread()
         calls.append((path, max_size))
-        return load(window, path, runner, max_size)
+        return load(window, path, runner, max_size, *args, **kwargs)
     monkeypatch.setattr(MainWindow, '_load_still', observed_load)
     app = Adw.Application(application_id='org.example.TimelapseThumbnailTest', flags=Gio.ApplicationFlags.NON_UNIQUE)
     app.register(None)
@@ -412,7 +413,7 @@ def test_background_metadata_save_and_manual_relink_preserve_crops(tmp_path, mon
         reopened = load_project(path)
         assert reopened.active_sequence.directory == str(moved)
         assert reopened.settings_for(reopened.active_sequence).crop_width == 200
-        assert all(not on_main for _, on_main in header_reads + stats)
+        assert all(not on_main for _, on_main in header_reads + stats), [p for p, on_main in header_reads + stats if on_main]
     finally:
         window._stop_background_work()
         window.destroy()
@@ -480,7 +481,7 @@ def test_large_catalog_recycles_cards_and_preserves_inclusion(tmp_path, monkeypa
         assert not window.export_selection.is_selected(count - 1)
         assert len(window.history.current.selected_sequences) == count - 1
         assert window._checked_catalog.get_n_items() == count - 1
-        assert window.order_model.get_n_items() == count - 1
+        assert window.order_model.get_n_items() == count - 1  # the review lists only the chosen sequences
         window.sequence_list.scroll_to(count - 2, Gtk.ListScrollFlags.NONE, None); settle()
         window.order_selection.set_selected(count - 2)
         assert window.sequence_selection.get_selected() == count - 2
@@ -534,6 +535,7 @@ def test_native_timing_playback_seek_edit_and_reopen(tmp_path, monkeypatch):
     application = Adw.Application(application_id='org.example.NativeTimingTest', flags=Gio.ApplicationFlags.NON_UNIQUE)
     application.register(None)
     window = MainWindow(application); window.present()
+    monkeypatch.setattr(window, '_scrub_cache_for', lambda path: None)  # the playback cache path (Deflicker exposure)
     monkeypatch.setattr(window, '_preview_cache_root', lambda: tmp_path / 'cache')
     def until(predicate):
         deadline = time.monotonic() + 10
@@ -602,6 +604,7 @@ def test_trim_endpoints_per_clip_persistence_and_relink(tmp_path, monkeypatch):
     application = Adw.Application(application_id='org.example.TrimTest', flags=Gio.ApplicationFlags.NON_UNIQUE)
     application.register(None)
     window = MainWindow(application); window.present()
+    monkeypatch.setattr(window, '_scrub_cache_for', lambda path: None)  # the playback cache path (Deflicker exposure)
     monkeypatch.setattr(window, '_preview_cache_root', lambda: tmp_path / 'cache')
     def wait_trim():
         wait_preview(window)
@@ -799,7 +802,7 @@ def test_deflicker_reference_graph_preview_playback_and_project(tmp_path, monkey
         assert window.preview_pixbuf.get_pixels()[0]>source_pixel
         editor.strength.set_value(35);editor.window.set_value(5);ready()
         assert editor.session.analysis.samples==samples
-        assert editor.session.curve_key==(.35,5)
+        assert editor.session.curve_key[:3]==(.35,5,())
         editor._schedule(force=True);window._update_preview();ready()
         assert editor.session.analysis.samples!=samples
         samples=editor.session.analysis.samples
@@ -817,7 +820,7 @@ def test_deflicker_reference_graph_preview_playback_and_project(tmp_path, monkey
         editor._change(deflicker_region=None);ready()
         # Many edits while a job is active only expose the final result.
         for value in (60,20,90,45):editor.strength.set_value(value)
-        ready();assert editor.session.curve_key==(.45,5)
+        ready();assert editor.session.curve_key[:3]==(.45,5,())
         editor.compare.set_active(True);ready()
         window.play_button.set_active(True);until(lambda:window._playback_cache is not None)
         cache=window._playback_cache
@@ -1017,7 +1020,7 @@ def test_delivery_render_success_cancel_failure_and_bounded_logs(tmp_path, monke
             def shows_first(ref):
                 row=first_row()
                 if row is None: return False
-                number=row.get_first_child(); text=number.get_next_sibling().get_next_sibling(); up=text.get_next_sibling()
+                number=row.get_first_child(); text=number.get_next_sibling().get_next_sibling(); up=row.get_last_child().get_prev_sibling()  # move-up sits before move-down, after the columns
                 return text.get_first_child().get_label()==stem(ref) and not up.get_sensitive()
             until(lambda: shows_first(refs[1]))
             window._move_sequence(refs[1],1)
@@ -1101,9 +1104,13 @@ def test_export_overwrite_confirmation_at_window_sizes(tmp_path):
             assert dialog.get_heading() == "Replace existing exports?"
             assert dialog.get_default_response() == 'cancel'
             assert not window._rendering and window._pending_export is None
-            snapshot = Gtk.Snapshot()
-            Gtk.WidgetPaintable.new(window).snapshot(snapshot, window.get_width(), window.get_height())
-            texture = window.get_renderer().render_texture(snapshot.to_node(), None)
+            for _attempt in range(20):  # a maximize can leave a frame undrawn for a moment: wait for one
+                snapshot = Gtk.Snapshot()
+                Gtk.WidgetPaintable.new(window).snapshot(snapshot, window.get_width(), window.get_height())
+                node = snapshot.to_node()
+                if node is not None: break
+                settle()
+            texture = window.get_renderer().render_texture(node, None)
             assert texture.save_to_png(str(tmp_path / f'overwrite-{label}.png'))
             dialog.emit('response', 'cancel'); dialog.close(); settle()
             assert path.read_bytes() == b'completed export' and not window._rendering

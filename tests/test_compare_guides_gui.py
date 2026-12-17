@@ -43,7 +43,8 @@ def test_split_draws_before_left_after_right_and_moves_with_divider(tmp_path, mo
         shot = capture_area(window, window.output_area, tmp_path / 'split-80.png')
         x, y, w, h = window._split_box
         at = lambda image, f: rgb(image, x + w * f, y + h / 2)
-        assert is_green(at(plain, .1)) and is_green(at(plain, .4))
+        # plain is the side-by-side Split view (a narrower Result viewer), so check it on its own geometry
+        assert all(is_green(rgb(plain, plain.get_width() * f, plain.get_height() / 2)) for f in (.45, .5, .55))
         assert is_red(at(shot, .1)) and is_red(at(shot, .4)), (at(shot, .1), at(shot, .4))  # Before: uncropped red half
         assert is_green(at(shot, .9))  # After: the crop
         window._split = .2; window._redraw_viewers()
@@ -52,7 +53,7 @@ def test_split_draws_before_left_after_right_and_moves_with_divider(tmp_path, mo
         assert is_red(at(shot, .1)) and is_green(at(shot, .4)), (at(shot, .1), at(shot, .4))
         window.split_button.set_active(False)
         off = capture_area(window, window.output_area, tmp_path / 'split-off.png')
-        for f in (.1, .4, .9): assert at(off, f) == at(plain, f)
+        assert (off.get_width(), off.get_height(), off.get_pixels()) == (plain.get_width(), plain.get_height(), plain.get_pixels())
         assert window.history.current == project and window.history.revision == revision
     finally: window._stop_background_work(); window.destroy(); settle()
 

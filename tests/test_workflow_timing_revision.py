@@ -101,7 +101,7 @@ def test_editing_preset_becomes_custom_and_preserves_playhead_source_position():
     assert not any(RetimeEditor._preset_active(SimpleNamespace(settings=applied), preset) for preset in RETIME_PRESETS)
     draws = []
     graph = SimpleNamespace(queue_draw=lambda: draws.append(True))
-    state = SimpleNamespace(graph=graph)
+    state = SimpleNamespace(graph=graph, playhead=None)
     clock = TimingMap(applied, 120)
     source_index = clock.source_index(clock.moving_frames // 2)
     RetimeEditor.update_playhead(state, source_index)

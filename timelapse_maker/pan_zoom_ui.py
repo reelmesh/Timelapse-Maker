@@ -9,67 +9,82 @@ from .export_ui import Choice
 from .framing import drag_rect, fit_ratio, hit_test, resize_rect
 from .pan_zoom import pan_zoom_domain, validate_pan_zoom
 from .project import PanZoom
+from .palette import AMBER, APP, CURVE, SELECTION
+
+
+def _label(text, widget=None):
+    """Inspector form label: dim 96 px column, wraps instead of widening the column."""
+    return Gtk.Label(label=text, xalign=0, wrap=True, max_width_chars=12, width_request=96,
+                     mnemonic_widget=widget, css_classes=['form-label'])
 
 
 class PanZoomEditor(Gtk.Box):
     def __init__(self, owner):
-        super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=8, halign=Gtk.Align.CENTER)
+        super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=8, css_classes=['inspector-form'])
         self.owner = owner
         self.selected = 'start'
         self._syncing = False
         self._drag = None
         self._ref = None
         self.pending = {}
-        row = Gtk.Box(spacing=8, halign=Gtk.Align.CENTER)
         self.enabled = Gtk.CheckButton(label='Apply camera move', css_classes=['tool-enable'])
         self.enabled.connect('toggled', self._enabled)
-        row.append(self.enabled)
+        self.append(self.enabled)
+        form = Gtk.Grid(row_spacing=6, column_spacing=8)
+        ends = Gtk.Box(css_classes=['linked'])
         self.ends = {}
         for name in ('start', 'end'):
             button = Gtk.ToggleButton(label=name.title())
             if self.ends: button.set_group(self.ends['start'])
             button.connect('toggled', lambda b, n=name: self.select(n) if b.get_active() and not self._syncing else None)
-            self.ends[name] = button; row.append(button)
-        self.swap = Gtk.Button(label='Swap start / end')
+            self.ends[name] = button; ends.append(button)
+        form.attach(_label('Edit box'), 0, 0, 1, 1); form.attach(ends, 1, 0, 1, 1)
+        self.swap = Gtk.Button(label='Swap start / end', halign=Gtk.Align.START)
         self.swap.connect('clicked', lambda *_: self._swap())
-        row.append(self.swap)
-        row.append(Gtk.Label(label='Motion', margin_start=8))
+        form.attach(self.swap, 1, 1, 1, 1)
         self.motion = Choice({'ease_in_out': 'Ease in / out', 'linear': 'Linear'})
-        self.motion.set_hexpand(False)
         self.motion.connect('changed', self._motion)
-        row.append(self.motion)
+        form.attach(_label('Motion', self.motion), 0, 2, 1, 1); form.attach(self.motion, 1, 2, 1, 1)
         self.format = Gtk.Button(label='Format · Source', tooltip_text='Choose the aspect ratio in Crop; reset boxes after changing format.')
         self.format.connect('clicked', lambda *_: owner.framing_tool.set_active_id('crop'))
-        row.append(self.format)
-        self.append(row)
-        fields = Gtk.Box(spacing=8, halign=Gtk.Align.CENTER)
+        form.attach(_label('Format'), 0, 3, 1, 1); form.attach(self.format, 1, 3, 1, 1)
         self.fields = {}
-        for label, axis in [('Left', 'x'), ('Top', 'y'), ('Width', 'width'), ('Height', 'height')]:
-            widget = Gtk.SpinButton.new_with_range(0 if axis in ('x', 'y') else 2, 32768, 1)
-            widget.set_width_chars(5)
-            child = widget.get_first_child()
-            while child:
-                if isinstance(child, Gtk.Button): child.set_visible(False)
-                child = child.get_next_sibling()
-            widget.connect('value-changed', lambda _, a=axis: self._numeric(a))
-            fields.append(Gtk.Label(label=label, mnemonic_widget=widget, margin_start=0 if axis == 'x' else 8)); fields.append(widget)
-            self.fields[axis] = widget
-        fields.append(Gtk.Label(label='Zoom ×', margin_start=8))
+        for row, (title, pair) in enumerate([('Position', [('X', 'Left', 'x'), ('Y', 'Top', 'y')]),
+                                             ('Size', [('W', 'Width', 'width'), ('H', 'Height', 'height')])], 4):
+            box = Gtk.Box(spacing=6)
+            for short, label, axis in pair:
+                widget = Gtk.SpinButton.new_with_range(0 if axis in ('x', 'y') else 2, 32768, 1)
+                widget.set_width_chars(5); widget.set_hexpand(True)
+                widget.update_property([Gtk.AccessibleProperty.LABEL], [label])
+                child = widget.get_first_child()
+                while child:
+                    if isinstance(child, Gtk.Button): child.set_visible(False)
+                    child = child.get_next_sibling()
+                widget.connect('value-changed', lambda _, a=axis: self._numeric(a))
+                # No mnemonic link: the spin button keeps its full accessible name (Left, Top, Width, Height).
+                box.append(Gtk.Label(label=short, tooltip_text=label, css_classes=['dim-label']))
+                box.append(widget)
+                self.fields[axis] = widget
+            form.attach(_label(title), 0, row, 1, 1); form.attach(box, 1, row, 1, 1)
         self.zoom = Gtk.SpinButton.new_with_range(1, 16384, .05); self.zoom.set_digits(2); self.zoom.set_width_chars(6)
+        self.zoom.set_halign(Gtk.Align.START)
         self.zoom.connect('value-changed', self._zoom)
-        fields.append(self.zoom)
-        self.play = Gtk.Button(label='Play move', margin_start=8)
+        form.attach(_label('Zoom ×', self.zoom), 0, 6, 1, 1); form.attach(self.zoom, 1, 6, 1, 1)
+        self.append(form)
+        actions = Gtk.Box(spacing=8)
+        self.play = Gtk.Button(label='Play move')
         self.play.connect('clicked', lambda *_: self._play())
         self.reset = Gtk.Button(label='Reset boxes')
         self.reset.connect('clicked', lambda *_: self._reset())
-        fields.append(self.play); fields.append(self.reset)
-        self.append(fields)
+        actions.append(self.play); actions.append(self.reset)
+        self.append(actions)
         for axis, widget in {**self.fields, 'zoom': self.zoom}.items():
             widget.connect('changed', lambda w, a=axis: self._typed(a, w))
             focus = Gtk.EventControllerFocus()
             focus.connect('leave', lambda *_: self.finish_entry())
             widget.add_controller(focus)
-        self.notice = Gtk.Label(label='Select a box or its Start/End label. Drag inside to pan, or drag a handle to zoom.', wrap=True)
+        self.notice = Gtk.Label(label='Select a box or its Start/End label. Drag inside to pan, or drag a handle to zoom.',
+                                wrap=True, xalign=0, max_width_chars=34)
         self.append(self.notice)
 
     def _typed(self, axis, widget):
@@ -286,14 +301,15 @@ class PanZoomEditor(Gtk.Box):
             if rect is None: continue
             x,y,w,h = rect; x,y,w,h = ox+x*scale,oy+y*scale,w*scale,h*scale
             selected = name == self.selected
-            ctx.set_source_rgba(*((.77,.93,.57,1) if selected else (.94,.94,.88,.95)))
+            colour = CURVE if name == 'start' else AMBER
+            ctx.set_source_rgb(*colour)
             ctx.set_line_width(1.5); ctx.set_dash([] if selected else [5,4])
             ctx.rectangle(x,y,w,h); ctx.stroke(); ctx.set_dash([])
             if selected:
                 for px in (x,x+w):
                     for py in (y,y+h): ctx.rectangle(px-3,py-3,6,6)
-                ctx.fill()
+                ctx.set_source_rgb(*SELECTION); ctx.fill(); ctx.set_source_rgb(*colour)
             label_x = x + (6 if name == 'start' else max(6, w-50))
             ctx.rectangle(label_x,y+6,44,20); ctx.fill()
-            ctx.set_source_rgb(.08,.1,.07); ctx.set_font_size(12)
+            ctx.set_source_rgb(*APP); ctx.set_font_size(12)
             ctx.move_to(label_x+4,y+21); ctx.show_text(name.title())

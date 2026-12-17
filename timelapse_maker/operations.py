@@ -9,11 +9,12 @@ from pathlib import Path
 import threading
 from uuid import uuid4
 
+from . import cuts
 from ._storage import PublishedFileError
 from .framing import fit_ratio, normalize_ratio, resize_rect
 from .straighten import horizon_angle
 from .engine import RenderSettings, Sequence, TimingMap, find_sequences, render_settings_from_dict, scan_tree
-from .project import (Crop, PanZoom, Straighten, Warp, Lens, Project, ProjectHistory, SequenceRef, Timing, _sequence_ref_from_dict,
+from .project import (Crop, PanZoom, Straighten, Transform, Warp, Lens, Project, ProjectHistory, SequenceRef, Timing, _sequence_ref_from_dict,
                       load_project, save_project, serialized_project_text)
 
 
@@ -90,6 +91,14 @@ def timeline_inspect(project, sequences, *, clip_id=None, output_frame=None):
     return result
 
 
+def _transform_report(settings):
+    """A clip's Transform values and its piece overrides, keyed as in transform piece edits."""
+    from .transform import transform_values
+    return {"enabled": settings.transform_enabled, **transform_values(settings)._asdict(),
+            "pieces": [{"piece": entry[0], **transform_values(settings, entry[0])._asdict()}
+                       for entry in settings.transform_pieces]}
+
+
 class ConflictError(ValueError):
     """An edit or save was based on a state that is no longer current."""
 
@@ -157,7 +166,7 @@ def import_folder(project: Project, root: Path | str, cancelled=None):
         return project, scan_project(project, cancelled)
     sequences = scan_tree(root, cancelled)
     project = replace(project, input_folder=root, selected_sequences=tuple(map(SequenceRef.of, sequences)),
-                      active_sequence=None, crops=(), timings=(), pan_zooms=(), straightens=(), warps=(), lenses=(), clips=()).with_clips(map(SequenceRef.of, sequences))
+                      active_sequence=None, crops=(), timings=(), pan_zooms=(), straightens=(), transforms=(), warps=(), lenses=(), clips=(), sequence_order=(), markers=()).with_clips(map(SequenceRef.of, sequences))
     for sequence in sequences:
         TimingMap(project.settings, sequence.frame_count).output_frames
     return _auto_lens_profiles(project, sequences, cancelled), sequences
@@ -200,6 +209,11 @@ def project_from_editor(base: Project, settings: RenderSettings, known_refs, che
     selected = [ref for ref in base.selected_sequences if ref not in known or ref in checked_set]
     selected_set = set(selected)
     selected.extend(ref for ref in checked if ref not in selected_set)
+    # Newly checked clips land at their display slot, not at the end.
+    display = base.display_order
+    final = set(selected)
+    displayed = set(display)
+    selected = [ref for ref in display if ref in final] + [ref for ref in selected if ref not in displayed]
     crops = dict(base.crops)
     default_crop = Crop.of(base.settings)
     if active_ref in known:
@@ -232,6 +246,14 @@ def project_from_editor(base: Project, settings: RenderSettings, known_refs, che
             straightens.pop(active_ref, None)
         else:
             straightens[active_ref] = straighten
+    transforms = dict(base.transforms)
+    default_transform = Transform.of(base.settings)
+    if active_ref in known:
+        transform = Transform.of(settings)
+        if transform == default_transform:
+            transforms.pop(active_ref, None)
+        else:
+            transforms[active_ref] = transform
     warps = dict(base.warps)
     default_warp = Warp.of(base.settings)
     if active_ref in known:
@@ -248,10 +270,13 @@ def project_from_editor(base: Project, settings: RenderSettings, known_refs, che
             lenses.pop(active_ref, None)
         else:
             lenses[active_ref] = lens
-    defaults = default_lens.apply(default_warp.apply(default_straighten.apply(default_pan_zoom.apply(default_timing.apply(default_crop.apply(settings))))))
+    defaults = default_lens.apply(default_warp.apply(default_transform.apply(default_straighten.apply(default_pan_zoom.apply(default_timing.apply(default_crop.apply(settings)))))))
     return Project(input_folder, output_folder, defaults,
                    tuple(selected), tuple(crops.items()), active_ref, tuple(timings.items()),
-                   combine_sequences, base.clips, tuple(pan_zooms.items()), tuple(straightens.items()), tuple(warps.items()), tuple(lenses.items())).with_clips(known_refs)
+                   combine_sequences, base.clips, tuple(pan_zooms.items()), tuple(straightens.items()), tuple(warps.items()), tuple(lenses.items()),
+                   # Keep unchecked clips in their display slot (normalisation drops an order with none excluded).
+                   sequence_order=base.sequence_order or display, markers=base.markers,
+                   transforms=tuple(transforms.items())).with_clips(known_refs)
 
 
 def _edit_object(value, allowed, label):
@@ -298,7 +323,7 @@ def apply_edit(session: ProjectSession, patch, *, expected_revision=None) -> Pro
     """Apply one validated semantic edit atomically, using the initial clip list."""
     with session._lock:
         session._check_revision(expected_revision)
-        patch = _edit_object(patch, {"settings", "output_folder", "combine_sequences", "select", "view", "clip", "crop", "timing", "pan_zoom", "straighten", "warp", "lens", "framing_transfer"}, "edit")
+        patch = _edit_object(patch, {"settings", "output_folder", "combine_sequences", "select", "view", "clip", "crop", "timing", "pan_zoom", "straighten", "transform", "warp", "lens", "markers", "framing_transfer"}, "edit")
         refs = session._known_refs()
         known = set(refs)
         identities = {clip.id: clip.reference for clip in session.current.clips}
@@ -337,8 +362,8 @@ def apply_edit(session: ProjectSession, patch, *, expected_revision=None) -> Pro
             session.commit(candidate)
             return session.current
 
-        if "clip" in patch and not ({"crop", "timing", "pan_zoom", "straighten", "warp", "lens"} & patch.keys()):
-            raise ValueError("clip is only used with crop, timing, pan_zoom, straighten, warp or lens edits.")
+        if "clip" in patch and not (CLIP_EDITS & patch.keys()):
+            raise ValueError("clip is only used with crop, timing, pan_zoom, straighten, transform, warp, lens or markers edits.")
         project = session.current
         if "settings" in patch:
             settings = _edit_object(patch["settings"], RenderSettings.__dataclass_fields__.keys(), "settings")
@@ -362,12 +387,13 @@ def apply_edit(session: ProjectSession, patch, *, expected_revision=None) -> Pro
             viewed = None if patch["view"] is None else clip(patch["view"])
         candidate = ProjectSession(project, max_history=1)
         candidate.sequences = session.sequences
-        if {"crop", "timing", "pan_zoom", "straighten", "warp", "lens"} & patch.keys():
+        if CLIP_EDITS & patch.keys():
             if "clip" not in patch:
-                raise ValueError("Crop, timing, Pan & Zoom, Straighten, Warp and Lens edits require a clip.")
+                raise ValueError("Crop, timing, Pan & Zoom, Straighten, Transform, Warp, Lens and markers edits require a clip.")
             ref = clip(patch["clip"])
             models = (("timing", Timing, "timings"), ("crop", Crop, "crops"), ("pan_zoom", PanZoom, "pan_zooms"),
-                      ("straighten", Straighten, "straightens"), ("warp", Warp, "warps"), ("lens", Lens, "lenses"))
+                      ("straighten", Straighten, "straightens"), ("transform", Transform, "transforms"),
+                      ("warp", Warp, "warps"), ("lens", Lens, "lenses"))
             fields = {}
             current_settings = candidate.current.settings_for(ref)
             for name, model, _ in models:
@@ -379,12 +405,24 @@ def apply_edit(session: ProjectSession, patch, *, expected_revision=None) -> Pro
                         raise ValueError("Pan & Zoom swap must be true and cannot accompany other Pan & Zoom fields.")
                     edit = {"pan_zoom_start": current_settings.pan_zoom_end,
                             "pan_zoom_end": current_settings.pan_zoom_start}
+                if name == "timing" and isinstance(edit, dict) and edit.keys() & CUT_ACTIONS:
+                    edit = _cut_action(edit, current_settings, _frame_count(candidate, ref))
+                    fields["transform_pieces"] = edit.pop("transform_pieces")  # overrides follow their pieces
+                if name == "transform" and isinstance(edit, dict) and "piece" in edit:
+                    edit = _transform_piece(edit, current_settings, _frame_count(candidate, ref))
                 fields.update(_edit_object(edit, model.__dataclass_fields__.keys(), name))
+            if fields.keys() & {"trim_start", "trim_end"} and not fields.keys() & {"trim_cuts", "trim_splits"}:
+                # Moving In/Out keeps existing cuts valid instead of rejecting the edit.
+                moved = _edited_settings(replace(current_settings, trim_cuts=(), trim_splits=()), fields)
+                fitted = cuts.normalize(replace(moved, trim_cuts=current_settings.trim_cuts,
+                                                trim_splits=current_settings.trim_splits), _frame_count(candidate, ref))
+                fields.update(trim_cuts=fitted.trim_cuts, trim_splits=fitted.trim_splits,
+                              transform_pieces=fitted.transform_pieces)
             settings = _edited_settings(current_settings, fields)
             candidate._validate_edit(ref, settings)
             updates = {}
             for name, model, attribute in models:
-                if name in patch:
+                if name in patch or (name == "transform" and "timing" in patch):
                     overrides = dict(getattr(candidate.current, attribute))
                     value = model.of(settings)
                     if value == model.of(candidate.current.settings):
@@ -393,11 +431,95 @@ def apply_edit(session: ProjectSession, patch, *, expected_revision=None) -> Pro
                         overrides[ref] = value
                     updates[attribute] = tuple(overrides.items())
             candidate.commit(replace(candidate.current, **updates))
+            if "markers" in patch:
+                candidate.commit(candidate.current.with_markers(
+                    ref, _marker_action(patch["markers"], candidate.current.markers_for(ref), _frame_count(candidate, ref))))
         candidate.view(viewed)
         candidate.select(selected)
         candidate._validate_catalog()
         session.commit(candidate.current)
         return session.current
+
+
+CLIP_EDITS = {"crop", "timing", "pan_zoom", "straighten", "transform", "warp", "lens", "markers"}
+CUT_ACTIONS = {"split", "remove_piece", "restore_cut", "clear_cuts", "ripple", "roll", "slip", "slide"}
+_TRIM_KEYS = {"ripple": {"boundary", "side", "delta"}, "roll": {"boundary", "delta"},
+              "slip": {"piece", "delta"}, "slide": {"piece", "delta"}}
+
+
+def _frame_count(session, ref):
+    """Source frame count of an online clip, or None when it is offline."""
+    return next((seq.frame_count for seq in session.sequences if SequenceRef.of(seq) == ref), None)
+
+
+def _marker_action(edit, current, frame_count):
+    """Resolve one exclusive markers action to the clip's new zero-based source frames."""
+    if not isinstance(edit, dict) or len(edit) != 1 or not edit.keys() <= {"add", "remove", "set", "clear"}:
+        raise ValueError("markers takes exactly one action: add, remove or set (arrays of zero-based source frames) or clear:true.")
+    (action, frames), = edit.items()
+    if action == "clear":
+        if frames is not True:
+            raise ValueError("markers clear must be true.")
+        return ()
+    if not isinstance(frames, list) or any(type(frame) is not int for frame in frames):
+        raise ValueError(f"markers {action} takes an array of zero-based source frame numbers.")
+    if action == "remove":
+        frames = set(frames)
+        return tuple(frame for frame in current if frame not in frames)
+    if frame_count is None:
+        raise ValueError("Adding or setting markers requires the clip's source frames to be online.")
+    outside = [frame for frame in frames if not 0 <= frame < frame_count]
+    if outside:
+        raise ValueError(f"Marker frame {outside[0]} is outside the clip's source frames 0..{frame_count - 1}.")
+    return (*current, *frames) if action == "add" else tuple(frames)
+
+
+def _cut_action(edit, settings, frame_count):
+    """Translate an exclusive timing cut action into the timing fields it changes."""
+    if len(edit) != 1:
+        raise ValueError("A timing cut action (split, remove_piece, restore_cut, clear_cuts, ripple, roll, slip, slide) must be the only timing field.")
+    (action, frame), = edit.items()
+    if action == "clear_cuts":
+        if frame is not True:
+            raise ValueError("clear_cuts must be true.")
+        result = cuts.clear_cuts(settings)
+    elif action in _TRIM_KEYS:
+        if frame_count is None:
+            raise ValueError("Cut editing requires the clip's source frames to be online.")
+        if type(frame) is not dict or set(frame) != _TRIM_KEYS[action]:
+            raise ValueError(f"{action} takes an object with exactly: {', '.join(sorted(_TRIM_KEYS[action]))}.")
+        result = getattr(cuts, action)(settings, frame_count, **frame)
+    else:
+        if frame_count is None:
+            raise ValueError("Cut editing requires the clip's source frames to be online.")
+        if type(frame) is not int:
+            raise ValueError(f"{action} takes a zero-based source frame number.")
+        result = getattr(cuts, action)(settings, frame_count, frame)
+    return {name: getattr(result, name) for name in ("trim_start", "trim_end", "trim_cuts", "trim_splits", "transform_pieces")}
+
+
+_PIECE_VALUES = {"x", "y", "zoom_x", "zoom_y", "rotation", "flip_horizontal", "flip_vertical", "fill"}
+
+
+def _transform_piece(edit, settings, frame_count):
+    """Translate a Transform piece override (values) or reset into the clip's transform_pieces."""
+    from .engine import TimingMap
+    from .transform import transform_values, with_piece
+    if set(edit) not in ({"piece", "values"}, {"piece", "reset"}):
+        raise ValueError("A Transform piece edit takes exactly piece with values (an object) or reset:true.")
+    piece = edit["piece"]
+    if frame_count is None:
+        raise ValueError("Transform piece overrides require the clip's source frames to be online.")
+    count = len(TimingMap(settings, frame_count).pieces)
+    if type(piece) is not int or not 0 <= piece < count:
+        raise ValueError(f"Transform piece must be a zero-based piece index from 0 to {count - 1}.")
+    if "reset" in edit:
+        if edit["reset"] is not True:
+            raise ValueError("Transform piece reset must be true.")
+        return {"transform_pieces": with_piece(settings, piece, None)}
+    values = _edit_object(edit["values"], _PIECE_VALUES, "Transform piece values")
+    current = transform_values(settings, piece)._asdict()
+    return {"transform_pieces": with_piece(settings, piece, tuple({**current, **values}.values()))}
 
 
 def _fingerprint(path):
@@ -497,6 +619,9 @@ class ProjectSession(ProjectHistory):
                     Warp(**asdict(warp))
                 for _, straighten in project.straightens:
                     Straighten(**asdict(straighten))
+                Transform.of(project.settings)
+                for _, transform in project.transforms:
+                    Transform(**asdict(transform))
                 for _, pan_zoom in project.pan_zooms:
                     PanZoom(**asdict(pan_zoom))
                 for _, crop in project.crops:
@@ -558,7 +683,9 @@ class ProjectSession(ProjectHistory):
                            "selected": clip.reference in selected,
                            "active": clip.reference == self.current.active_sequence,
                            "available": clip.reference in available,
-                           "frame_count": available[clip.reference].frame_count if clip.reference in available else None}
+                           "frame_count": available[clip.reference].frame_count if clip.reference in available else None,
+                           "markers": list(self.current.markers_for(clip.reference)),
+                           "transform": _transform_report(self.current.settings_for(clip.reference))}
                           for clip in self.current.clips],
             }
 
@@ -572,7 +699,9 @@ class ProjectSession(ProjectHistory):
                     raise ValueError("Unknown clip; scan its folder or open a project containing it first.")
             if len(set(refs)) != len(refs):
                 raise ValueError("Selected sequences must not contain duplicates.")
-            self.commit(replace(self.current, selected_sequences=refs))
+            # Deselected clips keep their display slot, exactly as the GUI's Export checkbox does.
+            current = self.current
+            self.commit(replace(current, selected_sequences=refs, sequence_order=current.sequence_order or current.display_order))
 
     def view(self, ref, *, expected_revision=None):
         with self._lock:

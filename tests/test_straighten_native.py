@@ -18,7 +18,7 @@ from timelapse_maker.engine import RenderSettings, Sequence, TimingMap
 from timelapse_maker.native import native_command, straighten_arguments
 from timelapse_maker.pan_zoom import pan_zoom_rect
 from timelapse_maker.preview import frame_preview
-from timelapse_maker.project import Project, SequenceRef, Straighten
+from timelapse_maker.project import Project, SequenceRef, Straighten, Transform
 from timelapse_maker.runner import FFmpegRunner
 from test_frame_preview import Runner, png
 from test_native import native_binary, pixels, rgb16_sequence
@@ -40,7 +40,7 @@ def test_neutral_geometry_keeps_existing_native_plan_and_source_preview(tmp_path
     assert straighten_arguments(neutral, frame) == []
     command = native_command(sequence, neutral, tmp_path / 'neutral.mkv', [])
     assert '--geometry-inverse' not in command and '--pan-start' not in command
-    flipped = settings(straighten_flip_horizontal=True)
+    flipped = settings(transform_enabled=True, transform_flip_horizontal=True)
     command = native_command(sequence, flipped, tmp_path / 'flipped.mkv', [])
     assert command[command.index('--geometry-source') + 1] == '8,6'
     assert tuple(map(float, command[command.index('--geometry-inverse') + 1].split(','))) == (-1.,0.,8.,0.,1.,0.,0.,0.,1.)
@@ -64,7 +64,7 @@ def export(sequence, edited, path):
 def test_neutral_and_flips_are_exact_with_crop_and_low_bits(rgb16_sequence, tmp_path, horizontal, vertical):
     np = pytest.importorskip('numpy')
     sequence, original = rgb16_sequence
-    edited = settings(straighten_flip_horizontal=horizontal, straighten_flip_vertical=vertical,
+    edited = settings(transform_enabled=True, transform_flip_horizontal=horizontal, transform_flip_vertical=vertical,
         crop_enabled=True, crop_x=3, crop_y=5, crop_width=72, crop_height=48)
     expected = original[:, 5:53, 3:75][:, ::-1 if vertical else 1, ::-1 if horizontal else 1, :]
     actual = pixels(export(sequence, edited, tmp_path / 'flip.mkv'), 72, 48)
@@ -211,8 +211,9 @@ def test_combined_geometry_matches_per_clip_outputs_and_cancellation(rgb16_seque
     second=replace(first,directory=folder,frames=paths)
     a,b=SequenceRef.of(first),SequenceRef.of(second)
     left=settings(straighten_angle=4,scale='custom',custom_width=48,custom_height=32)
-    right=replace(left,straighten_angle=-3,straighten_flip_horizontal=True)
-    project=Project(settings=left,selected_sequences=(a,b),combine_sequences=True,straightens=((b,Straighten.of(right)),))
+    right=replace(left,straighten_angle=-3,transform_enabled=True,transform_flip_horizontal=True)
+    project=Project(settings=left,selected_sequences=(a,b),combine_sequences=True,straightens=((b,Straighten.of(right)),),
+                    transforms=((b,Transform.of(right)),))
     expected=[pixels(export(seq,edit,tmp_path/f'{i}.mkv'),48,32) for i,(seq,edit) in enumerate(((first,left),(second,right)))]
     logs=[]
     assert render_combined(project,[first,second],tmp_path/'combined',FFmpegRunner(),tmp_path/'cache',log=logs.append)==0,logs
@@ -251,7 +252,7 @@ def test_copied_real_photo_geometry_motion_and_preview(native_binary,tmp_path):
     cw=width//2; ch=int(cw*height/width+.5)
     dw,dh=720,max(2,int(720*height/width+.5))
     assert dh<=1152
-    edited=settings(straighten_angle=4,straighten_auto_fill=True,straighten_flip_horizontal=True,
+    edited=settings(straighten_angle=4,straighten_auto_fill=True,transform_enabled=True,transform_flip_horizontal=True,
         pan_zoom_enabled=True,pan_zoom_start=(0,0,width,height),
         pan_zoom_end=((width-cw)//2,(height-ch)//2,cw,ch),hold_seconds=1/24,
         scale='custom',custom_width=dw,custom_height=dh)

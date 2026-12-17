@@ -21,8 +21,7 @@ def point(matrix, x, y):
 
 
 @pytest.mark.parametrize('fields', [
-    {'straighten_enabled': 1}, {'straighten_auto_fill': 'yes'}, {'straighten_flip_horizontal': 0},
-    {'straighten_flip_vertical': []}, {'straighten_mode': 'warp'}, {'straighten_mode': None},
+    {'straighten_enabled': 1}, {'straighten_auto_fill': 'yes'}, {'straighten_mode': 'warp'}, {'straighten_mode': None},
     {'straighten_angle': True}, {'straighten_angle': float('nan')}, {'straighten_angle': float('inf')},
     {'straighten_angle': 45.1}, {'straighten_angle': -46}, {'straighten_angle': '2'},
     {'straighten_edge_a': [0, 0, 5]}, {'straighten_edge_a': [False, 0, 5, 5]},
@@ -51,7 +50,7 @@ def test_normalized_guides_partial_edges_and_neutral_or_bypassed_matrix():
     partial = Straighten(True, 'perspective', straighten_edge_a=[20, 10, 20, 200])
     assert partial.straighten_edge_a == (20., 10., 20., 200.)
     assert straighten_matrix(partial.apply(RenderSettings()), (640, 480)) == IDENTITY
-    disabled = replace(partial, straighten_enabled=False, straighten_angle=30, straighten_flip_horizontal=True)
+    disabled = replace(partial, straighten_enabled=False, straighten_angle=30)
     assert straighten_matrix(disabled.apply(RenderSettings()), (640, 480)) == IDENTITY
     assert straighten_matrix(Straighten(True).apply(RenderSettings()), (640, 480)) == IDENTITY
     assert inverse_matrix(IDENTITY) == IDENTITY
@@ -59,9 +58,11 @@ def test_normalized_guides_partial_edges_and_neutral_or_bypassed_matrix():
 
 @pytest.mark.parametrize('horizontal,vertical', [(True,False), (False,True), (True,True)])
 def test_flip_preserves_pixel_center_convention(horizontal, vertical):
-    settings = Straighten(True, straighten_flip_horizontal=horizontal,
-                          straighten_flip_vertical=vertical).apply(RenderSettings())
-    matrix = straighten_matrix(settings, (640, 480))
+    # Flips moved to Transform in schema 20; the pixel-centre convention is unchanged.
+    from timelapse_maker.transform import geometry_matrix
+    settings = RenderSettings(transform_enabled=True, transform_flip_horizontal=horizontal,
+                              transform_flip_vertical=vertical)
+    matrix = geometry_matrix(settings, (640, 480))
     assert point(matrix, .5, .5) == (639.5 if horizontal else .5, 479.5 if vertical else .5)
     assert point(inverse_matrix(matrix), *point(matrix, 101.5, 87.5)) == pytest.approx((101.5, 87.5))
 
@@ -150,9 +151,9 @@ def test_horizon_semantic_derivation_manual_clear_atomicity_history_editor():
     assert editor.current == initial and editor.revision == revision
     with pytest.raises(ConflictError):
         apply_edit(editor, {"clip": editor.clip_id(ref), "straighten": asdict(Straighten())}, expected_revision=0)
-    apply_edit(editor,{'clip':1,'straighten':{'straighten_enabled':False,'straighten_flip_vertical':True}})
+    apply_edit(editor,{'clip':1,'straighten':{'straighten_enabled':False,'straighten_auto_fill':False}})
     saved = Straighten.of(editor.current.settings_for(ref))
-    assert saved.straighten_angle == 12 and saved.straighten_flip_vertical
+    assert saved.straighten_angle == 12 and not saved.straighten_auto_fill
     assert straighten_matrix(editor.current.settings_for(ref),(640,480)) == IDENTITY
 
 

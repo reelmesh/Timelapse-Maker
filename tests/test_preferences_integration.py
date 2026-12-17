@@ -88,12 +88,12 @@ def test_preferences_dialog_live_updates_folders_and_project_isolation(tmp_path,
             dialog.set_default_size(width, height); settle()
             assert dialog.get_width() <= width and dialog.get_height() <= height
             snapshot(dialog, tmp_path / f'preferences-{name}.png')
-        dialog.resources.set_expanded(True); settle()
         assert dialog.get_height() <= 560
-        scrolling = dialog.controls['preview-cache-mib'].get_ancestor(Gtk.ScrolledWindow)
+        bottom = dialog.copy_report  # Performance is the last section, below Storage
+        scrolling = bottom.get_ancestor(Gtk.ScrolledWindow)
         adjustment = scrolling.get_vadjustment()
         adjustment.set_value(adjustment.get_upper() - adjustment.get_page_size()); settle()
-        valid, bounds = dialog.controls['preview-cache-mib'].compute_bounds(scrolling)
+        valid, bounds = bottom.compute_bounds(scrolling)
         assert valid and bounds.get_y() >= 0 and bounds.get_y() + bounds.get_height() <= scrolling.get_height()
         snapshot(dialog, tmp_path / 'preferences-resources.png')
         dialog.maximize(); settle()

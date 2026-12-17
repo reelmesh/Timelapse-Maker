@@ -12,6 +12,7 @@ import re
 from .framing import validate_crop_ratio
 from .pan_zoom import normalize_pan_zoom
 from .straighten import normalize_straighten
+from .transform import normalize_transform
 from .warp import normalize_warp
 from .lens import LensProfile, normalize_lens, validate_lens
 from .retime import RetimeNode, compile_speed_map, nodes_from_data, validate_nodes
@@ -65,6 +66,8 @@ class RenderSettings:
     retime_nodes: tuple[RetimeNode, ...] = ()
     trim_start: int = 0
     trim_end: int | None = None
+    trim_cuts: tuple[tuple[int, int], ...] = ()
+    trim_splits: tuple[int, ...] = ()
     hold_seconds: float = 0.0
     hold_saved_seconds: float = 1.0
     deflicker_enabled: bool = False
@@ -84,8 +87,16 @@ class RenderSettings:
     straighten_edge_a: tuple[float, float, float, float] | None = None
     straighten_edge_b: tuple[float, float, float, float] | None = None
     straighten_auto_fill: bool = True
-    straighten_flip_horizontal: bool = False
-    straighten_flip_vertical: bool = False
+
+    transform_enabled: bool = False
+    transform_position: tuple[float, float] = (0., 0.)
+    transform_zoom: tuple[float, float] = (1., 1.)
+    transform_rotation: float = 0.
+    transform_flip_horizontal: bool = False
+    transform_flip_vertical: bool = False
+    transform_fill: bool = False
+    # (piece_index, x, y, zoom_x, zoom_y, rotation, flip_h, flip_v, fill), sorted by TimingMap.pieces index.
+    transform_pieces: tuple[tuple[int, float, float, float, float, float, bool, bool, bool], ...] = ()
 
     warp_enabled: bool = False
     warp_columns: int = 4
@@ -104,11 +115,29 @@ class RenderSettings:
     lens_tca_strength: float = 1.
     lens_auto_scale: bool = False
 
+    # Clean-up tools (docs/CLEANUP_TOOLS.md)
+    ramp_enabled: bool = False
+    ramp_window: int = 31
+    color_drift_enabled: bool = False
+    color_drift_strength: float = 1.
+    color_drift_window: int = 25
+    spots_enabled: bool = False
+    spots: tuple[tuple[float, float, float], ...] = ()  # (x, y, radius) in source pixels
+    stabilize_enabled: bool = False
+    stabilize_smoothing: int = 0  # 0 = Lock; otherwise an odd smoothing window
+    stabilize_region: tuple[int, int, int, int] | None = None
+    stabilize_fill: bool = True
+    denoise_enabled: bool = False
+    denoise_frames: int = 3
+    denoise_strength: float = .5
+
     def __post_init__(self):
         object.__setattr__(self, "lens_profile", normalize_lens(self))
         validate_lens(self)
         object.__setattr__(self, "warp_points", normalize_warp(self))
         for name, value in normalize_straighten(self).items():
+            object.__setattr__(self, name, value)
+        for name, value in normalize_transform(self).items():
             object.__setattr__(self, name, value)
         start, end = normalize_pan_zoom(self.pan_zoom_enabled, self.pan_zoom_start,
                                         self.pan_zoom_end, self.pan_zoom_motion)
@@ -124,6 +153,12 @@ def render_settings_from_dict(data: dict) -> RenderSettings:
     values = {key: value for key, value in data.items() if key in allowed}
     if "retime_nodes" in values: values["retime_nodes"] = nodes_from_data(values["retime_nodes"])
     if isinstance(values.get("deflicker_region"), list): values["deflicker_region"] = tuple(values["deflicker_region"])
+    if isinstance(values.get("trim_cuts"), list):
+        values["trim_cuts"] = tuple(tuple(cut) if isinstance(cut, list) else cut for cut in values["trim_cuts"])
+    if isinstance(values.get("trim_splits"), list): values["trim_splits"] = tuple(values["trim_splits"])
+    if isinstance(values.get("spots"), list):
+        values["spots"] = tuple(tuple(spot) if isinstance(spot, list) else spot for spot in values["spots"])
+    if isinstance(values.get("stabilize_region"), list): values["stabilize_region"] = tuple(values["stabilize_region"])
     settings = RenderSettings(**values)
     if not _positive_number(settings.input_fps) or not _positive_number(settings.output_fps):
         raise ValueError("FPS values must be positive numbers.")
@@ -152,6 +187,7 @@ def render_settings_from_dict(data: dict) -> RenderSettings:
         raise ValueError(f"Unknown retime preset: {settings.retime_preset}")
     _validate_trim(settings)
     validate_deflicker(settings)
+    validate_cleanup(settings)
     scale_filter(settings)
     crop_filter(settings)
     return settings
@@ -172,6 +208,47 @@ def validate_deflicker(settings: RenderSettings) -> None:
         raise ValueError("Deflicker reference area must fit within supported source dimensions.")
 
 
+MAX_SPOTS = 512
+
+
+def _window(value) -> bool:
+    return type(value) is int and 3 <= value <= 301 and value % 2 == 1
+
+
+def _fraction(value) -> bool:
+    return type(value) in (int, float) and math.isfinite(value) and 0 <= value <= 1
+
+
+def validate_cleanup(settings: RenderSettings) -> None:
+    """Exposure ramp, Colour drift, Spots, Stabilize and Denoise fields."""
+    for name in ("ramp_enabled", "color_drift_enabled", "spots_enabled", "stabilize_enabled", "stabilize_fill", "denoise_enabled"):
+        if type(getattr(settings, name)) is not bool:
+            raise ValueError(f"{name} must be true or false.")
+    if not _window(settings.ramp_window):
+        raise ValueError("Exposure ramp window must be an odd frame count from 3 to 301.")
+    if not _window(settings.color_drift_window):
+        raise ValueError("Colour drift window must be an odd frame count from 3 to 301.")
+    if not _fraction(settings.color_drift_strength):
+        raise ValueError("Colour drift strength must be between 0 and 1.")
+    spots = settings.spots
+    if (not isinstance(spots, tuple) or len(spots) > MAX_SPOTS or any(
+            not isinstance(spot, tuple) or len(spot) != 3
+            or any(type(v) not in (int, float) or not math.isfinite(v) for v in spot)
+            or not (0 <= spot[0] <= 32768 and 0 <= spot[1] <= 32768 and .5 <= spot[2] <= 200) for spot in spots)):
+        raise ValueError(f"Spots must be at most {MAX_SPOTS} (x, y, radius) values with a radius from 0.5 to 200 pixels.")
+    if not (settings.stabilize_smoothing == 0 or _window(settings.stabilize_smoothing)) or type(settings.stabilize_smoothing) is not int:
+        raise ValueError("Stabilize smoothing must be 0 (Lock) or an odd frame count from 3 to 301.")
+    region = settings.stabilize_region
+    if region is not None and (not isinstance(region, tuple) or len(region) != 4
+            or any(type(v) is not int for v in region) or min(region[:2]) < 0 or min(region[2:]) < 16
+            or region[0] + region[2] > 32768 or region[1] + region[3] > 32768):
+        raise ValueError("Stabilize area must fit within supported source dimensions.")
+    if type(settings.denoise_frames) is not int or settings.denoise_frames not in (3, 5, 7):
+        raise ValueError("Denoise frames must be 3, 5 or 7.")
+    if not _fraction(settings.denoise_strength):
+        raise ValueError("Denoise strength must be between 0 and 1.")
+
+
 def _positive_number(value: object) -> bool:
     return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value) and value > 0
 
@@ -181,11 +258,41 @@ def _validate_trim(settings: RenderSettings) -> None:
         raise ValueError("First frame must be a non-negative integer.")
     if settings.trim_end is not None and (type(settings.trim_end) is not int or settings.trim_end < settings.trim_start):
         raise ValueError("Last frame must be null or an integer at or after the first frame.")
+    _validate_cuts(settings, settings.trim_end)
     value = settings.hold_seconds
     if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value < 0:
         raise ValueError("End hold must be a finite non-negative duration.")
     if not _positive_number(settings.hold_saved_seconds):
         raise ValueError("Saved end hold must be a finite positive duration.")
+
+
+def _validate_cuts(settings: RenderSettings, last: int | None) -> None:
+    """Removed ranges [start, end) and blade splits inside In..last (None: Out unknown)."""
+    cuts, splits, first = settings.trim_cuts, settings.trim_splits, settings.trim_start
+    if type(cuts) is not tuple or any(type(cut) is not tuple or len(cut) != 2 or any(type(v) is not int for v in cut)
+                                      for cut in cuts):
+        raise ValueError("Cuts must be a list of [start, end) source frame pairs.")
+    if len(cuts) > 10000:
+        raise ValueError("A clip supports at most 10,000 cuts.")
+    previous = first - 1
+    for start, end in cuts:
+        if start >= end:
+            raise ValueError("Each cut must remove at least one frame.")
+        if start <= previous:
+            raise ValueError("Cuts must be sorted, separate and inside the clip's In and Out frames.")
+        if last is not None and end > last + 1:
+            raise ValueError("Cuts must lie inside the clip's In and Out frames.")
+        previous = end
+    if last is not None and sum(end - start for start, end in cuts) > last - first:
+        raise ValueError("Cuts must leave at least one frame in the clip.")
+    if type(splits) is not tuple or any(type(v) is not int for v in splits):
+        raise ValueError("Splits must be a list of source frame numbers.")
+    if len(splits) > 10000:
+        raise ValueError("A clip supports at most 10,000 splits.")
+    if any(b <= a for a, b in zip(splits, splits[1:])) or (splits and (splits[0] <= first or (last is not None and splits[-1] > last))):
+        raise ValueError("Splits must be sorted, unique and after the clip's In frame, up to its Out frame.")
+    if any(start <= split <= end for split in splits for start, end in cuts):
+        raise ValueError("Splits cannot lie inside a cut or at its end.")
 
 
 @dataclass(frozen=True)
@@ -404,14 +511,59 @@ class TimingMap:
         _validate_trim(self.settings)
         if self.settings.trim_start >= self.source_count or self.last_source >= self.source_count:
             raise ValueError("Trim extends beyond the available source frames.")
+        _validate_cuts(self.settings, self.last_source)
 
     @property
     def last_source(self) -> int:
         return self.source_count - 1 if self.settings.trim_end is None else self.settings.trim_end
 
     @property
+    def kept_ranges(self) -> tuple[tuple[int, int], ...]:
+        """Source ranges [start, end) between In and Out that are not cut."""
+        ranges, start = [], self.settings.trim_start
+        for cut_start, cut_end in self.settings.trim_cuts:
+            if cut_start > start:
+                ranges.append((start, cut_start))
+            start = cut_end
+        if start <= self.last_source:
+            ranges.append((start, self.last_source + 1))
+        return tuple(ranges)
+
+    @property
+    def pieces(self) -> tuple[tuple[int, int], ...]:
+        """Kept ranges further divided at blade splits, in source order."""
+        pieces = []
+        for start, end in self.kept_ranges:
+            for split in self.settings.trim_splits:
+                if start < split < end:
+                    pieces.append((start, split))
+                    start = split
+            pieces.append((start, end))
+        return tuple(pieces)
+
+    @property
     def trimmed_count(self) -> int:
-        return self.last_source - self.settings.trim_start + 1
+        """Frames that reach the output: In..Out minus cuts."""
+        return self.last_source - self.settings.trim_start + 1 - sum(end - start for start, end in self.settings.trim_cuts)
+
+    def kept_source(self, index: int) -> int:
+        """Source frame of the index-th kept frame."""
+        if type(index) is not int or index < 0:
+            raise ValueError("Kept frame is outside the clip.")
+        for start, end in self.kept_ranges:
+            if index < end - start:
+                return start + index
+            index -= end - start
+        raise ValueError("Kept frame is outside the clip.")
+
+    def kept_position(self, source: int) -> int | None:
+        """Kept index of a source frame, or None when it is trimmed or cut."""
+        position = 0
+        for start, end in self.kept_ranges:
+            if start <= source < end:
+                return position + source - start
+            position += end - start
+        return None
 
     @property
     def speed(self) -> float:
@@ -445,6 +597,7 @@ class TimingMap:
         return self.output_frames / self.settings.output_fps
 
     def source_tick(self, index: int) -> int:
+        """Output frame where kept frame ``index`` (not a source frame number) first appears."""
         if self.curve is not None:
             return math.floor(self.curve.tick(index / max(self.trimmed_count - 1, 1)) + .5)
         if self.preset == "linear":
@@ -473,13 +626,36 @@ class TimingMap:
                 low = middle + 1
             else:
                 high = middle
-        return self.settings.trim_start + max(0, low - 1)
+        return self.kept_source(max(0, low - 1))
 
 
 def trimmed_sequence(sequence: Sequence, settings: RenderSettings) -> Sequence:
     timing = TimingMap(settings, sequence.frame_count)
     return replace(sequence, first_number=sequence.first_number + settings.trim_start,
                    frames=sequence.frames[settings.trim_start:timing.last_source + 1])
+
+
+def kept_frames(sequence: Sequence, settings: RenderSettings) -> tuple[Path, ...]:
+    """Source frames that reach the output, in order (In..Out minus cuts)."""
+    timing = TimingMap(settings, sequence.frame_count)
+    return tuple(frame for start, end in timing.kept_ranges for frame in sequence.frames[start:end])
+
+
+def cut_select_filter(settings: RenderSettings) -> str | None:
+    """Drop cut frames from a contiguous decode of In..Out (``N`` counts from In); None without cuts.
+
+    The bundled FFmpeg has no ``select`` filter, so each frame is stamped with the kept index of the first
+    kept frame at or after it (``N`` minus the cut frames before it). A cut frame then shares its timestamp
+    with the next kept frame, and ``fps`` keeps the last frame per timestamp: the kept one. Frames cut at
+    the very end land past the last kept index, where the retime chain's ``trim`` drops them.
+    Commas are escaped for a chain joined with ',' (as retime_filter's setpts). Place it before
+    retime_filter so its setpts N counts kept frames only.
+    """
+    if not settings.trim_cuts:
+        return None
+    first = settings.trim_start
+    kept = "".join(f"-clip(N-{start - first}\\,0\\,{end - start})" for start, end in settings.trim_cuts)
+    return f"settb=expr=1,setpts=N{kept},fps=1"
 
 
 def retime_filter(settings: RenderSettings, frame_count: int, input_fps: float) -> str:
@@ -584,8 +760,8 @@ STORED_RASTER_FILTER = "sidedata=mode=delete:type=DISPLAYMATRIX"
 
 
 def ffmpeg_command(sequence: Sequence, output_dir: Path | str, settings: RenderSettings) -> tuple[list[str], Path]:
-    if settings.pan_zoom_enabled or settings.straighten_enabled or settings.warp_enabled or settings.lens_profile or (settings.lens_manual_enabled and settings.lens_manual_amount):
-        raise ValueError("Pan & Zoom, Straighten and Warp require the native renderer for 16-bit processing.")
+    if settings.pan_zoom_enabled or settings.straighten_enabled or settings.transform_enabled or settings.warp_enabled or settings.lens_profile or (settings.lens_manual_enabled and settings.lens_manual_amount):
+        raise ValueError("Pan & Zoom, Level, Transform and Warp require the native renderer for 16-bit processing.")
     validate_deflicker(settings)
     if settings.deflicker_enabled and settings.deflicker_strength > 0:
         raise ValueError("Deflicker requires native analysis and export; use a native render job")
@@ -609,7 +785,7 @@ def ffmpeg_command(sequence: Sequence, output_dir: Path | str, settings: RenderS
         str(sequence.pattern),
     ]
 
-    filters = [STORED_RASTER_FILTER, *video_filters(settings, codec.pix_fmt, retime_filter(settings, sequence.frame_count, settings.input_fps))]
+    filters = [STORED_RASTER_FILTER, *filter(None, [cut_select_filter(settings)]), *video_filters(settings, codec.pix_fmt, retime_filter(settings, sequence.frame_count, settings.input_fps))]
     if filters:
         command.extend(["-vf", ",".join(filters)])
 

@@ -17,6 +17,11 @@
       <default>true</default>
       <summary>Show hardware resource meters</summary>
     </key>
+    <key name="render-on-battery" type="b">
+      <default>false</default>
+      <summary>Render effects in the background on battery</summary>
+      <description>Off: background rendering of finished frames pauses while the computer runs on battery.</description>
+    </key>
     <key name="show-canvas-overlay" type="b">
       <default>true</default>
       <summary>Show FPS and resolution overlay on the preview canvas</summary>
@@ -30,9 +35,32 @@
       <default>5120</default>
       <summary>Preview disk cache ceiling in MiB</summary>
     </key>
+    <key name="proxy-disk-gib" type="i">
+      <range min="0" max="2000"/>
+      <default>0</default>
+      <summary>Proxy media disk budget</summary>
+      <description>Ceiling in GiB for persistent viewer-sized proxy copies of imported sequences. 0 means Automatic: the budget is computed for this device.</description>
+    </key>
+    <key name="render-cache-gib" type="i">
+      <range min="0" max="2000"/>
+      <default>0</default>
+      <summary>Render cache disk budget</summary>
+      <description>Ceiling in GiB for finished Edit frames rendered with effects for smooth scrubbing. 0 means Automatic: the budget follows the free space on the cache volume.</description>
+    </key>
+    <key name="proxy-quality" type="s">
+      <choices><choice value="low"/><choice value="medium"/><choice value="high"/></choices>
+      <default>'medium'</default>
+      <summary>Proxy media JPEG quality</summary>
+    </key>
+    <key name="proxy-on-open" type="s">
+      <choices><choice value="ask"/><choice value="build"/><choice value="viewed"/></choices>
+      <default>'ask'</default>
+      <summary>What to do when an opened project's proxies are missing</summary>
+      <description>"ask" asks each time, "build" rebuilds them right away, "viewed" rebuilds each sequence when it is next viewed.</description>
+    </key>
     <key name="processing-backend" type="s">
       <choices><choice value="cpu"/><choice value="auto"/><choice value="cuda"/><choice value="hip"/></choices>
-      <default>'cpu'</default>
+      <default>'auto'</default>
       <summary>Preferred native processing backend</summary>
     </key>
     <key name="export-name-template" type="s">
@@ -55,6 +83,31 @@
     <key name="lens-auto-apply" type="b">
       <default>true</default>
       <summary>Apply a detected lens profile to newly imported sequences</summary>
+    </key>
+    <key name="interface-scale" type="d">
+      <range min="0.5" max="2.0"/>
+      <default>1.0</default>
+      <summary>Interface scale</summary>
+      <description>App-wide UI scale so users can match their system display scaling.</description>
+    </key>
+    <key name="icon-style" type="s">
+      <choices><choice value="color"/><choice value="mono"/></choices>
+      <default>'color'</default>
+      <summary>Icon style</summary>
+      <description>"color" tints tool and page icons by family; "mono" uses monochrome icons.</description>
+    </key>
+    <key name="window-maximized" type="b">
+      <default>false</default>
+      <summary>Window was maximized when last closed</summary>
+      <description>Window state, not a preference: restored at startup and not reset by Reset to defaults.</description>
+    </key>
+    <key name="window-width" type="i">
+      <default>0</default>
+      <summary>Unmaximized window width when last closed (0 = not saved yet)</summary>
+    </key>
+    <key name="window-height" type="i">
+      <default>0</default>
+      <summary>Unmaximized window height when last closed (0 = not saved yet)</summary>
     </key>
   </schema>
 </schemalist>

@@ -4,7 +4,7 @@ import time
 import pytest
 
 from timelapse_maker.app import Gdk, GdkPixbuf, Gio, GLib, Gtk
-from test_relink_ui import settle, window_for_test
+from test_relink_ui import require_drawn, settle, window_for_test
 from test_workspace import wait_preview
 
 pytestmark = pytest.mark.skipif(Gdk.Display.get_default() is None, reason='requires a GTK display')
@@ -44,6 +44,7 @@ def snapshot(window, path):
         Gtk.WidgetPaintable.new(window).snapshot(capture, window.get_width(), window.get_height())
         node = capture.to_node()
         if node is not None: break
+        if time.monotonic() >= deadline: require_drawn(window)  # a hidden window never allocates: say so
         assert time.monotonic() < deadline, 'Window did not finish allocating for capture'
         window.queue_draw(); settle()
     texture = window.get_renderer().render_texture(node, None)

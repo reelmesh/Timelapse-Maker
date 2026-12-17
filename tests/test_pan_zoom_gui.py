@@ -16,7 +16,7 @@ from timelapse_maker.framing import drag_rect
 from timelapse_maker.pan_zoom import pan_zoom_canvas, pan_zoom_rect
 from timelapse_maker.project import PanZoom, load_project
 from test_m3_viewer import image_sequence, labels, snapshot, until
-from test_relink_ui import settle, window_for_test
+from test_relink_ui import require_drawn, settle, window_for_test
 from test_workspace import wait_io, wait_preview
 
 pytestmark = pytest.mark.skipif(Gdk.Display.get_default() is None, reason='requires guarded Wayland/GTK runtime')
@@ -58,7 +58,7 @@ def test_start_end_gestures_numeric_controls_history_and_reopen(tmp_path, monkey
         initial = _model(window)
         assert initial.pan_zoom_enabled and initial.pan_zoom_start == (300, 300, 640, 480)
         assert initial.pan_zoom_end == (364, 348, 512, 384)
-        assert {'Apply camera move', 'Left', 'Top', 'Width', 'Height', 'Zoom ×'} <= set(labels(editor))
+        assert {'Apply camera move', 'Position', 'Size', 'Zoom ×'} <= set(labels(editor))
         assert editor.format.get_label() == 'Format · 4:3'
         before, revision = window.history.current, window.history.revision
         # Labels select the endpoint without creating an edit or dragging the other overlapping box.
@@ -194,8 +194,9 @@ def test_real_photo_output_clock_playback_hold_and_three_size_layout(tmp_path, m
             assert window._output_rect() == _model(window).pan_zoom_end
             assert window._preview_path == window._preview_frames[timing.source_index(frame)]
         before, revision = window.history.current, window.history.revision
+        require_drawn(window)  # playback below advances on frame-clock ticks
         editor.play.emit('clicked')
-        until(lambda: window._playback_cache is not None, seconds=30)
+        until(lambda: window._proxy_play and not window._proxy_waiting, seconds=30)  # plays from proxy media
         seen, shapes = set(), set()
         started = time.monotonic()
         def advanced():
@@ -206,7 +207,8 @@ def test_real_photo_output_clock_playback_hold_and_three_size_layout(tmp_path, m
                 assert rect == pan_zoom_rect(window._settings(), window._preview_index, timing.moving_frames)
                 assert window._preview_path == window._preview_frames[timing.source_index(window._preview_index)]
             return len(seen) >= 10 and len(shapes) >= 8
-        until(advanced, seconds=3)
+        try: until(advanced, seconds=3)
+        except AssertionError: require_drawn(window); raise
         report['playback'] = {'distinct_output_ticks': len(seen), 'distinct_rectangles': len(shapes),
                               'elapsed_seconds': time.monotonic() - started, 'input_fps': 1, 'output_fps': 12}
         editor.play.emit('clicked'); wait_preview(window)
@@ -219,7 +221,7 @@ def test_real_photo_output_clock_playback_hold_and_three_size_layout(tmp_path, m
             editor.ends['start'].set_active(True); settle()
             if name != 'maximized':
                 assert window.get_width() <= width and window.get_height() <= height
-            for widget in (editor.enabled, *editor.ends.values(), editor.swap, editor.motion, editor.format,
+            for widget in (window.inspector.rows['pan_zoom'].switch, *editor.ends.values(), editor.swap, editor.motion, editor.format,
                            *editor.fields.values(), editor.zoom, editor.play, editor.reset, window.source_view_controls):
                 valid, bounds = widget.compute_bounds(window)
                 assert widget.get_mapped() and valid

@@ -52,7 +52,7 @@ def test_profile_project_and_delivery_preset_roundtrip(tmp_path, codec_id):
                               crop_enabled=True, crop_x=4, crop_y=2, crop_width=100, crop_height=50,
                               trim_start=3, hold_seconds=.5, output_basename="retained",
                               retime_enabled=True, retime_speed=2,
-                              straighten_flip_horizontal=True, lens_manual_amount=.1)
+                              transform_flip_horizontal=True, lens_manual_amount=.1)
     project = Project(input_folder="offline-input", output_folder="offline-output", settings=settings)
     path = tmp_path / "project.tlmaker"
     save_project(project, path)

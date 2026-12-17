@@ -3,40 +3,47 @@ from dataclasses import replace
 from math import hypot
 from gi.repository import Gdk, Gtk
 from .project import Warp
+from .palette import APP, GUIDE, SELECTION, rgba
 from .warp import validate_warp
+
+
+def _label(text, widget=None):
+    """Inspector form label: dim 96 px column, wraps instead of widening the column."""
+    return Gtk.Label(label=text, xalign=0, wrap=True, max_width_chars=12, width_request=96,
+                     mnemonic_widget=widget, css_classes=['form-label'])
 
 
 class WarpEditor(Gtk.Box):
     def __init__(self,owner):
-        super().__init__(orientation=Gtk.Orientation.VERTICAL,spacing=8,halign=Gtk.Align.CENTER)
+        super().__init__(orientation=Gtk.Orientation.VERTICAL,spacing=8,css_classes=['inspector-form'])
         self.owner=owner; self._syncing=False; self.pending={}; self.selected=(.5,.5); self._drag=None; self._ref=None
-        row=Gtk.Box(spacing=8,halign=Gtk.Align.CENTER); self.counts={}
+        self.counts={}
         self.enabled=Gtk.CheckButton(label='Apply warp',css_classes=['tool-enable'])
-        self.enabled.connect('toggled',lambda w:self.change(warp_enabled=w.get_active())); row.append(self.enabled)
-        for axis,label in [('columns','Columns'),('rows','Rows')]:
-            entry=Gtk.Entry(width_chars=3,max_width_chars=3,valign=Gtk.Align.CENTER)
+        self.enabled.connect('toggled',lambda w:self.change(warp_enabled=w.get_active())); self.append(self.enabled)
+        form=Gtk.Grid(row_spacing=6,column_spacing=8)
+        for row,(axis,label) in enumerate([('columns','Columns'),('rows','Rows')]):
+            entry=Gtk.Entry(width_chars=3,max_width_chars=3,valign=Gtk.Align.CENTER,halign=Gtk.Align.START)
             entry.connect('changed',lambda w,a=axis:self.typed(a,w))
             entry.connect('activate',lambda *_:self.finish_entry())
             focus=Gtk.EventControllerFocus(); focus.connect('leave',lambda *_:self.finish_entry()); entry.add_controller(focus)
-            row.append(Gtk.Label(label=label,margin_start=8)); row.append(entry); self.counts[axis]=entry
-        row.append(Gtk.Label(label='2–16 cells each',css_classes=['dim-label']))
+            form.attach(_label(label,entry),0,row,1,1); form.attach(entry,1,row,1,1); self.counts[axis]=entry
+        form.attach(Gtk.Label(label='2–16 cells each',xalign=0,css_classes=['dim-label']),1,2,1,1)
         self.sliders={}
-        for axis,label in [('influence','Influence'),('diffusion','Diffusion')]:
-            row.append(Gtk.Label(label=label,margin_start=8))
-            scale=Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL,0,100,1); scale.set_size_request(130,-1)
+        for row,(axis,label) in enumerate([('influence','Influence'),('diffusion','Diffusion')],3):
+            scale=Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL,0,100,1); scale.set_hexpand(True)
             scale.set_draw_value(True); scale.set_digits(0); scale.set_value_pos(Gtk.PositionType.RIGHT)
             scale.connect('value-changed',lambda w,a=axis:self.change(**{'warp_'+a:w.get_value()/100}))
-            row.append(scale); self.sliders[axis]=scale
-        self.append(row)
-        row=Gtk.Box(spacing=8,halign=Gtk.Align.CENTER)
+            form.attach(_label(label,scale),0,row,1,1); form.attach(scale,1,row,1,1); self.sliders[axis]=scale
         self.show=Gtk.CheckButton(label='Show mesh'); self.show.set_active(True)
-        self.show.connect('toggled',lambda *_:owner._redraw_viewers()); row.append(self.show)
-        row.append(Gtk.Label(label='Edges pinned',css_classes=['dim-label']))
-        row.append(Gtk.Separator(orientation=Gtk.Orientation.VERTICAL,margin_start=4,margin_end=4))
+        self.show.connect('toggled',lambda *_:owner._redraw_viewers())
+        form.attach(_label('Mesh'),0,5,1,1); form.attach(self.show,1,5,1,1)
+        form.attach(Gtk.Label(label='Edges pinned',xalign=0,css_classes=['dim-label']),1,6,1,1)
+        self.append(form)
+        row=Gtk.Box(spacing=8)
         self.reset_point=Gtk.Button(label='Reset point'); self.reset_point.connect('clicked',lambda *_:self.reset(False)); row.append(self.reset_point)
         self.reset_mesh=Gtk.Button(label='Reset mesh'); self.reset_mesh.connect('clicked',lambda *_:self.reset(True)); row.append(self.reset_mesh)
         self.append(row)
-        self.notice=Gtk.Label(wrap=True); self.append(self.notice)
+        self.notice=Gtk.Label(wrap=True,xalign=0,max_width_chars=34); self.append(self.notice)
 
     def visible(self):
         return self.owner.tabs['Framing'].get_active() and self.owner.framing_tool.get_active_id()=='warp'
@@ -154,7 +161,7 @@ class WarpEditor(Gtk.Box):
     def draw(self,ctx,width,height):
         if not self.show.get_active():return
         tx,ty,zx,zy=self.transform();w,h=self.canvas_size();model=self.owner._warp
-        ctx.set_source_rgba(.77,.93,.57,.8);ctx.set_line_width(1)
+        ctx.set_source_rgba(*rgba(GUIDE,.8));ctx.set_line_width(1)
         for vertical in (False,True):
             count=model.warp_columns if vertical else model.warp_rows
             other=model.warp_rows if vertical else model.warp_columns
@@ -167,5 +174,5 @@ class WarpEditor(Gtk.Box):
                 ctx.stroke()
         for p in self.handles():
             x,y=self.position(p);x,y=tx+x*w*zx,ty+y*h*zy
-            ctx.set_source_rgb(*((.77,.93,.57) if p==self.selected else (.13,.18,.12)))
-            ctx.arc(x,y,4,0,6.283185307);ctx.fill_preserve();ctx.set_source_rgb(.77,.93,.57);ctx.stroke()
+            ctx.set_source_rgb(*(SELECTION if p==self.selected else APP))
+            ctx.arc(x,y,4,0,6.283185307);ctx.fill_preserve();ctx.set_source_rgb(*(SELECTION if p==self.selected else GUIDE));ctx.stroke()

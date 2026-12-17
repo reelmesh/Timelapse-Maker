@@ -2,12 +2,17 @@
 from dataclasses import replace
 import math
 
-from gi.repository import Gdk, GdkPixbuf, GLib, Gtk, Pango
+from gi.repository import Adw, Gdk, GdkPixbuf, GLib, Gtk, Pango
 
 from .engine import TimingMap
 from .runner import FFmpegRunner
 from .preview import frame_preview
 from .project import Project
+from .palette import LINE_STRONG, PANEL_2, SELECTION, STAGE, rgba
+from . import cuts as cut_ops
+
+# Field values that include every source frame: no In/Out, cuts or splits.
+FULL_RANGE = dict(trim_start=0, trim_end=None, trim_cuts=(), trim_splits=())
 
 
 class TrimEditor(Gtk.Box):
@@ -35,10 +40,8 @@ class TrimEditor(Gtk.Box):
             column.append(picture); pair.append(column)
             self.pictures.append(picture); self.captions.append(caption)
         self.append(pair)
-        fields = Gtk.Box(spacing=6, halign=Gtk.Align.CENTER)
-        trim_group = Gtk.Box(spacing=4, valign=Gtk.Align.CENTER)
-        speed_group = Gtk.Box(spacing=4, valign=Gtk.Align.CENTER)
-        speed_fields = Gtk.Box(spacing=4)
+        # One row on the wide stage; wraps per field group if app.py moves `controls` to the Inspector.
+        fields = self.controls = Adw.WrapBox(child_spacing=12, line_spacing=6, halign=Gtk.Align.START)
         self.first = Gtk.SpinButton.new_with_range(1, 1_000_000_000, 1)
         self.last = Gtk.SpinButton.new_with_range(1, 1_000_000_000, 1)
         # Keep the multiplier control for existing GUI automation callers.
@@ -47,14 +50,13 @@ class TrimEditor(Gtk.Box):
         self.speed_percent = Gtk.SpinButton.new_with_range(10, 800, 1); self.speed_percent.set_digits(1)
         self.duration = Gtk.SpinButton.new_with_range(.001, 1_000_000_000, .1); self.duration.set_digits(3)
         # Widths fit realistic maxima: 6-digit frames, '400.0' %, '1234.567' s.
-        for title, widget, group, chars in (('First', self.first, trim_group, 6), ('Last', self.last, trim_group, 6),
-                                            ('Speed %', self.speed_percent, speed_fields, 5),
-                                            ('Duration s', self.duration, speed_fields, 8)):
+        for title, widget, chars in (('First', self.first, 6), ('Last', self.last, 6),
+                                     ('Speed %', self.speed_percent, 5), ('Duration s', self.duration, 8)):
             column = Gtk.Box(spacing=4, valign=Gtk.Align.CENTER)
             column.append(Gtk.Label(label=title, xalign=0, mnemonic_widget=widget, css_classes=['dim-label']))
             widget.set_width_chars(chars); widget.set_numeric(True); widget.add_css_class('compact-spin')
             widget.connect('value-changed', self._edited)
-            column.append(widget); group.append(column)
+            column.append(widget); fields.append(column)
         hold_column = Gtk.Box(spacing=4, valign=Gtk.Align.CENTER)
         self.hold_enabled = Gtk.CheckButton(label='End hold')
         self.hold_enabled.connect('toggled', self._hold_toggled)
@@ -68,18 +70,15 @@ class TrimEditor(Gtk.Box):
         hold_column.append(self.hold_enabled)
         hold_row = Gtk.Box(spacing=4)
         hold_row.append(self.hold); hold_row.append(self.hold_units)
-        hold_column.append(hold_row); trim_group.append(hold_column)
-        fields.append(trim_group)
-        fields.append(Gtk.Separator(orientation=Gtk.Orientation.VERTICAL))
-        speed_group.append(speed_fields)
-        controls = Gtk.Box(spacing=4)
+        hold_column.append(hold_row); fields.insert_child_after(hold_column, fields.get_first_child().get_next_sibling())
+        controls = Gtk.Box(spacing=4, valign=Gtk.Align.CENTER)
         # No 'Presets' caption: its width is what lets the widened fields fit at 1180 px.
         for percent in (50, 100, 200, 400):
             button = Gtk.Button(label=f'{percent}%', tooltip_text=f'Speed preset {percent}% (100% is normal speed)',
                                 css_classes=['compact-button'])
             button.connect('clicked', lambda _, p=percent: self._constant_speed(p / 100))
             controls.append(button)
-        speed_group.append(controls); fields.append(speed_group)
+        fields.append(controls)
         for widget, label in ((self.first, 'First frame'), (self.last, 'Last frame')):
             widget.set_tooltip_text(label)
             widget.update_property([Gtk.AccessibleProperty.LABEL], [label])
@@ -96,8 +95,15 @@ class TrimEditor(Gtk.Box):
             button.connect('clicked', lambda _, f=factor: self._zoom(f)); zoom.append(button)
         header.set_center_widget(zoom)
         reset = Gtk.Button(label='Reset trim', tooltip_text='Include every source frame; keep speed and hold')
-        reset.connect('clicked', lambda *_: self._change(trim_start=0, trim_end=None))
-        resets = Gtk.Box(spacing=8); resets.append(reset)
+        reset.connect('clicked', lambda *_: self._reset_trim())
+        resets = Gtk.Box(spacing=8)
+        for label, method, tip in (('Split at playhead', '_split_at_playhead', 'Split the clip at the playhead (Ctrl+B)'),
+                                   ('Remove piece at playhead', '_remove_piece_at_playhead',
+                                    'Remove the piece under the playhead (Shift+Delete)')):
+            button = Gtk.Button(label=label, tooltip_text=tip)
+            button.connect('clicked', lambda _, m=method: getattr(self.owner, m)() if hasattr(self.owner, m) else None)
+            resets.append(button)
+        resets.append(reset)
         reset_all = Gtk.Button(label='Reset all', tooltip_text='Reset trim, speed and end hold; keep framing')
         reset_all.connect('clicked', lambda *_: self._reset_all())
         resets.append(reset_all); header.set_end_widget(resets)
@@ -119,6 +125,16 @@ class TrimEditor(Gtk.Box):
         self.hold_count = Gtk.Label(xalign=0, css_classes=['monospace'])
         self.hold_card.append(self.hold_count); timeline_row.append(self.hold_card)
         self.append(timeline_row)
+        self.cuts_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, visible=False)
+        cuts_header = Gtk.Box(spacing=8)
+        cuts_header.append(Gtk.Label(label='Cuts', xalign=0, hexpand=True, css_classes=['heading']))
+        restore_all = Gtk.Button(label='Restore all', tooltip_text='Restore every cut frame; keep In/Out',
+                                 css_classes=['compact-button'])
+        restore_all.connect('clicked', lambda *_: self._apply_cuts(cut_ops.clear_cuts(self.settings)))
+        cuts_header.append(restore_all); self.cuts_box.append(cuts_header)
+        self.cut_rows = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+        self.cuts_box.append(self.cut_rows); self._cuts_shown = ()
+        self.append(self.cuts_box)
         self.detail = Gtk.Label(xalign=0, css_classes=['dim-label'])
         details = Gtk.Box(spacing=16)
         self.detail.set_hexpand(True)
@@ -131,6 +147,7 @@ class TrimEditor(Gtk.Box):
         self.set_sensitive(sequence is not None)
         if sequence is None:
             self.cancel(); self.summary.set_label('Choose a sequence'); self.detail.set_label('')
+            self._sync_cuts(())
             for picture, caption in zip(self.pictures, self.captions):
                 picture.set_paintable(None); caption.set_label('')
             return
@@ -150,8 +167,12 @@ class TrimEditor(Gtk.Box):
         self.hold_card.set_visible(timing.hold_frames > 0)
         self.hold_count.set_label(f"{timing.hold_frames:,} frames")
         self.summary.set_label(f'{timing.output_frames:,} output frames  ·  {timing.duration:.2f} s')
-        self.detail.set_label(f'{timing.trimmed_count:,} source frames in range   ·   {timing.moving_frames:,} moving output frames   +   {timing.hold_frames:,} held frames')
-        paths = (sequence.frames[settings.trim_start], sequence.frames[timing.last_source])
+        cut_count = len(settings.trim_cuts)
+        cut_text = f'   ·   {cut_count} cut{"s" * (cut_count != 1)}' if cut_count else ''
+        self.detail.set_label(f'{timing.trimmed_count:,} of {sequence.frame_count:,} source frames kept{cut_text}   ·   '
+                              f'{timing.moving_frames:,} moving output frames   +   {timing.hold_frames:,} held frames')
+        self._sync_cuts(settings.trim_cuts)
+        paths = (sequence.frames[timing.kept_source(0)], sequence.frames[timing.kept_source(timing.trimmed_count - 1)])
         key = (sequence, settings)
         if key != self._preview_key:
             self.cancel()
@@ -167,10 +188,10 @@ class TrimEditor(Gtk.Box):
         if self._syncing or not self.sequence:
             return
         if widget is self.first:
-            self._change(trim_start=self.first.get_value_as_int() - 1)
+            self._trim(trim_start=self.first.get_value_as_int() - 1)
         elif widget is self.last:
             end = self.last.get_value_as_int() - 1
-            self._change(trim_end=None if end == self.sequence.frame_count - 1 else end)
+            self._trim(trim_end=None if end == self.sequence.frame_count - 1 else end)
         elif widget is self.speed or widget is self.speed_percent:
             self._constant_speed(widget.get_value() / (100 if widget is self.speed_percent else 1))
         elif widget is self.duration:
@@ -206,9 +227,40 @@ class TrimEditor(Gtk.Box):
         saved = self.settings.hold_seconds or self.settings.hold_saved_seconds
         self._change(hold_seconds=saved if self.hold_enabled.get_active() else 0., hold_saved_seconds=saved)
 
+    def _sync_cuts(self, cuts):
+        self.cuts_box.set_visible(bool(cuts))
+        if cuts == self._cuts_shown: return
+        self._cuts_shown = cuts
+        while child := self.cut_rows.get_first_child(): self.cut_rows.remove(child)
+        for start, end in cuts:  # end is exclusive, so it is also the 1-based last cut frame
+            row = Gtk.Box(spacing=8)
+            frames = f'{start + 1:,}–{end:,}' if end - start > 1 else f'{end:,}'
+            row.append(Gtk.Label(label=f'Cut {frames} · {end - start:,} frame{"s" * (end - start != 1)}',
+                                 xalign=0, hexpand=True, css_classes=['monospace']))
+            button = Gtk.Button(label='Restore', tooltip_text=f'Restore frame{"s" * (end - start != 1)} {frames}',
+                                css_classes=['compact-button'])
+            button.connect('clicked', lambda _, s=start: self._restore_cut(s))
+            row.append(button); self.cut_rows.append(row)
+
+    def _restore_cut(self, start):
+        if self.sequence: self._apply_cuts(cut_ops.restore_cut(self.settings, self.sequence.frame_count, start))
+
+    def _apply_cuts(self, result, commit=True):
+        if self.sequence:
+            self._change(commit=commit, trim_start=result.trim_start, trim_end=result.trim_end,
+                         trim_cuts=result.trim_cuts, trim_splits=result.trim_splits)
+
+    def _trim(self, commit=True, **values):
+        """Move In/Out; cuts and splits outside the new range are normalized away."""
+        if not self.sequence: return
+        self._apply_cuts(cut_ops.normalize(replace(self.settings, **values), self.sequence.frame_count), commit=commit)
+
+    def _reset_trim(self):
+        if self.sequence: self._change(**FULL_RANGE)
+
     def _reset_all(self):
         if not self.sequence: return
-        self._change(trim_start=0, trim_end=None, hold_seconds=0., hold_saved_seconds=1., retime_enabled=False,
+        self._change(**FULL_RANGE, hold_seconds=0., hold_saved_seconds=1., retime_enabled=False,
                      retime_speed=1., retime_preset='linear', retime_nodes=())
 
     def _change(self, commit=True, **values):
@@ -233,16 +285,28 @@ class TrimEditor(Gtk.Box):
             path = self.sequence.frames[min(count - 1, int((i + .5) * count / cells))]
             pixbuf = self.owner._get_thumbnail(area, path)
             if pixbuf is None:  # not loaded yet (or failed): keep the strip continuous
-                ctx.set_source_rgb(.141, .161, .153); ctx.rectangle(i * cell, 24, cell - 3, 64); ctx.fill()
-                ctx.set_source_rgb(.259, .306, .263); ctx.set_line_width(1)
+                ctx.set_source_rgb(*PANEL_2); ctx.rectangle(i * cell, 24, cell - 3, 64); ctx.fill()
+                ctx.set_source_rgb(*LINE_STRONG); ctx.set_line_width(1)
                 ctx.rectangle(i * cell + .5, 24.5, cell - 4, 63); ctx.stroke(); continue
             ctx.save(); ctx.rectangle(i * cell, 24, cell - 3, 64); ctx.clip(); ctx.translate(i * cell, 24)
             self.owner._draw_thumbnail(ctx, cell - 3, 64, pixbuf); ctx.restore()
         left = self.settings.trim_start / count * width
         right = (timing.last_source + 1) / count * width
-        ctx.set_source_rgba(0, 0, 0, .65)
-        ctx.rectangle(0, 24, left, 64); ctx.rectangle(right, 24, width - right, 64); ctx.fill()
-        ctx.set_source_rgb(.78, .94, .59); ctx.set_line_width(1.5); ctx.set_font_size(12)
+        ctx.set_source_rgba(*rgba(STAGE, .65))
+        ctx.rectangle(0, 24, left, 64); ctx.rectangle(right, 24, width - right, 64)
+        for start, end in self.settings.trim_cuts: ctx.rectangle(start / count * width, 24, (end - start) / count * width, 64)
+        ctx.fill()
+        ctx.set_source_rgba(*rgba(LINE_STRONG, .8)); ctx.set_line_width(1)
+        for start, end in self.settings.trim_cuts:  # diagonal hatching marks removed source ranges
+            x0, x1 = start / count * width, end / count * width
+            ctx.save(); ctx.rectangle(x0, 24, x1 - x0, 64); ctx.clip()
+            for x in range(int(x0) - 64, int(x1) + 1, 8): ctx.move_to(x, 88); ctx.line_to(x + 64, 24)
+            ctx.stroke(); ctx.restore()
+        ctx.set_source_rgb(*SELECTION)
+        for split in self.settings.trim_splits:
+            x = round(split / count * width) + .5; ctx.move_to(x, 24); ctx.line_to(x, 88)
+        ctx.stroke()
+        ctx.set_source_rgb(*SELECTION); ctx.set_line_width(1.5); ctx.set_font_size(12)
         for x, label in ((left, f'IN {self.settings.trim_start + 1:03}'), (right, f'OUT {timing.last_source + 1:03}')):
             ctx.move_to(max(1, min(width - 1, x)), 20); ctx.line_to(max(1, min(width - 1, x)), 96); ctx.stroke()
             ctx.move_to(max(2, min(width - 75, x - 20)), 13); ctx.show_text(label)
@@ -267,10 +331,10 @@ class TrimEditor(Gtk.Box):
         boundary = round((x + dx) / max(1, self.timeline.get_width()) * count)
         if which == 'in':
             end = TimingMap(self.settings, count).last_source
-            self._change(commit=False, trim_start=max(0, min(end, boundary)))
+            self._trim(commit=False, trim_start=max(0, min(end, boundary)))
         else:
             end = max(self.settings.trim_start, min(count - 1, boundary - 1))
-            self._change(commit=False, trim_end=None if end == count - 1 else end)
+            self._trim(commit=False, trim_end=None if end == count - 1 else end)
 
     def _end(self, gesture, dx, dy):
         if self._drag is not None:
@@ -295,7 +359,7 @@ class TrimEditor(Gtk.Box):
         results = []
         timing = TimingMap(settings, sequence.frame_count)
         project = Project(settings=settings)
-        endpoints = ((settings.trim_start, 0), (timing.last_source, timing.moving_frames - 1))
+        endpoints = ((timing.kept_source(0), 0), (timing.kept_source(timing.trimmed_count - 1), timing.moving_frames - 1))
         for source_index, output_frame in endpoints:
             if generation != self._generation or runner._cancelled.is_set(): break
             try:

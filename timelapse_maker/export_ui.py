@@ -8,7 +8,9 @@ from gi.repository import GObject, Gtk, GLib, GdkPixbuf, Gio
 from .engine import CODECS, CODEC_FAMILIES, CODEC_PROFILES, TimingMap, output_path, scale_filter, crop_filter
 from .project import SequenceRef
 from .combined import combined_path
+from .editor_check import check_outputs, describe
 from .rendering import planned_outputs
+from .size_estimate import estimate_bytes, format_estimate
 
 
 def format_duration(seconds):
@@ -127,7 +129,7 @@ def describe_delivery(width, height, fps, frames):
 def delivery_details(sequence, settings):
     effects = [label for key, label in (
         ('crop_enabled', 'Crop'), ('pan_zoom_enabled', 'Pan & Zoom'),
-        ('straighten_enabled', 'Straighten'), ('warp_enabled', 'Warp'),
+        ('straighten_enabled', 'Straighten'), ('transform_enabled', 'Transform'), ('warp_enabled', 'Warp'),
         ('lens_manual_enabled', 'Lens'), ('retime_enabled', 'Retime'),
         ('deflicker_enabled', 'Deflicker')) if getattr(settings, key, False)]
     if settings.lens_profile is not None and 'Lens' not in effects: effects.append('Lens profile')
@@ -135,6 +137,70 @@ def delivery_details(sequence, settings):
     return (describe_delivery(*delivery_values(sequence, settings)) +
             f'\n{codec.extension[1:].upper()} · {CODEC_PROFILES[settings.codec_id]}' +
             (' · ' + ', '.join(effects) if effects else ''))
+
+
+def output_values(entry, settings, stale=lambda: False):
+    """(settings, width, height, fps, frames) of one planned output: a sequence with its settings, or a combined
+    tuple of sequences with the project. Combined clips must share one geometry."""
+    if not isinstance(entry, tuple):
+        return (settings, *delivery_values(entry, settings))
+    geometry, frames = None, 0
+    for clip in entry:
+        if stale():
+            raise ValueError('Planning changed')
+        values = delivery_values(clip, settings.settings_for(SequenceRef.of(clip)))
+        if geometry is not None and geometry != values[:3]:
+            raise ValueError('Combined clips need matching output dimensions; adjust framing/resolution or choose separate files.')
+        geometry = values[:3]; frames += values[3]
+    return (settings.settings_for(SequenceRef.of(entry[0])), *geometry, frames)
+
+
+class EditorCheck(Gtk.Box):
+    """Deliver page "Editor-ready check": per planned output, what an editor will see and plain warnings.
+
+    Fed by PlannedFiles.refresh on its metadata worker; at most LIMIT outputs are read."""
+    LIMIT = 100
+
+    def __init__(self):
+        super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=8, css_classes=['editor-check'])
+        self.append(Gtk.Label(label='Editor-ready check', xalign=0, css_classes=['section-title']))
+        self.status = Gtk.Label(label='No planned files.', xalign=0, wrap=True, css_classes=['dim-label'])
+        self.append(self.status)
+        self.rows = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        self.append(self.rows)
+        self.checks = []
+
+    def set_busy(self):
+        self.status.set_label('Checking outputs…')
+
+    def show(self, checks, errors=(), skipped=0):
+        """``checks`` from editor_check.check_outputs; ``errors`` (name, message) for outputs that could not be read."""
+        self.checks = checks
+        while (child := self.rows.get_first_child()) is not None:
+            self.rows.remove(child)
+        for check in checks:
+            box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, css_classes=['editor-check-output'])
+            box.append(Gtk.Label(label=check['name'], xalign=0, ellipsize=3, css_classes=['heading']))
+            grid = Gtk.Grid(row_spacing=2, column_spacing=12)
+            for row, (label, value) in enumerate(describe(check)):
+                grid.attach(Gtk.Label(label=label, xalign=0, css_classes=['form-label']), 0, row, 1, 1)
+                grid.attach(Gtk.Label(label=value, xalign=0, selectable=True, css_classes=['numeric']), 1, row, 1, 1)
+            box.append(grid)
+            for warning in check['warnings']:
+                box.append(Gtk.Label(label=f'⚠ {warning}', xalign=0, wrap=True, css_classes=['editor-check-warning']))
+            self.rows.append(box)
+        for name, message in errors:
+            box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, css_classes=['editor-check-output'])
+            box.append(Gtk.Label(label=name, xalign=0, ellipsize=3, css_classes=['heading']))
+            box.append(Gtk.Label(label=f'Cannot check: {message}', xalign=0, wrap=True, css_classes=['editor-check-warning']))
+            self.rows.append(box)
+        warned = sum(bool(c['warnings']) for c in checks)
+        text = (f'{len(checks)} output{"" if len(checks) == 1 else "s"} checked'
+                + (f' · {warned} with warnings' if warned else ' · ready for an editor') if checks else
+                'No planned files.' if not errors else '')
+        if skipped:
+            text += f' · {skipped:,} more not checked'
+        self.status.set_label(text)
 
 
 class _File(GObject.Object):
@@ -161,6 +227,7 @@ class PlannedFiles(Gtk.ScrolledWindow):
         self.active = False
         self.closed = False
         self.executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix='delivery-metadata')
+        self.check = EditorCheck()  # the window places this widget on the Deliver page
 
     def refresh(self, project, sequences, catalog=None):
         self.revision += 1
@@ -173,6 +240,42 @@ class PlannedFiles(Gtk.ScrolledWindow):
         except (ValueError, OSError):
             self.paths = {}
         self.model.splice(0, self.model.get_n_items(), [_File(seq) for seq in entries])
+        self._check(entries)
+
+    def _path(self, seq):
+        if seq in self.paths: return self.paths[seq]
+        folder = Path(self.project.output_folder).expanduser()
+        if isinstance(seq, tuple): return combined_path(self.project, folder)
+        return output_path(seq, folder, self.project.settings_for(SequenceRef.of(seq)))
+
+    def _check(self, entries):
+        revision, project = self.revision, self.project
+        entries = list(entries)
+        jobs = [(self._path(seq).name, seq, project if isinstance(seq, tuple) else project.settings_for(SequenceRef.of(seq)))
+                for seq in entries[:EditorCheck.LIMIT]]
+        skipped = len(entries) - len(jobs)
+        self.check.set_busy()
+        def work():
+            outputs, errors = [], []
+            for name, seq, settings in jobs:
+                if self.closed or revision != self.revision: return
+                try:
+                    values = output_values(seq, settings, lambda: self.closed or revision != self.revision)
+                    outputs.append((name, *values[:3], values[4]))
+                except Exception as error:
+                    errors.append((name, str(error)))
+            try: checks = check_outputs(outputs)
+            except Exception as error: checks, errors = [], errors + [('Outputs', str(error))]
+            GLib.idle_add(self._checked, revision, checks, errors, skipped)
+        try:
+            self.executor.submit(work)
+        except RuntimeError as error:
+            self.check.show([], [('Outputs', str(error))])
+
+    def _checked(self, revision, checks, errors, skipped):
+        if not self.closed and revision == self.revision:
+            self.check.show(checks, errors, skipped)
+        return False
 
     def _setup(self, _factory, item):
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, css_classes=['delivery-file'])
@@ -187,7 +290,7 @@ class PlannedFiles(Gtk.ScrolledWindow):
         combined = isinstance(seq, tuple)
         ref = None if combined else SequenceRef.of(seq)
         settings = self.project if combined else self.project.settings_for(ref)
-        path = self.paths.get(seq) or (combined_path(self.project, Path(self.project.output_folder).expanduser()) if combined else output_path(seq, Path(self.project.output_folder).expanduser(), settings))
+        path = self._path(seq)
         item.filename.set_label(path.name)
         item.filename.set_tooltip_text(str(path))
         item.token = (self.revision, ref)
@@ -210,17 +313,16 @@ class PlannedFiles(Gtk.ScrolledWindow):
         def work():
             try:
                 if isinstance(sequence, tuple):
-                    geometry, frames = None, 0
-                    for clip in sequence:
-                        if self.closed or token[0] != self.revision:
-                            raise ValueError('Planning changed')
-                        values = delivery_values(clip,settings.settings_for(SequenceRef.of(clip)))
-                        if geometry is not None and geometry != values[:3]:
-                            raise ValueError('Combined clips need matching output dimensions; adjust framing/resolution or choose separate files.')
-                        geometry = values[:3]; frames += values[3]
-                    text = describe_delivery(*geometry,frames) + f' · {len(sequence)} sequences in saved order'
+                    first, width, height, fps, frames = output_values(
+                        sequence, settings, lambda: self.closed or token[0] != self.revision)
+                    text = describe_delivery(width, height, fps, frames) + f' · {len(sequence)} sequences in saved order'
+                    estimate = estimate_bytes(first, width, height, frames, fps)
                 else:
                     text = delivery_details(sequence, settings)
+                    width, height, fps, frames = delivery_values(sequence, settings)
+                    estimate = estimate_bytes(settings, width, height, frames, fps)
+                if estimate:
+                    text += f'\nEstimated size {format_estimate(estimate)}'
             except Exception as error:
                 text = f'Check source/settings: {error}'
             GLib.idle_add(self._done, token, text)

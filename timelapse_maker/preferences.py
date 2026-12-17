@@ -15,14 +15,22 @@ DEFAULTS = {
     "show-canvas-overlay": True,
     "toolbar-labels": False,
     "preview-cache-mib": 5120,
-    "processing-backend": "cpu",
+    "proxy-disk-gib": 0,
+    "render-cache-gib": 0,
+    "proxy-quality": "medium",
+    "proxy-on-open": "ask",
+    "processing-backend": "auto",
+    "render-on-battery": False,
     "export-name-template": "{prefix} – {sequence}",
     "guide-thirds": False,
     "guide-safe-area": False,
     "open-folder-after-export": False,
     "lens-auto-apply": True,
+    "interface-scale": 1.0,
+    "icon-style": "color",
 }
 FOLDER_KEYS = ("last-input-folder", "last-output-folder")
+WINDOW_KEYS = ("window-maximized", "window-width", "window-height")  # window state in the same schema; not a preference, never reset
 _LOCK = threading.RLock()
 _RUNTIME_VALUES = ContextVar("runtime_preferences", default=None)
 
@@ -45,6 +53,9 @@ def _validate(patch):
     for key, value in patch.items():
         if key not in DEFAULTS:
             raise ValueError(f"Unknown preference: {key}")
+        # JSON clients may send a whole number such as 1 for a float preference.
+        if type(DEFAULTS[key]) is float and type(value) is int:
+            value = patch[key] = float(value)
         if type(value) is not type(DEFAULTS[key]):
             raise ValueError(f"Invalid type for preference: {key}")
         if isinstance(value, str):
@@ -56,8 +67,20 @@ def _validate(patch):
                 raise ValueError(f"Invalid text for preference: {key}")
         if key == "preview-cache-mib" and not 128 <= value <= 5120:
             raise ValueError("Preview cache must be between 128 and 5120 MiB.")
+        if key == "proxy-disk-gib" and not 0 <= value <= 2000:
+            raise ValueError("Proxy disk budget must be 0 (Automatic) or between 1 and 2000 GiB.")
+        if key == "render-cache-gib" and not 0 <= value <= 2000:
+            raise ValueError("Render cache budget must be 0 (Automatic) or between 1 and 2000 GiB.")
+        if key == "proxy-quality" and value not in {"low", "medium", "high"}:
+            raise ValueError("Proxy quality must be low, medium or high.")
+        if key == "proxy-on-open" and value not in {"ask", "build", "viewed"}:
+            raise ValueError("Missing proxy handling must be ask, build or viewed.")
         if key == "processing-backend" and value not in {"cpu", "auto", "cuda", "hip"}:
             raise ValueError("Processing backend must be cpu, auto, cuda or hip.")
+        if key == "interface-scale" and not 0.5 <= value <= 2.0:
+            raise ValueError("Interface scale must be between 0.5 and 2.0.")
+        if key == "icon-style" and value not in {"color", "mono"}:
+            raise ValueError("Icon style must be color or mono.")
         if key == "export-name-template":
             _validate_template(value)
 
@@ -109,7 +132,8 @@ def update_preferences(patch, expected_revision=None, settings=None):
         settings.delay()
         try:
             for key, value in patch.items():
-                setter = {bool: settings.set_boolean, int: settings.set_int, str: settings.set_string}[type(value)]
+                setter = {bool: settings.set_boolean, int: settings.set_int, float: settings.set_double,
+                          str: settings.set_string}[type(value)]
                 if not setter(key, value):
                     raise RuntimeError(f"Could not save preference: {key}")
             settings.apply()
@@ -127,7 +151,16 @@ def reset_preferences(settings=None, expected_revision=None):
     # An older installed schema lacks newer keys; reset what it has instead of failing entirely.
     patch = {key: value for key, value in DEFAULTS.items()
              if key not in FOLDER_KEYS and (schema is None or schema.has_key(key))}
-    return update_preferences(patch, expected_revision=expected_revision, settings=settings)
+    # Interface scale defaults to "fit this monitor": clear the stored value rather than writing 1.0.
+    automatic = "interface-scale" in patch and callable(getattr(settings, "reset", None))
+    if automatic:
+        del patch["interface-scale"]
+    result = update_preferences(patch, expected_revision=expected_revision, settings=settings)
+    if automatic:
+        with _LOCK:
+            settings.reset("interface-scale")
+        result = read_preferences(settings)
+    return result
 
 
 def runtime_values():

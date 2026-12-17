@@ -1,0 +1,313 @@
+"""Pure-Python clean-up pipeline checks: no renderer, GTK or FFmpeg is launched."""
+from array import array
+import math
+from pathlib import Path
+import threading
+
+import pytest
+
+from timelapse_maker import ramp, metadata
+from timelapse_maker.deflicker import (CHANNELS, GAIN, GAIN3, HEADER, SAMPLE, ExposureSession, curve_key,
+                                      read_graph, with_exposure, write_curve, write_corrections)
+from timelapse_maker.engine import RenderSettings, Sequence
+from timelapse_maker.native import (cleanup_arguments, denoise_breaks, denoise_window, native_command,
+                                    straighten_arguments)
+from timelapse_maker.stabilize import MOTION, OFFSET, StabilizePlan, offsets_key, read_offset, write_offsets
+from timelapse_maker import stabilize as stabilize_module
+
+
+def records(path, record):
+    data = Path(path).read_bytes()
+    magic, count, stride = HEADER.unpack(data[:HEADER.size])
+    assert stride == record.size and len(data) == HEADER.size + count * stride
+    return magic, list(record.iter_unpack(data[HEADER.size:]))
+
+
+def write_file(path, magic, record, rows):
+    with open(path, 'wb') as f:
+        f.write(HEADER.pack(magic, len(rows), record.size))
+        for row in rows: f.write(record.pack(*row))
+    return path
+
+
+def sequence_of(tmp_path, count):
+    folder = tmp_path / 'photos'; folder.mkdir(exist_ok=True)
+    frames = []
+    for i in range(count):
+        path = folder / f'A{i:03}.jpg'; path.write_bytes(b'x'); frames.append(path)
+    return Sequence(folder, 'A', '.jpg', 0, 3, tuple(frames))
+
+
+class Runner:
+    def __init__(self): self._cancelled = threading.Event()
+
+
+@pytest.mark.parametrize('value,expected', [(250, 250.), ('1/250 s', .004), ('0.004 s', .004), ('f/2.8', 2.8),
+                                            ([100, 200], 100.), ('2.8', 2.8), (0, None), ('n/a', None),
+                                            (None, None), (True, None), ('1/0', None), (float('nan'), None)])
+def test_metadata_numbers_parse_robustly(value, expected):
+    assert ramp._number(value) == (pytest.approx(expected) if expected else None)
+
+
+def test_settings_ev_and_moving_average():
+    assert ramp.settings_ev({'exposure_time': '1 s', 'iso': 100, 'aperture': '10'}) == pytest.approx(0)
+    assert ramp.settings_ev({'exposure_time': '1 s', 'iso': 100}) is None
+    assert list(ramp.moving_average(array('d', [0, 0, 3]), 3)) == pytest.approx([0, 1, 2])
+
+
+def test_ramp_spreads_a_settings_step_and_keeps_cut_rows_neutral():
+    values = array('d', [0.] * 20 + [1.] * 20)
+    corrections = ramp.corrections_from(values, 9)
+    ramped = [v + c for v, c in zip(values, corrections)]
+    assert ramped[0] == pytest.approx(0) and ramped[-1] == pytest.approx(1)
+    assert all(b >= a - 1e-12 for a, b in zip(ramped, ramped[1:]))  # a monotone ramp instead of a step
+    assert max(abs(b - a) for a, b in zip(ramped, ramped[1:])) == pytest.approx(1 / 9)
+    cut = ramp.corrections_from(values, 9, cuts=((18, 22),))
+    assert all(cut[i] == 0 for i in range(18, 22))
+
+
+def test_settings_values_fill_gaps_and_cache_by_signature(tmp_path, monkeypatch):
+    sequence = sequence_of(tmp_path, 5)
+    calls = []
+    table = {1: '1/100 s', 3: '1/50 s'}
+    def inspect(path, cancelled=None):
+        calls.append(path)
+        index = int(path.stem[1:])
+        return {'exposure_time': table[index], 'iso': 100, 'aperture': 4} if index in table else {}
+    monkeypatch.setattr(metadata, 'inspect_file', inspect)
+    ramp._CACHE.clear()
+    values, missing = ramp.settings_values(sequence, RenderSettings())
+    assert missing == 3
+    first, second = math.log2(.01 * 100 / 16), math.log2(.02 * 100 / 16)
+    assert list(values) == pytest.approx([first, first, first, second, second])
+    ramp.settings_values(sequence, RenderSettings())
+    assert len(calls) == 5  # unchanged files come from the cache
+    monkeypatch.setattr(metadata, 'inspect_file', lambda *a, **k: {})
+    ramp._CACHE.clear()
+    assert ramp.settings_values(sequence, RenderSettings()) == (None, 5)
+    assert ramp.graph_points(sequence, RenderSettings(ramp_enabled=True, ramp_window=3)) == ()
+
+
+def test_ramp_only_curve_needs_no_analysis_and_graph_points(tmp_path, monkeypatch):
+    sequence = sequence_of(tmp_path, 12)
+    monkeypatch.setattr(metadata, 'inspect_file', lambda path, cancelled=None: {
+        'exposure_time': '1/100 s' if int(path.stem[1:]) < 6 else '1/50 s', 'iso': 100, 'aperture': 4})
+    ramp._CACHE.clear()
+    settings = RenderSettings(ramp_enabled=True, ramp_window=5, trim_start=1, trim_end=10)
+    points = ramp.graph_points(sequence, settings, limit=4)
+    assert [p[0] for p in points] == [0, 3, 6, 9]
+    assert points[0][1] == points[0][2] and points[-1][1] == pytest.approx(points[-1][2])
+    session = ExposureSession()
+    try:
+        session.prepare(sequence, settings, tmp_path / 'cache', Runner())
+        assert session.analysis.samples is None and session.graph == ()
+        magic, rows = records(session.curve, GAIN)
+        assert magic == b'PTMEXPO1' and len(rows) == 10 and session.summary['ramp_available']
+        settled = [values[0] for values in rows]
+        # rows i (decode) = source i+1; the step at source 6 is spread over neighbours.
+        assert settled[0] == pytest.approx(0) and settled[4] > 0 and settled[5] < 0
+        assert session.index_of(sequence.frames[1]) == 0 and session.index_of(sequence.frames[0]) is None
+        assert curve_key(settings) == session.curve_key
+    finally:
+        session.close()
+    assert not list((tmp_path / 'cache').iterdir())
+
+
+def test_composed_curve_deflickers_after_the_ramp_and_writes_colour_gains(tmp_path):
+    count = 61
+    settings_ev = array('d', [0.] * 30 + [1.] * 31)
+    ramp_values = ramp.corrections_from(settings_ev, 15)
+    luma = write_file(tmp_path / 'luma', b'PTMLUMA1', SAMPLE,
+                      [(-6 + settings_ev[i] + (.1 if i % 2 else -.1), 1) for i in range(count)])
+    channels = write_file(tmp_path / 'rgb', b'PTMRGB01', CHANNELS,
+                          [(-6 + (.2 if i % 2 else -.2), -6., -6.3, 1) for i in range(count)])
+    curve = tmp_path / 'curve'
+    summary = write_curve(curve, count, samples=luma, channels=channels, ramp=ramp_values,
+                          deflicker=(9, 1), color=(9, 1))
+    magic, rows = records(curve, GAIN3)
+    assert magic == b'PTMEXPO3' and len(rows) == count and summary['frames'] == count
+    corrected = [-6 + settings_ev[i] + (.1 if i % 2 else -.1) + rows[i][1] for i in range(count)]
+    # The settings step was ramped and the flicker removed: interior frames move smoothly.
+    assert max(abs(b - a) for a, b in zip(corrected[5:-5], corrected[6:-6])) < .1
+    for i in range(5, count - 5):
+        red_ratio = (.2 if i % 2 else -.2) + rows[i][0] - rows[i][1]
+        assert abs(red_ratio) < .05 and rows[i][2] == pytest.approx(rows[i][1], abs=1e-6)
+    graph = read_graph(luma, curve)
+    assert len(graph) == count and graph[10][2] == pytest.approx(graph[10][1] + rows[10][1])
+    command = with_exposure(['x', '--ptm-native=1', '--frames', '61'], curve)
+    assert command[-4:] == ['--exposure-file', str(curve), '--exposure-start', '0']
+
+
+def test_deflicker_only_curve_is_unchanged_and_curve_caps_at_four_stops(tmp_path):
+    luma = write_file(tmp_path / 'luma', b'PTMLUMA1', SAMPLE, [(-5 + (.3 if i % 2 else -.3), 1) for i in range(40)])
+    write_corrections(luma, tmp_path / 'a', window=9, strength=1)
+    write_curve(tmp_path / 'b', 40, samples=luma, deflicker=(9, 1))
+    assert (tmp_path / 'a').read_bytes() == (tmp_path / 'b').read_bytes()
+    summary = write_curve(tmp_path / 'c', 3, ramp=array('d', [5., -5., 0.]))
+    assert [v for v, in records(tmp_path / 'c', GAIN)[1]] == [4, -4, 0] and summary['curve_limited_frames'] == 2
+    with pytest.raises(ValueError, match='colour analysis'):
+        write_curve(tmp_path / 'd', 40, samples=luma, color=(9, 1))
+
+
+def test_stabilize_offsets_lock_smooth_and_fill_zoom(tmp_path):
+    motion = write_file(tmp_path / 'motion', b'PTMMOTN1', MOTION,
+                        [(0, 0, 1), (2, -1, 1), (2, -1, 1), (50, 50, .1), (-4, 2, 1)])
+    summary = write_offsets(motion, tmp_path / 'lock', (100, 80))
+    _, rows = records(tmp_path / 'lock', OFFSET)
+    # Path (0,0) (2,-1) (4,-2) (4,-2) (0,0) (an unreliable match = no motion), recentred by the middle of its range.
+    assert rows == [(-2, 1), (0, 0), (2, -1), (2, -1), (-2, 1)]
+    assert summary['max_shift'] == (2, 1)
+    assert summary['unreliable_frames'] == 1 and summary['zoom'] == pytest.approx(max(100 / 96, 80 / 78))
+    write_offsets(motion, tmp_path / 'smooth', (100, 80), smoothing=3)
+    _, smooth = records(tmp_path / 'smooth', OFFSET)
+    for axis in (0, 1):  # smoothed residuals are recentred too
+        assert max(r[axis] for r in smooth) == pytest.approx(-min(r[axis] for r in smooth))
+    assert read_offset(tmp_path / 'lock', 2) == (2, -1)
+    with pytest.raises(ValueError): read_offset(tmp_path / 'lock', 5)
+    huge = write_file(tmp_path / 'huge', b'PTMMOTN1', MOTION, [(0, 0, 1), (110, 0, 1)])
+    assert write_offsets(huge, tmp_path / 'h', (100, 80))['zoom'] == math.inf
+    with pytest.raises(ValueError):
+        write_offsets(motion, tmp_path / 'bad', (100, 80), smoothing=4)
+
+
+def test_denoise_breaks_windows_and_spot_arguments():
+    settings = RenderSettings(trim_start=2, trim_end=30, trim_cuts=((10, 14),), trim_splits=(20,),
+                              denoise_enabled=True, denoise_frames=5, spots_enabled=True, spots=((1., 2.5, 3.),))
+    assert denoise_breaks(settings, 40) == [8, 12, 18]
+    assert denoise_window(settings, 40, 9) == (7, 3, 2)   # clipped at the cut start
+    assert denoise_window(settings, 40, 14) == (14, 3, 0)  # piece after the cut
+    assert denoise_window(settings, 40, 25) == (23, 5, 2)
+    export = cleanup_arguments(settings, 40)
+    assert export == ['--spots', '1.0,2.5,3.0', '--denoise-frames', '5', '--denoise-strength', '0.5',
+                      '--denoise-breaks', '8,12,18']
+    assert cleanup_arguments(settings, 40, source_index=25)[-2:] == ['--denoise-centre', '2']
+
+
+def test_stabilize_fill_folds_into_the_geometry_inverse(tmp_path, monkeypatch):
+    monkeypatch.setattr(metadata, 'inspect_file', lambda *a, **k: {'width': 100, 'height': 80})
+    settings = RenderSettings(stabilize_enabled=True)
+    arguments = straighten_arguments(settings, tmp_path / 'A.jpg', stabilize_zoom=1.25)
+    inverse = [float(v) for v in arguments[arguments.index('--geometry-inverse') + 1].split(',')]
+    assert inverse == pytest.approx([.8, 0, 10, 0, .8, 8, 0, 0, 1])
+    assert arguments[arguments.index('--geometry-border') + 1] == 'clamp'
+    unfilled = straighten_arguments(RenderSettings(stabilize_enabled=True, stabilize_fill=False), tmp_path / 'A.jpg',
+                                    stabilize_zoom=1.)
+    assert unfilled[unfilled.index('--geometry-border') + 1] == 'black'
+    with pytest.raises(ValueError, match='too large'):
+        straighten_arguments(settings, tmp_path / 'A.jpg', stabilize_zoom=math.inf)
+
+
+def test_native_command_emits_cleanup_flags_and_requires_analyses(tmp_path, monkeypatch):
+    fake = tmp_path / 'timelapse-render'; fake.write_text('#!/bin/sh\n'); fake.chmod(0o755)
+    monkeypatch.setenv('TIMELAPSE_RENDERER', str(fake)); monkeypatch.setenv('TIMELAPSE_BACKEND', 'auto')
+    monkeypatch.setattr(metadata, 'inspect_file', lambda *a, **k: {'width': 100, 'height': 80})
+    sequence = sequence_of(tmp_path, 6)
+    settings = RenderSettings(codec_id='ffv1_mkv', stabilize_enabled=True, denoise_enabled=True,
+                              spots_enabled=True, spots=((5., 5., 2.),))
+    with pytest.raises(ValueError, match='motion analysis'):
+        native_command(sequence, settings, tmp_path / 'out.mkv', [])
+    plan = StabilizePlan(tmp_path / 'offsets', 1.1, stabilize_module.analysis_key(sequence, settings),
+                         offsets_key(settings))
+    command = native_command(sequence, settings, tmp_path / 'out.mkv', [], stabilize=plan)
+    for flag in ('--spots', '--denoise-frames', '--geometry-inverse', '--stabilize-file'):
+        assert flag in command
+    assert '--denoise-breaks' not in command
+    stale = StabilizePlan(plan.path, 1.1, plan.key, (3,))
+    with pytest.raises(ValueError, match='does not match'):
+        native_command(sequence, settings, tmp_path / 'out.mkv', [], stabilize=stale)
+    with pytest.raises(ValueError, match='CPU'):
+        monkeypatch.setenv('TIMELAPSE_BACKEND', 'cuda')
+        native_command(sequence, settings, tmp_path / 'out.mkv', [], stabilize=plan)
+    with pytest.raises(ValueError, match='exposure analysis'):
+        native_command(sequence, RenderSettings(ramp_enabled=True), tmp_path / 'out.mkv', [])
+    monkeypatch.setenv('TIMELAPSE_RENDERER', 'ffmpeg')
+    with pytest.raises(ValueError, match='native renderer'):
+        native_command(sequence, RenderSettings(denoise_enabled=True), tmp_path / 'out.mkv', ['ffmpeg'])
+
+
+def test_output_preview_passes_single_frame_cleanup_variants(tmp_path, monkeypatch):
+    from test_frame_preview import Runner as PreviewRunner, png
+    from timelapse_maker import preview
+    from timelapse_maker.project import Project, SequenceRef, Timing
+    binary = tmp_path / 'native'; binary.write_text(''); binary.chmod(0o700)
+    monkeypatch.setenv('TIMELAPSE_RENDERER', str(binary)); monkeypatch.setenv('TIMELAPSE_BACKEND', 'auto')
+    frames = tuple(tmp_path / f'A{index:03}.png' for index in range(9))
+    for frame in frames: frame.write_bytes(png())
+    sequence = Sequence(tmp_path, 'A', '.png', 0, 3, frames)
+    ref = SequenceRef.of(sequence)
+    project = Project(settings=RenderSettings(codec_id='ffv1_mkv'), selected_sequences=(ref,),
+                      timings=((ref, Timing(trim_start=1, trim_end=8, ramp_enabled=True, stabilize_enabled=True,
+                                            denoise_enabled=True, denoise_frames=5)),))
+    events = []
+    class Exposure:
+        curve = 'curve'
+        def prepare(self, *a): events.append('exposure')
+        def verify(self, runner): pass
+        def index_of(self, path): return frames.index(path) - 1
+        def close(self): pass
+    class Motion:
+        zoom = 1.1
+        def prepare(self, *a): events.append('motion')
+        def verify(self, runner): pass
+        def index_of(self, path): return frames.index(path) - 1
+        def offset(self, index): return (1.5, -2.)
+        def close(self): pass
+    def attach(command, curve, *, start):
+        events.append(start); return command
+    monkeypatch.setattr(preview, 'ExposureSession', Exposure)
+    monkeypatch.setattr(preview, 'StabilizeSession', Motion)
+    monkeypatch.setattr(preview, 'with_exposure', attach)
+    runner = PreviewRunner()
+    metadata_, _ = preview.frame_preview(project, sequence, tmp_path / 'cache', runner, output_frame=3)
+    command = runner.commands[0]
+    shown = metadata_['source_index']
+    first = max(1, shown - 2)
+    assert command[command.index('--start') + 1] == str(first) and command[command.index('--frames') + 1] == str(min(9, shown + 3) - first)
+    assert command[command.index('--denoise-centre') + 1] == str(shown - first)
+    assert command[command.index('--stabilize-offset') + 1] == '1.5,-2.0'
+    assert '--geometry-inverse' in command and '--denoise-breaks' not in command
+    assert events == ['motion', 'exposure', first - 1]
+
+
+def test_native_export_with_every_cleanup_tool(tmp_path, monkeypatch):
+    """End to end through rendering.py: ramp (no metadata), colour drift, spots, Lock+fill stabilize, denoise."""
+    import os
+    import subprocess
+    image = pytest.importorskip('PIL.Image')
+    renderer = os.environ.get('PTM_TEST_RENDERER')
+    if not renderer:
+        pytest.skip('requires the primary guarded native queue')
+    monkeypatch.setenv('TIMELAPSE_RENDERER', renderer); monkeypatch.setenv('TIMELAPSE_BACKEND', 'cpu')
+    monkeypatch.setenv('TIMELAPSE_MEMORY_MIB', '2048')
+    from timelapse_maker import rendering
+    from timelapse_maker.engine import find_sequences
+    from timelapse_maker.project import Project, SequenceRef, Timing
+    from timelapse_maker.runner import FFmpegRunner
+    folder = tmp_path / 'photos'; folder.mkdir()
+    import random
+    rng = random.Random(3)
+    texture = image.new('RGB', (96, 72))
+    texture.putdata([(rng.randrange(256), rng.randrange(256), rng.randrange(256)) for _ in range(96 * 72)])
+    for i in range(8):
+        shift = (i % 3) - 1  # camera shake of ±1 px
+        frame = texture.crop((8 + shift, 8, 72 + shift, 56))
+        tint = image.new('RGB', frame.size, (40 if i % 2 else 0, 0, 0))
+        image.blend(frame, tint, .1).save(folder / f'A{i:03}.png')
+    sequence = find_sequences(folder)[0]
+    ref = SequenceRef.of(sequence)
+    timing = Timing(input_fps=8, ramp_enabled=True, ramp_window=3, color_drift_enabled=True, color_drift_window=3,
+                    spots_enabled=True, spots=((20.5, 20.5, 3.),), stabilize_enabled=True, stabilize_smoothing=0,
+                    stabilize_fill=True, denoise_enabled=True, denoise_frames=3, denoise_strength=.5)
+    project = Project(settings=RenderSettings(codec_id='ffv1_mkv', input_fps=8, output_fps=8),
+                      selected_sequences=(ref,), timings=((ref, timing),))
+    logs = []
+    result = rendering.render_project(project, [sequence], tmp_path / 'out', FFmpegRunner(), tmp_path / 'cache',
+                                      log=logs.append)
+    assert result.success, (result.message, logs[-20:])
+    output, = result.completed
+    frames = subprocess.run(['ffprobe', '-v', 'error', '-count_frames', '-select_streams', 'v:0', '-show_entries',
+                             'stream=nb_read_frames', '-of', 'csv=p=0', str(output)],
+                            capture_output=True, text=True, check=True).stdout.strip()
+    from timelapse_maker.engine import TimingMap
+    assert int(frames) == TimingMap(project.settings_for(ref), 8).output_frames
+    assert any('camera motion' in line for line in logs) and any('exposure' in line for line in logs)

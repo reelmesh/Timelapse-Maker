@@ -14,11 +14,13 @@ __device__ int clampi(int v, int lo, int hi) { return v < lo ? lo : hi < v ? hi 
 extern "C" __global__ void vignette(uint16_t *planes, PtmSpatial s, const double *decode, const uint32_t *start,
                                     int *error) {
     const int x = blockIdx.x * blockDim.x + threadIdx.x, y = blockIdx.y * blockDim.y + threadIdx.y;
-    if (x >= s.width || y >= s.height)
+    if (x >= s.input_width || y >= s.input_height)
         return;
+    // LensVignetting::apply: input pixel centres map onto the full-source raster.
+    const double fx = double(s.width) / s.input_width, fy = double(s.height) / s.input_height;
     const double cx = s.vignette[0], cy = s.vignette[1], norm = s.vignette[2], k1 = s.vignette[3],
                  k2 = s.vignette[4], k3 = s.vignette[5], strength = s.vignette[6];
-    const double scale = norm * norm, dy = y + .5 - cy, dx = x + .5 - cx, sq = (dx * dx + dy * dy) * scale;
+    const double scale = norm * norm, dy = (y + .5) * fy - cy, dx = (x + .5) * fx - cx, sq = (dx * dx + dy * dy) * scale;
     const double denominator = 1 + sq * (k1 + sq * (k2 + sq * k3));
     if (!(denominator > 0)) {
         fail(error, VIGNETTING);
@@ -28,7 +30,7 @@ extern "C" __global__ void vignette(uint16_t *planes, PtmSpatial s, const double
     if (gain == 1)
         return;
     for (int c = 0; c < 3; ++c) {
-        uint16_t &pixel = planes[(size_t(c) * s.height + y) * s.width + x];
+        uint16_t &pixel = planes[(size_t(c) * s.input_height + y) * s.input_width + x];
         const double target = decode[pixel] * gain;
         // LensVignetting::encode: bucketed lower_bound, then nearest code (ties go up).
         if (target <= 0) { pixel = 0; continue; }
@@ -148,18 +150,19 @@ struct Sampler {
     const uint16_t *input;
     uint16_t *output;
     int x, y, left, right, top, bottom;
-    double sx, sy;
+    double sx, sy, rx, ry;  // input-pixel footprint; input/full-source scale
     int *error;
 
     __device__ void store(int c, uint16_t value) const { output[(size_t(c) * s.dh + y) * s.dw + x] = value; }
-    __device__ uint16_t at(int c, int iy, int ix) const { return input[(size_t(c) * s.height + iy) * s.width + ix]; }
+    __device__ uint16_t at(int c, int iy, int ix) const { return input[(size_t(c) * s.input_height + iy) * s.input_width + ix]; }
 
-    // SpatialMap::sample's put(): planes [c0,c1) at (u,v).
+    // SpatialMap::sample's put(): planes [c0,c1) at full-source (u,v), sampled in input pixels.
     __device__ bool put(double u, double v, int c0, int c1) const {
+        if (s.input_width != s.width || s.input_height != s.height) { u = (u + .5) * rx - .5; v = (v + .5) * ry - .5; }
         if (s.clamp_border) {
-            u = clampd(u, -3 * sx, s.width - 1 + 3 * sx);
-            v = clampd(v, -3 * sy, s.height - 1 + 3 * sy);
-        } else if (u + 3 * sx < 0 || v + 3 * sy < 0 || u - 3 * sx >= s.width || v - 3 * sy >= s.height) {
+            u = clampd(u, -3 * sx, s.input_width - 1 + 3 * sx);
+            v = clampd(v, -3 * sy, s.input_height - 1 + 3 * sy);
+        } else if (u + 3 * sx < 0 || v + 3 * sy < 0 || u - 3 * sx >= s.input_width || v - 3 * sy >= s.input_height) {
             for (int c = c0; c < c1; ++c) store(c, 0);
             return true;
         }
@@ -212,8 +215,9 @@ __device__ void tca_point(const PtmSpatial &s, const double *k, double u, double
     ou = cx + dx * scale - .5; ov = cy + dy * scale - .5;
 }
 
+// shift_x/shift_y/stabilized: Stabilize state (SpatialMap::shift/stabilized), set by ptm_gpu_spatial_shift.
 extern "C" __global__ void sample(const uint16_t *input, uint16_t *output, PtmSpatial s, int bx, int by, int bw,
-                                  int bh, int *error) {
+                                  int bh, double shift_x, double shift_y, int stabilized, int *error) {
     const int x = blockIdx.x * blockDim.x + threadIdx.x, y = blockIdx.y * blockDim.y + threadIdx.y;
     if (x >= s.dw || y >= s.dh)
         return;
@@ -232,11 +236,14 @@ extern "C" __global__ void sample(const uint16_t *input, uint16_t *output, PtmSp
     double hx = (m[0] * denominator - m[6] * nu) / square, hy = (m[1] * denominator - m[7] * nu) / square;
     double vx = (m[3] * denominator - m[6] * nv) / square, vy = (m[4] * denominator - m[7] * nv) / square;
     const bool cropped = s.crop_x || s.crop_y || s.crop_width != s.width || s.crop_height != s.height;
-    const bool lens = s.lens_stages > 0, tap_crop = cropped && !lens;
-    Sampler p{s, input, output, x, y, 0, 0, 0, 0, 0, 0, error};
-    p.left = tap_crop ? s.crop_x : 0; p.top = tap_crop ? s.crop_y : 0;
-    p.right = tap_crop ? s.crop_x + s.crop_width - 1 : s.width - 1;
-    p.bottom = tap_crop ? s.crop_y + s.crop_height - 1 : s.height - 1;
+    const bool lens = s.lens_stages > 0, tap_crop = cropped && !lens && !stabilized;
+    const int in_w = s.input_width, in_h = s.input_height;
+    const double rx = double(in_w) / s.width, ry = double(in_h) / s.height;
+    Sampler p{s, input, output, x, y, 0, 0, 0, 0, 0, 0, rx, ry, error};
+    // Tap limits in input pixels (identical to the crop edges at full decode).
+    p.left = tap_crop ? int(floor(s.crop_x * rx)) : 0; p.top = tap_crop ? int(floor(s.crop_y * ry)) : 0;
+    p.right = tap_crop ? min(in_w, int(ceil((s.crop_x + s.crop_width) * rx))) - 1 : in_w - 1;
+    p.bottom = tap_crop ? min(in_h, int(ceil((s.crop_y + s.crop_height) * ry))) - 1 : in_h - 1;
     if (cropped && !s.clamp_border && (u + .5 < s.crop_x || v + .5 < s.crop_y ||
             u + .5 > s.crop_x + s.crop_width || v + .5 > s.crop_y + s.crop_height)) {
         for (int c = 0; c < 3; ++c) p.store(c, 0);
@@ -246,6 +253,8 @@ extern "C" __global__ void sample(const uint16_t *input, uint16_t *output, PtmSp
         u = clampd(u, double(s.crop_x), double(s.crop_x + s.crop_width - 1));
         v = clampd(v, double(s.crop_y), double(s.crop_y + s.crop_height - 1));
     }
+    // S'(p) = S(p + d): the crop belongs to the stabilized source, so shift after crop handling.
+    u += shift_x; v += shift_y;
     if (lens) {
         double corrected[6];
         if (!lens_map(s, u + .5, v + .5, corrected, error)) return;
@@ -254,13 +263,16 @@ extern "C" __global__ void sample(const uint16_t *input, uint16_t *output, PtmSp
         vx = corrected[4] * hx + corrected[5] * vx; vy = corrected[4] * hy + corrected[5] * vy;
         hx = a; hy = b;
     }
-    p.sx = fmax(1., hypot((hx * unwarped[2] + hy * unwarped[4]) * dx, (hx * unwarped[3] + hy * unwarped[5]) * dy));
-    p.sy = fmax(1., hypot((vx * unwarped[2] + vy * unwarped[4]) * dx, (vx * unwarped[3] + vy * unwarped[5]) * dy));
-    if (!isfinite(u) || !isfinite(v) || !isfinite(p.sx) || !isfinite(p.sy) ||
-        p.sx > (max_taps - 2) / 6. || p.sy > (max_taps - 2) / 6.) {
+    const double fsx = hypot((hx * unwarped[2] + hy * unwarped[4]) * dx, (hx * unwarped[3] + hy * unwarped[5]) * dy);
+    const double fsy = hypot((vx * unwarped[2] + vy * unwarped[4]) * dx, (vx * unwarped[3] + vy * unwarped[5]) * dy);
+    const double sx = fmax(1., fsx), sy = fmax(1., fsy);
+    if (!isfinite(u) || !isfinite(v) || !isfinite(sx) || !isfinite(sy) ||
+        sx > (max_taps - 2) / 6. || sy > (max_taps - 2) / 6.) {
         fail(error, FOOTPRINT);
         return;
     }
+    // Input-pixel footprint: the full-source footprint scaled to the decoded raster.
+    p.sx = fmax(1., fsx * rx); p.sy = fmax(1., fsy * ry);
     if (!s.tca) {
         p.put(u, v, 0, 3);
         return;

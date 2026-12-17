@@ -58,7 +58,7 @@ def ordered_quad(edge_a, edge_b):
 
 
 def validate_straighten(settings, size=None) -> None:
-    for name in ('enabled', 'auto_fill', 'flip_horizontal', 'flip_vertical'):
+    for name in ('enabled', 'auto_fill'):
         if type(getattr(settings, 'straighten_' + name)) is not bool:
             raise ValueError(f"Straighten {name} must be true or false.")
     if settings.straighten_mode not in ('rotation', 'perspective'):
@@ -151,6 +151,29 @@ def _perspective(quad):
     return _multiply(from_local, _multiply(matrix, to_local))
 
 
+def rotation_matrix(degrees, cx, cy):
+    """Rotate about (cx, cy); positive degrees use (cos,-sin; sin,cos) in y-down pixels."""
+    radians = math.radians(degrees)
+    cosine, sine = math.cos(radians), math.sin(radians)
+    return (cosine,-sine,cx-cosine*cx+sine*cy, sine,cosine,cy-sine*cx-cosine*cy, 0.,0.,1.)
+
+
+def fill_zoom(matrix, width, height):
+    """Smallest centred zoom (at least 1) that makes ``matrix``'s image of the frame cover it."""
+    cx, cy = width / 2, height / 2
+    corners = ((0.,0.), (width,0.), (width,height), (0.,height))
+    polygon = [_project(matrix, point) for point in corners]
+    zoom = 1.
+    for index, (x, y) in enumerate(polygon):
+        right, bottom = polygon[(index + 1) % 4]
+        dx, dy = right-x, bottom-y
+        distance = dx*(cy-y) - dy*(cx-x)
+        if distance <= 1e-8:
+            raise ValueError("Straighten cannot auto-fill a projection outside the source center.")
+        zoom = max(zoom, (abs(dx)*cy + abs(dy)*cx) / distance)
+    return zoom
+
+
 def _matrix(settings, size):
     if not settings.straighten_enabled:
         return IDENTITY
@@ -160,26 +183,12 @@ def _matrix(settings, size):
         quad = ordered_quad(settings.straighten_edge_a, settings.straighten_edge_b)
         matrix = _perspective(quad) if quad is not None else IDENTITY
     else:
-        radians = math.radians(settings.straighten_angle)
-        cosine, sine = math.cos(radians), math.sin(radians)
-        matrix = (cosine,-sine,cx-cosine*cx+sine*cy, sine,cosine,cy-sine*cx-cosine*cy, 0.,0.,1.)
+        matrix = rotation_matrix(settings.straighten_angle, cx, cy)
     corners = ((0.,0.), (width,0.), (width,height), (0.,height))
     _no_pole(matrix, corners)
     if settings.straighten_auto_fill:
-        polygon = [_project(matrix, point) for point in corners]
-        zoom = 1.
-        for index, (x, y) in enumerate(polygon):
-            right, bottom = polygon[(index + 1) % 4]
-            dx, dy = right-x, bottom-y
-            distance = dx*(cy-y) - dy*(cx-x)
-            if distance <= 1e-8:
-                raise ValueError("Straighten cannot auto-fill a projection outside the source center.")
-            zoom = max(zoom, (abs(dx)*cy + abs(dy)*cx) / distance)
+        zoom = fill_zoom(matrix, width, height)
         matrix = _multiply((zoom,0.,cx*(1-zoom),0.,zoom,cy*(1-zoom),0.,0.,1.), matrix)
-    if settings.straighten_flip_horizontal:
-        matrix = _multiply((-1.,0.,width,0.,1.,0.,0.,0.,1.), matrix)
-    if settings.straighten_flip_vertical:
-        matrix = _multiply((1.,0.,0.,0.,-1.,height,0.,0.,1.), matrix)
     _no_pole(inverse_matrix(matrix), corners)
     if max(abs(a-b) for a, b in zip(matrix, IDENTITY)) < 1e-12:
         return IDENTITY

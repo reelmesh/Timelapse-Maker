@@ -3,74 +3,77 @@ from dataclasses import replace
 from math import isfinite
 from gi.repository import Gtk
 from .export_ui import Choice
+from .palette import GUIDE, rgba
 from .lens import camera_choices, camera_lenses, lens_choices, select_lens_profile, matched_lens_name, validate_lens
+
+
+def _label(text, widget=None):
+    """Inspector form label: dim 96 px column, wraps instead of widening the column."""
+    return Gtk.Label(label=text, xalign=0, wrap=True, max_width_chars=12, width_request=96,
+                     mnemonic_widget=widget, css_classes=['form-label'])
 
 
 class LensEditor(Gtk.Box):
     def __init__(self,owner):
-        super().__init__(orientation=Gtk.Orientation.VERTICAL,spacing=8,halign=Gtk.Align.CENTER)
+        super().__init__(orientation=Gtk.Orientation.VERTICAL,spacing=8,css_classes=['inspector-form'])
         self.owner=owner;self._syncing=False;self.pending={};self.profiles={};self._metadata_key=None;self._focal=None;self.profile_names={}
-        row=Gtk.Box(spacing=8,halign=Gtk.Align.CENTER)
+        form=Gtk.Grid(row_spacing=6,column_spacing=8)
         self.cameras={str(i):c for i,c in enumerate(camera_choices())}
         self.camera_profile=Choice({'none':'Choose camera…',**{k:f"{c['maker']} {c['model']}" for k,c in self.cameras.items()}})
-        self.camera_profile.set_hexpand(False);self.camera_profile.caption.set_max_width_chars(22)
+        self.camera_profile.caption.set_max_width_chars(22)
         self._scroll_choices(self.camera_profile)
         self.camera_profile.connect('changed',lambda *_:self.camera_changed())
-        row.append(Gtk.Label(label='Camera'));row.append(self.camera_profile)
-        details=Gtk.Box(spacing=8,halign=Gtk.Align.CENTER)
-        details.append(Gtk.Label(label='Focal length · mm'))
+        form.attach(_label('Camera',self.camera_profile),0,0,1,1);form.attach(self.camera_profile,1,0,1,1)
+        self.profile=Choice({'none':'Select lens profile…'})
+        self.profile.caption.set_max_width_chars(22)
+        self.profile.connect('changed',lambda *_:self.selection_changed())
+        form.attach(_label('Lens',self.profile),0,1,1,1);form.attach(self.profile,1,1,1,1)
         self.focal=Gtk.Entry(width_chars=7,max_width_chars=7)
         self.focal.connect('changed',lambda w:self.typed(w,'focal'))
         self.focal.connect('activate',lambda *_:self.finish_entry())
         focus=Gtk.EventControllerFocus();focus.connect('leave',lambda *_:self.finish_entry());self.focal.add_controller(focus)
-        details.append(self.focal)
-        self.crop=Gtk.Label(css_classes=['dim-label']);details.append(self.crop)
-        row.append(Gtk.Label(label='Lens'))
-        self.profile=Choice({'none':'Select lens profile…'});self.profile.set_hexpand(False)
-        self.profile.caption.set_max_width_chars(26)
-        self.profile.connect('changed',lambda *_:self.selection_changed())
-        row.append(self.profile)
-        self.apply_profile=Gtk.Button(label='Apply profile')
-        self.apply_profile.connect('clicked',lambda *_:self.commit_profile());details.append(self.apply_profile)
-        self.enabled=Gtk.CheckButton(label='Add manual correction',margin_start=8,
-            tooltip_text='Adds the manual distortion amount on top of any applied profile')
-        self.enabled.connect('toggled',lambda w:self.change(lens_manual_enabled=w.get_active()));row.append(self.enabled)
-        self.slider=Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL,-.25,.25,.005)
-        self.slider.set_size_request(180,-1);self.slider.set_draw_value(False)
-        self.slider.connect('value-changed',lambda w:self.change(lens_manual_amount=w.get_value()));row.append(self.slider)
-        self.amount=Gtk.Entry(width_chars=7,max_width_chars=7)
-        self.amount.connect('changed',self.typed);self.amount.connect('activate',lambda *_:self.finish_entry())
-        focus=Gtk.EventControllerFocus();focus.connect('leave',lambda *_:self.finish_entry());self.amount.add_controller(focus)
-        row.append(self.amount)
-        self.grid=Gtk.CheckButton(label='Grid',margin_start=8);self.grid.set_active(True)
-        self.grid.connect('toggled',lambda *_:owner._redraw_viewers());row.append(self.grid)
-        self.append(row)
-        self.append(details)
+        form.attach(_label('Focal length · mm',self.focal),0,2,1,1);form.attach(self.focal,1,2,1,1)
+        self.focal.set_halign(Gtk.Align.START)
+        self.crop=Gtk.Label(css_classes=['dim-label'],xalign=0,wrap=True);form.attach(self.crop,1,3,1,1)
+        self.apply_profile=Gtk.Button(label='Apply profile',halign=Gtk.Align.START)
+        self.apply_profile.connect('clicked',lambda *_:self.commit_profile());form.attach(self.apply_profile,1,4,1,1)
         # darktable-style corrections from the applied profile: each switchable, each with a 0–200 % strength.
-        corrections=Gtk.Box(spacing=8,halign=Gtk.Align.CENTER)
         self.strengths={}
-        for field,label,toggle,tip in (
+        for row,(field,label,toggle,tip) in enumerate((
                 ('lens_distortion_strength','Distortion',None,'Strength of the profile distortion correction'),
                 ('lens_vignetting_strength','Vignetting','lens_vignetting_enabled','Brightens dark corners using the profile vignetting calibration'),
-                ('lens_tca_strength','Colour fringing','lens_tca_enabled','Aligns red and blue edges using the profile chromatic-aberration calibration')):
+                ('lens_tca_strength','Colour fringing','lens_tca_enabled','Aligns red and blue edges using the profile chromatic-aberration calibration')),5):
             if toggle:
                 check=Gtk.CheckButton(label=label,tooltip_text=tip)
                 check.connect('toggled',lambda w,t=toggle:self.change(**{t:w.get_active()}))
-                setattr(self,toggle.removeprefix('lens_'),check);corrections.append(check)
-            else:corrections.append(Gtk.Label(label=label,tooltip_text=tip))
+                setattr(self,toggle.removeprefix('lens_'),check);form.attach(check,0,row,1,1)
+            else:form.attach(Gtk.Label(label=label,tooltip_text=tip,xalign=0),0,row,1,1)
             scale=Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL,0,2,.05)
-            scale.set_size_request(96,-1);scale.set_draw_value(False);scale.add_mark(1,Gtk.PositionType.BOTTOM,None)
+            scale.set_hexpand(True);scale.set_draw_value(False);scale.add_mark(1,Gtk.PositionType.BOTTOM,None)
             scale.set_tooltip_text(tip+' (100 % = calibrated)')
             scale.update_property([Gtk.AccessibleProperty.LABEL],[label+' strength'])
             scale.connect('value-changed',lambda w,f=field:self.change(**{f:round(w.get_value(),2)}))
-            self.strengths[field]=scale;corrections.append(scale)
-        self.auto_scale=Gtk.CheckButton(label='Auto scale',margin_start=8,
+            self.strengths[field]=scale;form.attach(scale,1,row,1,1)
+        self.auto_scale=Gtk.CheckButton(label='Auto scale',
             tooltip_text='Enlarges the corrected image just enough to hide empty borders')
         self.auto_scale.connect('toggled',lambda w:self.change(lens_auto_scale=w.get_active()))
-        corrections.append(self.auto_scale)
-        self.append(corrections)
-        self.camera=Gtk.Label(css_classes=['dim-label'],wrap=True);self.append(self.camera)
-        self.notice=Gtk.Label(wrap=True);self.append(self.notice)
+        form.attach(self.auto_scale,0,8,2,1)
+        self.enabled=Gtk.CheckButton(label='Add manual correction',margin_top=6,
+            tooltip_text='Adds the manual distortion amount on top of any applied profile')
+        self.enabled.connect('toggled',lambda w:self.change(lens_manual_enabled=w.get_active()));form.attach(self.enabled,0,9,2,1)
+        self.slider=Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL,-.25,.25,.005)
+        self.slider.set_hexpand(True);self.slider.set_draw_value(False)
+        self.slider.connect('value-changed',lambda w:self.change(lens_manual_amount=w.get_value()))
+        self.amount=Gtk.Entry(width_chars=7,max_width_chars=7)
+        self.amount.connect('changed',self.typed);self.amount.connect('activate',lambda *_:self.finish_entry())
+        focus=Gtk.EventControllerFocus();focus.connect('leave',lambda *_:self.finish_entry());self.amount.add_controller(focus)
+        row=Gtk.Box(spacing=8);row.append(self.slider);row.append(self.amount)
+        form.attach(_label('Amount',self.amount),0,10,1,1);form.attach(row,1,10,1,1)
+        self.grid=Gtk.CheckButton(label='Grid');self.grid.set_active(True)
+        self.grid.connect('toggled',lambda *_:owner._redraw_viewers());form.attach(self.grid,0,11,2,1)
+        self.append(form)
+        self.camera=Gtk.Label(css_classes=['dim-label'],wrap=True,xalign=0,max_width_chars=34);self.append(self.camera)
+        self.notice=Gtk.Label(wrap=True,xalign=0,max_width_chars=34);self.append(self.notice)
 
     def visible(self):return self.owner.tabs['Framing'].get_active() and self.owner.framing_tool.get_active_id()=='lens'
 
@@ -105,7 +108,7 @@ class LensEditor(Gtk.Box):
     def apply(self,model):
         self.owner.play_button.set_active(False)
         try:
-            validate_lens(replace(model.apply(self.owner._settings()),straighten_enabled=False),self.owner._preview_size,metadata=self.owner._preview_metadata or {})
+            validate_lens(replace(model.apply(self.owner._settings()),straighten_enabled=False,transform_enabled=False),self.owner._preview_size,metadata=self.owner._preview_metadata or {})
             self.owner._lens=model;self.owner._commit_project_from_ui();self.owner._redraw_viewers();self.sync();return True
         except ValueError as error:self.owner._toast(str(error));self.sync();return False
 
@@ -140,7 +143,7 @@ class LensEditor(Gtk.Box):
             if candidate is None:
                 error='No calibration at this focal length. Choose a calibrated focal length or use manual distortion.'
             else:
-                try:validate_lens(replace(self.owner._settings(),lens_profile=candidate,straighten_enabled=False),
+                try:validate_lens(replace(self.owner._settings(),lens_profile=candidate,straighten_enabled=False,transform_enabled=False),
                     self.owner._preview_size,metadata=self.owner._preview_metadata or {})
                 except ValueError as exc:error=str(exc)
         self.apply_profile.set_sensitive(available and not error and candidate!=self.owner._lens.lens_profile)
@@ -212,7 +215,7 @@ class LensEditor(Gtk.Box):
 
     def draw_grid(self,ctx,x,y,w,h):
         if not self.grid.get_active():return
-        ctx.set_source_rgba(.85,.93,.8,.35);ctx.set_line_width(1)
+        ctx.set_source_rgba(*rgba(GUIDE,.35));ctx.set_line_width(1)
         for n in range(1,8):
             ctx.move_to(x+w*n/8,y);ctx.line_to(x+w*n/8,y+h)
             ctx.move_to(x,y+h*n/8);ctx.line_to(x+w,y+h*n/8)
