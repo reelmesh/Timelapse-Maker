@@ -57,7 +57,7 @@ The [M3 format/storage/session continuation](M3_FORMAT_STORAGE_SESSION.md) adds 
 | Current branch | `codex/shared-operations` (inherited checkpoint from `codex/release-0.5.1`) |
 | Complete development checkpoint | `100bdb1ce110b2b2ffedd44bf26a6e716eddd049` — `Checkpoint native engine and approved workflow development` |
 | Older source base | `8381d6b89a783b3d9f68f5d2aa4f8471e89fc58d`; this predates most modern development |
-| Remote | `git@github.com:reelmesh/Py-Timelapse-Maker.git` |
+| Remote | `git@github.com:reelmesh/Timelapse-Maker.git` |
 | Main working tree | `/home/carlosm/Documents/Dev/Py-Timelapse-Maker`, last inspected on `main` at `61c5e92`; it is not the current development checkout |
 | Installed development app | Flatpak `io.github.reelmesh.PyTimelapseMaker//foundation` |
 | Installed Flatpak commit | `95857d612ff7f82aa1dcfcaea7c90034a68b81e1037dc47b453a09e8b7750c62` |
