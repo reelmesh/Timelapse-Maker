@@ -1,8 +1,6 @@
 # Timelapse Maker
 
-**Continuing development in a new chat?** Start with the [development handoff](docs/DEVELOPMENT_HANDOFF.md) and [required agent workflow](AGENTS.md). They identify the committed source checkpoint, installed build, completed features, remaining work and safe validation process.
-
-Current state (17 December 2026, branch `claude/workspace-redesign`, unreleased): the window is reorganised into **Media · Edit · Deliver** pages; Edit gains the clean-up tools (Exposure ramp, Colour drift, Spots, Stabilize, Denoise), Transform and timeline markers; Deliver gains an Editor-ready check. The Output viewer shows the finished picture from background-rendered frames, and previews use the Intel iGPU's hardware JPEG decoder where available. Projects saved now use format 21; older builds cannot read them. Hardware beyond the developer's NVIDIA laptop (AMD, Windows, macOS) remains untested. See the [development handoff](docs/DEVELOPMENT_HANDOFF.md) for what is covered, measured and still open.
+Current state (v0.6.0 pre-release, 17 December 2026): the window is reorganised into **Media · Edit · Deliver** pages; Edit gains the clean-up tools (Exposure ramp, Colour drift, Spots, Stabilize, Denoise), Transform and timeline markers; Deliver gains an Editor-ready check. The Output viewer shows the finished picture from background-rendered frames, and previews use the Intel iGPU's hardware JPEG decoder where available. Projects saved now use format 21; older builds cannot read them. Hardware beyond the developer's NVIDIA laptop (AMD, Windows, macOS) remains untested. See the [development handoff](docs/DEVELOPMENT_HANDOFF.md) for what is covered, measured and still open.
 
 <p align="center">
   <img src="icon.png" alt="Timelapse Maker’s lime camera with a clock in the lens" width="180" height="180">
