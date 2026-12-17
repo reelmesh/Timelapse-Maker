@@ -6,10 +6,7 @@ The dated sections below this one are history. Where they disagree with this blo
 
 **Where the code is**
 - **Repository:** `reelmesh/Timelapse-Maker` (renamed from `Py-Timelapse-Maker`; the old URL redirects). `origin` is already `git@github.com:reelmesh/Timelapse-Maker.git` in every local worktree.
-- **Branch:** `claude/workspace-redesign` holds all current work. It is pushed and open as [PR #1](https://github.com/reelmesh/Timelapse-Maker/pull/1).
-  - The PR is queued to auto-merge into `main` with a merge commit once the `native` and `core (ubuntu-24.04)` checks pass. `main` is protected by those two checks.
-  - When it merges, `.github/workflows/release.yml` publishes the source-only pre-release `v0.6.0`.
-  - First check: did PR #1 merge, and does `v0.6.0` exist (`gh release view v0.6.0 -R reelmesh/Timelapse-Maker`)? Then start new work on a new branch from `main`.
+- **Branch:** `main`. [PR #1](https://github.com/reelmesh/Timelapse-Maker/pull/1) (`claude/workspace-redesign`) merged on 17 December as `aab748c`, and `.github/workflows/release.yml` published the source-only pre-release [`v0.6.0`](https://github.com/reelmesh/Timelapse-Maker/releases/tag/v0.6.0). Start new work on a new branch from `main`; `main` is protected by the `native` and `core (ubuntu-24.04)` checks.
 - **Worktree:** work in `/home/carlosm/.codex/worktrees/6638/Py-Timelapse-Maker`. The git-ignored tools and artifacts live only there and are needed for testing:
   - `build-native-workspace-redesign/`: the renderer candidate, the guarded test harness, harness schemas, `run-dev.sh`, `hang-catch.sh`.
   - `build-native-app-id/`: packaging for the installed build.
@@ -17,7 +14,8 @@ The dated sections below this one are history. Where they disagree with this blo
 - **Version:** `0.6.0`. The app ID is `io.github.reelmesh.TimelapseMaker`. Projects save as format 21.
 
 **Running and testing**
-- **Installed build:** `flatpak run --user io.github.reelmesh.TimelapseMaker//workspace-redesign`. It holds this branch at `394e710`; rebuild with `python3 build-native-app-id/qualification/package.py` after removing `build-native-app-id/candidate` and `repo`, and uninstalling the branch.
+- **Installed build:** `flatpak run --user io.github.reelmesh.TimelapseMaker//workspace-redesign`. It holds the redesign branch at `394e710`; rebuild with `python3 build-native-app-id/qualification/package.py` after removing `build-native-app-id/candidate` and `repo`, and uninstalling the branch. Its worker is the separately linked candidate, which always loaded the bundled FFmpeg.
+- **Bundled FFmpeg:** until `5eaf878` the manifest let meson default `libdir` to `lib64`, so the worker's rpath (`$ORIGIN/../lib64/timelapse-maker/ffmpeg`) missed the FFmpeg installed in `/app/lib/timelapse-maker/ffmpeg`. Every flatpak-builder build of the manifest then loaded the runtime's codecs-extra FFmpeg 8.1.4 instead of the pinned 8.1.3. `-Dlibdir=lib` fixes it, and CI now fails unless `--capabilities` reports the bundled build.
 - **From source:** `build-native-workspace-redesign/run-dev.sh` runs the source inside that installed runtime, with the candidate renderer.
 - **Tests:** only through the guarded harness.
 
@@ -30,6 +28,7 @@ The dated sections below this one are history. Where they disagree with this blo
   - A `-cuda` name selects the GPU.
   - `compile*` rebuilds native code and needs the target renderer moved aside first.
   - Paths outside `tests/` must be absolute. The harness clears `PYTHONPATH`.
+- **CI (`native`):** `packaging/check-native.sh` builds the app with flatpak-builder and runs the full suite inside `flatpak build`: no display, no GPU, no session bus. It passes since 17 December (2700 passed, 303 skipped). The skips are deliberate: GUI tests (no display), NVENC codecs (only with `PTM_TEST_HW_ENCODER=nvenc`), GdkPixbuf users (glycin loaders need `flatpak-spawn`, a session bus and the portal; see the `image_loader` fixture in `tests/conftest.py`) and the M7 source-archive check. Those still need the guarded harness. Scrub-cache manager tests use raw frames, so they run in CI.
 - **Harness runtime:** the harness and `run-dev.sh` now run inside `io.github.reelmesh.TimelapseMaker//workspace-redesign`, because the old-ID runtime refuses the new D-Bus name. 125 representative tests pass there. The old-ID versions are kept as `*.old-id`.
 - **Safety:** never run `packaging/check-native.sh` or a full suite blindly, never weaken a memory, swap or GPU guard, and run one heavy job at a time (see [AGENTS.md](../AGENTS.md)). The 2 GiB memory scope for the new ID is `~/.config/systemd/user/app-flatpak-io.github.reelmesh.TimelapseMaker-.scope.d/50-memory.conf`.
 
