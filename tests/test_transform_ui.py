@@ -64,7 +64,7 @@ def gtk():
     import gi
     gi.require_version('Gtk', '4.0'); gi.require_version('Gdk', '4.0')
     from gi.repository import Gdk, Gtk
-    if Gdk.Display.get_default() is None and not Gtk.init_check():
+    if Gdk.Display.get_default() is None:  # Gtk.init_check() returns True even without a display
         pytest.skip('requires a display')
     return Gtk
 

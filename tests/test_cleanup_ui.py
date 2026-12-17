@@ -28,7 +28,7 @@ def test_registrations_and_icons():
 @pytest.fixture
 def gtk():
     from gi.repository import Gdk, Gtk
-    if Gdk.Display.get_default() is None and not Gtk.init_check():
+    if Gdk.Display.get_default() is None:  # Gtk.init_check() returns True even without a display
         pytest.skip('requires a display')
     return Gtk
 
