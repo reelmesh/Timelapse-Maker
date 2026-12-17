@@ -50,6 +50,8 @@ The [M3 format/storage/session continuation](M3_FORMAT_STORAGE_SESSION.md) adds 
 
 ## 1. Start with the correct revision and environment
 
+**Release 0.6.0 (17 December 2026).** The user chose a source-only pre-release, tagged after PR #1 merges. `.github/workflows/release.yml` creates `v<VERSION>` from `docs/RELEASE_NOTES_<VERSION>.md` on the first push to `main` that has notes and no tag. No binary is attached until the dependency-source gate closes. For the next release, bump `VERSION` and add its notes.
+
 **App ID change (17 December 2026).** The application, GSettings schema, desktop file, AppStream metadata, icon and manifest are now `io.github.reelmesh.TimelapseMaker`, matching the repository rename to `reelmesh/Timelapse-Maker`. The user approved cutting existing installs. This branch is installed as `io.github.reelmesh.TimelapseMaker//workspace-redesign`. Commit `bcd92716…`, from git `394e710`, built by `build-native-app-id/qualification/package.py`:
 - It takes `build-native-workspace-redesign/candidate` with its current renderer, replaces the Python package with git HEAD, renames every app-ID file and recompiles the schemas.
 - It installs from `build-native-app-id/repo`.

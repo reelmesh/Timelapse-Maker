@@ -2,5 +2,5 @@
 
 APP_ID = "io.github.reelmesh.TimelapseMaker"
 APP_NAME = "Timelapse Maker"
-VERSION = "0.5.1"
+VERSION = "0.6.0"
 

@@ -17,6 +17,11 @@
   </description>
   <launchable type="desktop-id">io.github.reelmesh.TimelapseMaker.desktop</launchable>
   <releases>
+    <release version="0.6.0" date="2026-12-17" type="development">
+      <description>
+        <p>Media, Edit and Deliver pages; clean-up tools (exposure ramp, colour drift, dust spots, stabilize, denoise); Transform; an editor-ready output check; finished-frame preview; faster editing. New application ID.</p>
+      </description>
+    </release>
     <release version="0.5.1" date="2026-11-10">
       <description>
         <p>Fixed output collisions, retime accuracy, cancellation, persistence safety, and preview-cache reliability.</p>

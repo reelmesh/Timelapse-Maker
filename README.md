@@ -18,7 +18,7 @@ It is a pipeline tool, not an editor: it cleans the photo sequence (flicker, exp
   <img src="docs/images/edit-framing.jpg" alt="The Edit page: Source and Output side by side with a crop drawn on the source, the tool rail on the left, the Inspector on the right and the timeline below" width="900">
 </p>
 
-Version marker: `0.5.1` (retained historical marker; development changes are unreleased)
+Version: `0.6.0` (pre-release, source only; see the [release notes](docs/RELEASE_NOTES_0.6.0.md))
 Flatpak ID: `io.github.reelmesh.TimelapseMaker` (renamed from `io.github.reelmesh.PyTimelapseMaker` on 17 December 2026; builds installed earlier keep the old ID)
 
 ## Status
@@ -163,7 +163,7 @@ Useful docs:
 
 - [User guide](docs/USER_GUIDE.md) and [troubleshooting](docs/TROUBLESHOOTING.md)
 - [Architecture](docs/ARCHITECTURE.md), [contributing](CONTRIBUTING.md), and [packaging](docs/PACKAGING.md)
-- [0.5.1 release notes](docs/RELEASE_NOTES_0.5.1.md) and [changelog](CHANGELOG.md)
+- [0.6.0 release notes](docs/RELEASE_NOTES_0.6.0.md), [0.5.1 release notes](docs/RELEASE_NOTES_0.5.1.md) and [changelog](CHANGELOG.md)
 - [Development handoff](docs/DEVELOPMENT_HANDOFF.md), [completion plan](docs/IMPLEMENTATION_PLAN.md), [workflow roadmap](docs/WORKFLOW_ROADMAP.md), and [historical development summary](docs/LLM_SUMMARY.md)
 
 ## Roadmap
