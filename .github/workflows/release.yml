@@ -1,0 +1,26 @@
+name: Release
+# Publishes the release for timelapse_maker.VERSION once it reaches main, if docs/RELEASE_NOTES_<version>.md exists
+# and the tag does not. Source only: no binary until the dependency-source gate in docs/M7_RELEASE_PREPARATION.md closes.
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - name: Create the release if this version has notes and no tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(sed -n 's/^VERSION = "\(.*\)"$/\1/p' timelapse_maker/__init__.py)
+          notes=docs/RELEASE_NOTES_$version.md
+          test -n "$version" || { echo "No VERSION found"; exit 1; }
+          if [ ! -f "$notes" ]; then echo "No $notes; nothing to release"; exit 0; fi
+          if gh release view "v$version" >/dev/null 2>&1; then echo "v$version already released"; exit 0; fi
+          # Pre-release while the release gate is open; drop --prerelease for the first stable release.
+          gh release create "v$version" --target "$GITHUB_SHA" --prerelease \
+            --title "Timelapse Maker $version" --notes-file "$notes"

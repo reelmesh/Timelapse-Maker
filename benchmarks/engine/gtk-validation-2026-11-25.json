@@ -1,0 +1,94 @@
+{
+  "date": "2026-11-25",
+  "scope": "App-private GTK patch adoption on GNOME 51; installed Wayland development candidate",
+  "git_head": "8381d6b89a783b3d9f68f5d2aa4f8471e89fc58d",
+  "runtime": {
+    "date": "2026-11-25",
+    "branch": "51",
+    "architecture": "x86_64",
+    "sdk_commit": "17ad4fe17f65974cd25cbe07a55c06e836a4370bd339727bf871bf71f8ab9d58",
+    "platform_commit": "8aba85f0de529e165481ae5e7162643aae8b85ef3522e09680b7fb7fa277dcac",
+    "gtk": "4.24.1",
+    "libadwaita": "1.10.0",
+    "libvpx": "1.17.0",
+    "note": "Historical reproduction commits. CI follows security updates within GNOME 51 and must requalify changed runtime dependencies. The runtime GTK remains 4.24.1; packaging/gtk.json supplies app-private GTK 4.24.2 pending runtime adoption.",
+    "lcms2": "2.19",
+    "app_gtk": "4.24.2"
+  },
+  "installed_commit": "b3b30675635a08332e9348799bed85441b0213628e58538aca3421c442a0e393",
+  "bundle_sha256": "f2354fda56755217674c65415d3c4015d40467f82564cc9d3608a3c00c354c97",
+  "tests": {
+    "sdk": "174 passed, 20 skipped, 4 deselected",
+    "installed_wayland": "175 passed, 19 skipped, 4 deselected, 3 GTK deprecation warnings",
+    "overlap": "SDK and installed suites overlap; do not sum counts",
+    "display_smoke": {
+      "gtk": [
+        4,
+        24,
+        2
+      ],
+      "libadwaita": [
+        1,
+        10,
+        0
+      ],
+      "module": "/app/lib/python3.14/site-packages/timelapse_maker/app.py",
+      "libraries": [
+        "/app/lib/libgtk-4.so.1.2400.2",
+        "/usr/lib/x86_64-linux-gnu/libadwaita-1.so.0"
+      ],
+      "displayed_pages": [
+        "Import",
+        "Sequences",
+        "Framing"
+      ]
+    },
+    "metadata": "desktop-file-validate and appstreamcli validate --no-net passed"
+  },
+  "sources_sha256": {
+    "packaging/gtk.json": "049ca6b971eb4fdf4f3373695323868e451df060c6b50d30c068244ab7ba1380",
+    "packaging/check-native.sh": "aad4b30ce84a445fe1ff89264a71fcd164eed42529e77c63869d674ab917490d",
+    "packaging/runtime-baseline.json": "87e54dbe9590a501cde1729417d01cdc3a4ee70e72b67ba244434a0e0aa8332b",
+    "io.github.reelmesh.PyTimelapseMaker.yml": "e04b37308b3198032dccf90f89d2d12f895f01251ed584ede3e701977fbdaf5f"
+  },
+  "installed_verified_sha256": {
+    "lib/python3.14/site-packages/timelapse_maker/__init__.py": "dd60d4013018b4ae6a569a445b13e013b1ccb97354999a40b0222453b19ccaf3",
+    "lib/python3.14/site-packages/timelapse_maker/_storage.py": "47b06b08cd3f19f5dfe98963ed2cd2cd4fee0d64e35423b465ae6051ffd5be84",
+    "lib/python3.14/site-packages/timelapse_maker/app.py": "9252ee88e787f0c259ad1b52f0b9bff442ae2a490edeeae4e7197429338c750f",
+    "lib/python3.14/site-packages/timelapse_maker/engine.py": "6883fad0ad3b539b770850e81fc424a749b17ea30de25d8fbcdd1b306152bfe5",
+    "lib/python3.14/site-packages/timelapse_maker/framing.py": "a1e0fed95f6fdbce00ed011776fd9c600029f6ea8bcb6ceb7d30adcbf7991211",
+    "lib/python3.14/site-packages/timelapse_maker/monitoring.py": "8e29ebd2cb8b97bc19a539b5cd06b7ed1c4613329bc580005915b0e6927d4c19",
+    "lib/python3.14/site-packages/timelapse_maker/native.py": "cf82eb3a61eafd8bba74ed799e6a2c99af6d9e93f91c8c4221d559d803f6f150",
+    "lib/python3.14/site-packages/timelapse_maker/presets.py": "877b525ed764aa4432fa9d158dc1f91763c38fc3dd035fe3c1cee628bdcbe161",
+    "lib/python3.14/site-packages/timelapse_maker/project.py": "c96d8a5226965b9e01d4bd1e37993955e481d756643e22e1db95a4c90aaede6e",
+    "lib/python3.14/site-packages/timelapse_maker/proxy.py": "76fc15d9ac21d779a0d56d0df3e594f48993b1b39ab94058faf5da6f80c505ef",
+    "lib/python3.14/site-packages/timelapse_maker/runner.py": "6d922cf6847f05368b73d062e8855ffeba040b54877c67d9515f92ab5b7ec359",
+    "lib/python3.14/site-packages/timelapse_maker/workspace.css": "ec312ff09fe35354ae5c9c2054f2e82d0e4f4b06b1637cc7936bcf282cd6c24e",
+    "lib/python3.14/site-packages/timelapse_maker/timelapse-maker-mark.svg": "b60bd8c8be99bc83faeb3e776efe8048b7e64efc014be49ccae457f53acccc82",
+    "lib/python3.14/site-packages/timelapse_maker/icons/project.svg": "407151d8f59fe3261a25946e9343f60774ad7e26548444e45b6c0919b5db6d99",
+    "lib/python3.14/site-packages/timelapse_maker/icons/save.svg": "58556cf60baf64edb6135db19a5a19818e38f99543e6841cd7708a50a0bf7142",
+    "lib/python3.14/site-packages/timelapse_maker/icons/preferences.svg": "4970a2cc43708b99b0024503a232873c2c543a41f321bb770bf9caa460764d89",
+    "bin/timelapse-render": "ebf5ea412530b5fe53a2f3a0dd3346934a9a96aa2bb760a4f48297a28d5887a2",
+    "lib/libgtk-4.so.1.2400.2": "18d572a553d824413468f70a1fb3c578060d2d332c6a2aef2341b81049f0f227",
+    "share/licenses/timelapse-maker/gtk/COPYING": "b7993225104d90ddd8024fd838faf300bea5e83d91203eab98e29512acebd69c",
+    "share/licenses/timelapse-maker/gtk/roaring/COPYING": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "share/licenses/timelapse-maker/gtk/timsort/COPYING": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+  },
+  "logs_sha256": {
+    "package-final": "ed54f17c64a6ef0c7035467c1cf4158944866ad2b9b5b4fa484fa738f87f0129",
+    "sdk-tests": "02d326248826bae6034fc583b0ec7b15f792022011661bfbdcf0c82b5a1ba5de",
+    "installed-tests": "420bb2557388f82ebd6b44fa3d949345214e551615d21c8bcb306c74ff0aee27",
+    "installed-smoke": "5de4f56adbedec2984783e825dbbbfb25cdad85461a368eadbc0a73c60d52d95",
+    "versions": "c8f162c6ae9620dc344d4cf77d74f52bdfd2035ac7d7b36bd3462e96bf80d4e9",
+    "install": "0087ec9d87ddf167a456152b70bfe44083d3d719dc610aa5f2dfd94af87026f8"
+  },
+  "boundaries": [
+    "Build used --disable-tests; intentional memory-stop probes were not rerun. Pytest explicitly deselected worker_kernel_limits_and_rss_watchdog and memory_watchdog_failure_cleans_partial_output. Opt-in cgroup/GPU tests were not enabled.",
+    "Normal CI retains Meson memory enforcement and full CPU pytest checks; upstream GTK testsuite was not built or run.",
+    "GTK 4.24.2 is under /app; libadwaita 1.10.0 comes from GNOME 51. Host toolkit and shared runtime commits were not changed.",
+    "Backend ABI retained, app startup and sandbox remain Wayland-only; no visual redesign or full visual acceptance claimed.",
+    "Remove app-private GTK module and requalify when GNOME 51 supplies this patch or newer. Until then, track upstream GTK security/patch updates.",
+    "Development foundation installed locally; old release bundle unchanged; no push or release.",
+    "Broader profile/display qualification, packaged GPU containment, AMD hardware and actual Windows/macOS execution remain open."
+  ]
+}

@@ -1,0 +1,343 @@
+{
+  "date": "2026-11-28",
+  "scope": "M3 verified relink review/apply and recorded-source offline recovery in GUI/CLI/MCP; source candidate, synthetic CPU/Wayland qualification",
+  "base": "e0c82960776c4b6c39e55660634342a1cfa7e13b",
+  "schema": 9,
+  "installed_commit_unchanged": "95857d612ff7f82aa1dcfcaea7c90034a68b81e1037dc47b453a09e8b7750c62",
+  "candidate_renderer_sha256": "7b2621b5076816a1e527bf2e1b10c551b2833d9d4fee5246c56d1bab87c97310",
+  "native_sources_unchanged": true,
+  "pure_final": {
+    "tests": 404,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "legacy_open_additional": {
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "distinct_pure_passed": 405,
+  "pure_native_deselected": 2,
+  "protocol": {
+    "tests": 6,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "distinct_guarded_cases": 10,
+  "guarded_cases": [
+    "tests.test_relink_ui.test_relink_review_requires_explicit_ambiguous_choice_and_blocks_partial",
+    "tests.test_relink_ui.test_relink_review_cancel_choose_and_virtualized_rows",
+    "tests.test_relink_ui.test_relink_review_layout_normal_compact_maximized",
+    "tests.test_workspace.test_background_metadata_save_and_manual_relink_preserve_crops",
+    "tests.test_relink_integration.test_cli_mcp_verified_recovery_preserves_state_and_native_pixels",
+    "tests.test_m2_integration.test_gui_cli_mcp_state_and_separate_combined_pixels_agree",
+    "tests.test_mcp_integration.test_real_mcp_saved_render_and_held_preview_match_rgb16_source",
+    "tests.test_validation_integration.test_cli_validation_preflights_without_analysis_or_publication[False]",
+    "tests.test_validation_integration.test_cli_validation_preflights_without_analysis_or_publication[True]",
+    "tests.test_validation_integration.test_combined_validation_rejects_canvas_mismatch_before_publication"
+  ],
+  "runs": {
+    "recovery": {
+      "returncode": 1,
+      "seconds": 9.274936952002463,
+      "kernel_peak_mib": 263.11328125,
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      },
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "stop_reason": null,
+      "outer_events_unchanged": true,
+      "outer_stop_reason": null,
+      "tests": {
+        "tests": 10,
+        "failures": 2,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "review-ui": {
+      "returncode": 0,
+      "seconds": 6.585544657995342,
+      "kernel_peak_mib": 237.85546875,
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      },
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "stop_reason": null,
+      "outer_events_unchanged": true,
+      "outer_stop_reason": null,
+      "tests": {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "final-recovery": {
+      "returncode": 0,
+      "seconds": 13.837076905998401,
+      "kernel_peak_mib": 292.9140625,
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      },
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "stop_reason": null,
+      "outer_events_unchanged": true,
+      "outer_stop_reason": null,
+      "tests": {
+        "tests": 10,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "final-layout": {
+      "returncode": 0,
+      "seconds": 6.841536456995527,
+      "kernel_peak_mib": 257.51953125,
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      },
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "stop_reason": null,
+      "outer_events_unchanged": true,
+      "outer_stop_reason": null,
+      "tests": {
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "live-history": {
+      "returncode": 0,
+      "seconds": 1.6175848400016548,
+      "kernel_peak_mib": 83.1796875,
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      },
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "stop_reason": null,
+      "outer_events_unchanged": true,
+      "outer_stop_reason": null,
+      "tests": {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    }
+  },
+  "coverage": [
+    "Schema1\u20138 migration, retained UUIDs, strict source manifests and safe filename bounds",
+    "Expected filename/size plus first/middle/last streaming SHA256 samples; recorded baselines never silently refreshed",
+    "Complete/partial/ambiguous/missing/unverified review; explicit complete-only selection; stale/tampered reports, collisions and scope rejection",
+    "Source-read scope checks, oversized MCP save protection, unchanged bytes on failed apply/save",
+    "Incomplete recorded clips stay offline without shortened/fragment registration; unrelated replacements not imported",
+    "Off-thread GUI review/capture/apply, per-frame cancellation, generation/revision checks, legacy capture remains unsaved/dirty",
+    "Actual GUI save/move/offline/review/apply/undo/redo/save/reopen retains crop and clip state",
+    "Real CLI and MCP verified recovery from same saved seed; native RGB16 crop/trim/hold outputs equal before and after move",
+    "M2 GUI/CLI/MCP separate/combined output parity, existing real MCP render/preview/cancel and standalone preflight remain passing",
+    "GTK virtualized1000rows; explicit ambiguity selection; partial blocked; cancel/choose/apply; normal/compact/maximized screenshots"
+  ],
+  "review": "Independent core/adapter/GUI reviews; fixed unrelated GUI clip registration, MCP self-reopen size boundary, per-frame cancellation and malformed filename allocation bound. No outstanding reported correctness issue.",
+  "failed_attempts": [
+    {
+      "report": "m3-initial-gui.xml",
+      "reason": "Duplicate missing root path; deduplicated source prompt."
+    },
+    {
+      "report": "m3-initial-pure.xml",
+      "reason": "Recorded sequence normalization changed catalog order; restored detected ordering. Three prior acceptance fixtures lacked newly required saved baselines; seeded them while originals online without weakening state assertions."
+    },
+    {
+      "report": "recovery.xml",
+      "reason": "Two GTK test fixtures reused one D-Bus application path; unique test IDs fixed collection/lifecycle conflict. Eight media/GUI checks passed in that run."
+    }
+  ],
+  "visual_comparison": "Actual MainWindow review compared at1440x960,1180x760,1920x1048 against docs/design/relink.png: centered widened dialog, scrollable candidate paths/counts and lime Apply action; native vertically stacked response buttons differ from prototype horizontal actions. User visual acceptance open.",
+  "screenshots": {
+    "build-native-m3/qualification/pytest-final-layout/test_relink_review_layout_norm0/relink-compact.png": "2eb934334da20e564d55ed2154c12d15a2118b634274245038bc27132feedbb8",
+    "build-native-m3/qualification/pytest-final-layout/test_relink_review_layout_norm0/relink-maximized.png": "d088c8f036f41c032dd3c22e083a5c85c8272c3f0e7ad7c4255eecb71a8ffbb1",
+    "build-native-m3/qualification/pytest-final-layout/test_relink_review_layout_norm0/relink-normal.png": "f7871ea29a4353e3fa213fb3fcdf5604fd807f5b4c90c0fb4b2336c42852a636"
+  },
+  "source_sha256": {
+    "timelapse_maker/__init__.py": "dd60d4013018b4ae6a569a445b13e013b1ccb97354999a40b0222453b19ccaf3",
+    "timelapse_maker/__main__.py": "ecfead1b2375bdc9017241962dff040692507d20fba6c530782708057fa10e7e",
+    "timelapse_maker/_storage.py": "8be5e07953123e8b83846868334462cce9d03154bf328bde0c1bc0e73dea0538",
+    "timelapse_maker/access.py": "ca1b9336d08766de071d04b19c255f024aade8ecdd671c842bb5ca807486a3b8",
+    "timelapse_maker/app.py": "4644446ddad5c8254a2105ce777464b00d7aab7ef22b44b95e2bbb6acc06cdb6",
+    "timelapse_maker/automation.py": "23f51c3a8599cf11531f2e68846c3a51192b34b9cbcd55e7db817d4dc4da89fc",
+    "timelapse_maker/cli.py": "78dcf296172d152bfcac362a35c7dd6fe7e5bd8acf788db8961691a7300fc4c9",
+    "timelapse_maker/combined.py": "fb4a505084702afeb89eaf3b0485d294976f10701dac3253699083aa0fb5b4ba",
+    "timelapse_maker/deflicker.py": "602441b6a73e0ab91fd7ae95c7483f26de691de1f7bd434d6a7bf8d93cf2ed46",
+    "timelapse_maker/deflicker_ui.py": "831c9e4886ee5032486279e17f15d4b29a25aee80d7796c8351754c503eaf7ec",
+    "timelapse_maker/engine.py": "d1c4611b9f41bd43110a3350832c77ab043de17def05d7560daf94808f3c99e6",
+    "timelapse_maker/export_ui.py": "d8f24a02b12268ff2db248c769e6cb4dbea2b7f70894c7b347cc1a4268c7be92",
+    "timelapse_maker/framing.py": "a1e0fed95f6fdbce00ed011776fd9c600029f6ea8bcb6ceb7d30adcbf7991211",
+    "timelapse_maker/jobs.py": "483360537af9419f6004bccbcf8000f5402fd1e132d07683a74358df2315e0da",
+    "timelapse_maker/mcp_server.py": "f9d27d511c476f7faba1ceeae82d05b041ce56a57474a99bebb7a2fdcd51548c",
+    "timelapse_maker/monitoring.py": "8e29ebd2cb8b97bc19a539b5cd06b7ed1c4613329bc580005915b0e6927d4c19",
+    "timelapse_maker/native.py": "24b5a35b1a55f1ae79aa4a08d1b33089b4492595d6b841634869d45ffa455cc5",
+    "timelapse_maker/operations.py": "4d812d7031d92e591ab6ec1b7fc0fc12a1c55f070983ddc4228aaa604d5786a6",
+    "timelapse_maker/playback.py": "0aae1d8fa94dd6d31733ad74a50695b45f167302bc25cccf07e23291f7df7d42",
+    "timelapse_maker/presets.py": "bc8dd7be51780f2de37de1ee7311fe3a293b899c4f9ff1f34c8b5d4616006aaf",
+    "timelapse_maker/preview.py": "ea54486f25ff702f50f1840e4be683de5e6d7d025de0bc159a59853e20054301",
+    "timelapse_maker/project.py": "eca5415fb704cbc500d3d8354169dece5677b81f3e50d89d27e9e53aa3d62e98",
+    "timelapse_maker/proxy.py": "be0aae4f48a12e039b7b259a9a9e2c0684cdfdf756d4589018c97803250939d9",
+    "timelapse_maker/relink.py": "deff6224d0e2ad1f502447b361c7460cc838e58ee3987cf694b161ef41af29a6",
+    "timelapse_maker/relink_ui.py": "0e676a5e98ff8867d7c27521ed3910647fd0335270f10a793f98d65add0104f4",
+    "timelapse_maker/rendering.py": "aeda7068a690ddc3153d69fa987cb27b47b78dc852a765d38695b33c59afabf9",
+    "timelapse_maker/retime.py": "4368a9257960ed6389b5fac7fdbbea71b13d9a591d6d69b3034ad94dc6232ca4",
+    "timelapse_maker/retime_ui.py": "6cca244f40cf2dc11ac240733959a18f336f7ea4bdd3090c5dfc8453f59c319f",
+    "timelapse_maker/runner.py": "7519ce6585f8846adfb8ac9c0f83f3f96e9ae57281b65661d0d52993c0921cfb",
+    "timelapse_maker/timing_ui.py": "a31a9c58bdddd1756243cfa8c080e5ee151397ed77caf5b8ce55b788123873e6",
+    "native/color.hpp": "43fff8ce57723ebcab8f8e96a8943a83b666cb0f8bfbb80efc3c0f571e3f1c38",
+    "native/cuda_backend.cpp": "3495dfebb35ca027943942f4b35f17b1416872d8f17b83ec3e85e424bf368ad2",
+    "native/exposure.hpp": "274e9f2e95d344adb46df9b34c5d1a168c31bb01117dfe9ed882b0accb52a5d3",
+    "native/hip_backend.cpp": "3e13710a257b0bdc4dcee04c024a7f767f66104e0335c970290c16d7b8ea85c6",
+    "native/kernels.cu": "c58522d1f684cc4ed423830c027622e0bb8448a803cef4d123846354a8ec32c5",
+    "native/memory.hpp": "83cd3777cf5218e2e5789710600e19c5c467aa74ba6f06cc7b7850af5ec28af7",
+    "native/renderer.cpp": "6284e145a5e1c02a5d8d8e0ea459a6f2a1d9cf335f7ae62403d7894b8a1a6d04",
+    "native/resample.hpp": "609397bc80d67d27e6c602031d8b2c59c2638fad800c5769c573dc05d08dbcf2"
+  },
+  "test_sha256": {
+    "tests/test_app.py": "ada6d44d4484792ae969ad4fa5e93bf0a6a6d65c0af9c94729390be8c95c998d",
+    "tests/test_automation.py": "5f55c62b12aabd16ea8f082d35c7790ae7efba7af5a2ef38823c8177834e0174",
+    "tests/test_cli.py": "c873ae43f7fc2c871c9c25f1dcb2e8d91511c564ec7592dcf974446e3dec94a4",
+    "tests/test_combined.py": "dcf04d0249296403172748bc31f3cd96d0aab5fdd4b4bbb606c0b1511184d049",
+    "tests/test_engine.py": "82cdf6af4451e536aff79dae5c7a1b0bce84598b3b770ae05a09b1599d6fffb6",
+    "tests/test_frame_preview.py": "9be0fe1e083b14d87e338ae619c146659c380f36be745285759dc136cf9fed03",
+    "tests/test_identity_workflow.py": "20de54e2dc63f465559d8b0a927e8ccc6b7f30c4b576a7deaff01ce4cba9445b",
+    "tests/test_jobs.py": "be46e846deaf7dd366c26211e638374e35942bc5bead55ceff30df8ad68a79f5",
+    "tests/test_m2_acceptance.py": "c00c9c8d2a864d280c33afb97fbc0c9595e6807b786b4d7889ac52f341a986e4",
+    "tests/test_m2_gui.py": "93ff05d8fcdf2ac96e18a5bceddcc69b04a65f64c91369d808747c8bbd06655c",
+    "tests/test_m2_integration.py": "b5d63af7d494140f65926a8aa33c0a4e0dfb2f1ed8401381442825c5ac96a5e9",
+    "tests/test_mcp_integration.py": "981ffcadf59825e0e66abd74547f967d808e2bc49d28d30929f5fbf3a573926c",
+    "tests/test_mcp_server.py": "a1247600fe5e4299aee60081d1619fd654028d384d610e3f98ed559cbee8e727",
+    "tests/test_native.py": "8a5b0b772d3f1f6eaad74020a9f839ba907fd3f0938ef2bb64efb7bc0ce76685",
+    "tests/test_operations.py": "ffed826ee17bc0a753518cdc1df7452036da9469828b39cf9e34c1895b442030",
+    "tests/test_presets.py": "26337f2ae5ef590c96ea2c906d55a83b294a8df2bfdfc20fbacc2df9624ac22f",
+    "tests/test_project.py": "10d77b5a0a0ed8a7ccc504eabe58649b8d8f959ef770886f9207153e3a20aded",
+    "tests/test_proxy.py": "c1099992aac0fef2e19c33cc559e3dbad8fdb05da303f91ec649cff1f3c0eb35",
+    "tests/test_recovery.py": "ed95e396c2168a59ea08e06114ddc356f645c4509222efe0518a094d692492b6",
+    "tests/test_relink.py": "5d5e4f6a1d6cc46e1c35fe44d32d17e7b88eb8a02d2bafb7428072d3ce982dd1",
+    "tests/test_relink_adapters.py": "8465b76c0add84a4debdfb61a18451b2383eb136207e895a682fbe882803ae6c",
+    "tests/test_relink_integration.py": "a0b60140a0720cf60fc55bcaa58d6c20419df436c2c4593c5588782d32458f85",
+    "tests/test_relink_ui.py": "8515679bedc8eae95e14f547cca37f39ebfa72cd912ed37150ae29adb1c54555",
+    "tests/test_rendering.py": "86bd53b8cb10cdb511e49ffce330ebf4b6c6b126417896e793a7ab7787e65568",
+    "tests/test_retime.py": "26f64816197d5007823647782dde9726edd2b3a4f0ab68966e6a8799e59f204d",
+    "tests/test_timing.py": "73138b8d29b74da2ff39fae7e6f717d14793b0ea0062681ef3661417c59ca92f",
+    "tests/test_validation_integration.py": "d870eaf644e753c47558ecde2812f27283b110f3d4f1d25db36e2c99424f47ba",
+    "tests/test_workspace.py": "161d50c10b163e2f7dcbbd180f68f82db3cc602f2911665f9526fadc8fadb7e5"
+  },
+  "harness_sha256": {
+    "build-native-m3/qualification/run.py": "0ee80aa28d5d88310292e362b27b38efdd0b4b1e924d0afcc89dcd02ec374c63",
+    "build-native-m3/qualification/scope-guard.py": "9221a47c624903d06d07b518e5a03253cec11b839d5f60559153c2f364a0b6f9",
+    "benchmarks/engine/gpu_assessment_guard.py": "3dffd7142a311d0a673f562c50afe2ca19e6e30461c29437ad216edded42c439"
+  },
+  "artifact_sha256": {
+    "build-native-m3/qualification/cancel.xml": "5e08b4140fbf3521b44e6caee7af7de7ead9f8346c85ef2e26743f4bdb6d402c",
+    "build-native-m3/qualification/final-layout-outer.json": "bb2023fbbe3cd09cc1e7b41f70bdf1dcea274a087a327ed19decf32fa6875837",
+    "build-native-m3/qualification/final-layout-scope.json": "2c01d8ce6be812f9fe786a5c7f983081f957b57b24d5cf26c6ebc38ec25c158c",
+    "build-native-m3/qualification/final-layout-source.json": "bf34dc08da66769b11f3951713f3bc7ebfada61d56843d1d0287bce103fcc240",
+    "build-native-m3/qualification/final-layout.log": "3e0fddcee19568cc88b8094171e05081b8d11632e9e5ba7bf7196e3d1374b067",
+    "build-native-m3/qualification/final-layout.xml": "438e4164d3598e98ec49db332948fc714d4da2c0c8ce5d50310eb2b016f165df",
+    "build-native-m3/qualification/final-recovery-outer.json": "fa51544af77c8c9e6c832791ccef2f104e3368bd466dabd49c9f053102e76b70",
+    "build-native-m3/qualification/final-recovery-scope.json": "99ac43a62825dfe7613feb95611b9906802a1ab81e9677eea1fd0da642fa2a60",
+    "build-native-m3/qualification/final-recovery-source.json": "41b481bbdd0141d19d707a11ca54c43c3e4d0c53b7e8d494e1e20a5c47c04a9d",
+    "build-native-m3/qualification/final-recovery.log": "24d45a0b9153a628d4203bce1766ce6a5b2486f5f49a20f68281ec031000cd89",
+    "build-native-m3/qualification/final-recovery.xml": "30e6beab23b705ed0a471e3fd932fccca01d2caa78c0c5a7ab76fac1bacc791f",
+    "build-native-m3/qualification/legacy-open.xml": "85fbae05d632a5f050101409935f3636932d75b9c613a5ef1e5633b2c85be3cd",
+    "build-native-m3/qualification/live-history-outer.json": "931d4a533134e6695d85389f8256d3079beb1d8af9fdbc7833b17d1c1af9eaaa",
+    "build-native-m3/qualification/live-history-scope.json": "a7b003a939e677d053c31e5680a7ee4ff742b6ba5a93adf77acab5be6977db2c",
+    "build-native-m3/qualification/live-history-source.json": "a0e01335f2c1756f204e7f4f25682f945bf41cdd6293964ba3ba901fd60d653e",
+    "build-native-m3/qualification/live-history.log": "9a82ee45eab95aaa1f2d6b706e8bac23d31ce578fc63effb1a1185a06203f50a",
+    "build-native-m3/qualification/live-history.xml": "429c3abec6590b13daf14b44cec7c3fec0a5ed012802a5b5088672b72e675518",
+    "build-native-m3/qualification/m3-focused.xml": "57379171d065cdd69334b69f20d363f31166634c06481e1f4f71c9d09fd2ba76",
+    "build-native-m3/qualification/m3-initial-gui.xml": "c40ddecd8ce16e5d82c780ffcb569f77ea3a71641e0f3c2831ce70abd13771e5",
+    "build-native-m3/qualification/m3-initial-pure.xml": "22ec33b6aaa109d17fe1fd1081a88c98c1f55cc6b32bc9e0729ff040c641305f",
+    "build-native-m3/qualification/protocol.xml": "9e2d86c05f6cc4094d419e95547f916ef0f4ed1f2bbd75ad9ebe9349b4c7757c",
+    "build-native-m3/qualification/pure-final.xml": "c596142e4413f06ad3d8b9170e4becf6fc6c109d57d53c9454b12fe411f8de44",
+    "build-native-m3/qualification/pure-initial.xml": "072dbdb0df2c5535c9aba0e8bbaf761d31adc388af42adb5e7f351fd3a7d8ce6",
+    "build-native-m3/qualification/recovery-outer.json": "983c9d4b0dc84b1c1f403934ace9361d9cd333fb64735dd697d50ddad2a4dcad",
+    "build-native-m3/qualification/recovery-scope.json": "1143372ea0bdf38592536ed83d75bd20f57d8a697665ef42a659b1069fc13406",
+    "build-native-m3/qualification/recovery-source.json": "c374b692c427254aacb76aaa8c71eeb4e5a8372046bcc82a833a09db6d0e4058",
+    "build-native-m3/qualification/recovery.log": "dd9cafa064eb8b55ee32f82bc1431ff881ba38a36291348d196d7ddd8dc4afc1",
+    "build-native-m3/qualification/recovery.xml": "94cb40c15d97bb632737b4f68bbfd48ca2d379e767d6f535375b27abaafa8d66",
+    "build-native-m3/qualification/review-ui-outer.json": "c7881be85e430b9c38ec3545db704ef64756c1370187f0dfe0027ba8952e896b",
+    "build-native-m3/qualification/review-ui-scope.json": "d3667b955968b84b3d57a59a814e7e52b76b5fc1093cc7b7774345977407e818",
+    "build-native-m3/qualification/review-ui-source.json": "3b7cfaddc2af997715ddb2f407166deedf6d14c2ff59d275b5da4e21930323cb",
+    "build-native-m3/qualification/review-ui.log": "3bced7378ca16c6aa95e5aa0386fba87e3becc7edb9255a6dd37f1c3b758c60e",
+    "build-native-m3/qualification/review-ui.xml": "b7863115d2efd832e0e8c3da5d3fa36f16f6aeef626467edeb6de0b8d1786366"
+  },
+  "private_scratch_remaining": [],
+  "media_workers_remaining": [],
+  "limits": [
+    "Already-offline legacy projects with no saved baseline cannot be verified; no unchecked public relink fallback.",
+    "Sampled contents do not establish byte equality of every file; same-size unsampled changes before review may be missed. Files are not OS-locked after verification.",
+    "Source metadata scales with frame count; candidate search scales with clips times candidate folders. Large ambiguous/storage catalogs unqualified.",
+    "New schema9 saves cannot be opened by older builds. MCP old direct-path relink arguments replaced with reviewed choices.",
+    "No installed update, client registration, original-media migration, new native/GPU/platform or sanitizer qualification.",
+    "M3 remains active for inspector metadata, Fit/zoom/pan, remaining workspace states and broader real-media/user acceptance."
+  ],
+  "checks": "Final production source hashes match qualification; Meson lists both new modules; compileall, git diff --check and all updated local documentation links pass. Independent final docs/status review found no material overclaim."
+}

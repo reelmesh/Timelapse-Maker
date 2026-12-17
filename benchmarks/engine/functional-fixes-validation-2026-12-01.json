@@ -1,0 +1,58 @@
+{
+  "date": "2026-12-01",
+  "source_sha256": {
+    "app.py": "53af25d19ea750fdfa8e2b4f0ea39a3d759ba18fc12198adcf448641b32f8c66",
+    "combined.py": "852fab1543d80ae3de435e5524a310f229e227c99a4eb1e4a6dab9212827cf48",
+    "engine.py": "3fb538788908e821b870f966e48100a953c27bcdf5f8bc243c75d1f8d2b64420",
+    "project.py": "08e4b3dae852d2f6aa9a24b8283c81a5e0007c8b431fbced9556906685a67f97",
+    "retime_ui.py": "c862ab3aea7b2e2b315aeb185e237be563d72aed8e53ced3af0fcf8b2382321b",
+    "timing_ui.py": "0cc06d07229bb8f47e307c8aa2b42ce0e143bce6d2547567079f105f7d3e2a98",
+    "rendering.py": "bd291b2b5a90ccd24f3b0e035fac99e7117d48dbe7e42954d341e989e02dc98e",
+    "operations.py": "5001ff2f841085691a7a8d14d9c383b16295ad206dba298f6faa31b550a41e67",
+    "cli.py": "543f0bf3ecb31d46f5ef0c8810edabd4424ba6659bfd8903bd5d2a3122ae0fbe",
+    "mcp_server.py": "605a0f447a5bf892a77a9e88b4b1e8832a7790eada01838f6802a68b603dba06",
+    "preview.py": "9e28ab6b02a502c2ac6768c3f2505a2a41f5c68b650e690943e81f0abb3e436c",
+    "automation.py": "a2dd28a1de96b3ce43effc08bb47c190f7231dc51d37a693db4d90f4022ce941",
+    "metadata.py": "dc313d2ac4ab870b415c07b5ddb9de17c6accea2bc5820e0cf6019597211979a",
+    "lens_ui.py": "b3793e015feffc62f99b4eb9cdd455d844f4b3c23f4c9952caa75dbf3cac341c",
+    "lens.py": "53d41217f0767a8f0bf279fe53c57448e765c4840904043a4e7fe7df0d26cc6a",
+    "gui_control.py": "c19033d7ce6f89770dd31d36e4e9a1e7179ad49e1d9d4a151f0f89a2fc976e9f"
+  },
+  "renderer_sha256": "1f775c4cc9b69c06332357bbf30f0af01ee31dba4eca711d179acfd5b3326c09",
+  "native_source_sha256": "f548d94a26709a466e7dbb843c49508a8d8a32c11e2f665e274640bcd54859bf",
+  "plan_sha256": "00617f3d352abe3e2a0b6c037e9fe7b10e9953daf9defb3d9dac80267ca2b271",
+  "main_plan_unchanged": true,
+  "checks": {
+    "compile-worker-comment": {
+      "returncode": 0,
+      "seconds": 6.402163955004653,
+      "kernel_peak_mib": 351.80078125,
+      "stop_reason": null,
+      "xml": null
+    },
+    "functional-final": {
+      "returncode": 1,
+      "seconds": 32.779502407007385,
+      "kernel_peak_mib": 398.48828125,
+      "stop_reason": null,
+      "xml": "build-native-functional-fixes/qualification/functional-final.xml",
+      "note": "187 passed; 1 stale Warp fixture failed and passed in mesh-fixture; no production change after this run."
+    },
+    "mesh-fixture": {
+      "returncode": 0,
+      "seconds": 0.5051954210211989,
+      "kernel_peak_mib": 48.0625,
+      "stop_reason": null,
+      "xml": "build-native-functional-fixes/qualification/mesh-fixture.xml"
+    }
+  },
+  "unique_checks_passed": 188,
+  "scope": "Functional workflow corrections after approved compact UI; focused CPU/native/GTK and adapter tests, no broad review.",
+  "remaining": [
+    "Human functional review",
+    "M3 original alternate formats and physical external/network storage",
+    "Longer sessions",
+    "Hardware/GPU requalification",
+    "M7 source collection remains paused"
+  ]
+}

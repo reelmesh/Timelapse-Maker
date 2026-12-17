@@ -1,0 +1,257 @@
+{
+  "date": "2026-11-25",
+  "scope": "M0 baseline and first M1 CPU packaging/preflight slice; not full M1 qualification",
+  "git_head": "8381d6b89a783b3d9f68f5d2aa4f8471e89fc58d",
+  "working_tree": "uncommitted development preserved; no push/release",
+  "runtime": {
+    "date": "2026-11-25",
+    "branch": "51",
+    "architecture": "x86_64",
+    "sdk_commit": "17ad4fe17f65974cd25cbe07a55c06e836a4370bd339727bf871bf71f8ab9d58",
+    "platform_commit": "8aba85f0de529e165481ae5e7162643aae8b85ef3522e09680b7fb7fa277dcac",
+    "gtk": "4.24.1",
+    "libadwaita": "1.10.0",
+    "libvpx": "1.17.0",
+    "note": "Historical reproduction commits. CI follows security updates within GNOME 51 and must requalify changed runtime dependencies. GTK 4.24.2 is the next patch adoption gate."
+  },
+  "tests": {
+    "baseline": {
+      "summary": "127 passed, 8 skipped, 1 warning in 24.68s",
+      "log_sha256": "de2e884c263adde936ae328d9bd2c793f38ae0820194f1e6b39bf64f0c75b9d3"
+    },
+    "sdk_cpu": {
+      "summary": "141 passed, 8 skipped in 7.25s",
+      "log_sha256": "cfc4a9a90325c178c7e4618d0d0948d7727f2da6e8c5ac114ab1c400af813131"
+    },
+    "installed_wayland": {
+      "summary": "142 passed, 7 skipped, 3 warnings in 7.56s",
+      "log_sha256": "6bd248426d4ad6f5d41bf8cad615941abb3df58e32afb66812ae33a8712842e7"
+    },
+    "nvidia": {
+      "summary": "47 passed, 1 warning in 33.09s",
+      "log_sha256": "2a0f3ff9d73de224079ec8613307a7e2b1df1dba28e71c5196a800f6a1f1bb64"
+    },
+    "asan_ubsan_lsan": {
+      "summary": "40 passed, 1 skipped, 1 warning in 33.24s",
+      "log_sha256": "562c030d377dcc089339f36815a76b1c69bd5ede74382942509d531b7840b4aa"
+    }
+  },
+  "capabilities": {
+    "protocol": 1,
+    "ffmpeg": "8.1.3",
+    "license": "GPL version 2 or later",
+    "configuration": "--prefix=/app --libdir=/app/lib/timelapse-maker/ffmpeg --disable-everything --disable-autodetect --disable-programs --disable-doc --enable-shared --disable-static --enable-gpl --enable-pthreads --enable-libx264 --enable-libx265 --enable-libvpx --enable-zlib --enable-lzma --enable-protocol=file --enable-demuxer=image2 --enable-parser='mjpeg,png,webp' --enable-decoder='mjpeg,png,tiff,webp' --enable-encoder='libx264,libx265,libvpx_vp9,prores_ks,dnxhd,ffv1' --enable-muxer='mov,mp4,matroska,webm' --enable-filter='buffer,buffersink,crop,scale,format,setpts,settb,tpad,fps,trim'",
+    "encoders": [
+      "dnxhd",
+      "ffv1",
+      "prores_ks",
+      "libvpx-vp9",
+      "libx264",
+      "libx265"
+    ],
+    "encoder_details": {
+      "dnxhd": {
+        "pixel_formats": [
+          "yuv422p",
+          "yuv422p10le",
+          "yuv444p10le",
+          "gbrp10le"
+        ]
+      },
+      "ffv1": {
+        "pixel_formats": [
+          "yuv420p",
+          "yuva420p",
+          "yuva422p",
+          "yuv444p",
+          "yuva444p",
+          "yuv440p",
+          "yuv422p",
+          "yuv411p",
+          "yuv410p",
+          "bgr0",
+          "bgra",
+          "yuv420p16le",
+          "yuv422p16le",
+          "yuv444p16le",
+          "yuv444p9le",
+          "yuv422p9le",
+          "yuv420p9le",
+          "yuv420p10le",
+          "yuv422p10le",
+          "yuv444p10le",
+          "yuv420p12le",
+          "yuv422p12le",
+          "yuv444p12le",
+          "yuva444p16le",
+          "yuva422p16le",
+          "yuva420p16le",
+          "yuva444p12le",
+          "yuva422p12le",
+          "yuva444p10le",
+          "yuva422p10le",
+          "yuva420p10le",
+          "yuva444p9le",
+          "yuva422p9le",
+          "yuva420p9le",
+          "gray16le",
+          "gray",
+          "gbrp9le",
+          "gbrp10le",
+          "gbrp12le",
+          "gbrp14le",
+          "gbrap14le",
+          "gbrap10le",
+          "gbrap12le",
+          "ya8",
+          "gray10le",
+          "gray12le",
+          "gray14le",
+          "gbrp16le",
+          "rgb48le",
+          "gbrap16le",
+          "rgba64le",
+          "gray9le",
+          "yuv420p14le",
+          "yuv422p14le",
+          "yuv444p14le",
+          "yuv440p10le",
+          "yuv440p12le",
+          "yaf16le",
+          "grayf16le",
+          "gbrpf16le",
+          "gbrpf32le"
+        ]
+      },
+      "prores_ks": {
+        "pixel_formats": [
+          "yuv422p10le",
+          "yuv444p10le",
+          "yuva444p10le"
+        ]
+      },
+      "libvpx-vp9": {
+        "pixel_formats": [
+          "yuv420p",
+          "yuva420p",
+          "yuv422p",
+          "yuva422p",
+          "yuv440p",
+          "yuv444p",
+          "yuva444p",
+          "yuv420p10le",
+          "yuva420p10le",
+          "yuv422p10le",
+          "yuva422p10le",
+          "yuv440p10le",
+          "yuv444p10le",
+          "yuva444p10le",
+          "yuv420p12le",
+          "yuv422p12le",
+          "yuv440p12le",
+          "yuv444p12le",
+          "yuva444p12le",
+          "gbrp",
+          "gbrap",
+          "gbrp10le",
+          "gbrap10le",
+          "gbrp12le",
+          "gbrap12le"
+        ]
+      },
+      "libx264": {
+        "pixel_formats": [
+          "yuv420p",
+          "yuvj420p",
+          "yuv422p",
+          "yuvj422p",
+          "yuv444p",
+          "yuvj444p",
+          "nv12",
+          "nv16",
+          "nv21",
+          "yuv420p10le",
+          "yuv422p10le",
+          "yuv444p10le",
+          "nv20le",
+          "gray",
+          "gray10le"
+        ]
+      },
+      "libx265": {
+        "pixel_formats": [
+          "yuv420p",
+          "yuvj420p",
+          "yuv422p",
+          "yuvj422p",
+          "yuv444p",
+          "yuvj444p",
+          "gbrp",
+          "gray",
+          "yuva420p"
+        ]
+      }
+    },
+    "preflight": true
+  },
+  "sources_sha256": {
+    "native/renderer.cpp": "c8ba667b46303d3dfc98551462f3050bf3fa0f582170b38a08ee48bea0bcae76",
+    "native/meson.build": "fd41d16db3f803ca7d8e380a05381608b97a7e1d56831f594db9c45eadd518e0",
+    "native/resample.hpp": "2b948d1e8bfa7d51d0ca26625d1d63979cae26cd9c58e16c6259489738ead1ad",
+    "timelapse_maker/app.py": "9252ee88e787f0c259ad1b52f0b9bff442ae2a490edeeae4e7197429338c750f",
+    "timelapse_maker/native.py": "cf82eb3a61eafd8bba74ed799e6a2c99af6d9e93f91c8c4221d559d803f6f150",
+    "timelapse_maker/runner.py": "996292662a30cd05558969d591e39b8c6d6fe12674c699354ac773830e92a651",
+    "tests/test_native.py": "06871e9379b47a9c8368d2630d29d7ba32d6bd77fedf575374a16e48987c07e5",
+    "packaging/native-dependencies.json": "4a1141f7e0ac3a67746a68e3b9add7ee321424b61a63adb92861a70b9f9a865d",
+    "packaging/check-native.sh": "2182da4f48622ad0ab3b8fd0b5b8332a1636da8384eab5a2ce34dc729de85e9c",
+    "packaging/test-requirements.txt": "ef5ccceb5126102061923f6aa698a4b26773c69d3411f484e43f73f3316ce36b",
+    "io.github.reelmesh.PyTimelapseMaker.yml": "1696778430528a9790d739f09b6305f68fbe0f5e8f44dd81b5145dc20e5d2bf5"
+  },
+  "library_sha256": {
+    "libavcodec.so.62.28.103": "a3944b19ce425ac4148c0398ef3225942a40c55cf892a4849c8f1e722ce28a50",
+    "libavdevice.so.62.3.103": "118a58461fc1bd5523accb0b6c27b4470892f130a12ccb5167857fb403eb29ab",
+    "libavfilter.so.11.14.103": "05ef499e972db612e527a2b1d98beaa1745fc65e9adb1a5f2b217778b23557ac",
+    "libavformat.so.62.12.103": "1b65c46ea380436d2c181cf5565f36933d4b013ca1b4be9f56b98e2b9aef6b47",
+    "libavutil.so.60.26.103": "1464005445f307ca9146768aff045bc467a3c8263160c0161074c5ebb0effc17",
+    "libswresample.so.6.3.103": "b38a4121f1014da30173fb8061b13a3545cf33da182faeeaa802215f72d9eede",
+    "libswscale.so.9.5.103": "891f9c80f8d8a035f6007dcbf9c25034f994def750db480ea6405aa3012e4329"
+  },
+  "native_package_binary_sha256": "e83aed36ac654ba25eead18a7731df5c2a7bdc387f9652d0743e53b3f62097cf",
+  "bundle_sha256": "8606ee3e8e48e497c8fa396174d3d436fd1f9f9fd08879ccd06935b28928c396",
+  "installed_commit": "a0f96831b93eb0f52b44a596b8d013b06f1bcedbc3718e9ef7a4eb35d8b390c6",
+  "library_resolution": [
+    "libavcodec.so.62 => /app/bin/../lib/timelapse-maker/ffmpeg/libavcodec.so.62",
+    "libavformat.so.62 => /app/bin/../lib/timelapse-maker/ffmpeg/libavformat.so.62",
+    "libavfilter.so.11 => /app/bin/../lib/timelapse-maker/ffmpeg/libavfilter.so.11",
+    "libavutil.so.60 => /app/bin/../lib/timelapse-maker/ffmpeg/libavutil.so.60",
+    "libstdc++.so.6 => /usr/lib/x86_64-linux-gnu/libstdc++.so.6",
+    "libgcc_s.so.1 => /usr/lib/x86_64-linux-gnu/libgcc_s.so.1",
+    "libc.so.6 => /usr/lib/x86_64-linux-gnu/libc.so.6",
+    "libvpx.so.12 => /usr/lib/x86_64-linux-gnu/libvpx.so.12",
+    "libm.so.6 => /usr/lib/x86_64-linux-gnu/libm.so.6",
+    "liblzma.so.5 => /usr/lib/x86_64-linux-gnu/liblzma.so.5",
+    "libx264.so.165 => /app/lib/libx264.so.165",
+    "libx265.so.216 => /app/lib/libx265.so.216",
+    "libz.so.1 => /usr/lib/x86_64-linux-gnu/libz.so.1",
+    "libswscale.so.9 => /app/bin/../lib/timelapse-maker/ffmpeg/libswscale.so.9",
+    "libmvec.so.1 => /usr/lib/x86_64-linux-gnu/libmvec.so.1"
+  ],
+  "checks": [
+    "all installed Python source bytes match the checkout",
+    "17 design-reference SHA-256 hashes verified",
+    "installed /tmp-cwd import resolves /app; worker resolves /app/bin/timelapse-render",
+    "native export and preflight succeed with PATH=/no-executables",
+    "AppStream and desktop metadata validate",
+    "git diff --check; shell syntax and Python compile checks pass"
+  ],
+  "limits": [
+    "AMD hardware pending user-provided Linux machine",
+    "Flatpak processing is CPU only; CUDA is tested in the local native build",
+    "ICC/HDR/float rejected; managed SDR remains M1 work",
+    "RAM geometry estimate is not a hard aggregate memory ceiling",
+    "SDK/runtime GTK 4.24.1; upstream 4.24.2 adoption pending",
+    "Windows/macOS core not qualified",
+    "hosted CI configured but not run; complete source/license release package not published",
+    "sanitizers instrument our worker, not rebuilt FFmpeg libraries"
+  ]
+}

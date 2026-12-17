@@ -1,0 +1,1488 @@
+{
+  "kind": "exact-pinned-wheel-source-releases",
+  "complete_corresponding_source": false,
+  "scope": "Release sdists only; native bundled libraries/toolchains and runtime sources require separate review.",
+  "releases": [
+    {
+      "name": "annotated-types",
+      "version": "0.8.0",
+      "wheel": {
+        "type": "file",
+        "url": "https://files.pythonhosted.org/packages/99/91/8acff4f5e50511b911bbccb72b8628a49c68ce14148cd9f6431094859a90/annotated_types-0.8.0-py3-none-any.whl",
+        "sha256": "f072f4d804ea359e4eaf198b1af7a8b0943881a87f31bb764f8bf219bb9419e0"
+      },
+      "metadata_url": "https://pypi.org/pypi/annotated_types/0.8.0/json",
+      "status": "resolved",
+      "metadata_sha256": "a6e8e5b10c8fd2f596bba53e015cd37f6279fb5cec26ce0c5e9968625be4fefa",
+      "source": {
+        "filename": "annotated_types-0.8.0.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/5f/56/a8120250d128bed162cd73c76d45f6ef9991f3e068f62a8ee060afa3104a/annotated_types-0.8.0.tar.gz",
+        "sha256": "13b2beaad985e05e2d6407ee4c4f35590b11f8d693a258a561055cac8f64cab7",
+        "size": 15893
+      }
+    },
+    {
+      "name": "anyio",
+      "version": "4.16.0",
+      "wheel": {
+        "type": "file",
+        "url": "https://files.pythonhosted.org/packages/a9/16/7757fb84c819accc7d7e9af5291b261e4abb8627ee040f99e7d35ef2457a/anyio-4.16.0-py3-none-any.whl",
+        "sha256": "c66ae634e0b8228396b801741beb3294326d4b6102f7bba4041c0dfb58c29026"
+      },
+      "metadata_url": "https://pypi.org/pypi/anyio/4.16.0/json",
+      "status": "resolved",
+      "metadata_sha256": "0ea1314e4706d64fe828b76006f7c790b193979f9fb18c6ce416939a89fca1ff",
+      "source": {
+        "filename": "anyio-4.16.0.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/a1/98/7e457a3b014976887a050561955c0b76e1e7e2d6e27b78ecef2ef80518f2/anyio-4.16.0.tar.gz",
+        "sha256": "59bb03251907983d1603d27c3087ddb1e93299ea2163adcdba37899a4fb12ffb",
+        "size": 310971
+      }
+    },
+    {
+      "name": "attrs",
+      "version": "26.1.0",
+      "wheel": {
+        "type": "file",
+        "url": "https://files.pythonhosted.org/packages/64/b4/17d4b0b2a2dc85a6df63d1157e028ed19f90d4cd97c36717afef2bc2f395/attrs-26.1.0-py3-none-any.whl",
+        "sha256": "c647aa4a12dfbad9333ca4e71fe62ddc36f4e63b2d260a37a8b83d2f043ac309"
+      },
+      "metadata_url": "https://pypi.org/pypi/attrs/26.1.0/json",
+      "status": "resolved",
+      "metadata_sha256": "a882bf941fb4a0bb748d0194df544121cc130f5fb15a710ab6b804c17d2899b7",
+      "source": {
+        "filename": "attrs-26.1.0.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/9a/8e/82a0fe20a541c03148528be8cac2408564a6c9a0cc7e9171802bc1d26985/attrs-26.1.0.tar.gz",
+        "sha256": "d03ceb89cb322a8fd706d4fb91940737b6642aa36998fe130a9bc96c985eff32",
+        "size": 952055
+      }
+    },
+    {
+      "name": "cffi",
+      "version": "2.1.1",
+      "wheel": {
+        "type": "file",
+        "url": "https://files.pythonhosted.org/packages/e9/02/4e7d553a7ac4b4238b38b3c1b80d486e9d4436f8d2acbf87a0997fe3f402/cffi-2.1.1-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+        "sha256": "b0431303acaea1089ad4b3e9ce4e6518193def1118d4073ca848635ee4ea2e96"
+      },
+      "metadata_url": "https://pypi.org/pypi/cffi/2.1.1/json",
+      "status": "resolved",
+      "metadata_sha256": "2255e530e3f80593a354e3d84a29966924d0e10309d1e3a6d50f845ab7d8df66",
+      "source": {
+        "filename": "cffi-2.1.1.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/9e/ef/008a1939e372c06329a3fce4279c02f328488f3526744906eeec3da7ad5f/cffi-2.1.1.tar.gz",
+        "sha256": "dd31f52ea1086513bb9df30f8fcee9b8918323ae067a3d5b78bc826a000712be",
+        "size": 530807
+      }
+    },
+    {
+      "name": "click",
+      "version": "8.5.0",
+      "wheel": {
+        "type": "file",
+        "url": "https://files.pythonhosted.org/packages/58/50/6c0d534c5f134586a8e1ba4e330569e32f057e33372ae556463212fb4cd3/click-8.5.0-py3-none-any.whl",
+        "sha256": "255bc9599cf7748b4b1a446ccc735421bd08a2ae529a8b88597d3de5664ee360"
+      },
+      "metadata_url": "https://pypi.org/pypi/click/8.5.0/json",
+      "status": "resolved",
+      "metadata_sha256": "6fc33d0e534d89a788a0965bb5071ca0726a483747589201789b60babd602686",
+      "source": {
+        "filename": "click-8.5.0.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/c7/0e/7fa0ef50764b67090eca4114772a2abf8b6148198475e54c660b97caeee6/click-8.5.0.tar.gz",
+        "sha256": "ba0d2089de75ea0310e2dde03160e6ca10009947fb95a182f9b54021bb272e34",
+        "size": 382235
+      }
+    },
+    {
+      "name": "cryptography",
+      "version": "50.0.2",
+      "wheel": {
+        "type": "file",
+        "url": "https://files.pythonhosted.org/packages/d3/69/2c833a049475e0a3444e94c7d0aca0aa51d166374a449b09e92ac98138de/cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl",
+        "sha256": "9dab55f57c74c3cad24c323bacbbd04be4705ba6eb0d92e920b1fc4837ed5079"
+      },
+      "metadata_url": "https://pypi.org/pypi/cryptography/50.0.2/json",
+      "status": "resolved",
+      "metadata_sha256": "7423990cc0948676ef47a71ea62a476ece4c76245e6bebd1c3a71f03c4ffc0f4",
+      "source": {
+        "filename": "cryptography-50.0.2.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/9d/af/182eb91b0df3fe75c4d9f26fe70684569566745f6ba7e5c9c73a862c5252/cryptography-50.0.2.tar.gz",
+        "sha256": "7b46165bb56eb4704e2eaaf86f3c940d19154535d9b0ca7d6d590b04060e00d5",
+        "size": 880623
+      }
+    },
+    {
+      "name": "h11",
+      "version": "0.16.0",
+      "wheel": {
+        "type": "file",
+        "url": "https://files.pythonhosted.org/packages/04/4b/29cac41a4d98d144bf5f6d33995617b185d14b22401f75ca86f384e87ff1/h11-0.16.0-py3-none-any.whl",
+        "sha256": "63cf8bbe7522de3bf65932fda1d9c2772064ffb3dae62d55932da54b31cb6c86"
+      },
+      "metadata_url": "https://pypi.org/pypi/h11/0.16.0/json",
+      "status": "resolved",
+      "metadata_sha256": "97f4efb9cc00826f0408076983adc1a1e48e8f2cabf403aaf250f724e081440d",
+      "source": {
+        "filename": "h11-0.16.0.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/01/ee/02a2c011bdab74c6fb3c75474d40b3052059d95df7e73351460c8588d963/h11-0.16.0.tar.gz",
+        "sha256": "4e35b956cf45792e4caa5885e69fba00bdbc6ffafbfa020300e549b208ee5ff1",
+        "size": 101250
+      }
+    },
+    {
+      "name": "httpcore2",
+      "version": "2.16.2",
+      "wheel": {
+        "type": "file",
+        "url": "https://files.pythonhosted.org/packages/2a/e8/009c347feac27f8960605aa98d55ed263b5870dd4fd80b82fd1d00d5716c/httpcore2-2.16.2-py3-none-any.whl",
+        "sha256": "16051ae2a42f776007543f32de9349a317b23d2cbb4e1456b4bac0e88b87419a"
+      },
+      "metadata_url": "https://pypi.org/pypi/httpcore2/2.16.2/json",
+      "status": "resolved",
+      "metadata_sha256": "f13430b39ef492d90faaf3d3faa70886557d1bf621d7ce411e0a1c9b00caabef",
+      "source": {
+        "filename": "httpcore2-2.16.2.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/92/9d/df40b41f7db0370f82019820709244e7b660c52aa3da3c9e5c4e8141f6e6/httpcore2-2.16.2.tar.gz",
+        "sha256": "6c519d0f7b44f7269fa9bbb4d2763db395a4a2370f046d8e8e0a4b38227815d2",
+        "size": 70064
+      }
+    },
+    {
+      "name": "httpx2",
+      "version": "2.16.2",
+      "wheel": {
+        "type": "file",
+        "url": "https://files.pythonhosted.org/packages/77/de/8c4306a3d6aa2495111986addf33a9e561eff4c47552e4c4b9251160d0ad/httpx2-2.16.2-py3-none-any.whl",
+        "sha256": "f05c13aade4c45dbf1c9060647a1058f0acad62398fad96e741269edb33d46f5"
+      },
+      "metadata_url": "https://pypi.org/pypi/httpx2/2.16.2/json",
+      "status": "resolved",
+      "metadata_sha256": "8cb454b83f94ed17f8ffbb5b555f61d515d9c2e4925b8fdc3e789469706408f7",
+      "source": {
+        "filename": "httpx2-2.16.2.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/1c/77/6515121dc5ac3c743ad1bff5afe635bcd1a3f23cc40db3c5c89f7d02917d/httpx2-2.16.2.tar.gz",
+        "sha256": "748b615678f07d8e3b183efe81ad13b655ca88bfc56ce4589219b2d442860574",
+        "size": 103370
+      }
+    },
+    {
+      "name": "idna",
+      "version": "3.20",
+      "wheel": {
+        "type": "file",
+        "url": "https://files.pythonhosted.org/packages/58/a2/bb081bab032533a855d44de1d56f8e8426114ff1ba5d1f07a438a0a654f8/idna-3.20-py3-none-any.whl",
+        "sha256": "ab7ae7122974553370f0bdb919e1a960b2cd1bc1ef0276416d896db81c14582c"
+      },
+      "metadata_url": "https://pypi.org/pypi/idna/3.20/json",
+      "status": "resolved",
+      "metadata_sha256": "e7cbd26e23ce60f6cb3a151d2adf3b1b087bb8f10ac2d9d6db70fdccbf3bb041",
+      "source": {
+        "filename": "idna-3.20.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/f5/08/8eea9d4b8302028f3abb2c0813953f7aec26d33b7a8960ed760e65ff29fa/idna-3.20.tar.gz",
+        "sha256": "a7db850025b95ded1eae8a46181a1a6c56c92c96f0e2b005d9ff8dc0210cab44",
+        "size": 216463
+      }
+    },
+    {
+      "name": "jsonschema",
+      "version": "4.26.0",
+      "wheel": {
+        "type": "file",
+        "url": "https://files.pythonhosted.org/packages/69/90/f63fb5873511e014207a475e2bb4e8b2e570d655b00ac19a9a0ca0a385ee/jsonschema-4.26.0-py3-none-any.whl",
+        "sha256": "d489f15263b8d200f8387e64b4c3a75f06629559fb73deb8fdfb525f2dab50ce"
+      },
+      "metadata_url": "https://pypi.org/pypi/jsonschema/4.26.0/json",
+      "status": "resolved",
+      "metadata_sha256": "d0c9ccdfa30c3cdc57b048c2be21123dfb0c2f4d6bef2e8324dcb4eac985cfcf",
+      "source": {
+        "filename": "jsonschema-4.26.0.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/b3/fc/e067678238fa451312d4c62bf6e6cf5ec56375422aee02f9cb5f909b3047/jsonschema-4.26.0.tar.gz",
+        "sha256": "0c26707e2efad8aa1bfc5b7ce170f3fccc2e4918ff85989ba9ffa9facb2be326",
+        "size": 366583
+      }
+    },
+    {
+      "name": "jsonschema-specifications",
+      "version": "2025.9.1",
+      "wheel": {
+        "type": "file",
+        "url": "https://files.pythonhosted.org/packages/41/45/1a4ed80516f02155c51f51e8cedb3c1902296743db0bbc66608a0db2814f/jsonschema_specifications-2025.9.1-py3-none-any.whl",
+        "sha256": "98802fee3a11ee76ecaca44429fda8a41bff98b00a0f2838151b113f210cc6fe"
+      },
+      "metadata_url": "https://pypi.org/pypi/jsonschema_specifications/2025.9.1/json",
+      "status": "resolved",
+      "metadata_sha256": "91810d8f79384375ad0c0cf631e06903e2790b030d3fad2f1ad657b20ddd839e",
+      "source": {
+        "filename": "jsonschema_specifications-2025.9.1.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/19/74/a633ee74eb36c44aa6d1095e7cc5569bebf04342ee146178e2d36600708b/jsonschema_specifications-2025.9.1.tar.gz",
+        "sha256": "b540987f239e745613c7a9176f3edb72b832a4ac465cf02712288397832b5e8d",
+        "size": 32855
+      }
+    },
+    {
+      "name": "mcp",
+      "version": "2.3.0",
+      "wheel": {
+        "type": "file",
+        "url": "https://files.pythonhosted.org/packages/20/d7/4a2878f128df729db3ca04e71bfce26405cc2e0c9ebe19c592feeb4c61b9/mcp-2.3.0-py3-none-any.whl",
+        "sha256": "dd0c44c089d16453e8ae31a3877a0054d7a2314caaa81f5e0541b9b1734b2377"
+      },
+      "metadata_url": "https://pypi.org/pypi/mcp/2.3.0/json",
+      "status": "resolved",
+      "metadata_sha256": "d9348a2813cdf05df82f7852afb9f13d8a8035d62c3a5e07fb9657bc5382aad7",
+      "source": {
+        "filename": "mcp-2.3.0.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/9d/8d/e0d339616f4810e9051d4aba6887afab289ab1f81875fe908b606cdfd0e3/mcp-2.3.0.tar.gz",
+        "sha256": "8b147a50441cf059dc88c684e0aeed3687f0aa0f39c6cde7b90330effd2b34d8",
+        "size": 4171955
+      }
+    },
+    {
+      "name": "mcp-types",
+      "version": "2.3.0",
+      "wheel": {
+        "type": "file",
+        "url": "https://files.pythonhosted.org/packages/ce/48/32583066b155bb5d4507e7887dc88ee23118cc4de8e2a12870c49719e2a8/mcp_types-2.3.0-py3-none-any.whl",
+        "sha256": "968efdbdaedfab06adae40d378a34395f1090c5921d4be3c9cde283aaf76d91d"
+      },
+      "metadata_url": "https://pypi.org/pypi/mcp_types/2.3.0/json",
+      "status": "resolved",
+      "metadata_sha256": "9df9fb5f5ca5d2ca3c74b2d9fc1b1e9d753e84ab22be14f177a1cbed5e94c419",
+      "source": {
+        "filename": "mcp_types-2.3.0.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/9e/2d/7c251e34207f6c51000312fc8839111ac45cfe02023f90b44e7f1051dd8e/mcp_types-2.3.0.tar.gz",
+        "sha256": "d1e46549edb35ee19a94940fcee6d1addd7e589ab7ea92dda83f5d84781fc362",
+        "size": 65898
+      }
+    },
+    {
+      "name": "opentelemetry-api",
+      "version": "1.45.2",
+      "wheel": {
+        "type": "file",
+        "url": "https://files.pythonhosted.org/packages/a9/2d/610db864d7513158cebb8f36cc88e67e73bd6c7aa1905ef18d89e1281c81/opentelemetry_api-1.45.2-py3-none-any.whl",
+        "sha256": "2cbd737377e710ee740d261c94e93fa0f08e6d037c18f17513cc0a2d94479a34"
+      },
+      "metadata_url": "https://pypi.org/pypi/opentelemetry_api/1.45.2/json",
+      "status": "resolved",
+      "metadata_sha256": "0b58654ba1b29b21bbbb90f03286d24425e752c219e556b80dae93f839b7e33f",
+      "source": {
+        "filename": "opentelemetry_api-1.45.2.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/19/14/cf3a6b6448849656e1e5f4e2101f3988dc6789724050096aba1bc5ccf592/opentelemetry_api-1.45.2.tar.gz",
+        "sha256": "d7b0008e21e5fd61cbe7a7f34ca3b6905a78ab677d9bc395e299359c75cda6b4",
+        "size": 73277
+      }
+    },
+    {
+      "name": "pycparser",
+      "version": "3.12",
+      "wheel": {
+        "type": "file",
+        "url": "https://files.pythonhosted.org/packages/b6/ae/315bbeee126a769cbde43cf4908acb4b40408d8bf8bbf334dd7368d8dadf/pycparser-3.12-py3-none-any.whl",
+        "sha256": "a076f3f489b39b43ed13563a1dafe42447445bec2e294154ec5c57fcdda4c85e"
+      },
+      "metadata_url": "https://pypi.org/pypi/pycparser/3.12/json",
+      "status": "resolved",
+      "metadata_sha256": "e919b291615d54a2328a0da6128cd9d95601ad04d27cec48eeb75e0d57c3b6ad",
+      "source": {
+        "filename": "pycparser-3.12.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/cb/27/eeb9f307bf07060f3d9f9aa0fb8c15b01bdfded0a941e4b2719c7f94cacd/pycparser-3.12.tar.gz",
+        "sha256": "f03387877eab82ce01bbdfd0ba7252ee55a90b1c708d5129e2ce915475cf1db6",
+        "size": 158785
+      }
+    },
+    {
+      "name": "pydantic",
+      "version": "2.14.3",
+      "wheel": {
+        "type": "file",
+        "url": "https://files.pythonhosted.org/packages/72/b8/b864503789ef5c58597d2a7b4adbee62c26440ab1e682581fc6838df8947/pydantic-2.14.3-py3-none-any.whl",
+        "sha256": "3f7b347782ab7e4cf4c798496ae3a82787d9f21ec12676a9c564355eeef8daa8"
+      },
+      "metadata_url": "https://pypi.org/pypi/pydantic/2.14.3/json",
+      "status": "resolved",
+      "metadata_sha256": "43523630ba56491fecb232b932784118d0da45e59d4095b8dd76a3381ab78eae",
+      "source": {
+        "filename": "pydantic-2.14.3.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/b4/fc/1203d011145c98ddce3cd2f505bb54375ef8d43223053df6bfcf3c746f46/pydantic-2.14.3.tar.gz",
+        "sha256": "1054f237f4d4733e5a30e1e2333bd33a2004ab9ab1510bd053a9a31bb48e232d",
+        "size": 925636
+      }
+    },
+    {
+      "name": "pydantic-core",
+      "version": "2.50.4",
+      "wheel": {
+        "type": "file",
+        "url": "https://files.pythonhosted.org/packages/56/9c/621ad8f88590a92a086b1168dce09369d9c5e079e2e635e6646d248af55b/pydantic_core-2.50.4-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+        "sha256": "f1d62fb172db35c6478c9323da34ff37d1f3d37d7d44337a9d94ba8c583e5730"
+      },
+      "metadata_url": "https://pypi.org/pypi/pydantic_core/2.50.4/json",
+      "status": "resolved",
+      "metadata_sha256": "84eac90461bdacb69f02a754f8b80cd73f50140d5e9bd54a6f43cef83073176b",
+      "source": {
+        "filename": "pydantic_core-2.50.4.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/9c/0f/34f9ce4ba701dd0b815033ef94d99b56f66200e578ee6052aa3ac26f064e/pydantic_core-2.50.4.tar.gz",
+        "sha256": "aead3b74b68396bf0feab5d57e050b730ded7df55853c1e048a87e00aaf033c6",
+        "size": 522249
+      }
+    },
+    {
+      "name": "pyjwt",
+      "version": "2.15.1",
+      "wheel": {
+        "type": "file",
+        "url": "https://files.pythonhosted.org/packages/50/ca/44de4e75f8aadc457f0634be3b542815078ded46dca30efb960edeecad6e/pyjwt-2.15.1-py3-none-any.whl",
+        "sha256": "42d59d631f7768a1028a64c7ff581a9bf7519804daf91fc5b6c56e30eec5e193"
+      },
+      "metadata_url": "https://pypi.org/pypi/pyjwt/2.15.1/json",
+      "status": "resolved",
+      "metadata_sha256": "f13089db8caff0efbdec85ab5c3fa281a3cc76d5b708c74fab427c98e1f29a0d",
+      "source": {
+        "filename": "pyjwt-2.15.1.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/43/ea/5194e52748b0da83d71e082d75496eaec6e58f419f5e184786ded517e6a9/pyjwt-2.15.1.tar.gz",
+        "sha256": "4f259e80cdfb6b3fc18a7de51fd1ef9ec79652f25019bae68975ca2468a34df8",
+        "size": 121252
+      }
+    },
+    {
+      "name": "python-multipart",
+      "version": "0.0.34",
+      "wheel": {
+        "type": "file",
+        "url": "https://files.pythonhosted.org/packages/f5/0e/090c52b122d8ec5fa37942c1410fea9cf04ce98bca0c84dde7f0aa11594d/python_multipart-0.0.34-py3-none-any.whl",
+        "sha256": "ebacd224bd686eee2f9aa1066a657affe07435a185834e05e5235e2e59173e91"
+      },
+      "metadata_url": "https://pypi.org/pypi/python_multipart/0.0.34/json",
+      "status": "resolved",
+      "metadata_sha256": "0a216ef9cbb89e6ad41b9577fdd2ee421738e3b8b8fee7a933c4d990904e6eca",
+      "source": {
+        "filename": "python_multipart-0.0.34.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/7e/c0/c753d487a83d873f6946cee6cbc26cea3fe59a476ad0de99a14938a2fbd8/python_multipart-0.0.34.tar.gz",
+        "sha256": "b998ae90ca6e1e363261ce2e0e230281b8af53867b757970abd69ee9edcd843a",
+        "size": 52456
+      }
+    },
+    {
+      "name": "referencing",
+      "version": "0.37.0",
+      "wheel": {
+        "type": "file",
+        "url": "https://files.pythonhosted.org/packages/2c/58/ca301544e1fa93ed4f80d724bf5b194f6e4b945841c5bfd555878eea9fcb/referencing-0.37.0-py3-none-any.whl",
+        "sha256": "381329a9f99628c9069361716891d34ad94af76e461dcb0335825aecc7692231"
+      },
+      "metadata_url": "https://pypi.org/pypi/referencing/0.37.0/json",
+      "status": "resolved",
+      "metadata_sha256": "a67968d8e03aa45e650fc2ff0d07796676db1a7841ce8e810bf2dba5af689464",
+      "source": {
+        "filename": "referencing-0.37.0.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/22/f5/df4e9027acead3ecc63e50fe1e36aca1523e1719559c499951bb4b53188f/referencing-0.37.0.tar.gz",
+        "sha256": "44aefc3142c5b842538163acb373e24cce6632bd54bdb01b21ad5863489f50d8",
+        "size": 78036
+      }
+    },
+    {
+      "name": "rpds-py",
+      "version": "2026.9.1",
+      "wheel": {
+        "type": "file",
+        "url": "https://files.pythonhosted.org/packages/22/9d/d08a1128ab199b2f0cf25bfeb0639bd05119fff4b7c47bec24ef9a8ec23f/rpds_py-2026.9.1-cp314-cp314-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+        "sha256": "eac2f5dbafd585dfe31f86a23ebf0d3ba480a9d49ebc87947267b5608d4ea0cd"
+      },
+      "metadata_url": "https://pypi.org/pypi/rpds_py/2026.9.1/json",
+      "status": "resolved",
+      "metadata_sha256": "93808b9ff27aabe26d9a4f03b28422d1d05c3fb8716d88f3826e7ddf4b0b258b",
+      "source": {
+        "filename": "rpds_py-2026.9.1.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/42/68/3bd46b8a5e01d3c2ebdf9c5e9497912e3fe0cde02bac21a7130ca866e403/rpds_py-2026.9.1.tar.gz",
+        "sha256": "4793ef7f78268b124b73fa933440f01d258bbae01de9fa53e9080c9ab0425a12",
+        "size": 63948
+      }
+    },
+    {
+      "name": "sse-starlette",
+      "version": "3.7.0",
+      "wheel": {
+        "type": "file",
+        "url": "https://files.pythonhosted.org/packages/6a/11/25cabac0a24fa76f58637d8671b549c90d818d69d26beecf0c59a3b186e0/sse_starlette-3.7.0-py3-none-any.whl",
+        "sha256": "f1d3136caa12d129284fca3d2ded79bc9af943320b6472712955fea52a6d3eea"
+      },
+      "metadata_url": "https://pypi.org/pypi/sse_starlette/3.7.0/json",
+      "status": "resolved",
+      "metadata_sha256": "c0b0b8c484a4370f5b8a4a2b723f9dca9e8f1ab26e5f259133b2e41f04bb10e2",
+      "source": {
+        "filename": "sse_starlette-3.7.0.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/41/43/a232e3cd804293bd4f6d01e8895bc0f6f83ea148d712baf9d783c7d93d23/sse_starlette-3.7.0.tar.gz",
+        "sha256": "326416da2ab52e9a41b3f409d3ff897eda45aa68c9f3b7b17d0913aab8d219c3",
+        "size": 43869
+      }
+    },
+    {
+      "name": "starlette",
+      "version": "1.10.0",
+      "wheel": {
+        "type": "file",
+        "url": "https://files.pythonhosted.org/packages/88/2e/947cfe02def9371c07cd5bf5b6b61c829e9aecb9904db02a66cfafbc1eec/starlette-1.10.0-py3-none-any.whl",
+        "sha256": "478c0ab3b4ced6e82719849c118fa406f0278a3499c1a898cd15cd31bdc38ce4"
+      },
+      "metadata_url": "https://pypi.org/pypi/starlette/1.10.0/json",
+      "status": "resolved",
+      "metadata_sha256": "97b97206e2e6e29b5283cd401a9c8d0a75738705f3fbc7f5db1fc487dfafdc9a",
+      "source": {
+        "filename": "starlette-1.10.0.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/48/bb/3d8757f21e9a53d9035c9eb039a777047139a16bfdbedfc7a58241c3d914/starlette-1.10.0.tar.gz",
+        "sha256": "b8399098d4c1e3522734f7235dc79b1fc967f96cf139c81e0fa30479e0685f9b",
+        "size": 2734356
+      }
+    },
+    {
+      "name": "truststore",
+      "version": "0.10.5",
+      "wheel": {
+        "type": "file",
+        "url": "https://files.pythonhosted.org/packages/51/e9/3a7820be2bb0fe53b6bc9c3be26d3d1158004e4c3ab953aa6840b955b1e9/truststore-0.10.5-py3-none-any.whl",
+        "sha256": "9aaaedaefaf06d8b206278cf8b5012bc897f485a874503501e12d776df78951c"
+      },
+      "metadata_url": "https://pypi.org/pypi/truststore/0.10.5/json",
+      "status": "resolved",
+      "metadata_sha256": "3aa1222ab6468e1e01b751aeda8db44afca8117297c93cb497c8d27e8f37e17b",
+      "source": {
+        "filename": "truststore-0.10.5.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/ee/9f/c5201d42a484c061e528825fc8e2d565f5abd50a4ced6fb7d29c4ec99b2b/truststore-0.10.5.tar.gz",
+        "sha256": "30d36967ccaded5cbb38d602c433f53600036c79d502f4533a49b60a03bbefcd",
+        "size": 28091
+      }
+    },
+    {
+      "name": "typing-extensions",
+      "version": "4.16.0",
+      "wheel": {
+        "type": "file",
+        "url": "https://files.pythonhosted.org/packages/49/d3/b8441a820a491ddfc024b0b0cf0393375b75ea13866d9c66727e54c2fc80/typing_extensions-4.16.0-py3-none-any.whl",
+        "sha256": "481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8"
+      },
+      "metadata_url": "https://pypi.org/pypi/typing_extensions/4.16.0/json",
+      "status": "resolved",
+      "metadata_sha256": "2140da00d62dde967f52d0be0ae28444f1d6a3fe603f52c83c23988c32122d5a",
+      "source": {
+        "filename": "typing_extensions-4.16.0.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/f6/cc/6253133b5bb138fc3306cebfbda2c520f545d36b5be2c7255cc528bb45d6/typing_extensions-4.16.0.tar.gz",
+        "sha256": "dc983d19a509c94dba722ee6abd33940f7c05a89e243c47e907eb4db6f1a43e5",
+        "size": 113555
+      }
+    },
+    {
+      "name": "typing-inspection",
+      "version": "0.4.5",
+      "wheel": {
+        "type": "file",
+        "url": "https://files.pythonhosted.org/packages/de/0c/ea2544850a7c135e15033a5c7a8e7211136184b7ae63e2239d557c2b3019/typing_inspection-0.4.5-py3-none-any.whl",
+        "sha256": "bc210535442b39e1bf2805e0c7a17dfd6a4ace760c84c7f7d16245d23a6b1c39"
+      },
+      "metadata_url": "https://pypi.org/pypi/typing_inspection/0.4.5/json",
+      "status": "resolved",
+      "metadata_sha256": "5143a2b62f3dcf4202e44c2b48d661a1251059f65fc4a996040278adc4a8c5eb",
+      "source": {
+        "filename": "typing_inspection-0.4.5.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/ff/50/0195198eb1d75bab716bb0a813abea4cc394bfa17a92a189f021a34859af/typing_inspection-0.4.5.tar.gz",
+        "sha256": "7f16c411e7930dc79596d42ab44672a3fe5f60eb34b781a1647e7872363120c7",
+        "size": 81194
+      }
+    },
+    {
+      "name": "uvicorn",
+      "version": "0.54.0",
+      "wheel": {
+        "type": "file",
+        "url": "https://files.pythonhosted.org/packages/38/0c/b54a4fdd7f90a3af8b02ebc9ce6712c2c208b7926a2f7bad95c33ebbe943/uvicorn-0.54.0-py3-none-any.whl",
+        "sha256": "505bdb0f318731d45f1f712071fc781a8981f6847a31c902c9f5e652d4f67faf"
+      },
+      "metadata_url": "https://pypi.org/pypi/uvicorn/0.54.0/json",
+      "status": "resolved",
+      "metadata_sha256": "0b082524656c410ac2618db31a8c534ac6b4d098bdaa8ed92493a9f0517416e0",
+      "source": {
+        "filename": "uvicorn-0.54.0.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/da/34/30e9280707135d2cfc589dfff3cb796bd07a3aeb1a3e415ba09dd89d7bb4/uvicorn-0.54.0.tar.gz",
+        "sha256": "a2e33cbfaa0306f8e6b0c13e0cb89d7d7a2da3e62b90c66e18c33d9807b28620",
+        "size": 112283
+      }
+    }
+  ],
+  "native_source_inventory": [
+    {
+      "name": "cryptography",
+      "build_system": {
+        "requires": [
+          "maturin>=1.14.1,<2",
+          "cffi>=2.0.0; platform_python_implementation != 'PyPy'",
+          "cffi>=2.1; python_version >= '3.15' and platform_python_implementation != 'PyPy'",
+          "setuptools!=74.0.0,!=74.1.0,!=74.1.1,!=74.1.2"
+        ],
+        "build-backend": "maturin"
+      },
+      "rebuilt": false,
+      "cargo_lock_sha256": "98778208027ce05bfff0db88c290f28355eb20e685f0c728775359fb91a1a4c4",
+      "registry_crates": [
+        {
+          "name": "asn1",
+          "version": "0.24.1",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "c9795210620c0cb3f9a7ce4f882808c38e1ef7b347c90591dceae0886e031fb1"
+        },
+        {
+          "name": "asn1_derive",
+          "version": "0.24.1",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "909e307f1cc32bb8bccbd98f446e6d1bf03fa30f7b53a4337da7181ad30fa11a"
+        },
+        {
+          "name": "base64",
+          "version": "0.23.0",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "b25655df2c3cdd83c5e5b293b88acd880332b2ddadd7c30ac43144fdc0033da9"
+        },
+        {
+          "name": "bitflags",
+          "version": "2.13.1",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "b588b76d00fde79687d7646a9b5bdf3cc0f655e0bbd080335a95d7e96f3587da"
+        },
+        {
+          "name": "cc",
+          "version": "1.4.0",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "5add81bb678e6cb321aff7fa0dc7689ad82b112dbc032cea19f91d6b8e3582b9"
+        },
+        {
+          "name": "cfg-if",
+          "version": "1.0.4",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "9330f8b2ff13f34540b44e946ef35111825727b38d33286ef986142615121801"
+        },
+        {
+          "name": "find-msvc-tools",
+          "version": "0.1.9",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "5baebc0774151f905a1a2cc41989300b1e6fbb29aff0ceffa1064fdd3088d582"
+        },
+        {
+          "name": "foreign-types",
+          "version": "0.3.2",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "f6f339eb8adc052cd2ca78910fda869aefa38d22d5cb648e6485e4d3fc06f3b1"
+        },
+        {
+          "name": "foreign-types-shared",
+          "version": "0.1.1",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "00b0228411908ca8685dba7fc2cdd70ec9990a6e753e89b6ac91a84c40fbaf4b"
+        },
+        {
+          "name": "heck",
+          "version": "0.5.0",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "2304e00983f87ffb38b55b444b5e3b60a884b5d30c0fca7d82fe33449bbe55ea"
+        },
+        {
+          "name": "itoa",
+          "version": "1.0.18",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "8f42a60cbdf9a97f5d2305f08a87dc4e09308d1276d28c869c684d7777685682"
+        },
+        {
+          "name": "libc",
+          "version": "0.2.189",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "3eaf3ede3fee6db1a4c2ee091bf8a8b4dccdc6d17f656fb07896ee72867612f2"
+        },
+        {
+          "name": "once_cell",
+          "version": "1.21.4",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
+        },
+        {
+          "name": "openssl",
+          "version": "0.10.81",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "77823a27f0babb03091cb9ed9ef80af3b39dbc82f97e8fa530374b7dafd87a45"
+        },
+        {
+          "name": "openssl-macros",
+          "version": "0.1.1",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "a948666b637a0f465e8564c73e89d4dde00d72d4d473cc972f390fc3dcee7d9c"
+        },
+        {
+          "name": "openssl-sys",
+          "version": "0.9.117",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "b47e7e6bb2c38cd930d25a23b40fa52e068c10e85f3e03a7f5ba5aaca5713695"
+        },
+        {
+          "name": "pem",
+          "version": "4.0.0",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "d354a98a3d1251555de99e8fdd8afda05573c31b82f59063a7b0a29b5527f120"
+        },
+        {
+          "name": "pkg-config",
+          "version": "0.3.33",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "19f132c84eca552bf34cab8ec81f1c1dcc229b811638f9d283dceabe58c5569e"
+        },
+        {
+          "name": "portable-atomic",
+          "version": "1.14.0",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "3d20d5497ef88037a52ff98267d066e7f11fcc5e99bbfbd58a42336193aacec3"
+        },
+        {
+          "name": "proc-macro2",
+          "version": "1.0.107",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "985e7ec9bb745e6ce6535b544d84d6cd6f7ad8bd711c398938ae983b91a766d9"
+        },
+        {
+          "name": "pyo3",
+          "version": "0.29.2",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "4688ddedf473e32662b9b067670129a8afb8c18e351482c70d62ba4a88171e8b"
+        },
+        {
+          "name": "pyo3-build-config",
+          "version": "0.29.2",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "f41027e41b4bd03f6e60f9f417fe24a6341a6bb744edd62b6f709f2a52ea30e9"
+        },
+        {
+          "name": "pyo3-ffi",
+          "version": "0.29.2",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "e591a95526fead067432c3b3a33fc74770b87b1e04e73671090d9c2055a2b327"
+        },
+        {
+          "name": "pyo3-macros",
+          "version": "0.29.2",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "73225868fc1cd84eef2c3c230ddb91273bf1de46aeb8a4248da76d32a0924a1c"
+        },
+        {
+          "name": "pyo3-macros-backend",
+          "version": "0.29.2",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "571575aa3749fa6216757dd47d2a3e7ef360f329a40f0666a9fbd14889024952"
+        },
+        {
+          "name": "quote",
+          "version": "1.0.47",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "1fbf4db142a473a8d80c26bbf18454ed458bf8d26c8219c331daecfdbd079001"
+        },
+        {
+          "name": "self_cell",
+          "version": "1.3.0",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "2ab42ca02749e120097e328d91d415325bdf43b1c72c4c8badf37375fe40a813"
+        },
+        {
+          "name": "shlex",
+          "version": "2.0.1",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "f8fadd59c855ef2080decdef8ff161eb6661b86933c9d82e5ba29dc602a55aba"
+        },
+        {
+          "name": "syn",
+          "version": "2.0.119",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "872831b642d1a07999a962a351ed35b955ea2cfc8f3862091e2a240a84f17297"
+        },
+        {
+          "name": "target-lexicon",
+          "version": "0.13.5",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "adb6935a6f5c20170eeceb1a3835a49e12e19d792f6dd344ccc76a985ca5a6ca"
+        },
+        {
+          "name": "unicode-ident",
+          "version": "1.0.24",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "e6e4313cd5fcd3dad5cafa179702e2b244f760991f45397d14d4ebf38247da75"
+        },
+        {
+          "name": "vcpkg",
+          "version": "0.2.15",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "accd4ea62f7bb7a82fe23066fb0957d48ef677f6eeb8215f372f52e48bb32426"
+        }
+      ],
+      "vendored_registry_sources": false,
+      "installed_binary_sha256": "1e5d23fa66915204b9b67202a46993844d81cda56f6ad52cead2def37617ee29",
+      "embedded_openssl_version_strings": [
+        "OpenSSL 4.0.3 29 Sep 2026"
+      ],
+      "remaining": "OpenSSL source/build configuration, registry crates, Rust/maturin/setuptools/CFFI toolchain pins and original wheel build provenance remain uncollected."
+    },
+    {
+      "name": "pydantic-core",
+      "build_system": {
+        "requires": [
+          "maturin>=1.16.0,<2"
+        ],
+        "build-backend": "maturin"
+      },
+      "rebuilt": false,
+      "cargo_lock_sha256": "f286c07f698156f8d3e2b3a367e9416f1f54be736e5db9ef79cc7153df91c0df",
+      "registry_crates": [
+        {
+          "name": "ahash",
+          "version": "0.8.12",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "5a15f179cd60c4584b8a8c596927aadc462e27f2ca70c04e0071964a73ba7a75"
+        },
+        {
+          "name": "aho-corasick",
+          "version": "1.1.3",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "8e60d3430d3a69478ad0993f19238d2df97c507009a52b3c10addcd7f6bcb916"
+        },
+        {
+          "name": "arrayvec",
+          "version": "0.7.8",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "d3fb67a6e08acf24fdeccbac2cb6ac4305825bd1f117462e0e6f2f193345ad56"
+        },
+        {
+          "name": "autocfg",
+          "version": "1.3.0",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "0c4b4d0bd25bd0b74681c0ad21497610ce1b7c91b1022cd21c80c6fbdd9476b0"
+        },
+        {
+          "name": "base64",
+          "version": "0.23.1",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "ac07cdecf99051d9a5238b80f35af32cdeba5b336e55d957b318b50137e18da5"
+        },
+        {
+          "name": "bitflags",
+          "version": "2.9.1",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "1b8e56985ec62d17e9c1001dc89c88ecd7dc08e47eba5ec7c29c7b5eeecde967"
+        },
+        {
+          "name": "bitvec",
+          "version": "1.0.1",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "1bc2832c24239b0141d5674bb9174f9d68a8b5b3f2753311927c172ca46f7e9c"
+        },
+        {
+          "name": "bumpalo",
+          "version": "3.19.0",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "46c5e41b57b8bba42a04676d81cb89e9ee8e859a1a66f80a5a72e1cb76b34d43"
+        },
+        {
+          "name": "cfg-if",
+          "version": "1.0.0",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "baf1de4339761588bc0619e3cbc0120ee582ebb74b53b4efbf79117bd2da40fd"
+        },
+        {
+          "name": "displaydoc",
+          "version": "0.2.5",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "97369cbbc041bc366949bc74d34658d6cda5621039731c6310521892a3a20ae0"
+        },
+        {
+          "name": "enum_dispatch",
+          "version": "0.3.13",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "aa18ce2bc66555b3218614519ac839ddb759a7d6720732f979ef8d13be147ecd"
+        },
+        {
+          "name": "equivalent",
+          "version": "1.0.3",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "00d174d5400e5e8fd687ad1049e2f578285fa914201b1af7e8b112a4546bd826"
+        },
+        {
+          "name": "foldhash",
+          "version": "0.2.0",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "77ce24cb58228fbb8aa041425bb1050850ac19177686ea6e0f41a70416f56fdb"
+        },
+        {
+          "name": "form_urlencoded",
+          "version": "1.2.2",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "cb4cb245038516f5f85277875cdaa4f7d2c9a0fa0468de06ed190163b1581fcf"
+        },
+        {
+          "name": "funty",
+          "version": "2.0.0",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "e6d5a32815ae3f33302d95fdcb2ce17862f8c65363dcfd29360480ba1001fc9c"
+        },
+        {
+          "name": "getrandom",
+          "version": "0.3.3",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "26145e563e54f2cadc477553f1ec5ee650b00862f0a58bcd12cbdc5f0ea2d2f4"
+        },
+        {
+          "name": "hashbrown",
+          "version": "0.17.1",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "ed5909b6e89a2db4456e54cd5f673791d7eca6732202bbf2a9cc504fe2f9b84a"
+        },
+        {
+          "name": "heck",
+          "version": "0.5.0",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "2304e00983f87ffb38b55b444b5e3b60a884b5d30c0fca7d82fe33449bbe55ea"
+        },
+        {
+          "name": "hex",
+          "version": "0.4.3",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "7f24254aa9a54b5c858eaee2f5bccdb46aaf0e486a595ed5fd8f86ba55232a70"
+        },
+        {
+          "name": "icu_collections",
+          "version": "1.5.0",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "db2fa452206ebee18c4b5c2274dbf1de17008e874b4dc4f0aea9d01ca79e4526"
+        },
+        {
+          "name": "icu_locid",
+          "version": "1.5.0",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "13acbb8371917fc971be86fc8057c41a64b521c184808a698c02acc242dbf637"
+        },
+        {
+          "name": "icu_locid_transform",
+          "version": "1.5.0",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "01d11ac35de8e40fdeda00d9e1e9d92525f3f9d887cdd7aa81d727596788b54e"
+        },
+        {
+          "name": "icu_locid_transform_data",
+          "version": "1.5.0",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "fdc8ff3388f852bede6b579ad4e978ab004f139284d7b28715f773507b946f6e"
+        },
+        {
+          "name": "icu_normalizer",
+          "version": "1.5.0",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "19ce3e0da2ec68599d193c93d088142efd7f9c5d6fc9b803774855747dc6a84f"
+        },
+        {
+          "name": "icu_normalizer_data",
+          "version": "1.5.0",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "f8cafbf7aa791e9b22bec55a167906f9e1215fd475cd22adfcf660e03e989516"
+        },
+        {
+          "name": "icu_properties",
+          "version": "1.5.1",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "93d6020766cfc6302c15dbbc9c8778c37e62c14427cb7f6e601d849e092aeef5"
+        },
+        {
+          "name": "icu_properties_data",
+          "version": "1.5.0",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "67a8effbc3dd3e4ba1afa8ad918d5684b8868b3b26500753effea8d2eed19569"
+        },
+        {
+          "name": "icu_provider",
+          "version": "1.5.0",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "6ed421c8a8ef78d3e2dbc98a973be2f3770cb42b606e3ab18d6237c4dfde68d9"
+        },
+        {
+          "name": "icu_provider_macros",
+          "version": "1.5.0",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "1ec89e9337638ecdc08744df490b221a7399bf8d164eb52a665454e60e075ad6"
+        },
+        {
+          "name": "idna",
+          "version": "1.1.0",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "3b0875f23caa03898994f6ddc501886a45c7d3d62d04d2d90788d47be1b1e4de"
+        },
+        {
+          "name": "idna_adapter",
+          "version": "1.2.0",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "daca1df1c957320b2cf139ac61e7bd64fed304c5040df000a745aa1de3b4ef71"
+        },
+        {
+          "name": "indexmap",
+          "version": "2.14.0",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "d466e9454f08e4a911e14806c24e16fba1b4c121d1ea474396f396069cf949d9"
+        },
+        {
+          "name": "itoa",
+          "version": "1.0.11",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "49f1f14873335454500d59611f1cf4a4b0f786f9ac11f4312a78e4cf2566695b"
+        },
+        {
+          "name": "jiter",
+          "version": "0.18.0",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "49e31424b61d85292bd805dbf643c3ccc44f5f3871fb751209b889ee70585029"
+        },
+        {
+          "name": "js-sys",
+          "version": "0.3.77",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "1cfaf33c695fc6e08064efbc1f72ec937429614f25eef83af942d0e227c3a28f"
+        },
+        {
+          "name": "lexical-parse-float",
+          "version": "1.0.6",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "52a9f232fbd6f550bc0137dcb5f99ab674071ac2d690ac69704593cb4abbea56"
+        },
+        {
+          "name": "lexical-parse-integer",
+          "version": "1.0.6",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "9a7a039f8fb9c19c996cd7b2fcce303c1b2874fe1aca544edc85c4a5f8489b34"
+        },
+        {
+          "name": "lexical-util",
+          "version": "1.0.7",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "2604dd126bb14f13fb5d1bd6a66155079cb9fa655b37f875b3a742c705dbed17"
+        },
+        {
+          "name": "libc",
+          "version": "0.2.185",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "52ff2c0fe9bc6cb6b14a0592c2ff4fa9ceb83eea9db979b0487cd054946a2b8f"
+        },
+        {
+          "name": "litemap",
+          "version": "0.7.3",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "643cb0b8d4fcc284004d5fd0d67ccf61dfffadb7f75e1e71bc420f4688a3a704"
+        },
+        {
+          "name": "log",
+          "version": "0.4.27",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "13dc2df351e3202783a1fe0d44375f7295ffb4049267b0f3018346dc122a1d94"
+        },
+        {
+          "name": "lru",
+          "version": "0.18.5",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "ef9ac18847474e638e3702b76c65d4eb93428471a74778ef0f1be711717f89b5"
+        },
+        {
+          "name": "memchr",
+          "version": "2.7.4",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "78ca9ab1a0babb1e7d5695e3530886289c18cf2f87ec19a575a0abdce112e3a3"
+        },
+        {
+          "name": "num-bigint",
+          "version": "0.4.6",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "a5e44f723f1133c9deac646763579fdb3ac745e418f2a7af9cd0c431da1f20b9"
+        },
+        {
+          "name": "num-integer",
+          "version": "0.1.46",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "7969661fd2958a5cb096e56c8e1ad0444ac2bbcd0061bd28660485a44879858f"
+        },
+        {
+          "name": "num-traits",
+          "version": "0.2.19",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "071dfc062690e90b734c0b2273ce72ad0ffa95f0c74596bc250dcfd960262841"
+        },
+        {
+          "name": "once_cell",
+          "version": "1.21.3",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "42f5e15c9953c5e4ccceeb2e7382a716482c34515315f7b03532b8b4e8393d2d"
+        },
+        {
+          "name": "percent-encoding",
+          "version": "2.3.2",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "9b4f627cb1b25917193a259e49bdad08f671f8d9708acfd5fe0a8c1455d87220"
+        },
+        {
+          "name": "portable-atomic",
+          "version": "1.6.0",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "7170ef9988bc169ba16dd36a7fa041e5c4cbeb6a35b76d4c03daded371eae7c0"
+        },
+        {
+          "name": "proc-macro2",
+          "version": "1.0.107",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "985e7ec9bb745e6ce6535b544d84d6cd6f7ad8bd711c398938ae983b91a766d9"
+        },
+        {
+          "name": "pyo3",
+          "version": "0.30.1",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "229ca13b8a15bb0d1487b81ab975bfcd97513416499a8312011b6036e42e0de4"
+        },
+        {
+          "name": "pyo3-build-config",
+          "version": "0.30.1",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "70130e2b6dd1ee589a8788026a429561ca5c40fa7a2fa7914c2282eddae24700"
+        },
+        {
+          "name": "pyo3-ffi",
+          "version": "0.30.1",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "5e7ff73c555c286d212d4ce7e5fbda845a973c4f61bd5f160f5f2c3c2a04d1c4"
+        },
+        {
+          "name": "pyo3-macros",
+          "version": "0.30.1",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "c46d2e5862c7bb8207e3b639f713dda3c499933444784154c11d013c5a691b60"
+        },
+        {
+          "name": "pyo3-macros-backend",
+          "version": "0.30.1",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "38b89f066f2ae72a2aef52d1537ca2fcd104440ebfadee06e97aa90738a25b9b"
+        },
+        {
+          "name": "quote",
+          "version": "1.0.44",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "21b2ebcf727b7760c461f091f9f0f539b77b8e87f2fd88131e7f1b433b3cece4"
+        },
+        {
+          "name": "r-efi",
+          "version": "5.2.0",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "74765f6d916ee2faa39bc8e68e4f3ed8949b48cccdac59983d287a7cb71ce9c5"
+        },
+        {
+          "name": "radium",
+          "version": "0.7.0",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "dc33ff2d4973d518d823d61aa239014831e521c75da58e3df4840d3f47749d09"
+        },
+        {
+          "name": "regex",
+          "version": "1.13.1",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "f020237b6c8eed93db2e2cb53c00c60a8e1bc73da7d073199a1180401450218d"
+        },
+        {
+          "name": "regex-automata",
+          "version": "0.4.18",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "ad8553b9b26413251cbf30e620595c7a41b3887f03da04579c0e6b0d6a06b4b2"
+        },
+        {
+          "name": "regex-syntax",
+          "version": "0.8.11",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "d6f6ff9a378485b298a5286656da665ba74413d36db0979633275d2e708145d4"
+        },
+        {
+          "name": "serde",
+          "version": "1.0.229",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "4148590afebada386688f18773da617792bf2ef03ffc1e4cbd2b1d45b023e0ba"
+        },
+        {
+          "name": "serde_core",
+          "version": "1.0.229",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "67dca2c9c51e58a4791a4b1ed58308b39c64224d349a935ab5039aa360942a48"
+        },
+        {
+          "name": "serde_derive",
+          "version": "1.0.229",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "e7a5d71263a5a7d47b41f6b3f06ba276f10cc18b0931f1799f710578e2309348"
+        },
+        {
+          "name": "serde_json",
+          "version": "1.0.151",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "c841b55ecdae098c80dcae9cf767f6f8a0c2cdb3416bbef72181df4d0fe73f14"
+        },
+        {
+          "name": "smallvec",
+          "version": "1.16.2",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "f9395f0f0eee849a9b707b2f06bb92a6a422090e2123bb2ef8e87a0e61892a8e"
+        },
+        {
+          "name": "speedate",
+          "version": "0.18.0",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "da8f8c5f7f7ea2811a17f99bca4fec7f9ef0b0734713a5cbfc9baee203eba8eb"
+        },
+        {
+          "name": "stable_deref_trait",
+          "version": "1.2.0",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "a8f112729512f8e442d81f95a8a7ddf2b7c6b8a1a6f509a95864142b30cab2d3"
+        },
+        {
+          "name": "strum",
+          "version": "0.28.0",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "9628de9b8791db39ceda2b119bbe13134770b56c138ec1d3af810d045c04f9bd"
+        },
+        {
+          "name": "strum_macros",
+          "version": "0.28.0",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "ab85eea0270ee17587ed4156089e10b9e6880ee688791d45a905f5b1ca36f664"
+        },
+        {
+          "name": "syn",
+          "version": "2.0.82",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "83540f837a8afc019423a8edb95b52a8effe46957ee402287f4292fae35be021"
+        },
+        {
+          "name": "syn",
+          "version": "3.0.6",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "8593e8e72159ed2257d083c7a454a85cbf854f37a0966d8d483aff8c8a3ebcee"
+        },
+        {
+          "name": "synstructure",
+          "version": "0.13.1",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "c8af7666ab7b6390ab78131fb5b0fce11d6b7a6951602017c35fa82800708971"
+        },
+        {
+          "name": "tap",
+          "version": "1.0.1",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "55937e1799185b12863d447f42597ed69d9928686b8d88a1df17376a097d8369"
+        },
+        {
+          "name": "target-lexicon",
+          "version": "0.13.4",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "b1dd07eb858a2067e2f3c7155d54e929265c264e6f37efe3ee7a8d1b5a1dd0ba"
+        },
+        {
+          "name": "tinystr",
+          "version": "0.7.6",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "9117f5d4db391c1cf6927e7bea3db74b9a1c1add8f7eda9ffd5364f40f57b82f"
+        },
+        {
+          "name": "unicode-ident",
+          "version": "1.0.12",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "3354b9ac3fae1ff6755cb6db53683adb661634f67557942dea4facebec0fee4b"
+        },
+        {
+          "name": "url",
+          "version": "2.5.8",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "ff67a8a4397373c3ef660812acab3268222035010ab8680ec4215f38ba3d0eed"
+        },
+        {
+          "name": "utf16_iter",
+          "version": "1.0.5",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "c8232dd3cdaed5356e0f716d285e4b40b932ac434100fe9b7e0e8e935b9e6246"
+        },
+        {
+          "name": "utf8_iter",
+          "version": "1.0.4",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "b6c140620e7ffbb22c2dee59cafe6084a59b5ffc27a8859a5f0d494b5d52b6be"
+        },
+        {
+          "name": "uuid",
+          "version": "1.23.4",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "bf80a72845275afea99e7f2b434723d3bc7e38470fcd1c7ed39a599c73319a53"
+        },
+        {
+          "name": "version_check",
+          "version": "0.9.5",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
+        },
+        {
+          "name": "wasi",
+          "version": "0.14.2+wasi-0.2.4",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "9683f9a5a998d873c0d21fcbe3c083009670149a8fab228644b8bd36b2c48cb3"
+        },
+        {
+          "name": "wasm-bindgen",
+          "version": "0.2.100",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "1edc8929d7499fc4e8f0be2262a241556cfc54a0bea223790e71446f2aab1ef5"
+        },
+        {
+          "name": "wasm-bindgen-backend",
+          "version": "0.2.100",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "2f0a0651a5c2bc21487bde11ee802ccaf4c51935d0d3d42a6101f98161700bc6"
+        },
+        {
+          "name": "wasm-bindgen-macro",
+          "version": "0.2.100",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "7fe63fc6d09ed3792bd0897b314f53de8e16568c2b3f7982f468c0bf9bd0b407"
+        },
+        {
+          "name": "wasm-bindgen-macro-support",
+          "version": "0.2.100",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "8ae87ea40c9f689fc23f209965b6fb8a99ad69aeeb0231408be24920604395de"
+        },
+        {
+          "name": "wasm-bindgen-shared",
+          "version": "0.2.100",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "1a05d73b933a847d6cccdda8f838a22ff101ad9bf93e33684f39c1f5f0eece3d"
+        },
+        {
+          "name": "wit-bindgen-rt",
+          "version": "0.39.0",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "6f42320e61fe2cfd34354ecb597f86f413484a798ba44a8ca1165c58d42da6c1"
+        },
+        {
+          "name": "write16",
+          "version": "1.0.0",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "d1890f4022759daae28ed4fe62859b1236caebfc61ede2f63ed4e695f3f6d936"
+        },
+        {
+          "name": "writeable",
+          "version": "0.5.5",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "1e9df38ee2d2c3c5948ea468a8406ff0db0b29ae1ffde1bcf20ef305bcc95c51"
+        },
+        {
+          "name": "wyz",
+          "version": "0.5.1",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "05f360fc0b24296329c78fda852a1e9ae82de9cf7b27dae4b7f62f118f77b9ed"
+        },
+        {
+          "name": "yoke",
+          "version": "0.7.4",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "6c5b1314b079b0930c31e3af543d8ee1757b1951ae1e1565ec704403a7240ca5"
+        },
+        {
+          "name": "yoke-derive",
+          "version": "0.7.4",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "28cc31741b18cb6f1d5ff12f5b7523e3d6eb0852bbbad19d73905511d9849b95"
+        },
+        {
+          "name": "zerocopy",
+          "version": "0.8.25",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "a1702d9583232ddb9174e01bb7c15a2ab8fb1bc6f227aa1233858c351a3ba0cb"
+        },
+        {
+          "name": "zerocopy-derive",
+          "version": "0.8.25",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "28a6e20d751156648aa063f3800b706ee209a32c0b4d9f24be3d980b01be55ef"
+        },
+        {
+          "name": "zerofrom",
+          "version": "0.1.4",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "91ec111ce797d0e0784a1116d0ddcdbea84322cd79e5d5ad173daeba4f93ab55"
+        },
+        {
+          "name": "zerofrom-derive",
+          "version": "0.1.4",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "0ea7b4a3637ea8669cedf0f1fd5c286a17f3de97b8dd5a70a6c167a1730e63a5"
+        },
+        {
+          "name": "zerovec",
+          "version": "0.10.4",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "aa2b893d79df23bfb12d5461018d408ea19dfafe76c2c7ef6d4eba614f8ff079"
+        },
+        {
+          "name": "zerovec-derive",
+          "version": "0.10.3",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "6eafa6dfb17584ea3e2bd6e76e0cc15ad7af12b09abdd1ca55961bed9b1063c6"
+        },
+        {
+          "name": "zmij",
+          "version": "1.0.6",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "aac060176f7020d62c3bcc1cdbcec619d54f48b07ad1963a3f80ce7a0c17755f"
+        }
+      ],
+      "vendored_registry_sources": false,
+      "remaining": "Registry crates and exact Rust/maturin/compiler/build-environment pins remain uncollected."
+    },
+    {
+      "name": "rpds-py",
+      "build_system": {
+        "requires": [
+          "maturin>=1.9,<2.0"
+        ],
+        "build-backend": "maturin"
+      },
+      "rebuilt": false,
+      "cargo_lock_sha256": "b192e1f95bae7419b4b83186d168e9ee1fc4d9622db236311318be6d6f52b5ee",
+      "registry_crates": [
+        {
+          "name": "archery",
+          "version": "1.2.3",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "33ca55ee147b1926dbea904f50fe4902494e97bc742205abbbf10c709e43815f"
+        },
+        {
+          "name": "heck",
+          "version": "0.5.0",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "2304e00983f87ffb38b55b444b5e3b60a884b5d30c0fca7d82fe33449bbe55ea"
+        },
+        {
+          "name": "libc",
+          "version": "0.2.177",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "2874a2af47a2325c2001a6e6fad9b16a53b802102b528163885171cf92b15976"
+        },
+        {
+          "name": "once_cell",
+          "version": "1.21.3",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "42f5e15c9953c5e4ccceeb2e7382a716482c34515315f7b03532b8b4e8393d2d"
+        },
+        {
+          "name": "portable-atomic",
+          "version": "1.11.1",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "f84267b20a16ea918e43c6a88433c2d54fa145c92a811b5b047ccbe153674483"
+        },
+        {
+          "name": "proc-macro2",
+          "version": "1.0.103",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "5ee95bc4ef87b8d5ba32e8b7714ccc834865276eab0aed5c9958d00ec45f49e8"
+        },
+        {
+          "name": "pyo3",
+          "version": "0.29.3",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "700d18fa267b73b9b521fd7e13580e2f446916f176cacee1ab63fcc8191f1655"
+        },
+        {
+          "name": "pyo3-build-config",
+          "version": "0.29.3",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "7b3fc0c4d08f6bb10e71fe39dfb9e2f59c6eb6854e22ec8092f50c69a4499adb"
+        },
+        {
+          "name": "pyo3-ffi",
+          "version": "0.29.3",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "dfc0b8e19df29aad7086cf977bb0c2a2f143e30567eb113e9cf72b62ca698330"
+        },
+        {
+          "name": "pyo3-macros",
+          "version": "0.29.3",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "6100e8a4b5eba53afaa5ed078364851a0b2499c553a44c31026b929049b49dc6"
+        },
+        {
+          "name": "pyo3-macros-backend",
+          "version": "0.29.3",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "6143877a16e82b5a727b7127ff4cd86858a24a28d745d72f43e6f227c7b1bdb3"
+        },
+        {
+          "name": "quote",
+          "version": "1.0.42",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "a338cc41d27e6cc6dce6cefc13a0729dfbb81c262b1f519331575dd80ef3067f"
+        },
+        {
+          "name": "rpds",
+          "version": "1.2.1",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "e025feb26210bc196b908e72deb063b1b4000754304341cbc168a1e72c857ebc"
+        },
+        {
+          "name": "smallvec",
+          "version": "1.15.1",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "67b1b7a3b5fe4f1376887184045fcf45c69e92af734b7aaddc05fb777b6fbd03"
+        },
+        {
+          "name": "syn",
+          "version": "2.0.111",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "390cc9a294ab71bdb1aa2e99d13be9c753cd2d7bd6560c77118597410c4d2e87"
+        },
+        {
+          "name": "target-lexicon",
+          "version": "0.13.3",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "df7f62577c25e07834649fc3b39fafdc597c0a3527dc1c60129201ccfcbaa50c"
+        },
+        {
+          "name": "triomphe",
+          "version": "0.1.16",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "b40688ea6389c8171614b25491f71d4a27946e0c7ce2da1c6de27e25abf1a0ae"
+        },
+        {
+          "name": "unicode-ident",
+          "version": "1.0.22",
+          "source": "registry+https://github.com/rust-lang/crates.io-index",
+          "checksum": "9312f7c4f6ff9069b165498234ce8be658059c6728633667c526e27dc2cf1df5"
+        }
+      ],
+      "vendored_registry_sources": false,
+      "remaining": "Registry crates and exact Rust/maturin/compiler/build-environment pins remain uncollected."
+    },
+    {
+      "name": "cffi",
+      "build_system": {
+        "requires": [
+          "setuptools >= 77.0.3"
+        ],
+        "build-backend": "setuptools.build_meta"
+      },
+      "rebuilt": false,
+      "installed_binary_sha256": "7d1eff7fbb874ee72228fd426103da2b9eef528979156077bdec736d5b4f61a2",
+      "elf_needed": [
+        "libpthread.so.0",
+        "libc.so.6",
+        "ld-linux-x86-64.so.2"
+      ],
+      "remaining": "setup.py uses libffi; exact wheel libffi build inputs/version and setuptools/compiler/build-environment pins remain uncollected."
+    }
+  ]
+}

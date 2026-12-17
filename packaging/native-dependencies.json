@@ -1,0 +1,62 @@
+{
+  "name": "ffmpeg",
+  "buildsystem": "autotools",
+  "no-autogen": true,
+  "config-opts": [
+    "--libdir=/app/lib/timelapse-maker/ffmpeg",
+    "--disable-everything", "--disable-autodetect", "--disable-programs", "--disable-doc",
+    "--enable-shared", "--disable-static", "--enable-gpl", "--enable-pthreads",
+    "--enable-libx264", "--enable-libx265", "--enable-libvpx", "--enable-zlib", "--enable-lzma",
+    "--enable-ffnvcodec", "--enable-nvenc", "--enable-vaapi", "--enable-hwaccel=mjpeg_vaapi",
+    "--enable-protocol=file", "--enable-demuxer=image2",
+    "--enable-parser=mjpeg,png,webp",
+    "--enable-decoder=mjpeg,png,tiff,webp",
+    "--enable-encoder=libx264,libx265,libvpx_vp9,prores_ks,dnxhd,ffv1,png,h264_nvenc,hevc_nvenc",
+    "--enable-muxer=mov,mp4,matroska,webm,image2pipe",
+    "--enable-filter=buffer,buffersink,crop,scale,format,setpts,settb,tpad,fps,trim,hwdownload"
+  ],
+  "sources": [{
+    "type": "archive",
+    "url": "https://ffmpeg.org/releases/ffmpeg-8.1.3.tar.xz",
+    "sha256": "7138d28c96d9d3e3af4ee3d8cad72741f8ffb40da90c1112235dea3ecd3178a3"
+  }],
+  "post-install": [
+    "install -Dm644 COPYING.GPLv2 /app/share/licenses/timelapse-maker/ffmpeg/COPYING.GPLv2",
+    "install -Dm644 LICENSE.md /app/share/licenses/timelapse-maker/ffmpeg/LICENSE.md"
+  ],
+  "modules": [
+    {
+      "name": "nv-codec-headers", "buildsystem": "simple",
+      "build-commands": ["make PREFIX=/app install"],
+      "post-install": [
+        "install -d /app/share/licenses/timelapse-maker/nv-codec-headers",
+        "install -m644 include/ffnvcodec/*.h README /app/share/licenses/timelapse-maker/nv-codec-headers/"
+      ],
+      "sources": [{
+        "type": "archive",
+        "url": "https://github.com/FFmpeg/nv-codec-headers/releases/download/n13.0.19.1/nv-codec-headers-13.0.19.1.tar.gz",
+        "sha256": "eab9d02d461035a4baded23d4f2e2834e5b17934820b79cea45baaf0c85383eb"
+      }]
+    },
+    {
+      "name": "x264", "buildsystem": "autotools", "no-autogen": true,
+      "config-opts": ["--enable-shared", "--disable-cli", "--disable-opencl"],
+      "sources": [{
+        "type": "archive",
+        "url": "https://code.videolan.org/videolan/x264/-/archive/0480cb05fa188d37ae87e8f4fd8f1aea3711f7ee/x264-0480cb05fa188d37ae87e8f4fd8f1aea3711f7ee.tar.gz",
+        "sha256": "d0967a1348c85dfde363bb52610403be898171493100561efa0dd05d5fd1ae50"
+      }],
+      "post-install": ["install -Dm644 COPYING /app/share/licenses/timelapse-maker/x264/COPYING"]
+    },
+    {
+      "name": "x265", "buildsystem": "simple",
+      "build-commands": ["sh build-x265-multilib.sh source build-multilib /app"],
+      "sources": [{
+        "type": "archive",
+        "url": "https://download.videolan.org/pub/videolan/x265/x265_4.2.tar.gz",
+        "sha256": "40b1ea0453e0309f0eba934e0ddf533f8f6295966679e8894e8f1c1c8d5e1210"
+      }, {"type": "file", "path": "build-x265-multilib.sh"}],
+      "post-install": ["install -Dm644 COPYING /app/share/licenses/timelapse-maker/x265/COPYING"]
+    }
+  ]
+}

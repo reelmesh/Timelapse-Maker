@@ -1,0 +1,36 @@
+{
+  "branch": "ui-compact",
+  "commit": "e824830ae699cc54f09aaca94380a4b9103b306cd6569eba62c4c90b8be59991",
+  "location": "/home/carlosm/.local/share/flatpak/app/io.github.reelmesh.PyTimelapseMaker/x86_64/ui-compact/e824830ae699cc54f09aaca94380a4b9103b306cd6569eba62c4c90b8be59991",
+  "payload_entries": 5187,
+  "all_payload_hashes_match": true,
+  "changes_from_ui_review": [
+    "lib/python3.14/site-packages/timelapse_maker/app.py",
+    "lib/python3.14/site-packages/timelapse_maker/deflicker_ui.py",
+    "lib/python3.14/site-packages/timelapse_maker/retime_ui.py",
+    "lib/python3.14/site-packages/timelapse_maker/timing_ui.py",
+    "lib/python3.14/site-packages/timelapse_maker/workspace.css"
+  ],
+  "preserved": {
+    "foundation": "95857d612ff7f82aa1dcfcaea7c90034a68b81e1037dc47b453a09e8b7750c62",
+    "m6-qualification": "f801d69f06386c408ead7d0d468cd8e658c15a56214b772dfb9dbc8b96966ccc",
+    "m7-clean": "86e08f60a355777ba5cabf689cbec8606430d7b8f21dccb2157bf68a52c84913",
+    "master": "412e964ff380e7ca6b3afdf5daa2120e9a9002cb5294861101c2ad7b3c363753",
+    "current": "x86_64/foundation",
+    "user_config": {
+      "glib-2.0/settings/keyfile": "14e279f60bc8fdeed1ae6ae8553e03af9573da69a06086f005208bb5eaccaf94",
+      "user-dirs.dirs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "m7-preferences": "ea17256827f7247677e91eb7730d7a8459220292143b7ba1c4b15b60e03687c1",
+    "ui-polish": "42a7ca9709bfbb9643dd9a80cc94469fb235de4955426bd9c42e637df7a8e265",
+    "ui-workflow": "f9e3bae05277fb0560ff86f786bf1164f1dd8a4237b637fa4874633219559def",
+    "ui-review": "3aa7b1726ab11171cb78f4cfe06b9caf5c950ef2a1ab0d72b2c2b2175aae8900"
+  },
+  "bundle": "build-native-ui-compact/TimelapseMaker-ui-compact-2026-12-01.flatpak",
+  "bundle_sha256": "e4f705d56212573ac4786f142b18a829afc6d5a27f5cfbf730593d8cc51d9e5c",
+  "installed_checks_passed": 2,
+  "focused_checks_passed": 9,
+  "main_plan_unchanged": true,
+  "renderer_unchanged": true,
+  "evidence": "build-native-ui-compact/qualification/installed-compact.xml"
+}

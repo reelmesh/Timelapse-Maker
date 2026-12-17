@@ -1,0 +1,657 @@
+{
+  "date": "2026-11-26",
+  "scope": "Approved Deflicker screen, reference area, bounded graph, controls, per-sequence project state and corrected native preview/export",
+  "installed_commit": "794c9a4bab21c4055711c3ee6c8d76c3ec277fbe80ecfa51a3dae3283aa53919",
+  "installed_verified_sha256": {
+    "lib/python3.14/site-packages/timelapse_maker/__init__.py": "dd60d4013018b4ae6a569a445b13e013b1ccb97354999a40b0222453b19ccaf3",
+    "lib/python3.14/site-packages/timelapse_maker/_storage.py": "47b06b08cd3f19f5dfe98963ed2cd2cd4fee0d64e35423b465ae6051ffd5be84",
+    "lib/python3.14/site-packages/timelapse_maker/app.py": "d0ce7d5571cfdae3888165126de2ad8702857c035d3d8868b5e1213f2467721f",
+    "lib/python3.14/site-packages/timelapse_maker/engine.py": "612be4dd8e19a6924fba1a5e72a7a14d86424945d5b64ca8ed17c2e923d05dad",
+    "lib/python3.14/site-packages/timelapse_maker/framing.py": "a1e0fed95f6fdbce00ed011776fd9c600029f6ea8bcb6ceb7d30adcbf7991211",
+    "lib/python3.14/site-packages/timelapse_maker/monitoring.py": "8e29ebd2cb8b97bc19a539b5cd06b7ed1c4613329bc580005915b0e6927d4c19",
+    "lib/python3.14/site-packages/timelapse_maker/native.py": "24b5a35b1a55f1ae79aa4a08d1b33089b4492595d6b841634869d45ffa455cc5",
+    "lib/python3.14/site-packages/timelapse_maker/presets.py": "ba5d15ad91a506231e8f3e145bc163ab54221208be8b2a37320daa0071723f13",
+    "lib/python3.14/site-packages/timelapse_maker/project.py": "215e25ae17219b85b27bb86a9fa33b85ed8813a54162c97cea30ffef4931fc56",
+    "lib/python3.14/site-packages/timelapse_maker/proxy.py": "ea5d9e594cd5efa3b5107793b3537ff75443343ef5d05b32bd34c8e0689a7037",
+    "lib/python3.14/site-packages/timelapse_maker/runner.py": "bc3fd3a6f487d63066635207517c31a3a8ca1a076019e5fa6ca319e916217b2f",
+    "lib/python3.14/site-packages/timelapse_maker/workspace.css": "933b01a8670b821d7b1a402fccfbdb44a0c5607e1db00bd091334faadff5524f",
+    "lib/python3.14/site-packages/timelapse_maker/timelapse-maker-mark.svg": "b60bd8c8be99bc83faeb3e776efe8048b7e64efc014be49ccae457f53acccc82",
+    "lib/python3.14/site-packages/timelapse_maker/icons/project.svg": "407151d8f59fe3261a25946e9343f60774ad7e26548444e45b6c0919b5db6d99",
+    "lib/python3.14/site-packages/timelapse_maker/icons/save.svg": "58556cf60baf64edb6135db19a5a19818e38f99543e6841cd7708a50a0bf7142",
+    "lib/python3.14/site-packages/timelapse_maker/icons/preferences.svg": "4970a2cc43708b99b0024503a232873c2c543a41f321bb770bf9caa460764d89",
+    "bin/timelapse-render": "4698228f1fc874c9e383cb22f80ee0401fdaaed088554ef6e1d6334773a4701b",
+    "lib/libgtk-4.so.1.2400.2": "18d572a553d824413468f70a1fb3c578060d2d332c6a2aef2341b81049f0f227",
+    "lib/timelapse-maker/ffmpeg/libavcodec.so.62.28.103": "90841475660856029ddf42cc276505b8cf26420a191e89d9e25b5d2d6c62681f",
+    "lib/timelapse-maker/ffmpeg/libavdevice.so.62.3.103": "21b63602951674a8879d56c3f091bb9112bebf52c1f01b87f2db106799e82f7d",
+    "lib/timelapse-maker/ffmpeg/libavfilter.so.11.14.103": "305644b7687a939807d67422779e453e8251dda58f9ea21995ba0268ac0cc4b7",
+    "lib/timelapse-maker/ffmpeg/libavformat.so.62.12.103": "df7c5553d031ba3b7be2c5eceb3a21009449ca12379a58328e18facb43b7eef6",
+    "lib/timelapse-maker/ffmpeg/libavutil.so.60.26.103": "0cc3dc13f03de19e9632f845f1bc793da9861f018f0c8126571eee553321ae32",
+    "lib/timelapse-maker/ffmpeg/libswresample.so.6.3.103": "a50834563aeb2a1ee7092b927ae87b2eff75323665b8364588bb8f0830054ecb",
+    "lib/timelapse-maker/ffmpeg/libswscale.so.9.5.103": "8283717b818e5081ab4ea6651e9f32ff17c48d8e63ccfd675ccff975a2aca8e2",
+    "lib/python3.14/site-packages/timelapse_maker/playback.py": "2f22d3e107b1e84f8eac673fa75c7939b306015e8b5915fce8adfbf065ec8951",
+    "lib/python3.14/site-packages/timelapse_maker/timing_ui.py": "a31a9c58bdddd1756243cfa8c080e5ee151397ed77caf5b8ce55b788123873e6",
+    "lib/python3.14/site-packages/timelapse_maker/retime.py": "4368a9257960ed6389b5fac7fdbbea71b13d9a591d6d69b3034ad94dc6232ca4",
+    "lib/python3.14/site-packages/timelapse_maker/retime_ui.py": "6cca244f40cf2dc11ac240733959a18f336f7ea4bdd3090c5dfc8453f59c319f",
+    "lib/python3.14/site-packages/timelapse_maker/deflicker.py": "602441b6a73e0ab91fd7ae95c7483f26de691de1f7bd434d6a7bf8d93cf2ed46",
+    "lib/python3.14/site-packages/timelapse_maker/deflicker_ui.py": "831c9e4886ee5032486279e17f15d4b29a25aee80d7796c8351754c503eaf7ec"
+  },
+  "changed_installed_files": [
+    "lib/python3.14/site-packages/timelapse_maker/app.py",
+    "lib/python3.14/site-packages/timelapse_maker/engine.py",
+    "lib/python3.14/site-packages/timelapse_maker/native.py",
+    "lib/python3.14/site-packages/timelapse_maker/project.py",
+    "lib/python3.14/site-packages/timelapse_maker/proxy.py",
+    "lib/python3.14/site-packages/timelapse_maker/workspace.css",
+    "lib/python3.14/site-packages/timelapse_maker/playback.py",
+    "lib/python3.14/site-packages/timelapse_maker/deflicker.py",
+    "lib/python3.14/site-packages/timelapse_maker/deflicker_ui.py"
+  ],
+  "source_sha256": {
+    "timelapse_maker/deflicker_ui.py": "831c9e4886ee5032486279e17f15d4b29a25aee80d7796c8351754c503eaf7ec",
+    "timelapse_maker/deflicker.py": "602441b6a73e0ab91fd7ae95c7483f26de691de1f7bd434d6a7bf8d93cf2ed46",
+    "timelapse_maker/app.py": "d0ce7d5571cfdae3888165126de2ad8702857c035d3d8868b5e1213f2467721f",
+    "timelapse_maker/engine.py": "612be4dd8e19a6924fba1a5e72a7a14d86424945d5b64ca8ed17c2e923d05dad",
+    "timelapse_maker/project.py": "215e25ae17219b85b27bb86a9fa33b85ed8813a54162c97cea30ffef4931fc56",
+    "timelapse_maker/native.py": "24b5a35b1a55f1ae79aa4a08d1b33089b4492595d6b841634869d45ffa455cc5",
+    "timelapse_maker/playback.py": "2f22d3e107b1e84f8eac673fa75c7939b306015e8b5915fce8adfbf065ec8951",
+    "timelapse_maker/proxy.py": "ea5d9e594cd5efa3b5107793b3537ff75443343ef5d05b32bd34c8e0689a7037",
+    "tests/test_deflicker.py": "c314ad9dd8d085465115daf538b11c3d3c872b49365074191106d2e613643eb2",
+    "tests/test_workspace.py": "ca05fa1ad3b8be37ffe125bd86abcccf1c6313e09f39f9fdb1876830a763245f",
+    "tests/test_app.py": "2ee3e1b2a16b2530a87cf4eaeb5164417b092375923dffc7057b451f7c50c757",
+    "tests/test_playback.py": "5e28e05742751a5779841691a55b788d3f1fad6f4e1e7f1f5f4bd8fea2799791",
+    "meson.build": "848f1672d8d8880d0890b839a339b3d2c21eb3aa8d85a9bb4e63c9ead738afde"
+  },
+  "tests": {
+    "installed_passed": 454,
+    "skipped": 23,
+    "prohibited_memory_probes_deselected": 4,
+    "log": "build-native-foundation/deflicker-ui-installed-tests-final.log",
+    "checks": [
+      "ROI drag/numeric/full-frame and graph seeking",
+      "strength/window reuse; odd-window normalization",
+      "explicit refresh and rapid-edit cancellation",
+      "corrected pixels and playback invalidation",
+      "speed/hold reuse",
+      "per-clip undo/deselect/save/reopen/relink and preset roundtrip",
+      "native queue correction while source comparison is visible",
+      "source mutations and stale export curves rejected",
+      "v1\u2013v5 defaults and schema-6 validation",
+      "legacy PNG proxy refuses enabled correction",
+      "bounded 1024-point graph; temporary resource cleanup"
+    ],
+    "sanitizer": "Not rerun: native binary unchanged from the foundation with 32 focused ASAN/LSAN passes"
+  },
+  "diagnostic_128mib": {
+    "installed_commit": "3160c5eb96071c8aeaafd3454b0bc41c79625a3ee6bbd7c2d99674f35fd243f9",
+    "installed_module": "/app/lib/python3.14/site-packages/timelapse_maker/app.py",
+    "source_inventory": {
+      "files": 11023,
+      "bytes": 43962287616,
+      "suffixes": {
+        ".jpg": 11023
+      },
+      "metadata_sha256": "d97614605aba799232fb24f01909c428f4cbc0c74c577fd05af0a1018bbb41a4"
+    },
+    "analysis_seconds": 6.622264850011561,
+    "analysis_summary": {
+      "frames": 115,
+      "unreliable_frames": 0,
+      "limited_frames": 1
+    },
+    "reference_region": [
+      64,
+      864,
+      230,
+      400
+    ],
+    "compact_size": [
+      1180,
+      760
+    ],
+    "curve_edit_seconds": 0.22508445798303,
+    "saved_settings": "RenderSettings(input_fps=24.0, output_fps=24.0, codec_id='h264_mp4', crf=23, scale='original', custom_width=None, custom_height=None, output_basename='', crop_enabled=False, crop_x=0, crop_y=0, crop_width=None, crop_height=None, retime_enabled=False, retime_speed=1.0, retime_preset='linear', retime_nodes=(), trim_start=0, trim_end=None, hold_seconds=0.0, deflicker_enabled=True, deflicker_strength=0.6, deflicker_window=31, deflicker_region=(64, 864, 230, 400))",
+    "playback_prepare_seconds": 1.9868797519884538,
+    "playback_seconds": 30.007794401986757,
+    "presented_frames": 336,
+    "presented_fps": 11.197090845762196,
+    "loop_gaps_ms": [
+      1199.314391007647,
+      1195.8028679946437
+    ],
+    "frame_order_correct": true,
+    "save_reopen_matches": true,
+    "completed": true,
+    "peak_aggregate_mib": 480.12890625,
+    "disk_peak_mib": 121.28912353515625,
+    "seconds": 53.031091812008526,
+    "abort": [],
+    "source_inventory_after": {
+      "files": 11023,
+      "bytes": 43962287616,
+      "suffixes": {
+        ".jpg": 11023
+      },
+      "metadata_sha256": "d97614605aba799232fb24f01909c428f4cbc0c74c577fd05af0a1018bbb41a4"
+    }
+  },
+  "normal_cache": {
+    "installed_commit": "3c43eb87c8f4d458bcbf1c7b6729d3d1354c2107b06e7048aab02add2e06e295",
+    "installed_module": "/app/lib/python3.14/site-packages/timelapse_maker/app.py",
+    "source_inventory": {
+      "files": 11023,
+      "bytes": 43962287616,
+      "suffixes": {
+        ".jpg": 11023
+      },
+      "metadata_sha256": "d97614605aba799232fb24f01909c428f4cbc0c74c577fd05af0a1018bbb41a4"
+    },
+    "analysis_seconds": 6.918770513002528,
+    "analysis_summary": {
+      "frames": 115,
+      "unreliable_frames": 0,
+      "limited_frames": 1
+    },
+    "reference_region": [
+      64,
+      864,
+      230,
+      400
+    ],
+    "compact_size": [
+      1180,
+      760
+    ],
+    "curve_edit_seconds": 0.2256994869967457,
+    "saved_settings": "RenderSettings(input_fps=24.0, output_fps=24.0, codec_id='h264_mp4', crf=23, scale='original', custom_width=None, custom_height=None, output_basename='', crop_enabled=False, crop_x=0, crop_y=0, crop_width=None, crop_height=None, retime_enabled=False, retime_speed=1.0, retime_preset='linear', retime_nodes=(), trim_start=0, trim_end=None, hold_seconds=0.0, deflicker_enabled=True, deflicker_strength=0.6, deflicker_window=31, deflicker_region=(64, 864, 230, 400))",
+    "playback_prepare_seconds": 2.0050430309784133,
+    "playback_seconds": 60.006454027985455,
+    "presented_frames": 1331,
+    "presented_fps": 22.180947392413092,
+    "last_15s_fps": 23.933333333333334,
+    "cache_limit_mib": 5120.0,
+    "loop_gaps_ms": [
+      34.01572801521979,
+      33.283202996244654,
+      30.29549799975939,
+      51.10484198667109,
+      32.52652598894201,
+      49.86392499995418,
+      32.11481001926586,
+      50.423260021489114,
+      33.4926979849115,
+      49.35614898568019,
+      30.79342399723828
+    ],
+    "frame_order_correct": true,
+    "save_reopen_matches": true,
+    "completed": true,
+    "peak_aggregate_mib": 480.7890625,
+    "disk_peak_mib": 303.2228088378906,
+    "seconds": 83.13518462699722,
+    "abort": [],
+    "source_inventory_after": {
+      "files": 11023,
+      "bytes": 43962287616,
+      "suffixes": {
+        ".jpg": 11023
+      },
+      "metadata_sha256": "d97614605aba799232fb24f01909c428f4cbc0c74c577fd05af0a1018bbb41a4"
+    }
+  },
+  "gpu_monitor": {
+    "samples": [
+      {
+        "seconds": 0.015,
+        "global_used_mib": 1196,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 1.031,
+        "global_used_mib": 1196,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 2.044,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 3.057,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 4.07,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 5.086,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 6.101,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 7.121,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 8.136,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 9.151,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 10.172,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 11.207,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 12.224,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 13.258,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 14.276,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 15.292,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 16.311,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 17.328,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 18.347,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 19.362,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 20.387,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 21.403,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 22.423,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 23.44,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 24.461,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 25.477,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 26.494,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 27.509,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 28.528,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 29.542,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 30.561,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 31.579,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 32.598,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 33.635,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 34.653,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 35.667,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 36.7,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 37.736,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 38.772,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 39.789,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 40.809,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 41.824,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 42.845,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 43.862,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 44.889,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 45.926,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 46.944,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 47.959,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 48.974,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 50.003,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 51.035,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 52.075,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 53.105,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 54.135,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 55.15,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 56.188,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 57.22,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 58.253,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 59.268,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 60.283,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 61.299,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 62.314,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 63.35,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 64.37,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 65.407,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 66.427,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 67.442,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 68.473,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 69.488,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 70.503,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 71.52,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 72.535,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 73.549,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 74.565,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 75.599,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 76.614,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 77.63,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 78.646,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 79.661,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 80.681,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 81.697,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 82.712,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 83.728,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 84.75,
+        "global_used_mib": 1196,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 85.785,
+        "global_used_mib": 1196,
+        "total_mib": 6144
+      }
+    ],
+    "stop_reason": null,
+    "note": "GPU-wide usage includes other desktop applications; not attributable exclusively to Timelapse Maker."
+  },
+  "screenshots": {
+    "reference": "docs/design/implemented-deflicker-reference-2026-11-26.png",
+    "corrected": "docs/design/implemented-deflicker-corrected-2026-11-26.png",
+    "compact": "docs/design/implemented-deflicker-compact-2026-11-26.png"
+  },
+  "visual_review": "Compared against docs/design/deflicker.png at 1440\u00d7960 and 1180\u00d7760. Preserves source/graph pairing and full-width timeline; graph adapts, lime switch; compact numeric-reference expander scrolls.",
+  "guards": {
+    "native_memory_mib": 2048,
+    "aggregate_rss_stop_mib": 2048,
+    "host_available_stop_mib": 3072,
+    "gpu_global_available_stop_mib": 512,
+    "inner_deadline_seconds": 180,
+    "outer_deadline_seconds": 480,
+    "sources_mounted_read_only": true,
+    "intentional_oom_probes": false
+  },
+  "limits": [
+    "Corrected cold/evicted playback is below 24 fps; no quality or resource limits were relaxed",
+    "Normal-cache measurement is a short single-sequence run, not a multi-hour or long-sequence qualification",
+    "GPU/AMD correction, broader cameras/profiles and artistic acceptance remain open",
+    "Uniform 1024-point graph can omit brief spikes; processing retains every source sample",
+    "Stable reference selection cannot distinguish intentional exposure changes automatically; positive gain can clip highlights",
+    "Framing and Sequences remain source-domain views; corrected comparison is in Timing",
+    "CLI and MCP endpoints are still pending"
+  ]
+}

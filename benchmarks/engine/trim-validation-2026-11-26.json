@@ -1,0 +1,234 @@
+{
+  "date": "2026-11-26",
+  "scope": "Per-sequence inclusive Trim/Hold, approved endpoint UI and version-4 project persistence",
+  "installed_commit": "85abcac3f399a8da687d1e5311516b3c082a584783a825367e043198c210f775",
+  "installed_verified_sha256": {
+    "lib/python3.14/site-packages/timelapse_maker/__init__.py": "dd60d4013018b4ae6a569a445b13e013b1ccb97354999a40b0222453b19ccaf3",
+    "lib/python3.14/site-packages/timelapse_maker/_storage.py": "47b06b08cd3f19f5dfe98963ed2cd2cd4fee0d64e35423b465ae6051ffd5be84",
+    "lib/python3.14/site-packages/timelapse_maker/app.py": "59e066f7e744b10e756e92b88a4622df9da36f6680d861aefbfa0042ecd9e8d0",
+    "lib/python3.14/site-packages/timelapse_maker/engine.py": "7c7192c63735091ff631f7cfba9d9c1e9cf1424ed99156fb2e6ab2b7a2341612",
+    "lib/python3.14/site-packages/timelapse_maker/framing.py": "a1e0fed95f6fdbce00ed011776fd9c600029f6ea8bcb6ceb7d30adcbf7991211",
+    "lib/python3.14/site-packages/timelapse_maker/monitoring.py": "8e29ebd2cb8b97bc19a539b5cd06b7ed1c4613329bc580005915b0e6927d4c19",
+    "lib/python3.14/site-packages/timelapse_maker/native.py": "68a642a3a07ee9b1ce148c8469e9bf6a3e6cb8c82678514d8a94bc672812e8f6",
+    "lib/python3.14/site-packages/timelapse_maker/presets.py": "877b525ed764aa4432fa9d158dc1f91763c38fc3dd035fe3c1cee628bdcbe161",
+    "lib/python3.14/site-packages/timelapse_maker/project.py": "cd8b7272ff63702ceecb1df1402e10b64845401010cbaf7d5204fd7fc48af287",
+    "lib/python3.14/site-packages/timelapse_maker/proxy.py": "34369ac89c1f4e10d1d71235b33cc03f31d7b70f69aff71d9aab61be5667bdbb",
+    "lib/python3.14/site-packages/timelapse_maker/runner.py": "6d922cf6847f05368b73d062e8855ffeba040b54877c67d9515f92ab5b7ec359",
+    "lib/python3.14/site-packages/timelapse_maker/workspace.css": "1a4ca4e20f0aa1aadf00f21c4d1d7f91cbdfae0ae4243c06f36e943170b3a21f",
+    "lib/python3.14/site-packages/timelapse_maker/timelapse-maker-mark.svg": "b60bd8c8be99bc83faeb3e776efe8048b7e64efc014be49ccae457f53acccc82",
+    "lib/python3.14/site-packages/timelapse_maker/icons/project.svg": "407151d8f59fe3261a25946e9343f60774ad7e26548444e45b6c0919b5db6d99",
+    "lib/python3.14/site-packages/timelapse_maker/icons/save.svg": "58556cf60baf64edb6135db19a5a19818e38f99543e6841cd7708a50a0bf7142",
+    "lib/python3.14/site-packages/timelapse_maker/icons/preferences.svg": "4970a2cc43708b99b0024503a232873c2c543a41f321bb770bf9caa460764d89",
+    "bin/timelapse-render": "7610d7861d2441263556f264efbc668caf51d5bdd6e4bc746981d74ba8829527",
+    "lib/libgtk-4.so.1.2400.2": "18d572a553d824413468f70a1fb3c578060d2d332c6a2aef2341b81049f0f227",
+    "lib/timelapse-maker/ffmpeg/libavcodec.so.62.28.103": "90841475660856029ddf42cc276505b8cf26420a191e89d9e25b5d2d6c62681f",
+    "lib/timelapse-maker/ffmpeg/libavdevice.so.62.3.103": "21b63602951674a8879d56c3f091bb9112bebf52c1f01b87f2db106799e82f7d",
+    "lib/timelapse-maker/ffmpeg/libavfilter.so.11.14.103": "305644b7687a939807d67422779e453e8251dda58f9ea21995ba0268ac0cc4b7",
+    "lib/timelapse-maker/ffmpeg/libavformat.so.62.12.103": "df7c5553d031ba3b7be2c5eceb3a21009449ca12379a58328e18facb43b7eef6",
+    "lib/timelapse-maker/ffmpeg/libavutil.so.60.26.103": "0cc3dc13f03de19e9632f845f1bc793da9861f018f0c8126571eee553321ae32",
+    "lib/timelapse-maker/ffmpeg/libswresample.so.6.3.103": "a50834563aeb2a1ee7092b927ae87b2eff75323665b8364588bb8f0830054ecb",
+    "lib/timelapse-maker/ffmpeg/libswscale.so.9.5.103": "8283717b818e5081ab4ea6651e9f32ff17c48d8e63ccfd675ccff975a2aca8e2",
+    "lib/python3.14/site-packages/timelapse_maker/playback.py": "24c76a0d1f897961883b4d69dad7a10c8f87ae84d110590679aa04a67328d692",
+    "lib/python3.14/site-packages/timelapse_maker/timing_ui.py": "a31a9c58bdddd1756243cfa8c080e5ee151397ed77caf5b8ce55b788123873e6"
+  },
+  "changed_installed_files": [
+    "lib/python3.14/site-packages/timelapse_maker/app.py",
+    "lib/python3.14/site-packages/timelapse_maker/engine.py",
+    "lib/python3.14/site-packages/timelapse_maker/native.py",
+    "lib/python3.14/site-packages/timelapse_maker/project.py",
+    "lib/python3.14/site-packages/timelapse_maker/proxy.py",
+    "lib/python3.14/site-packages/timelapse_maker/workspace.css",
+    "bin/timelapse-render",
+    "lib/python3.14/site-packages/timelapse_maker/timing_ui.py"
+  ],
+  "source_sha256": {
+    "timelapse_maker/app.py": "59e066f7e744b10e756e92b88a4622df9da36f6680d861aefbfa0042ecd9e8d0",
+    "timelapse_maker/engine.py": "7c7192c63735091ff631f7cfba9d9c1e9cf1424ed99156fb2e6ab2b7a2341612",
+    "timelapse_maker/project.py": "cd8b7272ff63702ceecb1df1402e10b64845401010cbaf7d5204fd7fc48af287",
+    "timelapse_maker/native.py": "68a642a3a07ee9b1ce148c8469e9bf6a3e6cb8c82678514d8a94bc672812e8f6",
+    "timelapse_maker/timing_ui.py": "a31a9c58bdddd1756243cfa8c080e5ee151397ed77caf5b8ce55b788123873e6",
+    "native/renderer.cpp": "9f85b335e4e7c0750075cb77ecd647871db9fa7e505262561795aa837db0b717",
+    "tests/test_timing.py": "73138b8d29b74da2ff39fae7e6f717d14793b0ea0062681ef3661417c59ca92f",
+    "tests/test_project.py": "62ff36700fd60e3d8e1ac6c8ad2683cf36d99e1c91b8425b36666272ddcc914d",
+    "tests/test_native.py": "e7bb9314f6b5a892290bcf4335d3cd31f328078fae4f997fde8d6046b468be24",
+    "tests/test_playback.py": "3fdfcccc57aa94f91ae7c6907b3212042f2bc5fbafbecc69fa858fd8f5980d29",
+    "tests/test_workspace.py": "7236198a7a1716009455421ed631ea312f006b9edfbccbbf1a004cb5be669cff"
+  },
+  "checks": {
+    "installed_suite": "339 passed, 23 skipped, 4 deselected",
+    "focused_model_project_cache_app": "93 passed",
+    "sanitizers": "66 focused timing/trim/empty-output tests passed with Address/Undefined/Leak sanitizers; revised empty-output test using the packaged trim filter separately passed",
+    "native_guard": "An empty video fails before replacing an existing export; the prior file and temporary cleanup are asserted.",
+    "parity": "30 trim/hold cases across five presets, normal/single-frame ranges, slow/fast rates; exact RGB16 native/CLI pixels match the shared map. Excluded source files were deliberately corrupt and not decoded.",
+    "gui": "First/last previews, numeric and expanded-area drag bounds, per-clip independence, deselection, undo, save/reopen/relink, cancelled endpoint jobs, and trimmed cache coordinates pass.",
+    "migration": "Versions 1, 2 and 3 retain legacy timing defaults; version 4 saves per-sequence overrides.",
+    "visual": "Compared installed trim.png against docs/design/trim.png at 12\u201387, 1x, 1-second hold. Paired endpoints, centered tools, source guides, hold block and counts retained."
+  },
+  "qualification": {
+    "installed_module": "/app/lib/python3.14/site-packages/timelapse_maker/app.py",
+    "source_inventory": {
+      "files": 11023,
+      "bytes": 43962287616,
+      "suffixes": {
+        ".jpg": 11023
+      },
+      "metadata_sha256": "d97614605aba799232fb24f01909c428f4cbc0c74c577fd05af0a1018bbb41a4"
+    },
+    "endpoint_paths": [
+      "/home/carlosm/Documents/Dev/Py-Timelapse-Maker/timelapse_test_images/P1290012.JPG",
+      "/home/carlosm/Documents/Dev/Py-Timelapse-Maker/timelapse_test_images/P1290087.JPG"
+    ],
+    "summary": "100 output frames  \u00b7  4.17 s",
+    "details": "76 source frames in range   \u00b7   76 moving output frames   +   24 held frames",
+    "playback_seconds": 10.006199176015798,
+    "presented_fps": 23.885193148350204,
+    "loop_gaps_ms": [
+      51.837592996889725,
+      52.75794898625463
+    ],
+    "presented_frames": 239,
+    "hold_presentations": 48,
+    "frame_order_correct": true,
+    "completed": true,
+    "peak_aggregate_mib": 401.3671875,
+    "disk_peak_mib": 100.19537353515625,
+    "seconds": 17.279850670020096,
+    "abort": [],
+    "source_inventory_after": {
+      "files": 11023,
+      "bytes": 43962287616,
+      "suffixes": {
+        ".jpg": 11023
+      },
+      "metadata_sha256": "d97614605aba799232fb24f01909c428f4cbc0c74c577fd05af0a1018bbb41a4"
+    }
+  },
+  "gpu_context": {
+    "samples": [
+      {
+        "seconds": 0.018,
+        "global_used_mib": 1196,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 1.034,
+        "global_used_mib": 1196,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 2.048,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 3.063,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 4.077,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 5.097,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 6.113,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 7.14,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 8.156,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 9.171,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 10.21,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 11.241,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 12.256,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 13.272,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 14.307,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 15.322,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 16.343,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 17.358,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 18.374,
+        "global_used_mib": 1199,
+        "total_mib": 6144
+      },
+      {
+        "seconds": 19.389,
+        "global_used_mib": 1196,
+        "total_mib": 6144
+      }
+    ],
+    "stop_reason": null,
+    "note": "GPU-wide usage includes other desktop applications; not attributable exclusively to Timelapse Maker."
+  },
+  "notes": [
+    "The initial short run exposed source-window boundaries outside the trimmed domain. Preparing the same bounded PlaybackSession over trimmed_sequence fixes the wrap/preparation behavior; the cache implementation itself is unchanged.",
+    "Native C++ change only rejects zero output frames before commit; no new decoder slots, resampling changes or dependencies.",
+    "An initial sanitizer attempt under sandbox tracing could not operate LeakSanitizer; the documented passing run used the matching SDK libraries outside tracing.",
+    "The initial empty-output test used a filter not packaged in Flatpak; the final test uses the supported trim filter and passes installed/ASAN checks."
+  ],
+  "limitations": [
+    "Short 10-second playback check, not sustained/long-session or broad-format qualification.",
+    "Editable speed nodes, Deflicker, stable clip IDs and combined timelines remain pending.",
+    "Newly saved version-4 projects require this build or newer; v1\u2013v3 files remain readable.",
+    "Intentional memory-stop tests and unavailable AMD-device qualification were not run."
+  ],
+  "artifacts": {
+    "results": "/home/carlosm/.codex/worktrees/9ea7/Py-Timelapse-Maker/build-native-foundation/trim-qualification-final/results.json",
+    "screenshot": "/home/carlosm/.codex/worktrees/9ea7/Py-Timelapse-Maker/build-native-foundation/trim-qualification-final/trim.png",
+    "harness": "/home/carlosm/.codex/worktrees/9ea7/Py-Timelapse-Maker/build-native-foundation/trim-qualification-final.py",
+    "supervisor": "/home/carlosm/.codex/worktrees/9ea7/Py-Timelapse-Maker/build-native-foundation/run-trim-qualification-final.py",
+    "installed-tests": "/home/carlosm/.codex/worktrees/9ea7/Py-Timelapse-Maker/build-native-foundation/trim-qualification-final/installed-tests.log",
+    "focused-tests": "/home/carlosm/.codex/worktrees/9ea7/Py-Timelapse-Maker/build-native-foundation/trim-qualification-final/focused-tests.log",
+    "sanitizers": "/home/carlosm/.codex/worktrees/9ea7/Py-Timelapse-Maker/build-native-foundation/trim-qualification-final/sanitizers.log",
+    "sanitizer-empty-output": "/home/carlosm/.codex/worktrees/9ea7/Py-Timelapse-Maker/build-native-foundation/trim-qualification-final/sanitizer-empty-output.log"
+  }
+}

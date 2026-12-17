@@ -1,0 +1,886 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Timelapse Maker — Media · Edit · Deliver workspace study</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{
+  --app:#111314; --panel:#1a1c1e; --panel-2:#212427; --raised:#2a2e31; --hover:#33383c;
+  --line:#2f3437; --line-2:#41474b; --stage:#0b0c0d;
+  --ink:#e9ecea; --muted:#a6aeb1; --dim:#8a9397;
+  --sel:#8fb6e3; --sel-bg:#253446; --sel-line:#5d86b3;
+  --lime:#c5ee91; --lime-ink:#14190e;
+  --guide:#e6dfcf; --curve:#84c8d1; --amber:#ebc48a; --playhead:#ea8f88; --ok:#9bc7ac; --err:#eeaaa0;
+  --h-frame:#b6a5f3; --h-time:#eba3cf; --h-media:#7ccfc0; --h-deliver:#c5ee91;
+  --r:4px; --r2:6px;
+  --font:"Adwaita Sans","Inter",Cantarell,system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{background:var(--app);color:var(--ink);font:12px/1.4 var(--font);overflow:hidden;
+  display:grid;grid-template-rows:40px minmax(0,1fr) 40px;min-width:1280px;-webkit-font-smoothing:antialiased}
+::selection{background:var(--sel-bg);color:var(--ink)}
+button,input,select{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--sel);outline-offset:1px}
+.num{font-variant-numeric:tabular-nums}
+svg.i{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:5px;border:3px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-track{background:transparent}
+
+/* ---------- header ---------- */
+header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 8px 0 12px;background:var(--panel);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:9px;font-weight:600;font-size:13px}
+.brand svg{width:24px;height:18px}
+.project{display:flex;align-items:center;gap:8px;font-weight:600}
+.project .state{font-weight:400;color:var(--dim);display:flex;align-items:center;gap:5px}
+.project .state::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ok)}
+.hright{display:flex;justify-content:flex-end;align-items:center;gap:2px}
+.ib{width:30px;height:28px;display:inline-grid;place-items:center;border-radius:var(--r);color:var(--muted)}
+.ib:hover{background:var(--hover);color:var(--ink)}
+.ib[aria-pressed=true]{color:var(--ink);background:var(--raised)}
+.sep{width:1px;height:18px;background:var(--line-2);margin:0 6px}
+
+/* ---------- page bar (bottom, Resolve-style) ---------- */
+.pagebar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 14px;background:var(--panel);border-top:1px solid var(--line);color:var(--dim)}
+.pages{display:flex;gap:4px}
+.pg{display:flex;align-items:center;gap:7px;height:30px;padding:0 16px;border-radius:var(--r);color:var(--muted);font-weight:500}
+.pg:hover{color:var(--ink);background:var(--panel-2)}
+.pg[aria-current=page]{color:var(--ink);background:var(--raised)}
+body[data-icons=mono] .pg[aria-current=page] svg{color:var(--sel)}
+.pb-l,.pb-r{display:flex;align-items:center;gap:14px}.pb-r{justify-content:flex-end}
+.pb-l span,.pb-r span{display:flex;align-items:center;gap:6px}
+.meter{width:56px;height:4px;border-radius:2px;background:var(--line-2);overflow:hidden}.meter i{display:block;height:100%;background:var(--muted)}
+.jobchip{display:none!important}.rendering .jobchip{display:flex!important;color:var(--ink)}
+
+/* ---------- generic panels ---------- */
+main{min-height:0;display:none}
+body[data-page=media] #media, body[data-page=edit] #edit, body[data-page=deliver] #deliver{display:grid}
+.panel{background:var(--panel);min-width:0;min-height:0;display:flex;flex-direction:column}
+.ph{height:32px;flex:none;display:flex;align-items:center;gap:8px;padding:0 10px 0 12px;border-bottom:1px solid var(--line);font-weight:600}
+.ph .sub{font-weight:400;color:var(--dim)}
+.ph .grow{flex:1}
+.split-v{background:var(--app);cursor:col-resize;position:relative}
+.split-h{background:var(--app);cursor:row-resize;position:relative}
+.split-v::after,.split-h::after{content:"";position:absolute;background:var(--line-2);border-radius:2px;opacity:0;transition:opacity .15s}
+.split-v::after{width:2px;height:28px;left:calc(50% - 1px);top:calc(50% - 14px)}
+.split-h::after{height:2px;width:28px;top:calc(50% - 1px);left:calc(50% - 14px)}
+.split-v:hover::after,.split-h:hover::after{opacity:1}
+
+.btn{height:26px;padding:0 10px;border-radius:var(--r);background:var(--raised);display:inline-flex;align-items:center;gap:6px;font-weight:500;white-space:nowrap}
+.btn:hover{background:var(--hover)}
+.btn.ghost{background:none;color:var(--muted)}.btn.ghost:hover{background:var(--panel-2);color:var(--ink)}
+.btn.primary{background:var(--sel);color:#0f1823}.btn.primary:hover{background:#a5c5ea}
+.btn.render{background:var(--lime);color:var(--lime-ink);height:32px;padding:0 16px;font-weight:600}.btn.render:hover{background:#d3f4aa}
+.seg{display:inline-flex;background:var(--app);border:1px solid var(--line);border-radius:var(--r);padding:1px;gap:1px}
+.seg button{height:22px;padding:0 8px;border-radius:3px;color:var(--muted);display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--raised);color:var(--ink)}
+.seg.icons button{padding:0 6px}
+
+/* fields */
+.row{display:grid;grid-template-columns:96px 1fr;align-items:center;gap:8px;min-height:28px}
+.row>label,.row>.lab{color:var(--muted)}
+.f{height:24px;background:var(--app);border:1px solid var(--line);border-radius:var(--r);padding:0 7px;display:flex;align-items:center;gap:6px;min-width:0}
+.f:hover{border-color:var(--line-2)}
+.f input{background:none;border:0;outline:0;width:100%;min-width:0;font-variant-numeric:tabular-nums}
+.f .u{color:var(--dim)}
+.f.scrub{cursor:ew-resize}
+.f.sel{justify-content:space-between}
+.f.sel::after{content:"";width:6px;height:6px;border-right:1.5px solid var(--dim);border-bottom:1.5px solid var(--dim);transform:rotate(45deg) translateY(-2px)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.pair .f{gap:4px}.pair .f b{font-weight:500;color:var(--dim);width:12px}
+.slider{display:grid;grid-template-columns:1fr 64px;gap:8px;align-items:center}
+.track{height:3px;border-radius:2px;background:var(--line-2);position:relative}
+.track i{position:absolute;inset:0 auto 0 0;background:var(--muted);border-radius:2px}
+.track b{position:absolute;top:50%;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:50%;background:var(--ink);box-shadow:0 1px 2px #0008}
+.sw{width:28px;height:16px;border-radius:8px;background:var(--line-2);position:relative;flex:none;transition:background .15s}
+.sw::after{content:"";position:absolute;width:12px;height:12px;border-radius:50%;background:var(--ink);top:2px;left:2px;transition:transform .15s}
+.sw[aria-checked=true]{background:var(--sel)}.sw[aria-checked=true]::after{transform:translateX(12px);background:#0f1823}
+.chk{width:15px;height:15px;border-radius:3px;border:1.5px solid var(--dim);display:inline-grid;place-items:center;flex:none}
+.chk[aria-checked=true]{background:var(--sel);border-color:var(--sel)}
+.chk[aria-checked=true]::after{content:"";width:7px;height:4px;border-left:2px solid #0f1823;border-bottom:2px solid #0f1823;transform:rotate(-45deg) translate(1px,-1px)}
+
+/* ================= EDIT PAGE ================= */
+#edit{grid-template-columns:56px minmax(640px,1fr) 6px 352px;
+  grid-template-rows:minmax(300px,1fr) 0 0 6px 208px}
+body[data-graph=on] #edit{grid-template-rows:minmax(300px,1fr) 6px 250px 6px 208px}
+.rail{grid-row:1/4;grid-column:1;background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;padding:8px 0;gap:2px;overflow:auto}
+.rail .grp{font-size:10px;font-weight:600;letter-spacing:.04em;color:var(--dim);margin:8px 0 4px;text-transform:uppercase}
+.rail .grp:first-child{margin-top:0}
+.tool{width:46px;height:46px;border-radius:var(--r2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--muted);font-size:10px;position:relative}
+.tool:hover{background:var(--panel-2);color:var(--ink)}
+.tool[aria-pressed=true]{background:var(--raised);color:var(--ink)}
+body[data-icons=mono] .tool[aria-pressed=true] svg{color:var(--sel)}
+/* icon hue families: frame (violet), time (orchid), media (teal), deliver (lime) */
+.fam-frame{--hue:var(--h-frame)}.fam-time{--hue:var(--h-time)}.fam-media{--hue:var(--h-media)}.fam-deliver{--hue:var(--h-deliver)}
+.fam-edit{--hue:var(--h-frame);--hue2:var(--h-time)}
+body[data-icons=color] :is(.fam-frame,.fam-time,.fam-media,.fam-deliver,.fam-edit){
+  --ac:var(--hue);--acf:var(--hue);--ac2:var(--hue2,var(--hue));--acf2:var(--hue2,var(--hue))}
+.sh .ti{width:14px;height:14px;color:var(--muted)}
+.sec.off .sh .ti{opacity:.55}
+.study{display:flex;align-items:center;gap:6px;font-size:11px}
+.study .seg button{height:20px;font-size:11px}
+.tool.on::after{content:"";position:absolute;top:6px;right:7px;width:5px;height:5px;border-radius:50%;background:var(--sel)}
+.rail .div{width:28px;height:1px;background:var(--line);margin:6px 0}
+
+.viewer{grid-column:2;grid-row:1;background:var(--panel);display:flex;flex-direction:column;min-width:0;min-height:0}
+.vbar{height:34px;display:flex;align-items:center;gap:10px;padding:0 8px 0 12px;border-bottom:1px solid var(--line);flex:none}
+.vbar .vname{font-weight:600}
+.vbar .meta{color:var(--dim)}
+.vbar .grow{flex:1}
+.panes{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:6px;background:var(--panel)}
+body[data-view=source] .panes,body[data-view=result] .panes,body[data-view=wipe] .panes{grid-template-columns:1fr}
+body[data-view=source] .pane.res,body[data-view=result] .pane.src,body[data-view=wipe] .pane.res{display:none}
+.pane{display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--stage);border-radius:var(--r)}
+.plabel{height:24px;display:flex;align-items:center;gap:8px;padding:0 10px;flex:none;font-size:11px;color:var(--dim)}
+.plabel b{color:var(--ink);font-weight:600;font-size:12px}
+.plabel .grow{flex:1}
+.plabel .tag{border:1px solid var(--line-2);border-radius:3px;padding:0 5px;line-height:16px}
+.stage{flex:1;min-height:0;position:relative;display:grid;place-items:center;overflow:hidden;padding:10px;container-type:size}
+.frame{position:relative;aspect-ratio:var(--ar,1.777);width:min(100cqw,100cqh * var(--ar,1.777))}
+.frame>img{display:block;width:100%;height:100%}
+.ov{position:absolute;inset:0;pointer-events:none;display:none}
+/* overlay per tool */
+body[data-tool=crop] .ov.crop,body[data-tool=panzoom] .ov.pz,body[data-tool=straighten] .ov.st,body[data-tool=warp] .ov.wp,body[data-tool=lens] .ov.ln{display:block}
+.cropbox{position:absolute;left:15.5%;top:6.2%;width:55.3%;height:87.5%;outline:1px solid var(--guide);box-shadow:0 0 0 1px #0009,0 0 0 9999px #0008}
+.cropbox .g{position:absolute;background:#e6dfcf66}
+.cropbox .h{position:absolute;width:9px;height:9px;background:var(--guide);border:1px solid #000a;margin:-4.5px}
+.cropbox .h.e{width:5px;height:16px;margin:-8px -2.5px}.cropbox .h.n{width:16px;height:5px;margin:-2.5px -8px}
+.pzbox{position:absolute;border:1.5px solid;box-shadow:0 0 0 1px #0007}
+.pzbox span{position:absolute;top:-19px;left:-1.5px;font-size:10px;font-weight:600;padding:1px 5px;border-radius:2px;color:#111}
+.stline{position:absolute;height:0;border-top:1.5px solid var(--guide);box-shadow:0 0 0 .5px #000a;transform-origin:left center}
+.stline::before,.stline::after{content:"";position:absolute;top:-6px;width:9px;height:9px;border-radius:50%;background:var(--guide);border:1px solid #000a}
+.stline::before{left:-5px}.stline::after{right:-5px}
+.mesh,.lgrid{position:absolute;inset:0;width:100%;height:100%}
+.wipe{position:absolute;inset:0;display:none}
+body[data-view=wipe] .wipe{display:block}
+.wipe .rimg{position:absolute;inset:0;clip-path:inset(0 0 0 50%)}
+.wipe .wl{position:absolute;top:0;bottom:0;left:50%;width:1px;background:var(--ink);box-shadow:0 0 0 1px #0006}
+.wipe .wl::after{content:"";position:absolute;top:50%;left:-7px;width:14px;height:28px;margin-top:-14px;border-radius:7px;background:var(--ink);box-shadow:0 1px 3px #000a}
+.wipe .wt{position:absolute;top:8px;font-size:10px;font-weight:600;padding:1px 6px;border-radius:2px;background:#000a}
+.transport{height:42px;flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 12px;border-top:1px solid var(--line)}
+.tc{font-size:17px;font-weight:500;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.tc small{font-size:11px;color:var(--dim);margin-left:10px;letter-spacing:0}
+.tbtns{display:flex;align-items:center;gap:2px}
+.tbtns .play{width:36px;height:30px;background:var(--raised);color:var(--ink)}
+.tr{display:flex;justify-content:flex-end;align-items:center;gap:12px;color:var(--dim)}
+.inout{display:flex;gap:6px}
+.inout span{border:1px solid var(--line);border-radius:3px;padding:0 6px;line-height:20px}
+.inout b{color:var(--muted);font-weight:600;margin-right:4px}
+
+/* graph */
+.graph{grid-column:2;grid-row:3;display:none}
+body[data-graph=on] .graph{display:flex}
+body[data-graph=on] #edit .split-h.g1{display:block}
+#edit .split-h.g1{grid-column:2;grid-row:2;display:none}
+.gbody{flex:1;min-height:0;position:relative;background:var(--stage);margin:6px;border-radius:var(--r)}
+.gbody svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;gap:14px;color:var(--muted);font-weight:400}
+.legend i{display:inline-block;width:14px;height:2px;vertical-align:middle;margin-right:6px}
+
+/* inspector */
+.insp{grid-column:4;grid-row:1/4}
+#edit>.split-v{grid-column:3;grid-row:1/4}
+.iscroll{flex:1;overflow:auto;padding-bottom:16px}
+.ihead{padding:10px 12px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+.ihead .th{width:44px;height:30px;border-radius:3px;background:center/cover;flex:none}
+.ihead b{display:block;font-size:13px}.ihead small{color:var(--dim)}
+.igrp{display:flex;align-items:center;justify-content:space-between;padding:14px 12px 6px;font-size:10px;font-weight:600;letter-spacing:.05em;color:var(--dim);text-transform:uppercase}
+.sec{border-top:1px solid var(--line)}
+.sec:last-of-type{border-bottom:1px solid var(--line)}
+.sh{display:flex;align-items:center;gap:8px;height:34px;padding:0 8px 0 6px;cursor:pointer}
+.sh:hover{background:var(--panel-2)}
+.sh .chev{width:16px;height:16px;color:var(--dim);transition:transform .15s}
+.sec.open .sh .chev{transform:rotate(90deg)}
+.sh .name{font-weight:600;flex:none}
+.sh .sum{flex:1;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right;font-size:11px}
+.sec.off .sh .name{color:var(--muted)}
+.sec.active .sh{background:var(--sel-bg)}
+.sec.active .sh .name{color:#cfe0f3}
+.sh .ib{width:24px;height:24px}
+.sb{display:none;padding:6px 12px 12px 30px;flex-direction:column;gap:6px}
+.sec.open .sb{display:flex}
+.sb .chips{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.sb .chips button{height:24px;border-radius:var(--r);background:var(--raised);color:var(--muted)}
+.sb .chips button:hover{color:var(--ink)}
+.sb .chips button[aria-pressed=true]{background:var(--sel-bg);color:#cfe0f3;box-shadow:inset 0 0 0 1px var(--sel-line)}
+.sb .note{color:var(--dim);font-size:11px;line-height:1.45}
+.sb .sublab{color:var(--muted);font-weight:600;margin-top:6px}
+.sb .actions{display:flex;gap:6px;margin-top:4px}
+.ifoot{border-top:1px solid var(--line);padding:8px 12px;display:flex;gap:6px;color:var(--dim);font-size:11px;align-items:center}
+
+/* ---------- timeline (shared) ---------- */
+.timeline{background:var(--panel);display:flex;flex-direction:column;min-height:0;min-width:0}
+#edit .timeline{grid-column:1/-1;grid-row:5}
+#edit>.split-h.t{grid-column:1/-1;grid-row:4}
+.tlbar{height:32px;flex:none;display:flex;align-items:center;gap:8px;padding:0 10px 0 12px;border-bottom:1px solid var(--line)}
+.tlbar .t{font-weight:600}.tlbar .sub{color:var(--dim)}
+.tlbar .grow{flex:1}
+.zoom{display:flex;align-items:center;gap:6px;color:var(--dim)}
+.zoom .track{width:90px}
+.tlbody{flex:1;min-height:0;display:grid;grid-template-columns:1fr}
+.lanes{position:relative;display:grid;grid-template-rows:24px 1fr;overflow:hidden;padding:0 12px}
+.ruler{position:relative;border-bottom:1px solid var(--line)}
+.ruler .tk{position:absolute;bottom:0;height:6px;border-left:1px solid var(--line-2)}
+.ruler .tk.maj{height:10px}
+.ruler .tk span{position:absolute;bottom:9px;left:4px;font-size:10px;color:var(--dim);white-space:nowrap;font-variant-numeric:tabular-nums}
+.track1{position:relative;border-bottom:1px solid var(--line);margin:0 0}
+.clip{position:absolute;top:6px;bottom:6px;border-radius:var(--r);background:#2b3236;overflow:hidden;display:flex;flex-direction:column;cursor:pointer;box-shadow:inset 0 0 0 1px #ffffff12}
+.clip:hover{box-shadow:inset 0 0 0 1px #ffffff30}
+.clip.sel{box-shadow:inset 0 0 0 2px var(--sel)}
+.clip .chd{height:22px;flex:none;display:flex;align-items:center;gap:6px;padding:0 4px 0 8px;background:#262c30}
+.clip.sel .chd{background:var(--sel-bg)}
+.clip .cn{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.clip .fx{display:flex;gap:2px;margin-left:auto;color:var(--muted)}
+.clip .fx svg{width:12px;height:12px}
+.clip .out{height:18px;display:flex;align-items:center;gap:4px;padding:0 5px;border-radius:3px;color:var(--dim);font-size:10px;font-weight:600;cursor:pointer}
+.clip .out:hover{background:#ffffff14;color:var(--ink)}
+.clip .out .chk{width:12px;height:12px;border-radius:2px}
+.clip .out .chk[aria-checked=true]::after{width:6px;height:3px}
+.clip .film{flex:1;background-repeat:repeat-x;background-size:auto 100%;opacity:.95}
+.clip.excluded .film{opacity:.35;filter:grayscale(.6)}
+.clip.excluded .cn{color:var(--muted)}
+.clip .trimL,.clip .trimR{position:absolute;top:22px;bottom:0;background:repeating-linear-gradient(135deg,#0009 0 4px,#0005 4px 8px)}
+.clip .hold{position:absolute;bottom:0;height:4px;background:var(--amber)}
+.tstatus{display:flex;align-items:center;gap:14px;color:var(--dim);font-size:11px;font-variant-numeric:tabular-nums}
+.playhead{position:absolute;top:0;bottom:0;width:0;border-left:1.5px solid var(--playhead);pointer-events:none;z-index:3}
+.playhead::before{content:"";position:absolute;top:0;left:-6.5px;width:12px;height:12px;background:var(--playhead);clip-path:polygon(0 0,100% 0,100% 55%,50% 100%,0 55%)}
+
+/* ================= MEDIA PAGE ================= */
+#media{grid-template-columns:272px 6px minmax(500px,1fr) 6px 352px;grid-template-rows:minmax(260px,1fr) 6px 300px}
+#media .storage{grid-column:1;grid-row:1}
+#media .mviewer{grid-column:3;grid-row:1}
+#media .meta{grid-column:5;grid-row:1/4}
+#media .pool{grid-column:1/4;grid-row:3}
+#media>.split-v.a{grid-column:2;grid-row:1}
+#media>.split-v.b{grid-column:4;grid-row:1/4}
+#media>.split-h{grid-column:1/4;grid-row:2}
+.tree{padding:6px;overflow:auto;flex:1}
+.node{display:flex;align-items:center;gap:6px;height:26px;padding:0 6px;border-radius:var(--r);color:var(--muted);white-space:nowrap}
+.node:hover{background:var(--panel-2);color:var(--ink)}
+.node.cur{background:var(--raised);color:var(--ink)}
+.node .n{margin-left:auto;color:var(--dim);font-size:11px}
+.node svg{color:var(--dim)}
+.storefoot{border-top:1px solid var(--line);padding:10px;display:flex;flex-direction:column;gap:8px}
+.scan{color:var(--dim);font-size:11px;display:flex;align-items:center;gap:6px}
+.scan::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ok)}
+.mstage{flex:1;min-height:0;background:var(--stage);margin:6px 6px 0;border-radius:var(--r);position:relative}
+.mstage img{position:absolute;inset:12px;width:calc(100% - 24px);height:calc(100% - 24px);object-fit:contain}
+.scrubber{height:44px;display:flex;align-items:center;gap:12px;padding:0 12px}
+.scrubber .track{flex:1}
+.ptable{flex:1;overflow:auto}
+table{width:100%;border-collapse:collapse}
+th{position:sticky;top:0;background:var(--panel);text-align:left;font-weight:500;color:var(--dim);font-size:11px;height:28px;padding:0 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{height:54px;padding:0 10px;border-bottom:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}
+tbody tr{cursor:pointer}
+tbody tr:hover td{background:#ffffff06}
+tbody tr.sel td{background:var(--sel-bg)}
+tbody tr.sel td:first-child{box-shadow:inset 2px 0 0 var(--sel)}
+td .th{width:68px;height:38px;border-radius:3px;background:center/cover}
+td.name b{display:block;font-weight:600}td.name small{color:var(--dim)}
+.grip{color:var(--dim);cursor:grab}
+.st-ok{color:var(--ok);display:flex;align-items:center;gap:6px}
+.st-warn{color:var(--amber);display:flex;align-items:center;gap:6px}
+.kv{padding:4px 12px 12px;display:grid;grid-template-columns:110px 1fr;row-gap:2px;column-gap:8px}
+.kv dt{color:var(--dim);line-height:24px}.kv dd{line-height:24px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mh{padding:14px 12px 4px;font-size:10px;font-weight:600;letter-spacing:.05em;color:var(--dim);text-transform:uppercase}
+.outmode{display:flex;align-items:center;gap:10px}
+
+/* ================= DELIVER PAGE ================= */
+#deliver{grid-template-columns:360px 6px minmax(520px,1fr) 6px 380px;grid-template-rows:minmax(300px,1fr) 6px 208px}
+#deliver .rset{grid-column:1;grid-row:1/4}
+#deliver .dviewer{grid-column:3;grid-row:1}
+#deliver .queue{grid-column:5;grid-row:1/4}
+#deliver .timeline{grid-column:3;grid-row:3}
+#deliver>.split-v.a{grid-column:2;grid-row:1/4}
+#deliver>.split-v.b{grid-column:4;grid-row:1/4}
+#deliver>.split-h{grid-column:3;grid-row:2}
+.presets{display:flex;flex-direction:column;gap:4px;padding:10px 12px 4px}
+.preset{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:var(--r);background:var(--panel-2);text-align:left;width:100%}
+.preset:hover{background:var(--raised)}
+.preset[aria-pressed=true]{background:var(--sel-bg);box-shadow:inset 0 0 0 1px var(--sel-line)}
+.preset b{display:block;font-weight:600}.preset small{color:var(--dim)}
+.preset .tagx{margin-left:auto;color:var(--dim);font-size:10px;border:1px solid var(--line-2);border-radius:3px;padding:0 5px}
+.form{padding:4px 12px 12px;display:flex;flex-direction:column;gap:4px}
+.tokens{display:flex;gap:4px;flex-wrap:wrap}
+.tok{font-size:11px;padding:1px 6px;border-radius:3px;background:var(--raised);color:var(--muted)}
+.fname{font-size:11px;color:var(--dim);padding-left:104px}
+.fname b{color:var(--ink);font-weight:500}
+.qlist{flex:1;overflow:auto;padding:8px}
+.job{padding:10px;border-radius:var(--r);background:var(--panel-2);margin-bottom:6px;display:flex;flex-direction:column;gap:6px}
+.job .jt{display:flex;align-items:center;gap:8px}
+.job .jt b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.job .jt .js{margin-left:auto;color:var(--dim);font-size:11px;white-space:nowrap}
+.job small{color:var(--dim)}
+.job .bar{height:4px;border-radius:2px;background:var(--line-2);overflow:hidden;display:none}
+.job .bar i{display:block;height:100%;width:0;background:var(--sel);transition:width .25s linear}
+.job.run .bar,.job.done .bar{display:block}
+.job.done .bar i{background:var(--ok)}
+.job.done .js{color:var(--ok)}
+.job.skip{opacity:.5}
+.qfoot{border-top:1px solid var(--line);padding:12px;display:flex;flex-direction:column;gap:10px}
+.qsum{display:flex;justify-content:space-between;color:var(--dim)}
+.qsum b{color:var(--ink);font-weight:500}
+.qact{display:flex;gap:8px;justify-content:flex-end}
+.paused{display:none;align-items:center;gap:6px;color:var(--amber);font-size:11px}
+.rendering .paused{display:flex}
+.rendering .tbtns .play{opacity:.4;pointer-events:none}
+
+.demo{font-size:10px;border:1px solid var(--line-2);border-radius:3px;padding:0 6px;line-height:18px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body data-page="edit" data-tool="crop" data-view="split" data-graph="off" data-icons="color">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-crop" viewBox="0 0 16 16"><rect x="4" y="4" width="8" height="8" stroke="none" style="stroke:var(--ac,currentColor);fill:var(--acf,transparent);fill-opacity:.3"/><path d="M4 1.5v10.5h10.5"/><path style="stroke:var(--ac,currentColor)" d="M1.5 4H12v10.5"/></symbol>
+  <symbol id="i-pz" viewBox="0 0 16 16"><rect x="1.5" y="3.5" width="9" height="7" rx="1"/><rect x="7.5" y="7.5" width="7" height="5.5" rx="1" style="stroke:var(--ac,currentColor);fill:var(--acf,transparent);fill-opacity:.3"/></symbol>
+  <symbol id="i-st" viewBox="0 0 16 16"><path d="M1.5 12.5h13"/><path style="stroke:var(--ac,currentColor)" d="M3 12.5 13 5"/><path d="M9.5 12.5a6 6 0 0 0-1.3-3.8"/></symbol>
+  <symbol id="i-wp" viewBox="0 0 16 16"><path d="M2.5 2v12M13.5 2v12M2 2.5c4 1 8 1 12 0M2 13.5c4-1 8-1 12 0"/><path style="stroke:var(--ac,currentColor)" d="M2 8c4 1.6 8 1.6 12 0M8 2c1 4 1 8 0 12"/></symbol>
+  <symbol id="i-ln" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5"/><circle cx="8" cy="8" r="3" style="stroke:var(--ac,currentColor);fill:var(--acf,transparent);fill-opacity:.3"/></symbol>
+  <symbol id="i-tr" viewBox="0 0 16 16"><rect x="4" y="5" width="8" height="6" stroke="none" style="stroke:var(--ac,currentColor);fill:var(--acf,transparent);fill-opacity:.3"/><path d="M1.5 5v6M14.5 5v6"/><path style="stroke:var(--ac,currentColor)" d="M4 2v12M12 2v12"/></symbol>
+  <symbol id="i-rt" viewBox="0 0 16 16"><path style="stroke:var(--ac,currentColor)" d="M1.5 12c3 0 3-8 6.5-8s3.5 6 6.5 6"/><path d="M1.5 14.5h13" opacity=".6"/><circle cx="8" cy="4" r="1.4" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-df" viewBox="0 0 16 16"><path style="stroke:var(--ac,currentColor)" d="M1.5 9l2-3 2 4 2-5 2 5 2-3 1.5 2 1.5-1"/><path d="M1.5 13h13" opacity=".6"/></symbol>
+  <symbol id="i-media" viewBox="0 0 16 16"><path d="M1.5 6v5.5a1.5 1.5 0 0 0 1.5 1.5h10a1.5 1.5 0 0 0 1.5-1.5V6"/><path style="stroke:var(--ac,currentColor);fill:var(--acf,transparent);fill-opacity:.3" d="M1.5 6V4.5A1.5 1.5 0 0 1 3 3h10a1.5 1.5 0 0 1 1.5 1.5V6zM4.5 3v3M8 3v3M11.5 3v3"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 16 16"><rect x="1.5" y="2" width="13" height="8" rx="1.5" style="stroke:var(--ac,currentColor);fill:var(--acf,transparent);fill-opacity:.3"/><path style="stroke:var(--ac2,currentColor)" d="M1.5 12.5h4M7 12.5h7.5"/><path d="M5.5 11v3"/></symbol>
+  <symbol id="i-deliver" viewBox="0 0 16 16"><path style="stroke:var(--ac,currentColor)" d="M8 10V1.5M4.5 5 8 1.5 11.5 5"/><path d="M2 9.5v3a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-3"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 16 16"><path d="M5 3 2 6l3 3"/><path d="M2 6h7.5a4.5 4.5 0 0 1 0 9H6"/></symbol>
+  <symbol id="i-redo" viewBox="0 0 16 16"><path d="m11 3 3 3-3 3"/><path d="M14 6H6.5a4.5 4.5 0 0 0 0 9H10"/></symbol>
+  <symbol id="i-insp" viewBox="0 0 16 16"><rect x="1.5" y="2" width="13" height="12" rx="1.5"/><path d="M10 2v12M11.8 5h1M11.8 7.5h1"/></symbol>
+  <symbol id="i-graph" viewBox="0 0 16 16"><rect x="1.5" y="2" width="13" height="12" rx="1.5"/><path d="M3.5 11c2.5 0 2.5-5 4.5-5s2 3 4.5 3"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.2"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M3.4 12.6l1.4-1.4M11.2 4.8l1.4-1.4"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 16 16"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 16 16"><path d="M1.5 4.5v8a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1H8L6.5 3h-4a1 1 0 0 0-1 1.5Z"/></symbol>
+  <symbol id="i-save" viewBox="0 0 16 16"><path d="M2.5 2.5h9l2 2v9h-11z"/><path d="M5 2.5v3.5h5V2.5M5 13.5v-4h6v4"/></symbol>
+  <symbol id="i-play" viewBox="0 0 16 16"><path d="M5 3v10l8-5z" fill="currentColor"/></symbol>
+  <symbol id="i-start" viewBox="0 0 16 16"><path d="M3 3v10M13 3v10L6 8z"/></symbol>
+  <symbol id="i-end" viewBox="0 0 16 16"><path d="M13 3v10M3 3v10l7-5z"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 16 16"><path d="m10 3.5-4.5 4.5 4.5 4.5"/></symbol>
+  <symbol id="i-next" viewBox="0 0 16 16"><path d="m6 3.5 4.5 4.5-4.5 4.5"/></symbol>
+  <symbol id="i-loop" viewBox="0 0 16 16"><path d="M3 7V6a2 2 0 0 1 2-2h8l-2-2M13 9v1a2 2 0 0 1-2 2H3l2 2"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 16 16"><path d="m6 4 4 4-4 4"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 16 16"><path d="M2.5 3v3.5H6"/><path d="M2.8 6.3A5.5 5.5 0 1 1 3 10"/></symbol>
+  <symbol id="i-split" viewBox="0 0 16 16"><rect x="1.5" y="3" width="13" height="10" rx="1"/><path d="M8 3v10"/></symbol>
+  <symbol id="i-wipe" viewBox="0 0 16 16"><rect x="1.5" y="3" width="13" height="10" rx="1"/><path d="M8 1.5v13"/><path d="M8 3h5.5a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H8z" fill="currentColor" opacity=".35"/></symbol>
+  <symbol id="i-one" viewBox="0 0 16 16"><rect x="1.5" y="3" width="13" height="10" rx="1"/></symbol>
+  <symbol id="i-guides" viewBox="0 0 16 16"><rect x="1.5" y="2.5" width="13" height="11" rx="1"/><path d="M6 2.5v11M10.5 2.5v11M1.5 6.2h13M1.5 9.8h13" opacity=".7"/></symbol>
+  <symbol id="i-fit" viewBox="0 0 16 16"><path d="M2 6V2h4M14 6V2h-4M2 10v4h4M14 10v4h-4"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 16 16"><rect x="3" y="7" width="10" height="7" rx="1"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 16 16"><path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8Z"/><circle cx="8" cy="8" r="2"/></symbol>
+  <symbol id="i-snap" viewBox="0 0 16 16"><path d="M4 2v6a4 4 0 0 0 8 0V2M4 5h2.5M9.5 5H12"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 16 16"><path d="M3 8h10"/></symbol>
+  <symbol id="i-check" viewBox="0 0 16 16"><path d="m3 8.5 3 3 7-7"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 16 16"><path d="M8 2 1.5 13.5h13z"/><path d="M8 6.5v3M8 11.5v.2"/></symbol>
+  <symbol id="i-grip" viewBox="0 0 16 16"><path d="M6 4h.01M10 4h.01M6 8h.01M10 8h.01M6 12h.01M10 12h.01" stroke-width="2.2"/></symbol>
+  <symbol id="i-search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3.5 3.5"/></symbol>
+  <symbol id="i-list" viewBox="0 0 16 16"><path d="M5.5 4h8.5M5.5 8h8.5M5.5 12h8.5M2 4h.01M2 8h.01M2 12h.01" /></symbol>
+  <symbol id="i-gridv" viewBox="0 0 16 16"><rect x="2" y="2" width="5" height="5" rx=".5"/><rect x="9" y="2" width="5" height="5" rx=".5"/><rect x="2" y="9" width="5" height="5" rx=".5"/><rect x="9" y="9" width="5" height="5" rx=".5"/></symbol>
+  <symbol id="i-chip" viewBox="0 0 16 16"><rect x="4" y="4" width="8" height="8" rx="1"/><path d="M6 1.5V4M10 1.5V4M6 12v2.5M10 12v2.5M1.5 6H4M1.5 10H4M12 6h2.5M12 10h2.5"/></symbol>
+  <symbol id="i-sel" viewBox="0 0 16 16"><path d="M3 2l9 5.5-4 .8-1.8 3.9z"/></symbol>
+  <symbol id="i-blade" viewBox="0 0 16 16"><path d="M8 1.5v13M5 4l3-2.5L11 4"/></symbol>
+  <symbol id="i-node" viewBox="0 0 16 16"><path d="M1.5 12c3 0 3-8 6.5-8s3.5 6 6.5 6"/><path d="M8 1.5v5" /></symbol>
+  <symbol id="i-hold" viewBox="0 0 16 16"><rect x="4" y="3" width="2.5" height="10" rx=".5"/><rect x="9.5" y="3" width="2.5" height="10" rx=".5"/></symbol>
+</svg>
+
+<!-- ================= HEADER ================= -->
+<header>
+  <div class="brand">
+    <!-- existing app mark, unchanged -->
+    <svg viewBox="0 0 100 74" role="img" aria-label="Timelapse Maker"><path fill="#C5EE91" fill-rule="evenodd" d="M10 14 H14 V10 Q14 8 16 8 H23 Q25 8 25 10 V14 H30 L36 3 Q37.5 0 41 0 H60 Q63.5 0 65 3 L71 14 H90 Q100 14 100 24 V64 Q100 74 90 74 H10 Q0 74 0 64 V24 Q0 14 10 14 Z M74 43 C74 29.745 63.255 19 50 19 C36.745 19 26 29.745 26 43 C26 56.255 36.745 67 50 67 C63.255 67 74 56.255 74 43 Z M90 26 C90 23.79 88.21 22 86 22 C83.79 22 82 23.79 82 26 C82 28.21 83.79 30 86 30 C88.21 30 90 28.21 90 26 Z"/><path fill="#C5EE91" d="M47 27 Q47 24 50 24 Q53 24 53 27 V43 L61 47.5 Q64 49 62.3 51.8 Q60.8 54.4 58.2 52.9 L48.5 47.2 Q47 46.2 47 44.5 Z"/></svg>
+    Timelapse Maker
+    <span class="sep"></span>
+    <button class="ib" title="Open project (Ctrl+O)" aria-label="Open project"><svg class="i"><use href="#i-folder"/></svg></button>
+    <button class="ib" title="Save project (Ctrl+S)" aria-label="Save project"><svg class="i"><use href="#i-save"/></svg></button>
+    <span class="sep"></span>
+    <button class="ib" title="Undo · Crop bounds (Ctrl+Z)" aria-label="Undo"><svg class="i"><use href="#i-undo"/></svg></button>
+    <button class="ib" title="Redo (Ctrl+Shift+Z)" aria-label="Redo"><svg class="i"><use href="#i-redo"/></svg></button>
+  </div>
+  <div class="project">Drawing study <span class="state">Saved</span></div>
+  <div class="hright">
+    <span class="paused"><svg class="i"><use href="#i-hold"/></svg>Playback paused while rendering</span>
+    <span class="sep"></span>
+    <button class="ib" id="tgGraph" title="Show curve editor" aria-label="Curve editor" aria-pressed="false"><svg class="i"><use href="#i-graph"/></svg></button>
+    <button class="ib" id="tgInsp" title="Inspector" aria-label="Inspector" aria-pressed="true"><svg class="i"><use href="#i-insp"/></svg></button>
+    <span class="sep"></span>
+    <button class="ib" title="Preferences" aria-label="Preferences"><svg class="i"><use href="#i-gear"/></svg></button>
+    <button class="ib" title="Main menu" aria-label="Main menu"><svg class="i"><use href="#i-menu"/></svg></button>
+  </div>
+</header>
+
+<!-- ================= MEDIA ================= -->
+<main id="media">
+  <section class="panel storage">
+    <div class="ph">Photo folders <span class="grow"></span><button class="ib" aria-label="Search"><svg class="i"><use href="#i-search"/></svg></button></div>
+    <div class="tree">
+      <div class="node"><svg class="i"><use href="#i-folder"/></svg>Pictures</div>
+      <div class="node" style="padding-left:20px"><svg class="i"><use href="#i-folder"/></svg>Drawings 2026</div>
+      <div class="node cur" style="padding-left:34px"><svg class="i"><use href="#i-folder"/></svg>Portrait study<span class="n num">2 646</span></div>
+      <div class="node" style="padding-left:34px"><svg class="i"><use href="#i-folder"/></svg>Hands, charcoal<span class="n num">1 208</span></div>
+      <div class="node" style="padding-left:34px"><svg class="i"><use href="#i-folder"/></svg>Still life<span class="n num">412</span></div>
+      <div class="node" style="padding-left:20px"><svg class="i"><use href="#i-folder"/></svg>Imports</div>
+      <div class="node"><svg class="i"><use href="#i-folder"/></svg>External · SD card</div>
+    </div>
+    <div class="storefoot">
+      <button class="btn"><svg class="i"><use href="#i-plus"/></svg>Add folder…</button>
+      <span class="scan">Scanned · 3 sequences found in Portrait study</span>
+    </div>
+  </section>
+  <div class="split-v a" role="separator" aria-orientation="vertical" tabindex="0" aria-label="Resize folders"></div>
+
+  <section class="panel mviewer">
+    <div class="ph"><span id="mName">P1270764</span><span class="sub">Frame 373 of 999 · source preview</span><span class="grow"></span>
+      <div class="seg icons"><button aria-pressed="true" title="Fit"><svg class="i"><use href="#i-fit"/></svg></button><button title="100%">1:1</button></div></div>
+    <div class="mstage"><img id="mImg" src="../assets/source-0.png" alt="Frame from the selected sequence"></div>
+    <div class="scrubber"><span class="num" style="color:var(--dim)">0001</span><div class="track"><i style="width:37%"></i><b style="left:37%"></b></div><span class="num" style="color:var(--dim)" id="mEnd">0999</span></div>
+  </section>
+  <div class="split-v b" role="separator" aria-orientation="vertical" tabindex="0" aria-label="Resize metadata"></div>
+
+  <section class="panel meta">
+    <div class="ph">Frame inspector <span class="grow"></span><span class="sub">P1271136.JPG</span></div>
+    <div style="overflow:auto">
+      <div class="mh">File</div>
+      <dl class="kv"><dt>Format</dt><dd>JPEG · 8-bit sRGB</dd><dt>Dimensions</dt><dd>4592 × 2584</dd><dt>Size</dt><dd>9.4 MB</dd><dt>Path</dt><dd title="~/Pictures/Drawings 2026/Portrait study/P1270764/">…/Portrait study/P1270764/</dd></dl>
+      <div class="mh">Capture</div>
+      <dl class="kv"><dt>Camera</dt><dd>Panasonic DC-G9</dd><dt>Lens</dt><dd>LEICA DG 12-60 / F2.8-4.0</dd><dt>Focal length</dt><dd>14 mm</dd><dt>Exposure</dt><dd>1/60 s · f/5.6 · ISO 400</dd><dt>Captured</dt><dd>2026-11-02 14:31:08</dd><dt>Interval</dt><dd>5.0 s (median)</dd></dl>
+      <div class="mh">Sequence</div>
+      <dl class="kv"><dt>Frames</dt><dd id="mFrames">999 · no gaps</dd><dt>Range</dt><dd>P1270764 – P1271762</dd><dt>At 24 fps</dt><dd id="mDur">41.63 s</dd><dt>Lens profile</dt><dd style="color:var(--ok)">Matched from EXIF</dd></dl>
+    </div>
+  </section>
+  <div class="split-h" role="separator" aria-orientation="horizontal" tabindex="0" aria-label="Resize sequence list"></div>
+
+  <section class="panel pool">
+    <div class="ph">Sequences <span class="sub">3 detected · Portrait study</span><span class="grow"></span>
+      <span class="outmode"><span class="sub">Output</span><div class="seg" id="outMode"><button aria-pressed="true">Separate files</button><button>One combined file</button></div></span>
+      <span class="sep"></span>
+      <div class="seg icons"><button aria-pressed="true" title="List view"><svg class="i"><use href="#i-list"/></svg></button><button title="Thumbnail view"><svg class="i"><use href="#i-gridv"/></svg></button></div>
+    </div>
+    <div class="ptable">
+      <table>
+        <thead><tr><th style="width:28px"></th><th style="width:64px">Export</th><th style="width:88px"></th><th>Sequence</th><th>Frames</th><th>Resolution</th><th>Rate</th><th>Duration</th><th>Edits</th><th>Status</th></tr></thead>
+        <tbody id="poolRows"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<!-- ================= EDIT ================= -->
+<main id="edit">
+  <nav class="rail" aria-label="Tools">
+    <span class="grp">Frame</span>
+    <button class="tool on" data-tool="crop" title="Crop (C)"><svg class="i"><use href="#i-crop"/></svg>Crop</button>
+    <button class="tool" data-tool="panzoom" title="Pan & Zoom (Z)"><svg class="i"><use href="#i-pz"/></svg>Pan/Zoom</button>
+    <button class="tool on" data-tool="straighten" title="Straighten (S)"><svg class="i"><use href="#i-st"/></svg>Level</button>
+    <button class="tool" data-tool="warp" title="Warp (W)"><svg class="i"><use href="#i-wp"/></svg>Warp</button>
+    <button class="tool on" data-tool="lens" title="Lens (L)"><svg class="i"><use href="#i-ln"/></svg>Lens</button>
+    <span class="div"></span>
+    <span class="grp">Time</span>
+    <button class="tool on" data-tool="trim" title="Trim (T)"><svg class="i"><use href="#i-tr"/></svg>Trim</button>
+    <button class="tool on" data-tool="retime" title="Retime (R)"><svg class="i"><use href="#i-rt"/></svg>Retime</button>
+    <button class="tool" data-tool="deflicker" title="Deflicker (D)"><svg class="i"><use href="#i-df"/></svg>Deflicker</button>
+  </nav>
+
+  <section class="viewer">
+    <div class="vbar">
+      <span class="vname" id="vClip">P1270764</span>
+      <span class="meta num" id="vMeta">4592 × 2584 → 2540 × 2260</span>
+      <span class="grow"></span>
+      <div class="seg icons" id="viewMode" role="group" aria-label="Viewer layout">
+        <button data-view="source" title="Source only"><svg class="i"><use href="#i-one"/></svg>Source</button>
+        <button data-view="split" aria-pressed="true" title="Source and Result side by side"><svg class="i"><use href="#i-split"/></svg>Side by side</button>
+        <button data-view="wipe" title="Wipe compare"><svg class="i"><use href="#i-wipe"/></svg>Wipe</button>
+        <button data-view="result" title="Result only"><svg class="i"><use href="#i-one"/></svg>Result</button>
+      </div>
+      <span class="sep"></span>
+      <button class="ib" aria-pressed="true" title="Guides overlay" aria-label="Guides"><svg class="i"><use href="#i-guides"/></svg></button>
+      <div class="seg"><button aria-pressed="true">Fit</button><button>50%</button><button>100%</button></div>
+    </div>
+    <div class="panes">
+      <div class="pane src">
+        <div class="plabel"><b>Source</b>Original<span class="grow"></span><span class="tag" id="srcTag">Crop handles</span></div>
+        <div class="stage"><div class="frame" id="srcFrame">
+          <img id="srcImg" src="../assets/source-0.png" alt="Source frame">
+          <div class="ov crop"><div class="cropbox">
+            <i class="g" style="left:33.3%;top:0;bottom:0;width:1px"></i><i class="g" style="left:66.6%;top:0;bottom:0;width:1px"></i>
+            <i class="g" style="top:33.3%;left:0;right:0;height:1px"></i><i class="g" style="top:66.6%;left:0;right:0;height:1px"></i>
+            <i class="h" style="left:0;top:0"></i><i class="h" style="left:100%;top:0"></i><i class="h" style="left:0;top:100%"></i><i class="h" style="left:100%;top:100%"></i>
+            <i class="h e" style="left:0;top:50%"></i><i class="h e" style="left:100%;top:50%"></i><i class="h n" style="left:50%;top:0"></i><i class="h n" style="left:50%;top:100%"></i>
+          </div></div>
+          <div class="ov pz">
+            <div class="pzbox" style="left:12%;top:8%;width:62%;height:62%;border-color:var(--curve)"><span style="background:var(--curve)">Start</span></div>
+            <div class="pzbox" style="left:28%;top:22%;width:40%;height:40%;border-color:var(--amber);border-style:dashed"><span style="background:var(--amber)">End</span></div>
+          </div>
+          <div class="ov st"><div class="stline" style="left:18%;top:72%;width:52%;transform:rotate(-1.6deg)"></div><div class="stline" style="left:20%;top:18%;width:48%;transform:rotate(-1.2deg);opacity:.7"></div></div>
+          <div class="ov wp"><svg class="mesh" viewBox="0 0 100 100" preserveAspectRatio="none" id="mesh"></svg></div>
+          <div class="ov ln"><svg class="lgrid" viewBox="0 0 100 100" preserveAspectRatio="none" id="lgrid"></svg></div>
+          <div class="wipe"><div class="rimg" id="wipeImg"></div><span class="wt" style="left:8px">Source</span><span class="wt" style="right:8px">Result</span><div class="wl"></div></div>
+        </div></div>
+      </div>
+      <div class="pane res">
+        <div class="plabel"><b>Result</b>All corrections<span class="grow"></span><span class="tag">Live preview · 1/2 res</span></div>
+        <div class="stage"><div class="frame" id="resFrame"><img id="resImg" src="../assets/source-0.png" alt="Result frame"></div></div>
+      </div>
+    </div>
+    <div class="transport">
+      <div class="tc">00:00:15:12<small>Clip · Project 00:00:15:12</small></div>
+      <div class="tbtns">
+        <button class="ib" title="Go to start (Home)" aria-label="Go to start"><svg class="i"><use href="#i-start"/></svg></button>
+        <button class="ib" title="Previous frame (←)" aria-label="Previous frame"><svg class="i"><use href="#i-prev"/></svg></button>
+        <button class="ib play" title="Play / Pause (Space · J K L)" aria-label="Play"><svg class="i"><use href="#i-play"/></svg></button>
+        <button class="ib" title="Next frame (→)" aria-label="Next frame"><svg class="i"><use href="#i-next"/></svg></button>
+        <button class="ib" title="Go to end (End)" aria-label="Go to end"><svg class="i"><use href="#i-end"/></svg></button>
+        <span class="sep"></span>
+        <button class="ib" title="Loop (Ctrl+/)" aria-label="Loop"><svg class="i"><use href="#i-loop"/></svg></button>
+      </div>
+      <div class="tr"><div class="inout num"><span><b>IN</b>0012</span><span><b>OUT</b>0987</span></div><span class="num">Frame 373 / 999</span></div>
+    </div>
+  </section>
+
+  <div class="split-h g1" role="separator" aria-orientation="horizontal" tabindex="0" aria-label="Resize curve editor"></div>
+  <section class="panel graph">
+    <div class="ph"><span id="gTitle">Speed curve</span><span class="sub" id="gSub">P1270764 · clip source time</span><span class="grow"></span>
+      <span class="legend" id="gLegend"></span><span class="sep"></span>
+      <div class="seg icons" id="gTools"><button aria-pressed="true" title="Select"><svg class="i"><use href="#i-sel"/></svg></button><button title="Add node"><svg class="i"><use href="#i-plus"/></svg></button></div>
+      <div class="seg"><button aria-pressed="true">Bézier</button><button>Linear</button></div>
+      <button class="ib" title="Fit curve" aria-label="Fit curve"><svg class="i"><use href="#i-fit"/></svg></button>
+    </div>
+    <div class="gbody"><svg id="graphSvg"></svg></div>
+  </section>
+
+  <div class="split-v" role="separator" aria-orientation="vertical" tabindex="0" aria-label="Resize inspector"></div>
+  <aside class="panel insp" aria-label="Inspector">
+    <div class="ph">Inspector<span class="grow"></span><button class="btn ghost" title="Reset all corrections on this clip"><svg class="i"><use href="#i-reset"/></svg>Reset clip</button></div>
+    <div class="ihead"><span class="th" id="iThumb" style="background-image:url(../assets/source-0.png)"></span><div><b id="iName">P1270764</b><small class="num" id="iMeta">999 frames · 24 fps · 4592 × 2584</small></div></div>
+    <div class="iscroll" id="inspector"></div>
+    <div class="ifoot"><svg class="i"><use href="#i-lock"/></svg>Corrections apply top to bottom · originals unchanged</div>
+  </aside>
+
+  <div class="split-h t" role="separator" aria-orientation="horizontal" tabindex="0" aria-label="Resize timeline"></div>
+  <section class="timeline" id="tlEdit"></section>
+</main>
+
+<!-- ================= DELIVER ================= -->
+<main id="deliver">
+  <section class="panel rset">
+    <div class="ph">Render settings<span class="grow"></span><button class="btn ghost">Save preset…</button></div>
+    <div style="overflow:auto;flex:1">
+      <div class="presets" id="presets">
+        <button class="preset" aria-pressed="true"><div><b>ProRes 422 HQ master</b><small>MOV · 10-bit 4:2:2 · source size</small></div><span class="tagx">Default</span></button>
+        <button class="preset"><div><b>HEVC 10-bit archive</b><small>MP4 · CRF 16 · source size</small></div></button>
+        <button class="preset"><div><b>H.264 web 4K</b><small>MP4 · 3840 long edge · 40 Mb/s</small></div></button>
+        <button class="preset"><div><b>Vertical social 1080 × 1920</b><small>MP4 · H.264 · reframed</small></div><span class="tagx">Saved</span></button>
+      </div>
+      <div class="mh">Video</div>
+      <div class="form">
+        <div class="row"><label>Format</label><div class="f sel">QuickTime MOV</div></div>
+        <div class="row"><label>Codec</label><div class="f sel">Apple ProRes</div></div>
+        <div class="row"><label>Profile</label><div class="f sel">422 HQ · 10-bit</div></div>
+        <div class="row"><label>Resolution</label><div class="f sel">Each clip's framed size</div></div>
+        <div class="row"><label>Frame rate</label><div class="f sel">24 fps</div></div>
+        <div class="row"><label>Encoder</label><div class="f sel">CPU (ProRes) · GPU geometry</div></div>
+        <button class="btn ghost" style="justify-content:flex-start;margin-left:104px;width:max-content"><svg class="i"><use href="#i-chev"/></svg>Advanced encoding</button>
+      </div>
+      <div class="mh">File</div>
+      <div class="form">
+        <div class="row"><label>Location</label><div class="f" style="justify-content:space-between">~/Videos/Drawing masters<svg class="i" style="color:var(--dim)"><use href="#i-folder"/></svg></div></div>
+        <div class="row"><label>Name</label><div class="f"><input value="Drawing_master_{sequence}" aria-label="File name template"></div></div>
+        <div class="row"><span></span><div class="tokens"><span class="tok">{sequence}</span><span class="tok">{date}</span><span class="tok">{preset}</span><span class="tok">{n}</span></div></div>
+        <div class="fname">e.g. <b>Drawing_master_P1270764.mov</b></div>
+      </div>
+      <div class="mh">Output</div>
+      <div class="form">
+        <div class="row"><label>Mode</label><div style="display:flex;align-items:center;gap:8px"><span>Separate files</span><button class="btn ghost" data-goto="media">Change in Media</button></div></div>
+        <div class="row"><label>Range</label><div class="seg"><button aria-pressed="true">Trimmed clip</button><button>Entire source</button></div></div>
+      </div>
+    </div>
+  </section>
+  <div class="split-v a" role="separator" aria-orientation="vertical" tabindex="0" aria-label="Resize render settings"></div>
+
+  <section class="panel dviewer">
+    <div class="ph"><span id="dName">P1270764</span><span class="sub num">Output preview · 2540 × 2260 · 975 frames → 1 092 with retime</span><span class="grow"></span></div>
+    <div class="mstage"><img id="dImg" src="../assets/source-0.png" alt="Output preview"></div>
+    <div class="transport" style="border-top:0">
+      <div class="tc">00:00:15:12</div>
+      <div class="tbtns"><button class="ib" aria-label="Previous frame"><svg class="i"><use href="#i-prev"/></svg></button><button class="ib play" aria-label="Play"><svg class="i"><use href="#i-play"/></svg></button><button class="ib" aria-label="Next frame"><svg class="i"><use href="#i-next"/></svg></button></div>
+      <div class="tr"><span class="paused"><svg class="i"><use href="#i-hold"/></svg>Paused for render</span></div>
+    </div>
+  </section>
+  <div class="split-v b" role="separator" aria-orientation="vertical" tabindex="0" aria-label="Resize render queue"></div>
+
+  <section class="panel queue">
+    <div class="ph">Render queue<span class="sub">Separate files</span><span class="grow"></span><button class="btn ghost" id="clearQ">Clear finished</button></div>
+    <div class="qlist" id="qlist"></div>
+    <div class="qfoot">
+      <div class="qsum"><span>Estimated total</span><b class="num" id="qTotal">—</b></div>
+      <div class="qsum"><span>Free space at destination</span><b class="num">412 GB</b></div>
+      <div class="qact"><button class="btn" id="cancelR" hidden>Cancel</button><button class="btn render" id="renderBtn"><svg class="i" style="--ac:currentColor"><use href="#i-deliver"/></svg><span id="renderLbl">Render 3 files</span></button></div>
+    </div>
+  </section>
+  <div class="split-h" role="separator" aria-orientation="horizontal" tabindex="0" aria-label="Resize timeline"></div>
+  <section class="timeline" id="tlDeliver"></section>
+</main>
+
+<!-- ================= PAGE BAR ================= -->
+<footer class="pagebar">
+  <div class="pb-l"><span><svg class="i"><use href="#i-lock"/></svg>Originals unchanged</span><span class="jobchip num" id="jobchip">Rendering 1 of 3 · 0%</span></div>
+  <nav class="pages" aria-label="Pages">
+    <button class="pg fam-media" data-page="media"><svg class="i"><use href="#i-media"/></svg>Media</button>
+    <button class="pg fam-edit" data-page="edit" aria-current="page"><svg class="i"><use href="#i-edit"/></svg>Edit</button>
+    <button class="pg fam-deliver" data-page="deliver"><svg class="i"><use href="#i-deliver"/></svg>Deliver</button>
+  </nav>
+  <div class="pb-r"><span class="study" title="Mirrors Preferences › Appearance › Icons">Icons<div class="seg" id="iconMode"><button data-m="color" aria-pressed="true">Color</button><button data-m="mono">Monochrome</button></div></span><span class="demo">Design study · demo data</span><span><svg class="i"><use href="#i-chip"/></svg>CUDA</span><span>Memory <span class="meter"><i style="width:34%"></i></span><span class="num">5.4 / 16 GB</span></span></div>
+</footer>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const body=document.body;
+const SEQ=[
+  {id:'P1270764',img:'../assets/source-0.png',frames:999,dur:41.625,ar:1.777,res:'4592 × 2584',out:'2540 × 2260',inc:true,gaps:0,range:'P1270764 – P1271762',edits:['crop','straighten','lens','trim','retime'],trim:[0.012,0.012],hold:0.03,size:'7.1 GB'},
+  {id:'P1290001',img:'../assets/source-1.png',frames:999,dur:41.625,ar:1.777,res:'4592 × 2584',out:'4592 × 2584',inc:true,gaps:2,range:'P1290001 – P1291001',edits:['lens','deflicker'],trim:[0,0],hold:0,size:'12.8 GB'},
+  {id:'P1300001',img:'../assets/source-2.png',frames:648,dur:27,ar:.5625,res:'2584 × 4592',out:'2160 × 3840',inc:true,gaps:0,range:'P1300001 – P1300648',edits:['crop','panzoom'],trim:[0,0.05],hold:0,size:'6.2 GB'},
+];
+const ICON={crop:'i-crop',panzoom:'i-pz',straighten:'i-st',warp:'i-wp',lens:'i-ln',trim:'i-tr',retime:'i-rt',deflicker:'i-df'};
+const FAM={crop:'frame',panzoom:'frame',straighten:'frame',warp:'frame',lens:'frame',trim:'time',retime:'time',deflicker:'time'};
+const ico=id=>`<svg class="i"><use href="#${id}"/></svg>`;
+let cur=0;
+
+/* ---------- inspector sections ---------- */
+const f=(l,v,u='',scrub=true)=>`<div class="row"><label>${l}</label><div class="f ${scrub?'scrub':''}"><input value="${v}" aria-label="${l}">${u?`<span class="u">${u}</span>`:''}</div></div>`;
+const sel=(l,v)=>`<div class="row"><label>${l}</label><div class="f sel">${v}</div></div>`;
+const sl=(l,p,v)=>`<div class="row"><label>${l}</label><div class="slider"><div class="track"><i style="width:${p}%"></i><b style="left:${p}%"></b></div><div class="f scrub"><input value="${v}" aria-label="${l}"></div></div></div>`;
+const chips=(arr,on)=>`<div class="chips">${arr.map(a=>`<button aria-pressed="${a===on}">${a}</button>`).join('')}</div>`;
+const SECTIONS=[
+ {grp:'Framing'},
+ {k:'crop',n:'Crop',sum:'Custom · 2540 × 2260',b:`${chips(['Free','Original','16:9','4:5','1:1','9:16'],'Free')}
+   ${sel('Preset','Saved crops…')}
+   <div class="sublab">Bounds · source px</div>
+   <div class="pair"><div class="f scrub"><b>X</b><input value="712"></div><div class="f scrub"><b>Y</b><input value="160"></div></div>
+   <div class="pair"><div class="f scrub"><b>W</b><input value="2540"></div><div class="f scrub"><b>H</b><input value="2260"></div></div>
+   ${sel('Overlay','Rule of thirds')}
+   <p class="note">Drag the box on Source, or drag any number field sideways to adjust.</p>`},
+ {k:'panzoom',n:'Pan & Zoom',sum:'Off',b:`<div class="sublab" style="color:var(--curve)">Start</div>
+   <div class="pair"><div class="f scrub"><b>X</b><input value="12%"></div><div class="f scrub"><b>Y</b><input value="8%"></div></div>${sl('Scale',62,'62%')}
+   <div class="sublab" style="color:var(--amber)">End</div>
+   <div class="pair"><div class="f scrub"><b>X</b><input value="28%"></div><div class="f scrub"><b>Y</b><input value="22%"></div></div>${sl('Scale',40,'40%')}
+   ${sel('Easing','Ease in & out')}`},
+ {k:'straighten',n:'Straighten',sum:'−1.4° · rotate',b:`<div class="seg" style="width:max-content"><button aria-pressed="true">Rotate</button><button>Perspective</button></div>
+   ${sl('Angle',46,'−1.40°')}${sl('Auto-scale',100,'103.2%')}
+   <div class="actions"><button class="btn">Clear guides</button><button class="btn ghost">Flip H</button><button class="btn ghost">Flip V</button></div>
+   <p class="note">Draw a line along an edge that should be level.</p>`},
+ {k:'warp',n:'Warp',sum:'Off',b:`<div class="pair"><div class="f scrub"><b>C</b><input value="4"></div><div class="f scrub"><b>R</b><input value="3"></div></div>
+   ${sl('Influence',55,'55%')}${sl('Diffusion',30,'30%')}<div class="actions"><button class="btn">Reset mesh</button></div>`},
+ {k:'lens',n:'Lens',sum:'Profile · Leica 12-60',b:`${sel('Profile','LEICA DG 12-60 · 14 mm')}<div class="seg" style="width:max-content"><button aria-pressed="true">Profile</button><button>Manual</button></div>
+   ${sl('Distortion',50,'100%')}${sl('Vignetting',50,'100%')}${sl('Chromatic ab.',50,'100%')}`},
+ {grp:'Timing'},
+ {k:'trim',n:'Trim',sum:'12 – 987 · hold 1 s',b:`<div class="pair"><div class="f scrub"><b>In</b><input value="12"></div><div class="f scrub"><b>Out</b><input value="987"></div></div>
+   <div class="pair"><div class="f scrub"><b>⇤</b><input value="0 s" aria-label="Hold first frame"></div><div class="f scrub"><b>⇥</b><input value="1.0 s" aria-label="Hold last frame"></div></div>
+   <p class="note">In/Out are inclusive source frames. Holds extend the first and last frame. Keys: I / O.</p>`},
+ {k:'retime',n:'Retime',sum:'3 nodes · peak 3.0×',b:`${f('Input rate','24','fps')}${f('Overall speed','1.00','×')}
+   <div class="sublab">Selected node · 2 of 3</div>${f('Source pos.','14.00','s')}${f('Speed','3.00','×')}
+   <div class="row"><label>Handles</label><div class="seg"><button aria-pressed="true">Split</button><button>Linked</button><button>Linear</button></div></div>
+   ${f('In handle','12.0 s · 3.0×','',false)}${f('Out handle','16.0 s · 3.0×','',false)}
+   <div class="actions"><button class="btn">${ico('i-plus')}Add node</button><button class="btn ghost">${ico('i-minus')}Remove</button></div>
+   <p class="note">Output: 975 source frames → 1 092 frames · 45.5 s</p>`},
+ {k:'deflicker',n:'Deflicker',sum:'Off',b:`${sl('Strength',70,'70%')}${f('Window','15','frames')}${sel('Measure','Centre-weighted luminance')}
+   <div class="actions"><button class="btn primary">Analyse clip</button></div><p class="note">Analysis runs inside the trimmed range; other corrections are preserved.</p>`},
+];
+function renderInspector(){
+  const s=SEQ[cur], tool=body.dataset.tool;
+  $('#inspector').innerHTML=SECTIONS.map(x=>{
+    if(x.grp) return `<div class="igrp">${x.grp}</div>`;
+    const on=s.edits.includes(x.k), act=x.k===tool;
+    return `<div class="sec ${on?'':'off'} ${act?'open active':''}" data-k="${x.k}">
+      <div class="sh" role="button" tabindex="0" aria-expanded="${act}"><svg class="i chev"><use href="#i-chev"/></svg>
+        <span class="sw" role="switch" aria-checked="${on}" aria-label="Enable ${x.n}" tabindex="0"></span>
+        <svg class="i ti fam-${FAM[x.k]}"><use href="#${ICON[x.k]}"/></svg><span class="name">${x.n}</span><span class="sum">${on?x.sum:'Off'}</span>
+        <button class="ib" title="Reset ${x.n}" aria-label="Reset ${x.n}">${ico('i-reset')}</button></div>
+      <div class="sb">${x.b}</div></div>`}).join('');
+}
+$('#inspector').addEventListener('click',e=>{
+  const sw=e.target.closest('.sw'); const sec=e.target.closest('.sec');
+  if(!sec) return;
+  if(sw){const s=SEQ[cur],k=sec.dataset.k,i=s.edits.indexOf(k);i<0?s.edits.push(k):s.edits.splice(i,1);refresh();return;}
+  if(e.target.closest('.sh .ib')) return;
+  if(e.target.closest('.sh')) setTool(sec.dataset.k);
+  const chip=e.target.closest('.chips button,.seg button'); if(chip){$$('button',chip.parentNode).forEach(b=>b.setAttribute('aria-pressed',b===chip));}
+});
+
+/* ---------- tool + view ---------- */
+const TAG={crop:'Crop handles',panzoom:'Start / End boxes',straighten:'Level guides',warp:'Warp mesh',lens:'Distortion grid',trim:'Frame at playhead',retime:'Frame at playhead',deflicker:'Frame at playhead'};
+function setTool(t){
+  body.dataset.tool=t;
+  $$('.tool').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===t));
+  const g=['retime','deflicker'].includes(t); body.dataset.graph=g?'on':'off'; $('#tgGraph').setAttribute('aria-pressed',g);
+  $('#srcTag').textContent=TAG[t];
+  renderInspector(); requestAnimationFrame(drawGraph);
+}
+$$('.tool').forEach(b=>{b.classList.add('fam-'+FAM[b.dataset.tool]);b.onclick=()=>setTool(b.dataset.tool);});
+$('#iconMode').onclick=e=>{const b=e.target.closest('button');if(!b)return;body.dataset.icons=b.dataset.m;$$('#iconMode button').forEach(x=>x.setAttribute('aria-pressed',x===b));};
+$('#viewMode').onclick=e=>{const b=e.target.closest('button');if(!b)return;body.dataset.view=b.dataset.view;$$('#viewMode button').forEach(x=>x.setAttribute('aria-pressed',x===b));};
+$('#tgGraph').onclick=()=>{const on=body.dataset.graph!=='on';body.dataset.graph=on?'on':'off';$('#tgGraph').setAttribute('aria-pressed',on);requestAnimationFrame(drawGraph);};
+$('#tgInsp').onclick=()=>{const b=$('#tgInsp'),on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);$('#edit').style.gridTemplateColumns=on?'':'56px minmax(640px,1fr) 0 0';$('.insp').style.display=on?'':'none';};
+
+/* result framing (design preview: crop applied with CSS) */
+function applyResult(){
+  const s=SEQ[cur], r=$('#resImg');
+  const cropped=s.edits.includes('crop')&&cur===0;
+  r.src=s.img; r.style.cssText='';
+  $('#srcFrame').style.setProperty('--ar',s.ar); $('#resFrame').style.cssText=`--ar:${s.ar}`;
+  if(cropped){ // X712 Y160 W2540 H2260 on 4592×2584
+    $('#resFrame').style.cssText='--ar:1.1239;overflow:hidden';
+    r.style.cssText='position:absolute;width:180.8%;max-width:none;max-height:none;left:-28.0%;top:-7.1%';
+  }
+  if(s.edits.includes('straighten')) r.style.transform='rotate(1.4deg) scale(1.07)';
+  $('#wipeImg').style.cssText=`background:url(${s.img}) center/100% 100%;filter:contrast(1.06) saturate(.92)${s.edits.includes('straighten')?';transform:rotate(1.4deg) scale(1.07)':''}`;
+  $('#vMeta').textContent=`${s.res} → ${s.out}`;
+}
+
+/* ---------- warp mesh + lens grid ---------- */
+(function(){
+  let m='';for(let i=0;i<=4;i++){const x=10+i*20;m+=`<path d="M${x} 6 Q${x+(i==2?3:i==1?2:0)} 50 ${x} 94" />`;}
+  for(let j=0;j<=3;j++){const y=6+j*29.3;m+=`<path d="M10 ${y} Q50 ${y+(j==1?4:j==2?3:0)} 90 ${y}" />`;}
+  for(let i=0;i<=4;i++)for(let j=0;j<=3;j++)m+=`<circle cx="${10+i*20}" cy="${6+j*29.3}" r=".9"/>`;
+  $('#mesh').innerHTML=`<g fill="none" stroke="#e6dfcf">${m}</g>`;
+  $$('#mesh path').forEach(e=>{e.setAttribute('vector-effect','non-scaling-stroke');e.setAttribute('stroke-width','1.25')});
+  // round-capped zero-length lines stay circular under non-uniform scaling
+  $$('#mesh circle').forEach(c=>{const l=document.createElementNS('http://www.w3.org/2000/svg','line');['x1','x2'].forEach(a=>l.setAttribute(a,c.getAttribute('cx')));['y1','y2'].forEach(a=>l.setAttribute(a,c.getAttribute('cy')));l.setAttribute('stroke-width','8');l.setAttribute('stroke-linecap','round');l.setAttribute('vector-effect','non-scaling-stroke');c.replaceWith(l);});
+  let l='';for(let i=1;i<10;i++){const k=i*10,b=(i-5)*0.9;l+=`<path d="M${k} 0 Q${k-b} 50 ${k} 100"/><path d="M0 ${k} Q50 ${k-b} 100 ${k}"/>`;}
+  $('#lgrid').innerHTML=`<g fill="none" stroke="#e6dfcf" stroke-opacity=".55" stroke-width="1" vector-effect="non-scaling-stroke">${l}</g>`;
+})();
+
+/* ---------- graph (retime / deflicker) ---------- */
+function drawGraph(){
+  if(body.dataset.graph!=='on') return;
+  const svg=$('#graphSvg'), W=svg.clientWidth, H=svg.clientHeight; if(!W) return;
+  const L=44,R=16,T=14,B=26, w=W-L-R, h=H-T-B, s=SEQ[cur], dur=s.dur;
+  const X=t=>L+t/dur*w;
+  let o=`<g font-size="10" fill="#8a9397" font-family="inherit">`;
+  for(let t=0;t<=dur;t+=5){o+=`<line x1="${X(t)}" y1="${T}" x2="${X(t)}" y2="${T+h}" stroke="#ffffff0d"/><text x="${X(t)}" y="${H-8}" text-anchor="middle">${t}s</text>`;}
+  const defl=body.dataset.tool==='deflicker';
+  if(!defl){
+    const Y=v=>T+h-v/4*h;
+    for(let v=0;v<=4;v++)o+=`<line x1="${L}" x2="${L+w}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v==1?'#ffffff26':'#ffffff0d'}"/><text x="${L-8}" y="${Y(v)+3}" text-anchor="end">${v}×</text>`;
+    const n=[[0,1],[14,3],[30,.6],[dur,1]];
+    o+=`<rect x="${X(0)}" y="${T}" width="${X(.5)-X(0)}" height="${h}" fill="#0006"/><rect x="${X(dur-1.1)}" y="${T}" width="${X(dur)-X(dur-1.1)}" height="${h}" fill="#ebc48a14"/>`;
+    o+=`<path d="M${X(0)} ${Y(1)} C${X(7)} ${Y(1)} ${X(12)} ${Y(3)} ${X(14)} ${Y(3)} C${X(16)} ${Y(3)} ${X(22)} ${Y(.6)} ${X(30)} ${Y(.6)} C${X(35)} ${Y(.6)} ${X(38)} ${Y(1)} ${X(dur)} ${Y(1)}" fill="none" stroke="#84c8d1" stroke-width="2"/>`;
+    o+=`<line x1="${X(12)}" y1="${Y(3)}" x2="${X(16)}" y2="${Y(3)}" stroke="#84c8d1" stroke-opacity=".6"/><circle cx="${X(12)}" cy="${Y(3)}" r="3.5" fill="#0b0c0d" stroke="#84c8d1"/><circle cx="${X(16)}" cy="${Y(3)}" r="3.5" fill="#0b0c0d" stroke="#84c8d1"/>`;
+    n.forEach((p,i)=>o+=`<rect x="${X(p[0])-5}" y="${Y(p[1])-5}" width="10" height="10" transform="rotate(45 ${X(p[0])} ${Y(p[1])})" fill="${i==1?'#8fb6e3':'#0b0c0d'}" stroke="${i==1?'#e9ecea':'#84c8d1'}" stroke-width="1.5"/>`);
+    o+=`<text x="${X(14)+10}" y="${Y(3)-10}" fill="#e9ecea">14.00 s · 3.00×</text>`;
+    $('#gTitle').textContent='Speed curve'; $('#gLegend').innerHTML=`<span><i style="background:var(--curve)"></i>Speed</span><span><i style="background:var(--amber)"></i>End hold</span>`;
+  } else {
+    const Y=v=>T+h-v*h; let a='',c='',seed=7; const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
+    for(let i=0;i<=200;i++){const t=i/200*dur, base=.55+.08*Math.sin(t/7), fl=(rnd()-.5)*.22; a+=`${i?'L':'M'}${X(t)} ${Y(base+fl)}`; c+=`${i?'L':'M'}${X(t)} ${Y(base)}`;}
+    for(let v=0;v<=1;v+=.25)o+=`<line x1="${L}" x2="${L+w}" y1="${Y(v)}" y2="${Y(v)}" stroke="#ffffff0d"/><text x="${L-8}" y="${Y(v)+3}" text-anchor="end">${Math.round(v*100)}</text>`;
+    o+=`<path d="${a}" fill="none" stroke="#a6aeb1" stroke-opacity=".55" stroke-width="1"/><path d="${c}" fill="none" stroke="#84c8d1" stroke-width="2"/>`;
+    $('#gTitle').textContent='Luminance'; $('#gLegend').innerHTML=`<span><i style="background:#a6aeb1"></i>Measured</span><span><i style="background:var(--curve)"></i>Target after deflicker</span>`;
+  }
+  const ph=15.5; o+=`<line x1="${X(ph)}" x2="${X(ph)}" y1="${T}" y2="${T+h}" stroke="#ea8f88" stroke-width="1.5"/></g>`;
+  svg.innerHTML=o; $('#gSub').textContent=`${s.id} · clip source time`;
+}
+new ResizeObserver(drawGraph).observe($('#graphSvg'));
+
+/* ---------- timeline ---------- */
+function timeline(el,opts){
+  const total=SEQ.reduce((a,s)=>a+s.dur,0);
+  const gap=0.4; let t=0;
+  const clips=SEQ.map((s,i)=>{const left=(t/total)*100, wd=(s.dur/total)*100; t+=s.dur;
+    const fx=s.edits.map(k=>`<svg class="i fam-${FAM[k]}" aria-label="${k}"><use href="#${ICON[k]}"/></svg>`).join('');
+    return `<div class="clip ${i===cur?'sel':''} ${s.inc?'':'excluded'}" data-i="${i}" style="left:calc(${left}% + ${i?gap:0}%);width:calc(${wd}% - ${gap}%)" title="${s.id} · ${s.frames} frames">
+      <div class="chd"><span class="cn">${s.id}</span><span class="fx">${fx}</span>
+        <span class="out" role="checkbox" aria-checked="${s.inc}" tabindex="0" title="Include in export"><span class="chk" aria-checked="${s.inc}"></span>Export</span></div>
+      <div class="film" style="background-image:url(${s.img})"></div>
+      ${s.trim[0]?`<div class="trimL" style="left:0;width:${s.trim[0]*100}%"></div>`:''}${s.trim[1]?`<div class="trimR" style="right:0;width:${s.trim[1]*100}%"></div>`:''}
+      ${s.hold?`<div class="hold" style="right:${s.trim[1]*100}%;width:${s.hold*100}%" title="End hold 1 s"></div>`:''}</div>`}).join('');
+  let ticks=''; for(let x=0;x<=total;x+=5){ticks+=`<i class="tk ${x%10?'':'maj'}" style="left:${x/total*100}%">${x%10?'':`<span>00:${String(Math.floor(x/60)).padStart(2,'0')}:${String(x%60).padStart(2,'0')}:00</span>`}</i>`;}
+  const ph=(15.5/total)*100;
+  const inc=SEQ.filter(s=>s.inc).length;
+  el.innerHTML=`<div class="tlbar"><span class="t">Timeline</span><span class="sub">Source time · ${SEQ.length} sequences · ${total.toFixed(2)} s</span>
+    <span class="sep"></span><div class="seg icons"><button aria-pressed="true" title="Select (A)">${ico('i-sel')}</button><button title="Trim edit (T)">${ico('i-tr')}</button></div>
+    <button class="ib" aria-pressed="true" title="Snapping (N)" aria-label="Snapping">${ico('i-snap')}</button>
+    <span class="grow"></span>
+    <span class="tstatus">${opts.deliver?`<span>${inc} of ${SEQ.length} included · ${SEQ.filter(s=>s.inc).length} files</span>`:`<span>Selected <b style="color:var(--ink);font-weight:600">${SEQ[cur].id}</b></span><span>Clip 15.50 s · Project 15.50 s</span>`}</span>
+    <span class="sep"></span>
+    <div class="zoom"><button class="ib" aria-label="Zoom out">${ico('i-minus')}</button><div class="track"><i style="width:20%"></i><b style="left:20%"></b></div><button class="ib" aria-label="Zoom in">${ico('i-plus')}</button></div>
+    <button class="btn ghost">${ico('i-fit')}Fit</button></div>
+   <div class="tlbody">
+     <div class="lanes"><div class="ruler">${ticks}</div><div class="track1">${clips}</div>
+       <div class="playhead" style="left:calc(12px + (100% - 24px) * ${ph/100})"></div></div></div>`;
+}
+function renderTimelines(){timeline($('#tlEdit'),{});timeline($('#tlDeliver'),{deliver:true});}
+document.addEventListener('click',e=>{
+  const out=e.target.closest('.clip .out'); if(out){const i=+out.closest('.clip').dataset.i;SEQ[i].inc=!SEQ[i].inc;refresh();e.stopPropagation();return;}
+  const c=e.target.closest('.clip'); if(c){select(+c.dataset.i);}
+});
+
+/* ---------- media pool ---------- */
+function renderPool(){
+  $('#poolRows').innerHTML=SEQ.map((s,i)=>`<tr class="${i===cur?'sel':''}" data-i="${i}">
+    <td><span class="grip" title="Drag to reorder">${ico('i-grip')}</span></td>
+    <td><span class="chk" role="checkbox" aria-checked="${s.inc}" aria-label="Include ${s.id} in export" tabindex="0"></span></td>
+    <td><span class="th" style="display:block;background-image:url(${s.img})"></span></td>
+    <td class="name"><b>${s.id}</b><small>${s.range}</small></td>
+    <td>${s.frames}</td><td>${s.res}</td><td>24 fps</td><td>${s.dur.toFixed(2)} s</td>
+    <td><span style="display:flex;gap:4px;color:var(--muted)">${s.edits.map(k=>`<svg class="i fam-${FAM[k]}" style="width:13px;height:13px"><use href="#${ICON[k]}"/></svg>`).join('')||'—'}</span></td>
+    <td>${s.gaps?`<span class="st-warn">${ico('i-warn')}${s.gaps} missing frames</span>`:`<span class="st-ok">${ico('i-check')}Complete</span>`}</td></tr>`).join('');
+}
+$('#poolRows').addEventListener('click',e=>{const tr=e.target.closest('tr');if(!tr)return;const i=+tr.dataset.i;
+  if(e.target.closest('.chk')){SEQ[i].inc=!SEQ[i].inc;refresh();return;} select(i);});
+$('#poolRows').addEventListener('dblclick',e=>{const tr=e.target.closest('tr');if(tr){select(+tr.dataset.i);go('edit');}});
+
+/* ---------- queue ---------- */
+let rendering=false;
+function renderQueue(){
+  const inc=SEQ.filter(s=>s.inc);
+  $('#qlist').innerHTML=SEQ.map((s,i)=>`<div class="job ${s.inc?'':'skip'}" id="job${i}"><div class="jt"><b>Drawing_master_${s.id}.mov</b><span class="js">${s.inc?'Ready':'Not included'}</span></div>
+    <small class="num">${s.out} · ProRes 422 HQ · 24 fps · ~${s.size}</small><div class="bar"><i></i></div></div>`).join('');
+  $('#renderLbl').textContent=`Render ${inc.length} file${inc.length===1?'':'s'}`;
+  $('#renderBtn').disabled=!inc.length;
+  const gb=inc.reduce((a,s)=>a+parseFloat(s.size),0); $('#qTotal').textContent=inc.length?`${gb.toFixed(1)} GB`:'—';
+}
+$('#renderBtn').onclick=()=>{
+  if(rendering) return; rendering=true; body.classList.add('rendering'); $('#cancelR').hidden=false; $('#renderBtn').disabled=true;
+  const jobs=SEQ.map((s,i)=>s.inc?i:-1).filter(i=>i>=0); let j=0,p=0;
+  const tick=()=>{ if(!rendering) return; const i=jobs[j], el=$('#job'+i);
+    el.classList.add('run'); p+=4; el.querySelector('.bar i').style.width=p+'%'; el.querySelector('.js').textContent=`Rendering · ${p}%`;
+    $('#jobchip').textContent=`Rendering ${j+1} of ${jobs.length} · ${p}%`;
+    if(p>=100){el.classList.replace('run','done');el.querySelector('.js').innerHTML=`${ico('i-check')}Done`;p=0;j++;}
+    if(j<jobs.length) setTimeout(tick,60); else finish(); };
+  tick();
+};
+function finish(){rendering=false;body.classList.remove('rendering');$('#cancelR').hidden=true;$('#renderLbl').textContent='Render again';$('#renderBtn').disabled=false;}
+$('#cancelR').onclick=()=>{rendering=false;body.classList.remove('rendering');$('#cancelR').hidden=true;renderQueue();};
+$('#clearQ').onclick=renderQueue;
+
+/* ---------- selection & pages ---------- */
+function select(i){cur=i;refresh();}
+function refresh(){
+  const s=SEQ[cur];
+  $('#srcImg').src=s.img; $('#vClip').textContent=s.id; $('#iName').textContent=s.id; $('#iThumb').style.backgroundImage=`url(${s.img})`;
+  $('#iMeta').textContent=`${s.frames} frames · 24 fps · ${s.res}`;
+  $('#mImg').src=s.img; $('#mName').textContent=s.id; $('#mFrames').textContent=`${s.frames} · ${s.gaps?s.gaps+' missing':'no gaps'}`; $('#mDur').textContent=`${s.dur.toFixed(2)} s`;
+  $('#dImg').src=s.img; $('#dName').textContent=s.id;
+  $$('.tool').forEach(b=>b.classList.toggle('on',s.edits.includes(b.dataset.tool)));
+  renderInspector(); applyResult(); renderTimelines(); renderPool(); if(!rendering) renderQueue(); drawGraph();
+}
+function go(p){body.dataset.page=p;$$('.pg').forEach(b=>b.toggleAttribute('aria-current',b.dataset.page===p));$$('.pg[aria-current]').forEach(b=>b.setAttribute('aria-current','page'));requestAnimationFrame(drawGraph);}
+$$('.pg').forEach(b=>b.onclick=()=>go(b.dataset.page));
+$$('[data-goto]').forEach(b=>b.onclick=()=>go(b.dataset.goto));
+$('#outMode').onclick=e=>{const b=e.target.closest('button');if(b)$$('#outMode button').forEach(x=>x.setAttribute('aria-pressed',x===b));};
+$('#presets').onclick=e=>{const b=e.target.closest('.preset');if(b)$$('#presets .preset').forEach(x=>x.setAttribute('aria-pressed',x===b));};
+document.addEventListener('keydown',e=>{
+  if(e.target.closest('input')) return;
+  const map={c:'crop',z:'panzoom',s:'straighten',w:'warp',l:'lens',t:'trim',r:'retime',d:'deflicker'};
+  if(e.shiftKey&&/^[1-3]$/.test(e.key)){go(['media','edit','deliver'][e.key-1]);return;}
+  if(body.dataset.page==='edit'&&map[e.key]) setTool(map[e.key]);
+});
+const q=new URLSearchParams(location.search);
+refresh(); if(q.get('tool')) setTool(q.get('tool')); else setTool('crop');
+if(q.get('view')) $(`#viewMode [data-view=${q.get('view')}]`).click();
+if(q.get('page')) go(q.get('page'));
+if(q.get('icons')) $(`#iconMode [data-m=${q.get('icons')}]`).click();
+</script>
+</body>
+</html>

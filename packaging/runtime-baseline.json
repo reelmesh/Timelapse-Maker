@@ -1,0 +1,13 @@
+{
+  "date": "2026-11-25",
+  "branch": "51",
+  "architecture": "x86_64",
+  "sdk_commit": "17ad4fe17f65974cd25cbe07a55c06e836a4370bd339727bf871bf71f8ab9d58",
+  "platform_commit": "8aba85f0de529e165481ae5e7162643aae8b85ef3522e09680b7fb7fa277dcac",
+  "gtk": "4.24.1",
+  "libadwaita": "1.10.0",
+  "libvpx": "1.17.0",
+  "note": "Historical reproduction commits. CI follows security updates within GNOME 51 and must requalify changed runtime dependencies. The runtime GTK remains 4.24.1; packaging/gtk.json supplies app-private GTK 4.24.2 pending runtime adoption.",
+  "lcms2": "2.19",
+  "app_gtk": "4.24.2"
+}

@@ -1,0 +1,109 @@
+{
+  "date": "2026-11-28",
+  "scope": "M6 Preferences Linux source slice; uninstalled",
+  "distinct_passed": 71,
+  "count_policy": "Acceptance includes all 71 distinct cases. The final GUI repeat verifies styling/scrolling/maximized layout and adds no distinct pass. Earlier 20 pure checks are included, not added.",
+  "runs": {
+    "acceptance": {
+      "passed": 71,
+      "seconds": 7.335567014000844,
+      "peak_charged_mib": 230.984375,
+      "peak_rss_mib": 362.6171875,
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      },
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      }
+    },
+    "dialog-final": {
+      "passed": 1,
+      "seconds": 5.073889621999115,
+      "peak_charged_mib": 233.60546875,
+      "peak_rss_mib": 301.14453125,
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      },
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      }
+    }
+  },
+  "source_sha256": {
+    "timelapse_maker/preferences.py": "a7265a4a98f4d5a22d28e3380c132964c7acdd9dc3f702cd068920b1e33d5366",
+    "timelapse_maker/preferences_ui.py": "d13a18559d855855276cdf510577ebaefe120a7d7a75b589c7175974aac4d1c1",
+    "timelapse_maker/app.py": "6cfe24f69575d221d6ce25fdc7e1066d96cd977502fb17468e02f8b630a8ec8a",
+    "timelapse_maker/native.py": "f626f5542021dac3541e15948c7823f305bc86a20e828bf8642df410706b3b82",
+    "timelapse_maker/playback.py": "eee73e44b2909061b8b34567432628717a102c9f64883b431db04672568f2b3d",
+    "timelapse_maker/rendering.py": "322d597531f571bca80cf3b8420dd2f630e17390f7e0e1aed34ebc5e3c10de19",
+    "timelapse_maker/combined.py": "af743c74f238aad26c288a214e87ca5809c896f0409fbf1c9c371ef627fc218a",
+    "timelapse_maker/preview.py": "d31acc00ee6320565525e0ce8359e9e2041dd0fddb1e6eb06cec029903eb815e",
+    "timelapse_maker/automation.py": "d0276abd5a2ab6b6c009e40039f908288bc2f215be6d9c1de7f23a74ebe72b50",
+    "timelapse_maker/cli.py": "186de7257ba574d1475d1e68071e14e2c5ddff3d5e2bc3754f1f510e5b989e7f",
+    "timelapse_maker/mcp_server.py": "3c582820ca2108e657b73dae935eafe26151aa738db783bfd4d66d132383f0ef",
+    "tests/test_preferences.py": "fd3ff1c474b0477ecb704c538fef4a6c46afcb818353ded67032eab42c945497",
+    "tests/test_preferences_adapters.py": "e936aa2b245dd6b06d752a8a80696032634c39ca9ca6116c9b5ebcac3b74d07f",
+    "tests/test_preferences_runtime.py": "5c9d69aaa785800fd2c3b3b7f4615d9dfa1e2cfa9171a450198c7ea613af4061",
+    "tests/test_preferences_integration.py": "63f49283783ef875957702f8376bb656a1323e3d9c8863f4bce88be380c2cb7f",
+    "data/schemas/io.github.reelmesh.PyTimelapseMaker.gschema.xml": "3553f3773f782d9516c653e875446d76a1c85705081f68acf733e96752eb7dcb",
+    "meson.build": "6eaa4dabaeac9299b648d973fe8b6b46d7f28d450e0a32bbd21e88c1d9445f66"
+  },
+  "artifact_sha256": {
+    "build-native-m6-preferences/qualification/acceptance-source.json": "828d6a85cdf8552a85b60400750821d772fa9216f94916d3125eb99791adf9f3",
+    "build-native-m6-preferences/qualification/acceptance-scope.json": "c03c69bd77ab261699feb97b67c6d51a5e233da943966f2f1a546388c6576a18",
+    "build-native-m6-preferences/qualification/acceptance-outer.json": "237d2a65c10da3d5b54b3b518ec6718b645216b3eacc76ef909474f379c7575b",
+    "build-native-m6-preferences/qualification/dialog-final-source.json": "5d2c5b2c845fffeba01ac9ad80048df2fbed3b7f33c97e46eed84375f096a365",
+    "build-native-m6-preferences/qualification/dialog-final-scope.json": "a0562324535aff8b6b3d147e96d62111a7ac8f36a0d3e3e81aec20edf8de86b1",
+    "build-native-m6-preferences/qualification/dialog-final-outer.json": "63f3aabe0c473ef3f034bd457464a9ab2174891788684aa72c2f98de69241915",
+    "build-native-m6-preferences/qualification/acceptance.xml": "a303e8cd94032f5e01ff570aa647b3b5d966701af9805b0f852500b0a8e435d8",
+    "build-native-m6-preferences/qualification/dialog-final.xml": "fa2b47462a8de46c48b79a8091fe9f27217a54df860ed09c9c799a2b4a07db6c",
+    "build-native-m6-preferences/qualification/acceptance.log": "77ba725f2235bc1edeb48428058372278182612a4c47d608d165167b7b2b8897",
+    "build-native-m6-preferences/qualification/dialog-final.log": "b28b4b037d4ea9e0e32cb3dece1d3b7665b866df7eea91a3fbe69c9121a31428",
+    "build-native-m6-preferences/qualification/run.py": "db0300ffc7d26c00feb4c6b9f4decae674d17c7d0f6d544cb88c87a0e8f5d73b",
+    "build-native-m6-preferences/qualification/scope-guard.py": "9221a47c624903d06d07b518e5a03253cec11b839d5f60559153c2f364a0b6f9",
+    "build-native-m6-preferences/qualification/schemas/gschemas.compiled": "381246c3d8560f9e3fbb9991ac9caf2ff150bc07aa229fc4ee3f5414a5324186",
+    "build-native-m6-preferences/qualification/pytest-dialog-final/test_preferences_dialog_live_u0/preferences-compact.png": "54c22bc69b7da716d5a6e23921e7f75cc5acbf00da6bead53341d4c68efe4767",
+    "build-native-m6-preferences/qualification/pytest-dialog-final/test_preferences_dialog_live_u0/preferences-maximized.png": "e6396e0eba3e8b1247165affeb9db710132bb2a802aa7164c5077ca4b68537a3",
+    "build-native-m6-preferences/qualification/pytest-dialog-final/test_preferences_dialog_live_u0/preferences-normal.png": "6ea1758064a8c11ef7f5c7489b9aea13109bb03500188b1a8142aae578928540",
+    "build-native-m6-preferences/qualification/pytest-dialog-final/test_preferences_dialog_live_u0/preferences-resources.png": "c5ac3fa262a231885176a2bdaf018b84a7f64a3124f1f7f39c18a9c494b11645"
+  },
+  "source_freeze": "Source/native/tests/schema/calibration data frozen per run; final snapshot matches current files. Final follow-up changed only switch styling and strengthened dialog scrolling/capture assertions.",
+  "native_candidate_sha256": "322a6ba353759f3dd57a52b33931fead6383c008d1067bf19021dd163e0146df",
+  "installed_commit": "95857d612ff7f82aa1dcfcaea7c90034a68b81e1037dc47b453a09e8b7750c62",
+  "guards": "Existing sequential AC-only app/outer memory, swap, host/GPU/disk reserves unchanged. No safeguard stops or memory events.",
+  "verified": [
+    "GSettings schema compilation and isolated keyfile persistence across CLI processes",
+    "Real MCP discovery/get/set/stale-revision rejection and persisted CLI readback",
+    "Invalid patches, missing/older schema handling, file-scope rejection, backend environment precedence and stable batch snapshot",
+    "Live GUI labels/meters, retained folder writes after delayed apply, independent project history, compact scroll and reopen",
+    "Preview cache slot budget and existing native/cache correctness/cleanup checks"
+  ],
+  "remaining": [
+    "Optimistic GSettings revision hashes are not cross-process CAS",
+    "Current frame overlay remains on Timing preview; active caches retain their budget until replaced",
+    "Low cache budgets can reject playback when two windows cannot fit",
+    "No new GPU/device/hardware-encoding qualification",
+    "Remaining M6 delivery/profile/preset automation and running-GUI session coverage",
+    "M3 limitations unchanged",
+    "Broad review reserved for user other model; no full suite, long soak, install or release"
+  ],
+  "approval": "First guarded launch approval review timed out before execution; one authorized retry succeeded."
+}

@@ -1,0 +1,148 @@
+--- native/renderer.cpp
++++ native/renderer.cpp
+@@ -135,6 +135,7 @@
+     void *library = nullptr;
+     void *context = nullptr;
+     PtmProcess process = nullptr;
++    PtmProcessExposure process_exposure = nullptr;
+     PtmDestroy destroy = nullptr;
+     ~GPU() {
+         if (context)
+@@ -151,8 +152,9 @@
+         }
+         auto create = reinterpret_cast<PtmCreate>(dlsym(library, "ptm_gpu_create"));
+         process = reinterpret_cast<PtmProcess>(dlsym(library, "ptm_gpu_process"));
++        process_exposure = reinterpret_cast<PtmProcessExposure>(dlsym(library, "ptm_gpu_process_exposure"));
+         destroy = reinterpret_cast<PtmDestroy>(dlsym(library, "ptm_gpu_destroy"));
+-        if (!create || !process || !destroy) {
++        if (!create || !process || !process_exposure || !destroy) {
+             message = "incompatible GPU module";
+             dlclose(library);
+             library = nullptr;
+@@ -471,7 +473,7 @@
+             throw std::runtime_error("luminance analysis requires a standalone CPU source pass");
+         if (!cache && args.count("--cache-mib"))
+             throw std::runtime_error("cache budget requires playback cache mode");
+-        if (cache && (preview || preflight || value("--backend") != "cpu" ||
++        if (cache && (preview || preflight || (value("--backend") != "cpu" && value("--backend") != "cuda" && value("--backend") != "hip") ||
+                       value("--encoder") != "png" || value("--pixel-format") != "rgb48be"))
+             throw std::runtime_error("playback cache requires CPU RGB48 source processing");
+         uint64_t cache_limit = cache ? uint64_t(integer(value("--cache-mib"), 1, 5120)) * 1024 * 1024 : 0;
+@@ -495,7 +497,7 @@
+             }
+         }
+         int selected_frames = preview_indices.empty() ? frames : int(preview_indices.size());
+-        if (preview && (frames != 1 || value("--backend") != "cpu" || value("--encoder") != "png" ||
++        if (preview && (frames != 1 || (value("--backend") != "cpu" && value("--backend") != "cuda" && value("--backend") != "hip") || value("--encoder") != "png" ||
+                         value("--pixel-format") != "rgb48be"))
+             throw std::runtime_error("still preview requires one CPU frame and 16-bit RGB PNG output");
+         integer(value("--start"), 0, 2147483647);
+@@ -670,7 +672,9 @@
+             Frame frame;
+             int depth;
+             bool managed;
++            std::unique_ptr<std::array<uint16_t, 65536>> lookup;
+         };
++        const bool gpu_exposure = correct && (value("--backend") == "cuda" || value("--backend") == "hip");
+         auto prepare = [&](int index) {
+             if (cancelled || memory_exceeded.load())
+                 throw std::runtime_error("cancelled");
+@@ -690,6 +694,7 @@
+             decoded.p->pts = index;
+             decoded.p->duration = 1;
+             AVFrame *working = color.apply(decoded.p);
++            auto ready = std::make_unique<PreparedFrame>();
+             if (exposure_pixels) {
+                 exposure::validate_color(working);
+                 if (!exposure_graph.graph)
+@@ -700,10 +705,30 @@
+                 working = exposure_frame.p;
+                 if (correct) {
+                     int source_index = preview_indices.empty() ? index : preview_indices.at(index);
+-                    exposure_pixels->apply(working, exposure_curve.read(source_index));
+-                }
+-            }
+-            auto ready = std::make_unique<PreparedFrame>();
++                    double stops = exposure_curve.read(source_index);
++                    if (gpu_exposure) {
++                        // Assessment adapter: reuse the exact CPU lookup without touching full-size pixels.
++                        Frame ramp;
++                        ramp.p->format = AV_PIX_FMT_RGB48BE;
++                        ramp.p->width = ramp.p->height = 256;
++                        ramp.p->color_trc = working->color_trc;
++                        check(av_frame_get_buffer(ramp.p, 32), "allocate exposure ramp");
++                        for (int y = 0; y < 256; ++y)
++                            for (int x = 0; x < 256; ++x)
++                                for (int c = 0; c < 3; ++c) {
++                                    auto p = ramp.p->data[0] + y*ramp.p->linesize[0]+x*6+c*2;
++                                    p[0] = y; p[1] = x;
++                                }
++                        exposure_pixels->apply(ramp.p, stops);
++                        ready->lookup = std::make_unique<std::array<uint16_t, 65536>>();
++                        for (int y = 0; y < 256; ++y)
++                            for (int x = 0; x < 256; ++x) {
++                                auto p = ramp.p->data[0] + y*ramp.p->linesize[0]+x*6;
++                                (*ready->lookup)[y*256+x] = (uint16_t(p[0]) << 8) | p[1];
++                            }
++                    } else exposure_pixels->apply(working, stops);
++                }
++            }
+             ready->depth = description->comp[0].depth;
+             ready->managed = working != decoded.p;
+             check(av_frame_ref(ready->frame.p, working), "retain prepared frame");
+@@ -793,14 +818,14 @@
+                     if (ready) {
+                         if (alpha)
+                             throw std::runtime_error("GPU processing of alpha images is not yet supported");
+-                        pre.init(working, input_tb, input_fps, "format=gbrp16le");
++                        if (!gpu_exposure) pre.init(working, input_tb, input_fps, "format=gbrp16le");
+                         gpu_frame.p->format = AV_PIX_FMT_GBRP16LE;
+                         gpu_frame.p->width = geometry.dw;
+                         gpu_frame.p->height = geometry.dh;
+                         gpu_frame.p->sample_aspect_ratio = av_buffersink_get_sample_aspect_ratio(cpu.sink);
+                         gpu_frame.p->colorspace = AVCOL_SPC_RGB;
+                         gpu_frame.p->color_range = AVCOL_RANGE_JPEG;
+-                        post.init(gpu_frame.p, input_tb, input_fps, value("--gpu-filter"), codec,
++                        post.init(gpu_frame.p, input_tb, input_fps, cache ? "format=rgb48be" : value("--gpu-filter"), codec,
+                                   output_space);
+                         active = &post;
+                         int bytes =
+@@ -879,9 +904,11 @@
+                 initialized = true;
+             }
+             if (gpu.context) {
+-                check(av_buffersrc_add_frame_flags(pre.source, working, AV_BUFFERSRC_FLAG_KEEP_REF),
+-                      "convert GPU input");
+-                check(av_buffersink_get_frame(pre.sink, converted.p), "receive 16-bit GPU input");
++                if (!ready.lookup) {
++                    check(av_buffersrc_add_frame_flags(pre.source, working, AV_BUFFERSRC_FLAG_KEEP_REF),
++                          "convert GPU input");
++                    check(av_buffersink_get_frame(pre.sink, converted.p), "receive 16-bit GPU input");
++                }
+                 av_frame_unref(gpu_frame.p);
+                 gpu_frame.p->buf[0] = av_buffer_pool_get(pool.p);
+                 if (!gpu_frame.p->buf[0])
+@@ -893,7 +920,7 @@
+                 gpu_frame.p->format = AV_PIX_FMT_GBRP16LE;
+                 gpu_frame.p->width = geometry.dw;
+                 gpu_frame.p->height = geometry.dh;
+-                check(av_frame_copy_props(gpu_frame.p, converted.p), "copy frame metadata");
++                check(av_frame_copy_props(gpu_frame.p, ready.lookup ? working : converted.p), "copy frame metadata");
+                 gpu_frame.p->sample_aspect_ratio = av_buffersink_get_sample_aspect_ratio(cpu.sink);
+                 const uint16_t *source[3];
+                 uint16_t *destination[3];
+@@ -902,8 +929,12 @@
+                     destination[c] = reinterpret_cast<uint16_t *>(gpu_frame.p->data[c]);
+                 }
+                 char error[512]{};
+-                if (gpu.process(gpu.context, source, converted.p->linesize, destination,
+-                                gpu_frame.p->linesize, error, sizeof(error)))
++                int result = ready.lookup
++                    ? gpu.process_exposure(gpu.context, working->data[0], working->linesize[0], ready.lookup->data(),
++                                           destination, gpu_frame.p->linesize, error, sizeof(error))
++                    : gpu.process(gpu.context, source, converted.p->linesize, destination,
++                                  gpu_frame.p->linesize, error, sizeof(error));
++                if (result)
+                     throw std::runtime_error(std::string("GPU processing failed: ") + error);
+                 av_frame_unref(converted.p);
+                 check(av_buffersrc_add_frame_flags(post.source, gpu_frame.p, AV_BUFFERSRC_FLAG_KEEP_REF),

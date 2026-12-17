@@ -1,0 +1,22 @@
+{
+  "name": "gtk",
+  "buildsystem": "meson",
+  "config-opts": [
+    "-Dbroadway-backend=true",
+    "-Dintrospection=enabled",
+    "-Dbuild-demos=false",
+    "-Dbuild-examples=false",
+    "-Dbuild-tests=false",
+    "-Dbuild-testsuite=false"
+  ],
+  "sources": [{
+    "type": "archive",
+    "url": "https://download.gnome.org/sources/gtk/4.24/gtk-4.24.2.tar.xz",
+    "sha256": "05561abc25d1b1400136bf79ab68830cb4b053d1922ae97e551b3f19755bf3cb"
+  }],
+  "post-install": [
+    "install -Dm644 ../COPYING /app/share/licenses/timelapse-maker/gtk/COPYING",
+    "install -Dm644 ../gtk/roaring/COPYING /app/share/licenses/timelapse-maker/gtk/roaring/COPYING",
+    "install -Dm644 ../gtk/timsort/COPYING /app/share/licenses/timelapse-maker/gtk/timsort/COPYING"
+  ]
+}

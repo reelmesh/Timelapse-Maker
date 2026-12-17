@@ -1,0 +1,3270 @@
+{
+  "date": "2026-11-28",
+  "scope": "M4 Straighten/perspective/Flip; shared GUI/CLI/MCP, source-level Linux CPU acceptance",
+  "status": "passed; uninstalled",
+  "base": "e0c82960776c4b6c39e55660634342a1cfa7e13b",
+  "schema": 12,
+  "distinct_focused_passed": 537,
+  "distinct_guarded_passed": 33,
+  "count_policy": "537 focused plus33 distinct guarded; three planning cases repeated in guarded suites excluded from extra count",
+  "runs": {
+    "focused": {
+      "passed": 477,
+      "xml": "build-native-m4-straighten/qualification/focused.xml",
+      "log": "build-native-m4-straighten/qualification/focused.log",
+      "cases": [
+        {
+          "name": "tests.test_app.test_apply_render_settings_round_trips_every_field",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_app.test_load_preset_applies_only_export_settings_once",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "tests.test_app.test_load_preset_reports_storage_errors",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_app.test_save_as_failure_keeps_project_untitled",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_app.test_render_selected_rejects_blank_output",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_app.test_render_selected_starts_only_one_worker[False]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_app.test_render_selected_starts_only_one_worker[True]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_app.test_render_selected_reports_output_expansion_errors",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_app.test_render_selected_unlocks_when_worker_thread_cannot_start",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_app.test_cancel_keeps_render_locked_until_worker_finishes",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_app.test_close_request_cancels_without_preventing_close",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_app.test_render_worker_recovers_from_invalid_settings",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_app.test_render_worker_reports_unexpected_failures",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_app.test_monitoring_does_not_run_overlapping_gpu_probes",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_app.test_monitoring_recovers_when_gpu_thread_cannot_start",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_app.test_linux_startup_reports_missing_wayland[False]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_app.test_linux_startup_reports_missing_wayland[True]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_app.test_still_preview_coalesces_scrubbing_and_discards_stale_results",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_app.test_playback_clock_replaces_tick_and_waits_without_catchup[True-1-24]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_app.test_playback_clock_replaces_tick_and_waits_without_catchup[False-24-1]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_app.test_cancelled_preparation_cannot_stop_new_play_request",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_app.test_thumbnails_share_worker_prioritize_viewer_and_bound_cache",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "tests.test_app.test_save_snapshot_keeps_edits_made_during_write",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_app.test_loading_legacy_preset_preserves_both_clips_and_project_paths",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_app.test_export_admission_waits_for_resource_release",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_app.test_queued_export_cancellation_does_not_launch_worker[0]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_app.test_queued_export_cancellation_does_not_launch_worker[1]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_app.test_cleanup_failure_cancels_pending_export",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_app.test_native_preflight_uses_shared_decode_lock",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_app.test_shutdown_cancels_pending_export_and_prevents_preview_restart",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_app.test_playback_cannot_restart_during_export_preparation_or_render[None]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_app.test_playback_cannot_restart_during_export_preparation_or_render[pending1]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_app.test_export_end_restores_play_without_autoplay[Render queue finished.]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_app.test_export_end_restores_play_without_autoplay[Render cancelled.]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_app.test_export_end_restores_play_without_autoplay[Render failed: fixture]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_app.test_export_preset_outside_gui_fps_range_does_not_change_project",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_app.test_async_save_conflict_keeps_dirty_project_and_original_binding",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_app.test_gui_snapshot_matches_semantic_crop_timing_selection",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_app.test_export_overwrite_dialog_defaults_to_cancel_and_passes_permission[cancel]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_app.test_export_overwrite_dialog_defaults_to_cancel_and_passes_permission[replace]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_app.test_scan_rejects_invalid_relink_before_mutating_catalog[duplicate_catalog]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_app.test_scan_rejects_invalid_relink_before_mutating_catalog[stale_revision]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_app.test_history_scan_does_not_readmit_clips_or_discard_redo",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_app.test_gui_history_restores_catalog_with_unchanged_root[discovery]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_app.test_gui_history_restores_catalog_with_unchanged_root[external_relink]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_app.test_pan_zoom_spatial_edit_keeps_source_preview_and_clock",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_engine.test_numeric_filename_matching_with_prefix_suffix",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_engine.test_multiple_contiguous_sequences_in_one_directory",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_engine.test_gap_splits_sequence",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_engine.test_output_filename_generation[h264_mp4-.mp4]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_engine.test_output_filename_generation[h265_mp4-.mp4]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_engine.test_output_filename_generation[vp9_webm-.webm]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_engine.test_output_filename_generation[prores_mov-.mov]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_engine.test_output_filename_generation[dnxhr_mov-.mov]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_engine.test_output_paths_distinguish_source_directories_with_a_shared_basename",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_engine.test_output_paths_distinguish_prefixes_with_the_same_start_frame",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_engine.test_scaling_filter_custom_validation",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_engine.test_crop_filter_is_default_off_and_validated",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_engine.test_video_filters_order_crop_before_scale_and_format",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_engine.test_ffmpeg_command_limits_input_without_capping_retimed_output",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_engine.test_slow_retime_keeps_every_source_frame",
+          "seconds": 0.414,
+          "passed": true
+        },
+        {
+          "name": "tests.test_engine.test_curved_retimes_keep_the_requested_duration",
+          "seconds": 2.305,
+          "passed": true
+        },
+        {
+          "name": "tests.test_engine.test_ffmpeg_command_uses_codec_encoder_preset[h264_mp4--preset-medium]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_engine.test_ffmpeg_command_uses_codec_encoder_preset[h265_mp4--preset-medium]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_engine.test_ffmpeg_command_uses_codec_encoder_preset[vp9_webm--deadline-good]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_engine.test_old_encoder_preset_setting_is_ignored",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_engine.test_render_settings_rejects_invalid_stored_values[data0]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_engine.test_render_settings_rejects_invalid_stored_values[data1]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_engine.test_render_settings_rejects_invalid_stored_values[data2]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_engine.test_render_settings_rejects_invalid_stored_values[data3]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_engine.test_default_and_unity_use_the_same_explicit_output_clock",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_engine.test_retime_filter_emits_output_tick_timestamps",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_engine.test_retime_curve_preset_builds_variable_setpts",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_engine.test_retime_presets_are_valid_time_maps",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_engine.test_retime_preview_map_matches_viewer_experience",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_engine.test_output_path_adds_retime_tag",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_engine.test_scan_tree_is_cancellable_and_keeps_one_level_order",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_engine.test_fallback_preserves_stored_raster_before_crop_and_retime",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_project.test_project_round_trip_keeps_settings_and_refs",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_project.test_save_project_preserves_existing_file_when_replace_fails",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_project.test_save_project_rejects_settings_it_cannot_reload",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_project.test_v1_project_migrates_retime_into_settings",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_project.test_missing_paths_reports_stale_references",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_project.test_project_history_undo_redo",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_project.test_project_history_discards_oldest_edits_and_keeps_redo_bounded",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_project.test_project_history_rejects_invalid_limit[0]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_project.test_project_history_rejects_invalid_limit[-1]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_project.test_project_history_rejects_invalid_limit[True]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_project.test_project_history_rejects_invalid_limit[2.5]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_project.test_project_save_no_overwrite_preserves_existing",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_project.test_relink_path_updates_project_refs",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_project.test_load_project_rejects_newer_version",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_project.test_load_project_rejects_non_object_json",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_project.test_load_project_rejects_wrong_field_types[payload0]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_project.test_load_project_rejects_wrong_field_types[payload1]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_project.test_load_project_rejects_wrong_field_types[payload2]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_project.test_load_project_drops_unknown_settings_keys",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_project.test_clip_crop_overrides_survive_relink_and_keep_legacy_default",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_project.test_legacy_timing_defaults_and_independent_clip_edits[1]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_project.test_legacy_timing_defaults_and_independent_clip_edits[2]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_project.test_legacy_timing_defaults_and_independent_clip_edits[3]",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "tests.test_project.test_legacy_timing_defaults_and_independent_clip_edits[4]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_project.test_project_rejects_invalid_clip_timings[entries0]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_project.test_project_rejects_invalid_clip_timings[entries1]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_project.test_project_rejects_invalid_clip_timings[entries2]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_project.test_project_rejects_invalid_clip_timings[entries3]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_project.test_combined_mode_order_roundtrip_history_and_relink",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_project.test_export_order_rejects_missing_or_duplicate_sequences",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_project.test_durable_clip_survives_last_override_reset_offline_and_reopen",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_project.test_catalog_identity_preserves_ids_across_order_relink_history_and_save_as",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_project.test_legacy_identity_migration_keeps_all_references_and_saved_identity[1]",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "tests.test_project.test_legacy_identity_migration_keeps_all_references_and_saved_identity[2]",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "tests.test_project.test_legacy_identity_migration_keeps_all_references_and_saved_identity[3]",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "tests.test_project.test_legacy_identity_migration_keeps_all_references_and_saved_identity[4]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_project.test_legacy_identity_migration_keeps_all_references_and_saved_identity[5]",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "tests.test_project.test_legacy_identity_migration_keeps_all_references_and_saved_identity[6]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_project.test_legacy_identity_migration_keeps_all_references_and_saved_identity[7]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_project.test_schema_eight_rejects_corrupt_identity_registry[missing]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_project.test_schema_eight_rejects_corrupt_identity_registry[incomplete]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_project.test_schema_eight_rejects_corrupt_identity_registry[duplicate_id]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_project.test_schema_eight_rejects_corrupt_identity_registry[duplicate_ref]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_project.test_schema_eight_rejects_corrupt_identity_registry[bad_id]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_project.test_schema_eight_rejects_corrupt_identity_registry[extra_field]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_project.test_relink_rejects_collision_even_for_unselected_offline_clips",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_operations.test_scan_import_and_reopen_keep_offline_and_external_edits",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "tests.test_operations.test_scan_empty_root_only_reads_referenced_folders",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_operations.test_import_cancelled_and_missing_root",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_operations.test_editor_and_semantic_edit_produce_same_project",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_operations.test_default_edit_removes_override_without_changing_other_clip",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_operations.test_revision_conflicts_even_on_noop_and_undo_redo",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_operations.test_clip_ids_survive_relink_history_and_reopen",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_operations.test_relink_rejects_merging_existing_clips",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_operations.test_relink_same_folder_preserves_catalog_and_still_checks_revision",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_operations.test_edit_validation_and_view_independence",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_operations.test_save_reopen_detects_competing_writer",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "tests.test_operations.test_new_path_overwrite_is_explicit_and_save_failure_retains_binding",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "tests.test_operations.test_external_deletion_and_stale_save_revision_are_conflicts",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_operations.test_load_rejects_file_changed_during_read",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_operations.test_new_project_race_does_not_replace_concurrent_file",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_operations.test_cooperating_process_waits_for_lock_then_rejects_stale_save",
+          "seconds": 0.184,
+          "passed": true
+        },
+        {
+          "name": "tests.test_operations.test_apply_edit_is_one_undo_step_and_failed_patch_preserves_history",
+          "seconds": 0.005,
+          "passed": true
+        },
+        {
+          "name": "tests.test_operations.test_apply_edit_noop_and_stale_revision",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "tests.test_operations.test_apply_edit_selectors_use_initial_snapshot_and_keep_offline_target[index]",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "tests.test_operations.test_apply_edit_selectors_use_initial_snapshot_and_keep_offline_target[reference]",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "tests.test_operations.test_apply_edit_selectors_use_initial_snapshot_and_keep_offline_target[id]",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "tests.test_operations.test_apply_edit_rejects_entire_invalid_patch[patch0]",
+          "seconds": 0.003,
+          "passed": true
+        },
+        {
+          "name": "tests.test_operations.test_apply_edit_rejects_entire_invalid_patch[patch1]",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "tests.test_operations.test_apply_edit_rejects_entire_invalid_patch[patch2]",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "tests.test_operations.test_apply_edit_rejects_entire_invalid_patch[patch3]",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "tests.test_operations.test_apply_edit_rejects_entire_invalid_patch[patch4]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_operations.test_apply_edit_rejects_entire_invalid_patch[patch5]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_operations.test_apply_edit_rejects_entire_invalid_patch[patch6]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_operations.test_apply_edit_rejects_entire_invalid_patch[patch7]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_operations.test_apply_edit_rejects_entire_invalid_patch[patch8]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_operations.test_apply_edit_validates_final_timing_after_global_and_clip_edits",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "tests.test_operations.test_apply_edit_serializes_competing_expected_revisions",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_operations.test_project_file_requires_boolean_overwrite[1]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_operations.test_project_file_requires_boolean_overwrite[false]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_operations.test_project_file_requires_boolean_overwrite[None]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_operations.test_catalog_registration_is_undoable_and_rescan_keeps_identity",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_operations.test_offline_last_override_reset_retains_identity_across_save_and_edits",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "tests.test_operations.test_editor_keeps_unedited_offline_and_deselected_catalog_ids",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_operations.test_import_new_folder_resets_registry_but_preserves_undo_identity",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_relink.test_capture_only_hashes_three_samples_once_and_keeps_original_baseline",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_relink.test_verified_move_preserves_edits_ids_order_history_and_output",
+          "seconds": 0.005,
+          "passed": true
+        },
+        {
+          "name": "tests.test_relink.test_partial_review_can_restore_only_complete_clips",
+          "seconds": 0.005,
+          "passed": true
+        },
+        {
+          "name": "tests.test_relink.test_wrong_candidate_is_partial_and_cannot_apply[size]",
+          "seconds": 0.004,
+          "passed": true
+        },
+        {
+          "name": "tests.test_relink.test_wrong_candidate_is_partial_and_cannot_apply[hash]",
+          "seconds": 0.004,
+          "passed": true
+        },
+        {
+          "name": "tests.test_relink.test_wrong_candidate_is_partial_and_cannot_apply[extra]",
+          "seconds": 0.004,
+          "passed": true
+        },
+        {
+          "name": "tests.test_relink.test_ambiguous_copies_require_explicit_candidate_and_scope_is_shallow",
+          "seconds": 0.006,
+          "passed": true
+        },
+        {
+          "name": "tests.test_relink.test_apply_rejects_stale_review_before_mutation[edit]",
+          "seconds": 0.003,
+          "passed": true
+        },
+        {
+          "name": "tests.test_relink.test_apply_rejects_stale_review_before_mutation[file]",
+          "seconds": 0.003,
+          "passed": true
+        },
+        {
+          "name": "tests.test_relink.test_apply_rejects_stale_review_before_mutation[new_copy]",
+          "seconds": 0.004,
+          "passed": true
+        },
+        {
+          "name": "tests.test_relink.test_apply_refuses_unknown_choices_and_clip_merges",
+          "seconds": 0.005,
+          "passed": true
+        },
+        {
+          "name": "tests.test_relink.test_subtree_recovery_keeps_relative_clip_folders",
+          "seconds": 0.003,
+          "passed": true
+        },
+        {
+          "name": "tests.test_relink.test_recovery_root_follows_consistent_chosen_layout_or_registered_folders[preserved]",
+          "seconds": 0.003,
+          "passed": true
+        },
+        {
+          "name": "tests.test_relink.test_recovery_root_follows_consistent_chosen_layout_or_registered_folders[renamed]",
+          "seconds": 0.004,
+          "passed": true
+        },
+        {
+          "name": "tests.test_relink.test_recovery_root_follows_consistent_chosen_layout_or_registered_folders[split]",
+          "seconds": 0.004,
+          "passed": true
+        },
+        {
+          "name": "tests.test_relink.test_recovery_root_follows_consistent_chosen_layout_or_registered_folders[rejected-complete]",
+          "seconds": 0.004,
+          "passed": true
+        },
+        {
+          "name": "tests.test_relink.test_recovery_root_follows_consistent_chosen_layout_or_registered_folders[rejected-partial]",
+          "seconds": 0.004,
+          "passed": true
+        },
+        {
+          "name": "tests.test_relink.test_recovery_root_follows_consistent_chosen_layout_or_registered_folders[rejected-in-chosen-folder]",
+          "seconds": 0.004,
+          "passed": true
+        },
+        {
+          "name": "tests.test_relink.test_recovery_updates_input_root_while_external_sibling_stays_offline[False]",
+          "seconds": 0.003,
+          "passed": true
+        },
+        {
+          "name": "tests.test_relink.test_recovery_updates_input_root_while_external_sibling_stays_offline[True]",
+          "seconds": 0.003,
+          "passed": true
+        },
+        {
+          "name": "tests.test_relink.test_inferred_root_never_escapes_explicit_replacement_search_folder",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "tests.test_relink.test_legacy_without_baseline_is_unverified_not_silently_accepted",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "tests.test_relink.test_scope_checks_precede_symlink_file_reads_and_cancel_is_atomic",
+          "seconds": 0.003,
+          "passed": true
+        },
+        {
+          "name": "tests.test_relink.test_version_eight_preserves_identity_and_requires_new_baseline",
+          "seconds": 0.003,
+          "passed": true
+        },
+        {
+          "name": "tests.test_relink.test_malformed_source_identity_is_rejected[path]",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "tests.test_relink.test_malformed_source_identity_is_rejected[size]",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "tests.test_relink.test_malformed_source_identity_is_rejected[duplicate]",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "tests.test_relink.test_malformed_source_identity_is_rejected[hash]",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "tests.test_relink.test_malformed_source_identity_is_rejected[missing_sample]",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "tests.test_relink.test_malformed_source_identity_is_rejected[wrong_reference]",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "tests.test_relink.test_malformed_source_identity_is_rejected[huge_digits]",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "tests.test_relink.test_malformed_source_identity_is_rejected[prefix_path]",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "tests.test_relink.test_malformed_source_identity_is_rejected[long_name]",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "tests.test_rendering.test_native_preflights_all_jobs_before_rendering_and_reports_paths",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "tests.test_rendering.test_partial_failure_retains_completed_paths[False]",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "tests.test_rendering.test_partial_failure_retains_completed_paths[True]",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "tests.test_rendering.test_preflight_failure_never_renders",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_rendering.test_existing_output_requires_permission_before_any_worker",
+          "seconds": 0.003,
+          "passed": true
+        },
+        {
+          "name": "tests.test_rendering.test_fallback_atomic_no_overwrite_and_cleanup[worker]",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "tests.test_rendering.test_fallback_atomic_no_overwrite_and_cleanup[cancel]",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "tests.test_rendering.test_fallback_atomic_no_overwrite_and_cleanup[collision]",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "tests.test_rendering.test_fallback_atomic_no_overwrite_and_cleanup[None]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_rendering.test_fallback_overwrite_only_after_success[0]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_rendering.test_fallback_overwrite_only_after_success[1]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_rendering.test_missing_frame_and_protected_input_fail_without_launch",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_rendering.test_source_hardlink_cannot_be_overwritten",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_rendering.test_planning_is_pure_and_rejects_missing_selection_or_duplicate_paths",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_rendering.test_geometry_callback_checks_crop_and_reference_region",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_rendering.test_validation_preserves_offline_save_but_render_requires_files",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_rendering.test_combined_permission_reaches_worker_and_every_manifest_clip[False]",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "tests.test_rendering.test_combined_permission_reaches_worker_and_every_manifest_clip[True]",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "tests.test_rendering.test_queued_cancellation_and_validation_failure_are_explicit",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_rendering.test_deflicker_replanning_preserves_no_overwrite_and_closes_session",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "tests.test_rendering.test_cropped_fallback_requires_native_bounds_checks",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_rendering.test_validation_only_preflights_without_analysis_or_publication[False]",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "tests.test_rendering.test_validation_only_preflights_without_analysis_or_publication[True]",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "tests.test_rendering.test_validation_failure_and_cancellation_report_plan_without_completed_files[worker-False]",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "tests.test_rendering.test_validation_failure_and_cancellation_report_plan_without_completed_files[worker-True]",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "tests.test_rendering.test_validation_failure_and_cancellation_report_plan_without_completed_files[cancel-False]",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "tests.test_rendering.test_validation_failure_and_cancellation_report_plan_without_completed_files[cancel-True]",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "tests.test_rendering.test_validation_requires_native_and_does_not_run_fallback",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_rendering.test_validation_refuses_implicit_overwrite_before_launch[False]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_rendering.test_validation_refuses_implicit_overwrite_before_launch[True]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_rendering.test_validation_mode_requires_boolean[None]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_rendering.test_validation_mode_requires_boolean[0]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_rendering.test_validation_mode_requires_boolean[1]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_rendering.test_validation_mode_requires_boolean[true]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_presets.test_find_preset_finds_saved_and_missing",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_presets.test_save_preset_preserves_existing_file_when_write_fails",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_presets.test_save_preset_rejects_settings_it_cannot_reload",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_presets.test_import_legacy_presets_uses_complete_copy",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_presets.test_load_preset_rejects_non_object_json",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_presets.test_load_preset_rejects_wrong_setting_types",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_presets.test_load_preset_maps_legacy_codec_families[0-h264_mp4]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_presets.test_load_preset_maps_legacy_codec_families[1-h265_mp4]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_presets.test_load_preset_maps_legacy_codec_families[2-h265_mp4]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_presets.test_load_preset_maps_legacy_codec_families[3-vp9_webm]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_presets.test_load_preset_maps_legacy_codec_families[4-vp9_webm]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_presets.test_load_preset_maps_legacy_codec_families[5-prores_mov]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_presets.test_load_preset_maps_legacy_codec_families[6-prores_mov]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_presets.test_load_preset_maps_legacy_codec_families[7-dnxhr_mov]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_presets.test_load_preset_maps_legacy_codec_families[8-dnxhr_mov]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_presets.test_load_preset_migrates_portable_legacy_settings",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_presets.test_load_preset_uses_defaults_for_unsupported_legacy_choices",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_presets.test_load_preset_current_keys_win_over_legacy_values",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_presets.test_export_presets_preserve_creative_settings_and_filename",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_presets.test_export_preset_save_remove_restore_and_conflicting_name",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_presets.test_export_presets_reject_unsafe_or_builtin_names[]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_presets.test_export_presets_reject_unsafe_or_builtin_names[../outside]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_presets.test_export_presets_reject_unsafe_or_builtin_names[folder/name]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_presets.test_export_presets_reject_unsafe_or_builtin_names[ProRes master]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_presets.test_export_presets_reject_unsafe_or_builtin_names[MP4 FOR SHARING]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_presets.test_export_presets_reject_unsafe_or_builtin_names[xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_presets.test_export_save_failure_keeps_previous_preset",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_presets.test_removing_linked_preset_does_not_touch_target",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_proxy.test_legacy_proxy_rejects_pan_zoom_before_writing",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_proxy.test_preview_spec_bakes_retime_and_outputs_png_sequence",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_proxy.test_preview_ready_requires_built_frames_and_matching_meta",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_proxy.test_build_preview_reports_progress",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_proxy.test_successful_build_removes_only_same_sequence_variants",
+          "seconds": 0.003,
+          "passed": true
+        },
+        {
+          "name": "tests.test_proxy.test_failed_rebuild_preserves_current_preview",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "tests.test_proxy.test_mid_commit_failure_restores_current_preview",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "tests.test_proxy.test_failed_variant_keeps_last_good_preview",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "tests.test_proxy.test_cache_ceiling_removes_old_entries_but_keeps_new_preview",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "tests.test_proxy.test_node_curve_metadata_survives_json_roundtrip",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "tests.test_proxy.test_legacy_proxy_normalizes_orientation_and_invalidates_old_cache",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_proxy.test_straighten_rejects_legacy_proxy_before_cache_write",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_cli.test_create_inspect_and_edit_roundtrip",
+          "seconds": 0.013,
+          "passed": true
+        },
+        {
+          "name": "tests.test_cli.test_invalid_edit_does_not_change_file[patch0]",
+          "seconds": 0.007,
+          "passed": true
+        },
+        {
+          "name": "tests.test_cli.test_invalid_edit_does_not_change_file[patch1]",
+          "seconds": 0.008,
+          "passed": true
+        },
+        {
+          "name": "tests.test_cli.test_invalid_edit_does_not_change_file[patch2]",
+          "seconds": 0.007,
+          "passed": true
+        },
+        {
+          "name": "tests.test_cli.test_invalid_edit_does_not_change_file[patch3]",
+          "seconds": 0.008,
+          "passed": true
+        },
+        {
+          "name": "tests.test_cli.test_invalid_edit_does_not_change_file[patch4]",
+          "seconds": 0.007,
+          "passed": true
+        },
+        {
+          "name": "tests.test_cli.test_invalid_edit_does_not_change_file[patch5]",
+          "seconds": 0.008,
+          "passed": true
+        },
+        {
+          "name": "tests.test_cli.test_invalid_edit_does_not_change_file[patch6]",
+          "seconds": 0.007,
+          "passed": true
+        },
+        {
+          "name": "tests.test_cli.test_invalid_edit_does_not_change_file[patch7]",
+          "seconds": 0.008,
+          "passed": true
+        },
+        {
+          "name": "tests.test_cli.test_edit_by_complete_ref_and_stdin",
+          "seconds": 0.008,
+          "passed": true
+        },
+        {
+          "name": "tests.test_cli.test_reference_numbers_reject_boolean_aliases",
+          "seconds": 0.008,
+          "passed": true
+        },
+        {
+          "name": "tests.test_cli.test_create_requires_explicit_overwrite",
+          "seconds": 0.01,
+          "passed": true
+        },
+        {
+          "name": "tests.test_cli.test_scan_and_help_are_display_independent",
+          "seconds": 0.073,
+          "passed": true
+        },
+        {
+          "name": "tests.test_cli.test_render_result_status_and_cancellation[True-False-0]",
+          "seconds": 0.007,
+          "passed": true
+        },
+        {
+          "name": "tests.test_cli.test_render_result_status_and_cancellation[False-False-1]",
+          "seconds": 0.008,
+          "passed": true
+        },
+        {
+          "name": "tests.test_cli.test_render_result_status_and_cancellation[False-True-130]",
+          "seconds": 0.007,
+          "passed": true
+        },
+        {
+          "name": "tests.test_cli.test_render_overwrite_and_output_are_explicit_and_not_saved",
+          "seconds": 0.007,
+          "passed": true
+        },
+        {
+          "name": "tests.test_cli.test_conflicting_edit_preserves_other_writer",
+          "seconds": 0.008,
+          "passed": true
+        },
+        {
+          "name": "tests.test_cli.test_clip_id_survives_separate_cli_processes_and_offline_edit",
+          "seconds": 0.286,
+          "passed": true
+        },
+        {
+          "name": "tests.test_cli.test_validate_reports_shared_preflight_and_preserves_project[True-False-0]",
+          "seconds": 0.008,
+          "passed": true
+        },
+        {
+          "name": "tests.test_cli.test_validate_reports_shared_preflight_and_preserves_project[False-False-1]",
+          "seconds": 0.008,
+          "passed": true
+        },
+        {
+          "name": "tests.test_cli.test_validate_reports_shared_preflight_and_preserves_project[False-True-130]",
+          "seconds": 0.008,
+          "passed": true
+        },
+        {
+          "name": "tests.test_cli.test_validate_text_labels_planned_outputs_and_defaults_to_no_overwrite",
+          "seconds": 0.007,
+          "passed": true
+        },
+        {
+          "name": "tests.test_cli.test_validate_command_loads_without_display",
+          "seconds": 0.074,
+          "passed": true
+        },
+        {
+          "name": "tests.test_automation.test_allowed_create_scan_edit_save_reopen_and_revision_checks",
+          "seconds": 0.005,
+          "passed": true
+        },
+        {
+          "name": "tests.test_automation.test_startup_requires_explicit_existing_roots_and_writable_cache[no_write]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_automation.test_startup_requires_explicit_existing_roots_and_writable_cache[relative]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_automation.test_startup_requires_explicit_existing_roots_and_writable_cache[missing]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_automation.test_startup_requires_explicit_existing_roots_and_writable_cache[cache_outside]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_automation.test_project_embedded_paths_are_checked_before_scanning[input]",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "tests.test_automation.test_project_embedded_paths_are_checked_before_scanning[output]",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "tests.test_automation.test_project_embedded_paths_are_checked_before_scanning[selected]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_automation.test_project_embedded_paths_are_checked_before_scanning[active]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_automation.test_project_embedded_paths_are_checked_before_scanning[crop]",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "tests.test_automation.test_project_embedded_paths_are_checked_before_scanning[timing]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_automation.test_project_embedded_paths_are_checked_before_scanning[registry]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_automation.test_scan_refuses_symlink_escape_before_import[folder]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_automation.test_scan_refuses_symlink_escape_before_import[image]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_automation.test_scan_refuses_symlink_escape_before_import[nested_image]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_automation.test_nonexistent_write_targets_cannot_escape_through_symlink_parent",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_automation.test_session_capacity_close_and_shutdown",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_automation.test_render_forwards_immutable_snapshot_and_explicit_overwrite[False]",
+          "seconds": 0.004,
+          "passed": true
+        },
+        {
+          "name": "tests.test_automation.test_render_forwards_immutable_snapshot_and_explicit_overwrite[True]",
+          "seconds": 0.003,
+          "passed": true
+        },
+        {
+          "name": "tests.test_automation.test_preview_offline_rejection_and_status_cancel_routing",
+          "seconds": 0.003,
+          "passed": true
+        },
+        {
+          "name": "tests.test_automation.test_failed_relink_preserves_project_catalog_ids_and_revision[outside]",
+          "seconds": 0.005,
+          "passed": true
+        },
+        {
+          "name": "tests.test_automation.test_failed_relink_preserves_project_catalog_ids_and_revision[collision]",
+          "seconds": 0.006,
+          "passed": true
+        },
+        {
+          "name": "tests.test_automation.test_failed_relink_preserves_project_catalog_ids_and_revision[scan_error]",
+          "seconds": 0.006,
+          "passed": true
+        },
+        {
+          "name": "tests.test_automation.test_write_root_is_readable_but_read_root_is_not_writable",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_automation.test_mutation_requires_explicit_integer_revision[None]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_automation.test_mutation_requires_explicit_integer_revision[True]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_automation.test_mutation_requires_explicit_integer_revision[-1]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_automation.test_mutation_requires_explicit_integer_revision[0]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_automation.test_relink_preserves_stored_symlink_alias_for_exact_replacement",
+          "seconds": 0.006,
+          "passed": true
+        },
+        {
+          "name": "tests.test_automation.test_offline_references_count_toward_clip_capacity_before_scan",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "tests.test_automation.test_scan_discovery_is_one_revision_and_undo_survives_noop_edit",
+          "seconds": 0.008,
+          "passed": true
+        },
+        {
+          "name": "tests.test_automation.test_registry_only_offline_clip_counts_toward_limit",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_automation.test_validation_uses_scoped_revision_checked_snapshot",
+          "seconds": 0.003,
+          "passed": true
+        },
+        {
+          "name": "tests.test_pan_zoom_model.test_strict_model_and_json_validation[fields0]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_pan_zoom_model.test_strict_model_and_json_validation[fields1]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_pan_zoom_model.test_strict_model_and_json_validation[fields2]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_pan_zoom_model.test_strict_model_and_json_validation[fields3]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_pan_zoom_model.test_strict_model_and_json_validation[fields4]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_pan_zoom_model.test_strict_model_and_json_validation[fields5]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_pan_zoom_model.test_strict_model_and_json_validation[fields6]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_pan_zoom_model.test_strict_model_and_json_validation[fields7]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_pan_zoom_model.test_strict_model_and_json_validation[fields8]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_pan_zoom_model.test_strict_model_and_json_validation[fields9]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_pan_zoom_model.test_strict_model_and_json_validation[fields10]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_pan_zoom_model.test_strict_model_and_json_validation[fields11]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_pan_zoom_model.test_strict_model_and_json_validation[fields12]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_pan_zoom_model.test_strict_model_and_json_validation[fields13]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_pan_zoom_model.test_lists_normalize_bypass_retains_and_near_pixel_aspects",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_pan_zoom_model.test_motion_output_clock_endpoints_and_hold[linear-quarter0]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_pan_zoom_model.test_motion_output_clock_endpoints_and_hold[ease_in_out-quarter1]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_pan_zoom_model.test_edge_interpolation_does_not_escape_fixed_right_bottom",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_pan_zoom_model.test_invalid_motion_clock[True-3]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_pan_zoom_model.test_invalid_motion_clock[-1-3]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_pan_zoom_model.test_invalid_motion_clock[1.0-3]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_pan_zoom_model.test_invalid_motion_clock[0-0]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_pan_zoom_model.test_invalid_motion_clock[0-True]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_pan_zoom_model.test_trim_retime_and_hold_use_existing_timing_map",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_pan_zoom_model.test_domain_composition_stable_canvas_and_offline_validation",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_pan_zoom_model.test_atomic_multi_model_edits_swap_bypass_history_and_editor_parity",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "tests.test_pan_zoom_model.test_crop_edit_retains_motion_but_preflight_rejects_until_refit",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "tests.test_pan_zoom_model.test_source_aspect_preflight_and_fallback_reject_active_motion",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_pan_zoom_model.test_schema_migration_and_roundtrip_identity[1]",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "tests.test_pan_zoom_model.test_schema_migration_and_roundtrip_identity[2]",
+          "seconds": 0.003,
+          "passed": true
+        },
+        {
+          "name": "tests.test_pan_zoom_model.test_schema_migration_and_roundtrip_identity[3]",
+          "seconds": 0.004,
+          "passed": true
+        },
+        {
+          "name": "tests.test_pan_zoom_model.test_schema_migration_and_roundtrip_identity[4]",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "tests.test_pan_zoom_model.test_schema_migration_and_roundtrip_identity[5]",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "tests.test_pan_zoom_model.test_schema_migration_and_roundtrip_identity[6]",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "tests.test_pan_zoom_model.test_schema_migration_and_roundtrip_identity[7]",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "tests.test_pan_zoom_model.test_schema_migration_and_roundtrip_identity[8]",
+          "seconds": 0.003,
+          "passed": true
+        },
+        {
+          "name": "tests.test_pan_zoom_model.test_schema_migration_and_roundtrip_identity[9]",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "tests.test_pan_zoom_model.test_schema_migration_and_roundtrip_identity[10]",
+          "seconds": 0.003,
+          "passed": true
+        },
+        {
+          "name": "tests.test_pan_zoom_model.test_verified_and_legacy_relink_keep_motion_and_reset_retains_identity",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "tests.test_pan_zoom_adapters.test_cli_pan_zoom_swap_bypass_and_persistence_preserve_other_edits",
+          "seconds": 0.048,
+          "passed": true
+        },
+        {
+          "name": "tests.test_pan_zoom_adapters.test_invalid_cli_motion_patch_is_atomic[bad0]",
+          "seconds": 0.017,
+          "passed": true
+        },
+        {
+          "name": "tests.test_pan_zoom_adapters.test_invalid_cli_motion_patch_is_atomic[bad1]",
+          "seconds": 0.017,
+          "passed": true
+        },
+        {
+          "name": "tests.test_pan_zoom_adapters.test_invalid_cli_motion_patch_is_atomic[bad2]",
+          "seconds": 0.017,
+          "passed": true
+        },
+        {
+          "name": "tests.test_pan_zoom_adapters.test_invalid_cli_motion_patch_is_atomic[bad3]",
+          "seconds": 0.018,
+          "passed": true
+        },
+        {
+          "name": "tests.test_pan_zoom_adapters.test_invalid_cli_motion_patch_is_atomic[bad4]",
+          "seconds": 0.017,
+          "passed": true
+        },
+        {
+          "name": "tests.test_pan_zoom_adapters.test_invalid_cli_motion_patch_is_atomic[bad5]",
+          "seconds": 0.017,
+          "passed": true
+        },
+        {
+          "name": "tests.test_pan_zoom_adapters.test_invalid_cli_motion_patch_is_atomic[bad6]",
+          "seconds": 0.017,
+          "passed": true
+        },
+        {
+          "name": "tests.test_pan_zoom_adapters.test_invalid_cli_motion_patch_is_atomic[bad7]",
+          "seconds": 0.017,
+          "passed": true
+        },
+        {
+          "name": "tests.test_pan_zoom_adapters.test_invalid_cli_motion_patch_is_atomic[bad8]",
+          "seconds": 0.017,
+          "passed": true
+        },
+        {
+          "name": "tests.test_pan_zoom_adapters.test_invalid_cli_motion_patch_is_atomic[bad9]",
+          "seconds": 0.017,
+          "passed": true
+        },
+        {
+          "name": "tests.test_pan_zoom_adapters.test_invalid_cli_motion_patch_is_atomic[bad10]",
+          "seconds": 0.017,
+          "passed": true
+        },
+        {
+          "name": "tests.test_pan_zoom_adapters.test_invalid_cli_motion_patch_is_atomic[bad11]",
+          "seconds": 0.018,
+          "passed": true
+        },
+        {
+          "name": "tests.test_pan_zoom_adapters.test_service_revision_history_scope_and_offline_motion_edits",
+          "seconds": 0.014,
+          "passed": true
+        },
+        {
+          "name": "tests.test_m4_crop_model.test_ratio_rejects_non_integer_pairs[True]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_m4_crop_model.test_ratio_rejects_non_integer_pairs[1]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_m4_crop_model.test_ratio_rejects_non_integer_pairs[16:9]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_m4_crop_model.test_ratio_rejects_non_integer_pairs[bad3]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_m4_crop_model.test_ratio_rejects_non_integer_pairs[bad4]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_m4_crop_model.test_ratio_rejects_non_integer_pairs[bad5]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_m4_crop_model.test_ratio_rejects_non_integer_pairs[bad6]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_m4_crop_model.test_ratio_rejects_non_integer_pairs[bad7]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_m4_crop_model.test_ratio_rejects_non_integer_pairs[bad8]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_m4_crop_model.test_ratio_rejects_non_integer_pairs[bad9]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_m4_crop_model.test_ratio_rejects_non_integer_pairs[bad10]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_m4_crop_model.test_ratio_rounding_validation_and_free_compatibility",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_m4_crop_model.test_fitted_ratio_center_and_bounds[ratio0]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_m4_crop_model.test_fitted_ratio_center_and_bounds[ratio1]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_m4_crop_model.test_fitted_ratio_center_and_bounds[ratio2]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_m4_crop_model.test_fitted_ratio_center_and_bounds[ratio3]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_m4_crop_model.test_numeric_resize_anchor_rounding_offline_and_clamp",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_m4_crop_model.test_locked_handles_keep_opposite_anchor_and_bounds[end0-w]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_m4_crop_model.test_locked_handles_keep_opposite_anchor_and_bounds[end0-e]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_m4_crop_model.test_locked_handles_keep_opposite_anchor_and_bounds[end0-n]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_m4_crop_model.test_locked_handles_keep_opposite_anchor_and_bounds[end0-s]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_m4_crop_model.test_locked_handles_keep_opposite_anchor_and_bounds[end0-wn]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_m4_crop_model.test_locked_handles_keep_opposite_anchor_and_bounds[end0-en]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_m4_crop_model.test_locked_handles_keep_opposite_anchor_and_bounds[end0-ws]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_m4_crop_model.test_locked_handles_keep_opposite_anchor_and_bounds[end0-es]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_m4_crop_model.test_locked_handles_keep_opposite_anchor_and_bounds[end1-w]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_m4_crop_model.test_locked_handles_keep_opposite_anchor_and_bounds[end1-e]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_m4_crop_model.test_locked_handles_keep_opposite_anchor_and_bounds[end1-n]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_m4_crop_model.test_locked_handles_keep_opposite_anchor_and_bounds[end1-s]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_m4_crop_model.test_locked_handles_keep_opposite_anchor_and_bounds[end1-wn]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_m4_crop_model.test_locked_handles_keep_opposite_anchor_and_bounds[end1-en]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_m4_crop_model.test_locked_handles_keep_opposite_anchor_and_bounds[end1-ws]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_m4_crop_model.test_locked_handles_keep_opposite_anchor_and_bounds[end1-es]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_m4_crop_model.test_locked_handles_keep_opposite_anchor_and_bounds[end2-w]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_m4_crop_model.test_locked_handles_keep_opposite_anchor_and_bounds[end2-e]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_m4_crop_model.test_locked_handles_keep_opposite_anchor_and_bounds[end2-n]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_m4_crop_model.test_locked_handles_keep_opposite_anchor_and_bounds[end2-s]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_m4_crop_model.test_locked_handles_keep_opposite_anchor_and_bounds[end2-wn]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_m4_crop_model.test_locked_handles_keep_opposite_anchor_and_bounds[end2-en]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_m4_crop_model.test_locked_handles_keep_opposite_anchor_and_bounds[end2-ws]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_m4_crop_model.test_locked_handles_keep_opposite_anchor_and_bounds[end2-es]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_m4_crop_model.test_locked_draw_clamps_and_move_keeps_shape[start0-end0]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_m4_crop_model.test_locked_draw_clamps_and_move_keeps_shape[start1-end1]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_m4_crop_model.test_locked_draw_clamps_and_move_keeps_shape[start2-end2]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_m4_crop_model.test_locked_draw_clamps_and_move_keeps_shape[start3-end3]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_m4_crop_model.test_offline_atomic_edits_lock_resize_unlock_bypass_and_history",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "tests.test_m4_crop_model.test_locked_explicit_shape_and_default_settings_edits",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_m4_crop_model.test_legacy_versions_migrate_to_free_and_schema10_roundtrips[1]",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "tests.test_m4_crop_model.test_legacy_versions_migrate_to_free_and_schema10_roundtrips[2]",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "tests.test_m4_crop_model.test_legacy_versions_migrate_to_free_and_schema10_roundtrips[3]",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "tests.test_m4_crop_model.test_legacy_versions_migrate_to_free_and_schema10_roundtrips[4]",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "tests.test_m4_crop_model.test_legacy_versions_migrate_to_free_and_schema10_roundtrips[5]",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "tests.test_m4_crop_model.test_legacy_versions_migrate_to_free_and_schema10_roundtrips[6]",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "tests.test_m4_crop_model.test_legacy_versions_migrate_to_free_and_schema10_roundtrips[7]",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "tests.test_m4_crop_model.test_legacy_versions_migrate_to_free_and_schema10_roundtrips[8]",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "tests.test_m4_crop_model.test_legacy_versions_migrate_to_free_and_schema10_roundtrips[9]",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "tests.test_m4_crop_model.test_editor_validation_and_direct_commit_reject_corrupted_ratio",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_m4_crop_presets.test_builtin_one_undo_preserves_timing_delivery_and_even_output",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "tests.test_m4_crop_presets.test_save_is_independent_and_remove_restore_never_clobbers",
+          "seconds": 0.006,
+          "passed": true
+        },
+        {
+          "name": "tests.test_m4_crop_presets.test_read_only_lookup_conflicts_and_atomic_failure",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "tests.test_m4_crop_presets.test_names_reject_before_creating_library[]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_m4_crop_presets.test_names_reject_before_creating_library[../escape]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_m4_crop_presets.test_names_reject_before_creating_library[ bad]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_m4_crop_presets.test_names_reject_before_creating_library[bad ]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_m4_crop_presets.test_names_reject_before_creating_library[.]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_m4_crop_presets.test_names_reject_before_creating_library[..]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_m4_crop_presets.test_names_reject_before_creating_library[a/b]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_m4_crop_presets.test_names_reject_before_creating_library[a\\\\b]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_m4_crop_presets.test_names_reject_before_creating_library[x\\n]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_m4_crop_presets.test_names_reject_before_creating_library[xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_m4_crop_presets.test_symlinks_malformed_oversized_and_unknown_fields",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "tests.test_m4_crop_presets.test_bounds_stale_revision_and_missing_explicit_crop_leave_project_untouched",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "tests.test_m4_crop_presets.test_nonregular_preset_does_not_block_library_listing",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_m4_crop_presets.test_concurrent_process_cannot_publish_casefold_conflict",
+          "seconds": 0.063,
+          "passed": true
+        },
+        {
+          "name": "tests.test_m4_crop_presets.test_remove_serializes_snapshot_and_unlink_and_limit_rechecks",
+          "seconds": 0.003,
+          "passed": true
+        },
+        {
+          "name": "tests.test_m4_crop_presets.test_mutation_lock_checks_scope_before_open",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_adapters.test_cli_straighten_partial_guides_bypass_flips_and_persistence",
+          "seconds": 0.041,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_adapters.test_cli_horizon_and_angle_edits_share_one_consistent_operation",
+          "seconds": 0.026,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_adapters.test_cli_invalid_straighten_rejects_whole_patch[bad0]",
+          "seconds": 0.017,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_adapters.test_cli_invalid_straighten_rejects_whole_patch[bad1]",
+          "seconds": 0.017,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_adapters.test_cli_invalid_straighten_rejects_whole_patch[bad2]",
+          "seconds": 0.017,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_adapters.test_cli_invalid_straighten_rejects_whole_patch[bad3]",
+          "seconds": 0.017,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_adapters.test_cli_invalid_straighten_rejects_whole_patch[bad4]",
+          "seconds": 0.017,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_adapters.test_cli_invalid_straighten_rejects_whole_patch[bad5]",
+          "seconds": 0.017,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_adapters.test_cli_invalid_straighten_rejects_whole_patch[bad6]",
+          "seconds": 0.018,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_adapters.test_cli_invalid_straighten_rejects_whole_patch[bad7]",
+          "seconds": 0.017,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_adapters.test_cli_invalid_straighten_rejects_whole_patch[bad8]",
+          "seconds": 0.017,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_adapters.test_cli_invalid_straighten_rejects_whole_patch[bad9]",
+          "seconds": 0.017,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_adapters.test_cli_invalid_straighten_rejects_whole_patch[bad10]",
+          "seconds": 0.017,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_adapters.test_cli_invalid_straighten_rejects_whole_patch[bad11]",
+          "seconds": 0.017,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_adapters.test_cli_invalid_straighten_rejects_whole_patch[bad12]",
+          "seconds": 0.017,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_adapters.test_cli_invalid_straighten_rejects_whole_patch[bad13]",
+          "seconds": 0.017,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_adapters.test_cli_invalid_straighten_rejects_whole_patch[bad14]",
+          "seconds": 0.017,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_adapters.test_cli_invalid_straighten_rejects_whole_patch[bad15]",
+          "seconds": 0.017,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_adapters.test_cli_invalid_straighten_rejects_whole_patch[bad16]",
+          "seconds": 0.017,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_adapters.test_cli_invalid_straighten_rejects_whole_patch[bad17]",
+          "seconds": 0.018,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_adapters.test_service_straighten_revision_history_scope_offline_and_neutral",
+          "seconds": 0.014,
+          "passed": true
+        }
+      ]
+    },
+    "model": {
+      "passed": 57,
+      "xml": "build-native-m4-straighten/qualification/model.xml",
+      "log": "build-native-m4-straighten/qualification/model.log",
+      "cases": [
+        {
+          "name": "tests.test_straighten_model.test_strict_model_json_types_and_degenerate_guides[fields0]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_model.test_strict_model_json_types_and_degenerate_guides[fields1]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_model.test_strict_model_json_types_and_degenerate_guides[fields2]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_model.test_strict_model_json_types_and_degenerate_guides[fields3]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_model.test_strict_model_json_types_and_degenerate_guides[fields4]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_model.test_strict_model_json_types_and_degenerate_guides[fields5]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_model.test_strict_model_json_types_and_degenerate_guides[fields6]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_model.test_strict_model_json_types_and_degenerate_guides[fields7]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_model.test_strict_model_json_types_and_degenerate_guides[fields8]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_model.test_strict_model_json_types_and_degenerate_guides[fields9]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_model.test_strict_model_json_types_and_degenerate_guides[fields10]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_model.test_strict_model_json_types_and_degenerate_guides[fields11]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_model.test_strict_model_json_types_and_degenerate_guides[fields12]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_model.test_strict_model_json_types_and_degenerate_guides[fields13]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_model.test_strict_model_json_types_and_degenerate_guides[fields14]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_model.test_strict_model_json_types_and_degenerate_guides[fields15]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_model.test_strict_model_json_types_and_degenerate_guides[fields16]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_model.test_strict_model_json_types_and_degenerate_guides[fields17]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_model.test_strict_model_json_types_and_degenerate_guides[fields18]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_model.test_strict_model_json_types_and_degenerate_guides[fields19]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_model.test_strict_model_json_types_and_degenerate_guides[fields20]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_model.test_strict_model_json_types_and_degenerate_guides[fields21]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_model.test_horizon_levels_nearest_axis_independent_of_endpoint_direction[line0-0]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_model.test_horizon_levels_nearest_axis_independent_of_endpoint_direction[line1-0]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_model.test_horizon_levels_nearest_axis_independent_of_endpoint_direction[line2-0]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_model.test_horizon_levels_nearest_axis_independent_of_endpoint_direction[line3-0]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_model.test_horizon_levels_nearest_axis_independent_of_endpoint_direction[line4-45]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_model.test_horizon_levels_nearest_axis_independent_of_endpoint_direction[line5-45]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_model.test_horizon_levels_nearest_axis_independent_of_endpoint_direction[line6--5.710593137499643]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_model.test_normalized_guides_partial_edges_and_neutral_or_bypassed_matrix",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_model.test_flip_preserves_pixel_center_convention[True-False]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_model.test_flip_preserves_pixel_center_convention[False-True]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_model.test_flip_preserves_pixel_center_convention[True-True]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_model.test_rotation_reference_center_and_autofill_coverage[-45.0]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_model.test_rotation_reference_center_and_autofill_coverage[-23.0]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_model.test_rotation_reference_center_and_autofill_coverage[0.0]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_model.test_rotation_reference_center_and_autofill_coverage[19.0]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_model.test_rotation_reference_center_and_autofill_coverage[45.0]",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_model.test_opposite_edges_order_and_centroid_mean_edge_target[False-False-False]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_model.test_opposite_edges_order_and_centroid_mean_edge_target[True-False-True]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_model.test_opposite_edges_order_and_centroid_mean_edge_target[False-True-True]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_model.test_horizontal_edges_and_invalid_quads",
+          "seconds": 0.0,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_model.test_bounds_and_projection_poles_reject_before_rendering",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_model.test_horizon_semantic_derivation_manual_clear_atomicity_history_editor",
+          "seconds": 0.003,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_model.test_partial_guides_save_and_invalid_completed_quad_are_atomic",
+          "seconds": 0.003,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_model.test_schema12_migration_roundtrip_and_identity[1]",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_model.test_schema12_migration_roundtrip_and_identity[2]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_model.test_schema12_migration_roundtrip_and_identity[3]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_model.test_schema12_migration_roundtrip_and_identity[4]",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_model.test_schema12_migration_roundtrip_and_identity[5]",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_model.test_schema12_migration_roundtrip_and_identity[6]",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_model.test_schema12_migration_roundtrip_and_identity[7]",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_model.test_schema12_migration_roundtrip_and_identity[8]",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_model.test_schema12_migration_roundtrip_and_identity[9]",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_model.test_schema12_migration_roundtrip_and_identity[10]",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_model.test_schema12_migration_roundtrip_and_identity[11]",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_model.test_relink_registry_import_and_source_preflight",
+          "seconds": 0.002,
+          "passed": true
+        }
+      ]
+    },
+    "planning": {
+      "passed": 3,
+      "xml": "build-native-m4-straighten/qualification/planning.xml",
+      "log": "build-native-m4-straighten/qualification/planning.log",
+      "cases": [
+        {
+          "name": "tests.test_straighten_native.test_neutral_geometry_keeps_existing_native_plan_and_source_preview",
+          "seconds": 0.004,
+          "passed": true
+        },
+        {
+          "name": "tests.test_pan_zoom_native.test_native_planner_splits_motion_after_timing_and_keeps_bypass",
+          "seconds": 0.001,
+          "passed": true
+        },
+        {
+          "name": "tests.test_pan_zoom_native.test_preview_plan_uses_output_tick_and_source_bypasses_motion",
+          "seconds": 0.002,
+          "passed": true
+        }
+      ]
+    },
+    "acceptance-selected": {
+      "passed": 22,
+      "xml": "build-native-m4-straighten/qualification/acceptance-selected.xml",
+      "log": "build-native-m4-straighten/qualification/acceptance-selected.log",
+      "cases": [
+        {
+          "name": "tests.test_straighten_native.test_neutral_geometry_keeps_existing_native_plan_and_source_preview",
+          "seconds": 0.005,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_native.test_neutral_and_flips_are_exact_with_crop_and_low_bits[False-False]",
+          "seconds": 0.233,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_native.test_neutral_and_flips_are_exact_with_crop_and_low_bits[True-False]",
+          "seconds": 0.136,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_native.test_neutral_and_flips_are_exact_with_crop_and_low_bits[False-True]",
+          "seconds": 0.135,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_native.test_neutral_and_flips_are_exact_with_crop_and_low_bits[True-True]",
+          "seconds": 0.133,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_native.test_rotation_perspective_minification_motion_and_preview_match_golden[rotation]",
+          "seconds": 0.443,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_native.test_rotation_perspective_minification_motion_and_preview_match_golden[perspective]",
+          "seconds": 0.465,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_native.test_rotation_perspective_minification_motion_and_preview_match_golden[rotation_fill]",
+          "seconds": 0.449,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_native.test_rotation_perspective_minification_motion_and_preview_match_golden[perspective_fill]",
+          "seconds": 0.452,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_native.test_auto_fill_replicates_kernel_edges_without_darkening[rotation]",
+          "seconds": 0.037,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_native.test_auto_fill_replicates_kernel_edges_without_darkening[perspective]",
+          "seconds": 0.036,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_native.test_invalid_native_geometry_preflight_preserves_destination[dimensions]",
+          "seconds": 0.096,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_native.test_invalid_native_geometry_preflight_preserves_destination[singular]",
+          "seconds": 0.094,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_native.test_invalid_native_geometry_preflight_preserves_destination[pole]",
+          "seconds": 0.095,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_native.test_invalid_native_geometry_preflight_preserves_destination[footprint]",
+          "seconds": 0.095,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_native.test_combined_geometry_matches_per_clip_outputs_and_cancellation",
+          "seconds": 0.255,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_native.test_copied_real_photo_geometry_motion_and_preview",
+          "seconds": 5.791,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_gui.test_horizon_perspective_corners_flip_pending_save_and_reopen",
+          "seconds": 4.008,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_gui.test_real_photo_geometry_three_size_layout_and_originals_unchanged",
+          "seconds": 3.077,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_gui.test_actual_output_flip_pixels_and_corrected_source_remain_visible",
+          "seconds": 2.385,
+          "passed": true
+        },
+        {
+          "name": "tests.test_straighten_adapters.test_standalone_straighten_mcp_cli_persistence_and_failure_parity",
+          "seconds": 1.118,
+          "passed": true
+        },
+        {
+          "name": "tests.test_m2_integration.test_gui_cli_mcp_state_and_separate_combined_pixels_agree[straighten]",
+          "seconds": 2.676,
+          "passed": true
+        }
+      ]
+    },
+    "framing-regression": {
+      "passed": 14,
+      "xml": "build-native-m4-straighten/qualification/framing-regression.xml",
+      "log": "build-native-m4-straighten/qualification/framing-regression.log",
+      "cases": [
+        {
+          "name": "tests.test_pan_zoom_native.test_native_planner_splits_motion_after_timing_and_keeps_bypass",
+          "seconds": 0.002,
+          "passed": true
+        },
+        {
+          "name": "tests.test_pan_zoom_native.test_preview_plan_uses_output_tick_and_source_bypasses_motion",
+          "seconds": 0.003,
+          "passed": true
+        },
+        {
+          "name": "tests.test_pan_zoom_native.test_neutral_motion_preserves_every_source_bit_and_crop[False]",
+          "seconds": 0.236,
+          "passed": true
+        },
+        {
+          "name": "tests.test_pan_zoom_native.test_neutral_motion_preserves_every_source_bit_and_crop[True]",
+          "seconds": 0.132,
+          "passed": true
+        },
+        {
+          "name": "tests.test_pan_zoom_native.test_motion_retime_hold_preview_and_independent_rgb16_reference[linear]",
+          "seconds": 0.423,
+          "passed": true
+        },
+        {
+          "name": "tests.test_pan_zoom_native.test_motion_retime_hold_preview_and_independent_rgb16_reference[ease_in_out]",
+          "seconds": 0.414,
+          "passed": true
+        },
+        {
+          "name": "tests.test_pan_zoom_native.test_one_moving_frame_uses_end_and_invalid_bounds_preserve_output",
+          "seconds": 0.165,
+          "passed": true
+        },
+        {
+          "name": "tests.test_pan_zoom_native.test_combined_motion_resets_at_clip_boundary_and_matches_separate",
+          "seconds": 0.225,
+          "passed": true
+        },
+        {
+          "name": "tests.test_pan_zoom_native.test_cancel_pan_zoom_keeps_previous_destination_and_cleans_temp",
+          "seconds": 0.101,
+          "passed": true
+        },
+        {
+          "name": "tests.test_pan_zoom_native.test_copied_real_photo_motion_preview_and_end_hold",
+          "seconds": 1.744,
+          "passed": true
+        },
+        {
+          "name": "tests.test_pan_zoom_gui.test_start_end_gestures_numeric_controls_history_and_reopen",
+          "seconds": 5.313,
+          "passed": true
+        },
+        {
+          "name": "tests.test_pan_zoom_gui.test_real_photo_output_clock_playback_hold_and_three_size_layout",
+          "seconds": 4.097,
+          "passed": true
+        },
+        {
+          "name": "tests.test_m4_crop_gui.test_locked_numeric_gestures_history_clip_switch_and_reopen",
+          "seconds": 2.101,
+          "passed": true
+        },
+        {
+          "name": "tests.test_m4_crop_gui.test_real_photo_saved_presets_and_three_size_layout",
+          "seconds": 5.372,
+          "passed": true
+        }
+      ]
+    }
+  },
+  "resources": [
+    {
+      "task": "compile-candidate",
+      "returncode": 0,
+      "seconds": 6.099968569993507,
+      "kernel_peak_mib": 319.46875,
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "stop_reason": null,
+      "command": [
+        "/usr/bin/bash",
+        "/home/carlosm/.codex/worktrees/6638/Py-Timelapse-Maker/build-native-m4-straighten/qualification/compile.sh",
+        "/home/carlosm/.codex/worktrees/6638/Py-Timelapse-Maker"
+      ],
+      "scope_report": "build-native-m4-straighten/qualification/compile-candidate-scope.json",
+      "outer_report": "build-native-m4-straighten/qualification/compile-candidate-outer.json"
+    },
+    {
+      "task": "acceptance",
+      "returncode": 4,
+      "seconds": 1.159991282998817,
+      "kernel_peak_mib": 74.94921875,
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "stop_reason": null,
+      "command": [
+        "/home/carlosm/.codex/worktrees/9ea7/Py-Timelapse-Maker/build-native-foundation/test-env/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "-o",
+        "pythonpath=/home/carlosm/.codex/worktrees/6638/Py-Timelapse-Maker",
+        "-p",
+        "no:cacheprovider",
+        "--junitxml=/home/carlosm/.codex/worktrees/6638/Py-Timelapse-Maker/build-native-m4-straighten/qualification/acceptance.xml",
+        "--basetemp=/home/carlosm/.codex/worktrees/6638/Py-Timelapse-Maker/build-native-m4-straighten/qualification/pytest-acceptance",
+        "/home/carlosm/.codex/worktrees/6638/Py-Timelapse-Maker/tests/test_straighten_native.py",
+        "/home/carlosm/.codex/worktrees/6638/Py-Timelapse-Maker/tests/test_straighten_gui.py",
+        "/home/carlosm/.codex/worktrees/6638/Py-Timelapse-Maker/tests/test_straighten_adapters.py::test_standalone_mcp_straighten_history_save_and_cli_parity",
+        "/home/carlosm/.codex/worktrees/6638/Py-Timelapse-Maker/tests/test_m2_integration.py::test_gui_cli_mcp_state_and_separate_combined_pixels_agree[straighten]"
+      ],
+      "scope_report": "build-native-m4-straighten/qualification/acceptance-scope.json",
+      "outer_report": "build-native-m4-straighten/qualification/acceptance-outer.json"
+    },
+    {
+      "task": "acceptance-selected",
+      "returncode": 0,
+      "seconds": 23.678464355005417,
+      "kernel_peak_mib": 335.9765625,
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "stop_reason": null,
+      "command": [
+        "/home/carlosm/.codex/worktrees/9ea7/Py-Timelapse-Maker/build-native-foundation/test-env/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "-o",
+        "pythonpath=/home/carlosm/.codex/worktrees/6638/Py-Timelapse-Maker",
+        "-p",
+        "no:cacheprovider",
+        "--junitxml=/home/carlosm/.codex/worktrees/6638/Py-Timelapse-Maker/build-native-m4-straighten/qualification/acceptance-selected.xml",
+        "--basetemp=/home/carlosm/.codex/worktrees/6638/Py-Timelapse-Maker/build-native-m4-straighten/qualification/pytest-acceptance-selected",
+        "/home/carlosm/.codex/worktrees/6638/Py-Timelapse-Maker/tests/test_straighten_native.py",
+        "/home/carlosm/.codex/worktrees/6638/Py-Timelapse-Maker/tests/test_straighten_gui.py",
+        "/home/carlosm/.codex/worktrees/6638/Py-Timelapse-Maker/tests/test_straighten_adapters.py::test_standalone_straighten_mcp_cli_persistence_and_failure_parity",
+        "/home/carlosm/.codex/worktrees/6638/Py-Timelapse-Maker/tests/test_m2_integration.py::test_gui_cli_mcp_state_and_separate_combined_pixels_agree[straighten]"
+      ],
+      "scope_report": "build-native-m4-straighten/qualification/acceptance-selected-scope.json",
+      "outer_report": "build-native-m4-straighten/qualification/acceptance-selected-outer.json"
+    },
+    {
+      "task": "framing-regression",
+      "returncode": 0,
+      "seconds": 20.998062113998458,
+      "kernel_peak_mib": 354.52734375,
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "stop_reason": null,
+      "command": [
+        "/home/carlosm/.codex/worktrees/9ea7/Py-Timelapse-Maker/build-native-foundation/test-env/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "-o",
+        "pythonpath=/home/carlosm/.codex/worktrees/6638/Py-Timelapse-Maker",
+        "-p",
+        "no:cacheprovider",
+        "--junitxml=/home/carlosm/.codex/worktrees/6638/Py-Timelapse-Maker/build-native-m4-straighten/qualification/framing-regression.xml",
+        "--basetemp=/home/carlosm/.codex/worktrees/6638/Py-Timelapse-Maker/build-native-m4-straighten/qualification/pytest-framing-regression",
+        "/home/carlosm/.codex/worktrees/6638/Py-Timelapse-Maker/tests/test_pan_zoom_native.py",
+        "/home/carlosm/.codex/worktrees/6638/Py-Timelapse-Maker/tests/test_pan_zoom_gui.py",
+        "/home/carlosm/.codex/worktrees/6638/Py-Timelapse-Maker/tests/test_m4_crop_gui.py"
+      ],
+      "scope_report": "build-native-m4-straighten/qualification/framing-regression-scope.json",
+      "outer_report": "build-native-m4-straighten/qualification/framing-regression-outer.json"
+    }
+  ],
+  "limits": {
+    "app_high_mib": 1280,
+    "app_max_mib": 2048,
+    "swap_max": 0,
+    "app_stop_mib": 1536,
+    "outer_rss_stop_mib": 2048,
+    "host_reserve_mib": 3072,
+    "gpu_free_min_mib": 512,
+    "disk_reserve_gib": 5,
+    "AC_required": true
+  },
+  "native_candidate": {
+    "path": "build-native-m4-straighten/qualification/timelapse-render",
+    "sha256": "9d3805e716a933ad2f77748095a9f431cb3271d83f90b3fa82cce4a0e4b34225",
+    "backend": "cpu-rgb16-projective-lanczos"
+  },
+  "unchanged_baselines": {
+    "build-native-orientation/qualification/timelapse-render": "7b2621b5076816a1e527bf2e1b10c551b2833d9d4fee5246c56d1bab87c97310",
+    "build-native-m4-panzoom/qualification/timelapse-render": "ad2d66041d1011b2d1059506902c1931a6860b6a3ba4466cf748c08ce4bf96b2"
+  },
+  "installed_flatpak_commit": "95857d612ff7f82aa1dcfcaea7c90034a68b81e1037dc47b453a09e8b7750c62",
+  "pixel_checks": {
+    "neutral_and_flips": "exact RGB16 low-bit preservation, with static crop",
+    "general_geometry": "Independent NumPy DLT/affine + Lanczos reference; maximum 1 unit in 16-bit channels",
+    "autofill": "constant RGB16 inputs remain exact including corners for rotation and perspective",
+    "preview_export": "exact selected source-mapped output frames including final hold",
+    "adapters": "GUI callbacks, CLI subprocess, real stdio MCP separate/combined pixel equality; geometry+PanZoom+Deflicker+retime/hold"
+  },
+  "real_media": {
+    "source_root_read_only": "/home/carlosm/Documents/Dev/Py-Timelapse-Maker/timelapse_test_images",
+    "native": "three copied real photographs,720px-wide geometry+motion export and preview parity; original stat/SHA checks passed",
+    "gui_report": "build-native-m4-straighten/qualification/pytest-acceptance-selected/test_real_photo_geometry_three0/real-photo-gui.json",
+    "originals_unchanged": true
+  },
+  "screenshots": [
+    {
+      "path": "build-native-m4-straighten/qualification/pytest-acceptance-selected/test_horizon_perspective_corne0/straighten-edited.png",
+      "sha256": "a63e12369ad64a30a79dc99b141eaaa607567a74ea172a71c263a4980b16d65a"
+    },
+    {
+      "path": "build-native-m4-straighten/qualification/pytest-acceptance-selected/test_real_photo_geometry_three0/straighten-compact.png",
+      "sha256": "b65e60f0a820868234015afa22339e9a210e0c426d1af2ede9dac3053d262eaa"
+    },
+    {
+      "path": "build-native-m4-straighten/qualification/pytest-acceptance-selected/test_real_photo_geometry_three0/straighten-maximized.png",
+      "sha256": "cfbf4fd7953176f095abae9cf958d968c141667c7a98a0060e54153d3316b1dc"
+    },
+    {
+      "path": "build-native-m4-straighten/qualification/pytest-acceptance-selected/test_real_photo_geometry_three0/straighten-normal.png",
+      "sha256": "41b9fe349cdd7949ffb94cacc8106a6746e12572b5afb564d3da3321e20106d3"
+    },
+    {
+      "path": "build-native-m4-straighten/qualification/pytest-acceptance-selected/test_real_photo_geometry_three0/straighten-rotation.png",
+      "sha256": "6f1291f5bc6d2896fa0d5a854ceaaae694958bf9b95f3e4adb23d3c61e4bb870"
+    }
+  ],
+  "visual_review": "normal,1180x760 compact,maximized and rotation images inspected against docs/design/straighten.png; thin guides,four endpoints,grid,Clear guides/divider/Flip visible; actual flip color-landmark test passed",
+  "review_fixes": [
+    "Corrected source remains visible while incompatible PanZoom bounds are repaired",
+    "Bypassed perspective arrow keys cannot mutate stored guides",
+    "Auto-fill uses replicated boundary pixels to avoid black-extension kernel darkening"
+  ],
+  "failed_attempts": [
+    {
+      "task": "acceptance",
+      "cause": "Incorrect standalone MCP pytest node selector; no tests collected",
+      "resolution": "Corrected selector; subsequent22-case batch passed",
+      "resource_failure": false
+    }
+  ],
+  "pan_zoom_gate_closed": {
+    "record": "benchmarks/engine/m4-pan-zoom-validation-2026-11-28.json",
+    "followup": "Four pending GUI checks passed after AC reconnect with unchanged guards",
+    "approval_timeout": "First launch approval review timed out; permitted single retry succeeded"
+  },
+  "source_hashes": {
+    "timelapse_maker/__init__.py": "dd60d4013018b4ae6a569a445b13e013b1ccb97354999a40b0222453b19ccaf3",
+    "timelapse_maker/__main__.py": "ecfead1b2375bdc9017241962dff040692507d20fba6c530782708057fa10e7e",
+    "timelapse_maker/_storage.py": "567119540beaa0310c8bd4893f5e399cbfcff8fda59541378f729611353ca671",
+    "timelapse_maker/access.py": "ca1b9336d08766de071d04b19c255f024aade8ecdd671c842bb5ca807486a3b8",
+    "timelapse_maker/app.py": "97861ddb1385569fb1cc07c4800c74d1fe231cbfbda90a626bb1d31f3b8c7490",
+    "timelapse_maker/automation.py": "6a016c78560ef6113d44b94d1fd9fc78fc15254d3a85424a79d57e86cb9979ce",
+    "timelapse_maker/cli.py": "d748d22401be149f2a1d62298250f0f25019b0c602bc1ba57bd8623bcd191b9a",
+    "timelapse_maker/combined.py": "fb4a505084702afeb89eaf3b0485d294976f10701dac3253699083aa0fb5b4ba",
+    "timelapse_maker/crop_presets.py": "36fc88c36b8b816e73887edc727129352bdc6b9569719542737f6339643bf172",
+    "timelapse_maker/deflicker.py": "602441b6a73e0ab91fd7ae95c7483f26de691de1f7bd434d6a7bf8d93cf2ed46",
+    "timelapse_maker/deflicker_ui.py": "831c9e4886ee5032486279e17f15d4b29a25aee80d7796c8351754c503eaf7ec",
+    "timelapse_maker/engine.py": "803135507e5ea54456ddab8f69dbc0be67e5e2b9c357641ec7d53aa572d966e6",
+    "timelapse_maker/export_ui.py": "d8f24a02b12268ff2db248c769e6cb4dbea2b7f70894c7b347cc1a4268c7be92",
+    "timelapse_maker/framing.py": "3a96dc28eab501c2acdd11c7dd1782c5478ece62ef222ac0b122407f8ab1cf8e",
+    "timelapse_maker/jobs.py": "b9f370b61bdd3d6216f782c978a11128c9554c7504736d9022d77f759ef17e80",
+    "timelapse_maker/mcp_server.py": "946a2ed471da792861ef98db8555e2bfac8ea716d2ac1a37af7e3c81ec574add",
+    "timelapse_maker/metadata.py": "331635e3a0da6f875d89a6d9a92e57b4310e46bb18a621e56cf330ef420b6130",
+    "timelapse_maker/monitoring.py": "8e29ebd2cb8b97bc19a539b5cd06b7ed1c4613329bc580005915b0e6927d4c19",
+    "timelapse_maker/native.py": "3fa24d0fa2723aa26bb9ca8149f1a540197d5fa8f632ff74713cbb9906094f62",
+    "timelapse_maker/operations.py": "3ef469fb290b3150270700541667324e0c1c384cd085c159adc45f458f25657f",
+    "timelapse_maker/pan_zoom.py": "e5ddd5a9a0403402d50ae4427f1e5e0f623f562e65e6da6182a901aae82f0dd2",
+    "timelapse_maker/pan_zoom_ui.py": "1a9700c9a3ab401733ae7f0c2c9e756bc858af44578edca76d9d0c6cf2ff23a6",
+    "timelapse_maker/playback.py": "0aae1d8fa94dd6d31733ad74a50695b45f167302bc25cccf07e23291f7df7d42",
+    "timelapse_maker/presets.py": "bc8dd7be51780f2de37de1ee7311fe3a293b899c4f9ff1f34c8b5d4616006aaf",
+    "timelapse_maker/preview.py": "b5a213122183a98d6bb4809ce45e67343b81ac704e1eb5a0c53c105ad32e8584",
+    "timelapse_maker/project.py": "5564346f9803d1179f203e5af8449f060f98c7dced826e675069ee20e1dcf3c1",
+    "timelapse_maker/proxy.py": "7276440d3c68c7e093efdb7a691909bc8b1f6e9404061aa88e332dd0cbe01211",
+    "timelapse_maker/relink.py": "fdef4b1eeeb300a4a3a5228907dac96686f154be4477030f43bdf5bda0d4c347",
+    "timelapse_maker/relink_ui.py": "0e676a5e98ff8867d7c27521ed3910647fd0335270f10a793f98d65add0104f4",
+    "timelapse_maker/rendering.py": "663e47b9f985b5fd850da5d5e3799fdc5d487fff0fdf3aa7a6545af3c3ca1e83",
+    "timelapse_maker/retime.py": "4368a9257960ed6389b5fac7fdbbea71b13d9a591d6d69b3034ad94dc6232ca4",
+    "timelapse_maker/retime_ui.py": "6cca244f40cf2dc11ac240733959a18f336f7ea4bdd3090c5dfc8453f59c319f",
+    "timelapse_maker/runner.py": "7519ce6585f8846adfb8ac9c0f83f3f96e9ae57281b65661d0d52993c0921cfb",
+    "timelapse_maker/straighten.py": "7900275982c10cc5c6ff03a0c240105360ddbbd15cdf24e76ae02e74f1459c53",
+    "timelapse_maker/straighten_ui.py": "3ff67b24faea21088365e69f68e3312879e3d079525c2dae26adf3d4e7532b37",
+    "timelapse_maker/timing_ui.py": "a31a9c58bdddd1756243cfa8c080e5ee151397ed77caf5b8ce55b788123873e6",
+    "timelapse_maker/viewer.py": "f1abeb7c94f3798510a74f9fea90a7dafd3528d404c238566688e7ba4a2471fa",
+    "native/color.hpp": "43fff8ce57723ebcab8f8e96a8943a83b666cb0f8bfbb80efc3c0f571e3f1c38",
+    "native/cuda_backend.cpp": "3495dfebb35ca027943942f4b35f17b1416872d8f17b83ec3e85e424bf368ad2",
+    "native/exposure.hpp": "274e9f2e95d344adb46df9b34c5d1a168c31bb01117dfe9ed882b0accb52a5d3",
+    "native/hip_backend.cpp": "3e13710a257b0bdc4dcee04c024a7f767f66104e0335c970290c16d7b8ea85c6",
+    "native/kernels.cu": "c58522d1f684cc4ed423830c027622e0bb8448a803cef4d123846354a8ec32c5",
+    "native/memory.hpp": "83cd3777cf5218e2e5789710600e19c5c467aa74ba6f06cc7b7850af5ec28af7",
+    "native/renderer.cpp": "cc67d896d4069adff68cfe667f7f4d8fec05bf460b34f00adf5020da0c505d6e",
+    "native/resample.hpp": "609397bc80d67d27e6c602031d8b2c59c2638fad800c5769c573dc05d08dbcf2",
+    "tests/test_app.py": "2f2178b5171b8f3913c4ff0939c3c3d1d766b0893449d851b873f12bed509085",
+    "tests/test_automation.py": "5f55c62b12aabd16ea8f082d35c7790ae7efba7af5a2ef38823c8177834e0174",
+    "tests/test_cli.py": "c873ae43f7fc2c871c9c25f1dcb2e8d91511c564ec7592dcf974446e3dec94a4",
+    "tests/test_combined.py": "dcf04d0249296403172748bc31f3cd96d0aab5fdd4b4bbb606c0b1511184d049",
+    "tests/test_deflicker.py": "596e88e1e34ca9cdb2dc095f7c92417000a9cb509c4e262fae0d7ec8e76bb902",
+    "tests/test_engine.py": "82cdf6af4451e536aff79dae5c7a1b0bce84598b3b770ae05a09b1599d6fffb6",
+    "tests/test_exif_color.py": "8c90c7ea9c23e8a5bbacaa40bb19769f55c847e33c470a6b1d6fe6b7eab089f1",
+    "tests/test_export_ui.py": "705a77ca36f5b8b4e00479088e3f951476aee60137acc16e4571e92059b8c0bb",
+    "tests/test_flatpak_gpu.py": "114ebb17fca5b0752a8dccd7261cadb7809bf7109c1a50905d8af4e5facc0c47",
+    "tests/test_frame_preview.py": "12773213fcf23d7b1cc51752bc592ea2d7aed297216b1622bf18bbe0205c92d5",
+    "tests/test_gpu.py": "4f5c55f2b7abaf5658928311675f5bbd1f2548684b5cecb6fae989c401021ee6",
+    "tests/test_gpu_guard.py": "99fec99f7e309252babd2539d69927fd54236408ad02bc409d1fb05052f76f1d",
+    "tests/test_identity_workflow.py": "20de54e2dc63f465559d8b0a927e8ccc6b7f30c4b576a7deaff01ce4cba9445b",
+    "tests/test_jobs.py": "be46e846deaf7dd366c26211e638374e35942bc5bead55ceff30df8ad68a79f5",
+    "tests/test_m2_acceptance.py": "c00c9c8d2a864d280c33afb97fbc0c9595e6807b786b4d7889ac52f341a986e4",
+    "tests/test_m2_gui.py": "13e2afca9f941abefd93c27be26ddef0f19af69ef3a318c9fabf8db61f0432a3",
+    "tests/test_m2_integration.py": "39f66d0d7528c4f68f2eea50ba3c2a8302fa01915ded3ea62a7d5c66870391cb",
+    "tests/test_m3_adapters.py": "a4ed30d25116917d7344f998fe16ed6ad5fa759d0a2b3da52c6ed29390f15dcc",
+    "tests/test_m3_formats.py": "135190584439a9f75df0b6836437994f675dc74d62c5a68b5fe26f45063c3bd6",
+    "tests/test_m3_inspection_integration.py": "fb70d3c8683a750ac9f863efc781470912a9f8236ad81a65f73f8391d9c50e12",
+    "tests/test_m3_real_browsing.py": "a4839b91aa24ede70953bfc69db43b6e4d0bfe8a59525a3e475d6bb970a687df",
+    "tests/test_m3_real_metadata.py": "c6b131ba20dfdb54a941c5067037063687b274c1aeb38b1f504b7442729f8f14",
+    "tests/test_m3_real_recovery.py": "778de06c5db45a3f7721610ec97d9307d6a6d1daf6d30bf9d6c9c0747ff0b163",
+    "tests/test_m3_session.py": "ce32c40d634ba418b812b2c28661685868c141e0e44cd706405cfc129d705d2f",
+    "tests/test_m3_storage.py": "e354aec7731cb767e7432580193ea8466846cec39142ac4702f711a2a0a80b84",
+    "tests/test_m3_viewer.py": "6e2b92aac610713c5293b890849132894b4cb1fef372f44ddf68cf9228b7394f",
+    "tests/test_m3_workspace.py": "528e3152deb3a7c6c468a320682a8e6b4fd380bbbe213505f4009b32d6e8a3a8",
+    "tests/test_m4_crop_adapters.py": "51931e6cc7bb36835c073e4f3ace408e3e7885c92c787a3c3764fa169aed76d4",
+    "tests/test_m4_crop_gui.py": "7ce080fb87a99ecdaa4524b0051a546d73b9d01028da19fe2e7d8df13e389466",
+    "tests/test_m4_crop_integration.py": "08bd2f7c1dafeb5cb200f39a9ffc475f54a6f6229e8254ce8aaf58ed918d2f99",
+    "tests/test_m4_crop_model.py": "10c9effd73458f4119b782ef9f69564ddfdbb8773a377b709dd2b8acff81f5fa",
+    "tests/test_m4_crop_presets.py": "5023b271a92f747985782f2c58a98d5d85a3b4039e77a361830979b4d4955b0c",
+    "tests/test_mcp_integration.py": "981ffcadf59825e0e66abd74547f967d808e2bc49d28d30929f5fbf3a573926c",
+    "tests/test_mcp_server.py": "a1247600fe5e4299aee60081d1619fd654028d384d610e3f98ed559cbee8e727",
+    "tests/test_memory_scope.py": "7146b94cfd44397ef5453aa9ba8da7c80ccc5aad731b2442594b37486434771d",
+    "tests/test_metadata.py": "b5674839a54be1da420b76f6e247d6137a578b0b386f1ec746fb6a228a450e20",
+    "tests/test_native.py": "8a5b0b772d3f1f6eaad74020a9f839ba907fd3f0938ef2bb64efb7bc0ce76685",
+    "tests/test_operations.py": "ffed826ee17bc0a753518cdc1df7452036da9469828b39cf9e34c1895b442030",
+    "tests/test_operations_integration.py": "4f478b8a92dfd6ac88bfdfa1305f9e56329c714a862e04b95527a94556a1eb67",
+    "tests/test_orientation.py": "055506eaa70d92c221da9c2380f9a9976e69387bbeccf97451be2ed675f32b71",
+    "tests/test_pan_zoom_adapters.py": "48b9b2e0ab6d6fb53ee399b7077195012d38aa239f1a7ad28f63f8b045e9b1c5",
+    "tests/test_pan_zoom_gui.py": "66a6ce24a4f536950b91533e1f04d3c3e01b814bfbcb31df292746a19aa69687",
+    "tests/test_pan_zoom_model.py": "b67b81de8aee9ea6e6c1a3f66dd07bd7b9cde9494254dda3cd8bd283c27c72b2",
+    "tests/test_pan_zoom_native.py": "295105443be16779fd9cb67aa38b76f498768bc8b79ca19aa5f099837b9a58e3",
+    "tests/test_parallel_processing.py": "b229a97824e9ea0bc705ec4a6f236666555b46b56da69fdf98b71287eb775606",
+    "tests/test_playback.py": "9b7684590b1d59c89b81fe4f9973bc54c2e63d64c1c53239bd7600882188c919",
+    "tests/test_playback_benchmark.py": "220170e0a5c3c034f76fb513d9d730e8a452c08368f446330b4d7a37735390a6",
+    "tests/test_portable.py": "fbf7b0704407e5f29d77a0b3ba37ff8ff402116d01dbe5fcdecbabdf44703ebc",
+    "tests/test_presets.py": "bff6f62db3bdaef7ba105512285a9649182d0dc69025cf6bd2e08ca32f45a4b5",
+    "tests/test_preview_worker.py": "0eb7922d6ab8a7d1261bbec9fc8226fa3e8fa0032a97fd91cb4dc5dac446bc61",
+    "tests/test_project.py": "d2840a6b66e13d0f1f26e221135aa0914eac0bd04e89e0342518d6b2eeeac0bd",
+    "tests/test_proxy.py": "e6370a85e96ced754b926db4212741919c73947a58f045ff5be3c7d3d021d27a",
+    "tests/test_recovery.py": "ed95e396c2168a59ea08e06114ddc356f645c4509222efe0518a094d692492b6",
+    "tests/test_relink.py": "472c4ff0a729386f970fe82b611dbc7de9317ed819ebc4947e23936367ab4b83",
+    "tests/test_relink_adapters.py": "8465b76c0add84a4debdfb61a18451b2383eb136207e895a682fbe882803ae6c",
+    "tests/test_relink_integration.py": "a0b60140a0720cf60fc55bcaa58d6c20419df436c2c4593c5588782d32458f85",
+    "tests/test_relink_ui.py": "8515679bedc8eae95e14f547cca37f39ebfa72cd912ed37150ae29adb1c54555",
+    "tests/test_rendering.py": "86bd53b8cb10cdb511e49ffce330ebf4b6c6b126417896e793a7ab7787e65568",
+    "tests/test_retime.py": "26f64816197d5007823647782dde9726edd2b3a4f0ab68966e6a8799e59f204d",
+    "tests/test_runner.py": "8c7553d3dd26daab517b1d576956b5c57fca7814527795f1bcff82c25a08f616",
+    "tests/test_straighten_adapters.py": "3464b73de84791ad43dec04bcd2de03901c812ed6f150689e53652404535f252",
+    "tests/test_straighten_gui.py": "96f3d18525e0c6f348c9fc512e05bb75df1e74225c39370eb9d2c85e46203b9e",
+    "tests/test_straighten_model.py": "a80f5f7313394539c403f23137e3ba443d6177abfd65dabacefb8a8111cc220c",
+    "tests/test_straighten_native.py": "a4563ad2a30c751e2c6a2e91d36c4a9432f8e0cd9b416910c1f8da281b7f6ba7",
+    "tests/test_timing.py": "73138b8d29b74da2ff39fae7e6f717d14793b0ea0062681ef3661417c59ca92f",
+    "tests/test_validation_integration.py": "d870eaf644e753c47558ecde2812f27283b110f3d4f1d25db36e2c99424f47ba",
+    "tests/test_viewer.py": "aeb73d99863a03c7b79d306181a802b53139fb9c68535d8fd9d38c3896dec040",
+    "tests/test_workspace.py": "e6f5d01e7d24b11a6e8b285695d83c6cee0ed59ff6918504aec6f8b3e0693442",
+    "meson.build": "d85bcf40bbca1f8edcde77e64737d142d6960e782c0411e33b2ee7c469b2ae7d"
+  },
+  "artifact_hashes": {
+    "build-native-m4-straighten/qualification/run.py": "ff0f3f7d218485514b7d3853fe9fe76a247a51548caa2f88005a7627fbbaa9b5",
+    "build-native-m4-straighten/qualification/scope-guard.py": "9221a47c624903d06d07b518e5a03253cec11b839d5f60559153c2f364a0b6f9",
+    "build-native-m4-straighten/qualification/compile.sh": "e7470f357e3df7dce1ce50731b853d959f6fbd85ceca1dc91e17467791b9a3ac",
+    "build-native-m4-straighten/qualification/focused.log": "1732aad369dd5cdc6c13e9f9959d1f4a531a9da325349a25a00b748d856543c5",
+    "build-native-m4-straighten/qualification/focused.xml": "2fd071b0c87b44b79a27277cdcbb8f83ea0400460aea0ceda7837bce0d0fc9b0",
+    "build-native-m4-straighten/qualification/model.log": "56a2ba73265c3b6970240720c071127402bc17560b6c7e81152289583966c330",
+    "build-native-m4-straighten/qualification/model.xml": "3dfd09c01e83d0bac87d7b92ac61a78b4585d5fb527b98cf9947e15e03c4aa20",
+    "build-native-m4-straighten/qualification/planning.log": "72866f9ee6d85ecaa1d2d26d3d74efad6e991e40b645fed7a99343929cb796d0",
+    "build-native-m4-straighten/qualification/planning.xml": "f5ae656a48b52e4d497fc101e906fd5b7d6646c3088c3485995364a388dffb24",
+    "build-native-m4-straighten/qualification/compile-candidate-source.json": "3816e3700cb747edee675cc7c7bbb03bafa9f099ac26ec40c1166ed998ae66e5",
+    "build-native-m4-straighten/qualification/compile-candidate.log": "e4e939e90c5c913ac001a8def451c5a36bf1ce5c7b024b38403436f0cbeb1efc",
+    "build-native-m4-straighten/qualification/compile-candidate-scope.json": "09f97f3563f5ea1443443e0d77e1a2754ed4f6dbea6bfee03663ee40decdd119",
+    "build-native-m4-straighten/qualification/compile-candidate-outer.json": "5ffc921cfec9771bbc29619c4713ca4bcc7b54df9432bca3f11f1c546cafe497",
+    "build-native-m4-straighten/qualification/acceptance-source.json": "3816e3700cb747edee675cc7c7bbb03bafa9f099ac26ec40c1166ed998ae66e5",
+    "build-native-m4-straighten/qualification/acceptance.log": "d399836ebad0f9bfd6b3e8de7e5299d516d5e6cd534701477f66de3588b13352",
+    "build-native-m4-straighten/qualification/acceptance.xml": "c77e23f9e4aac469a5d467be45e3c298016df468353f6f596259a767c3272237",
+    "build-native-m4-straighten/qualification/acceptance-scope.json": "ced95731b9a903a305c917bad077ad85b12d910cb97c3f7d84d5efca02ab6b7a",
+    "build-native-m4-straighten/qualification/acceptance-outer.json": "c058c8f918b4113eac75f801d1cf7261538777be64453fbd09b8280e1f2746e0",
+    "build-native-m4-straighten/qualification/acceptance-selected-source.json": "3816e3700cb747edee675cc7c7bbb03bafa9f099ac26ec40c1166ed998ae66e5",
+    "build-native-m4-straighten/qualification/acceptance-selected.log": "17ddf703cb9895237af75a9736062d670d1db4cb3b9076646103b53daa3300e1",
+    "build-native-m4-straighten/qualification/acceptance-selected.xml": "3912e9c0a3660828b54ef476596f2f02c9a8725d27610830621c51d18f94ad79",
+    "build-native-m4-straighten/qualification/acceptance-selected-scope.json": "e721f3005d18d3f46fe93ae75829ae0bdd97a1a837c3b454985048f0a5dba417",
+    "build-native-m4-straighten/qualification/acceptance-selected-outer.json": "26b2d129ab656be23aa225e1bb83eed5f6f33a2974511142a8868875a7455d13",
+    "build-native-m4-straighten/qualification/framing-regression-source.json": "3816e3700cb747edee675cc7c7bbb03bafa9f099ac26ec40c1166ed998ae66e5",
+    "build-native-m4-straighten/qualification/framing-regression.log": "07099443cda76c1a08d8515ed6dacfb2d75d0735ecaec40281534ac49674f7c6",
+    "build-native-m4-straighten/qualification/framing-regression.xml": "1fb303c5591227199e7804aaed48793c234ec5604364778b088e6a0d06d5f856",
+    "build-native-m4-straighten/qualification/framing-regression-scope.json": "87692dcbf183cd4c0335aa17ef960444342b6f417c06572d042ca7b72f319663",
+    "build-native-m4-straighten/qualification/framing-regression-outer.json": "7cc65658ac9b7e6bb6f1a709e18101a5046852d6c05f1e51a419fe06c4586dfc"
+  },
+  "packaging": "All timelapse_maker Python modules included in Meson install manifest; no installation performed",
+  "remaining_limits": [
+    "M3 limits unchanged: docs/M3_FORMAT_STORAGE_SESSION.md",
+    "User visual acceptance remains separate",
+    "CPU-only geometry; no GPU/other-platform qualification",
+    "GTK transformed RGB8 display is approximate; nativeRGB16 output authoritative",
+    "256 taps per axis supported; more extreme minification rejects before publication",
+    "Schema12 cannot be opened by older builds",
+    "No full suite/intentional OOM, long soak, install or release"
+  ],
+  "cleanup": "Host process check found no timelapse-render, ffmpeg or cc1plus worker after qualification; test temporary-job/cache assertions passed."
+}

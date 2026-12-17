@@ -1,0 +1,1744 @@
+{
+  "date": "2026-11-26",
+  "scope": "Twenty-minute profiled CUDA retention investigation; unchanged installed application.",
+  "installed_commit": "b2da15689e80c29c909822734f468bec5a279346688e00ff1e3b2bc7f041a06d",
+  "installed_verified_sha256": {
+    "lib/python3.14/site-packages/timelapse_maker/__init__.py": "dd60d4013018b4ae6a569a445b13e013b1ccb97354999a40b0222453b19ccaf3",
+    "lib/python3.14/site-packages/timelapse_maker/_storage.py": "47b06b08cd3f19f5dfe98963ed2cd2cd4fee0d64e35423b465ae6051ffd5be84",
+    "lib/python3.14/site-packages/timelapse_maker/app.py": "370263922800b9c217e47254253b0d96399e2a2a693507436de922f72ddd0af0",
+    "lib/python3.14/site-packages/timelapse_maker/engine.py": "612be4dd8e19a6924fba1a5e72a7a14d86424945d5b64ca8ed17c2e923d05dad",
+    "lib/python3.14/site-packages/timelapse_maker/framing.py": "a1e0fed95f6fdbce00ed011776fd9c600029f6ea8bcb6ceb7d30adcbf7991211",
+    "lib/python3.14/site-packages/timelapse_maker/monitoring.py": "8e29ebd2cb8b97bc19a539b5cd06b7ed1c4613329bc580005915b0e6927d4c19",
+    "lib/python3.14/site-packages/timelapse_maker/native.py": "24b5a35b1a55f1ae79aa4a08d1b33089b4492595d6b841634869d45ffa455cc5",
+    "lib/python3.14/site-packages/timelapse_maker/presets.py": "ba5d15ad91a506231e8f3e145bc163ab54221208be8b2a37320daa0071723f13",
+    "lib/python3.14/site-packages/timelapse_maker/project.py": "215e25ae17219b85b27bb86a9fa33b85ed8813a54162c97cea30ffef4931fc56",
+    "lib/python3.14/site-packages/timelapse_maker/proxy.py": "ea5d9e594cd5efa3b5107793b3537ff75443343ef5d05b32bd34c8e0689a7037",
+    "lib/python3.14/site-packages/timelapse_maker/runner.py": "43ff0e3d571b9c29b10f77c1bbc630c3b2161a6f9905b567bbcde6328602f370",
+    "lib/python3.14/site-packages/timelapse_maker/workspace.css": "933b01a8670b821d7b1a402fccfbdb44a0c5607e1db00bd091334faadff5524f",
+    "lib/python3.14/site-packages/timelapse_maker/timelapse-maker-mark.svg": "b60bd8c8be99bc83faeb3e776efe8048b7e64efc014be49ccae457f53acccc82",
+    "lib/python3.14/site-packages/timelapse_maker/icons/project.svg": "407151d8f59fe3261a25946e9343f60774ad7e26548444e45b6c0919b5db6d99",
+    "lib/python3.14/site-packages/timelapse_maker/icons/save.svg": "58556cf60baf64edb6135db19a5a19818e38f99543e6841cd7708a50a0bf7142",
+    "lib/python3.14/site-packages/timelapse_maker/icons/preferences.svg": "4970a2cc43708b99b0024503a232873c2c543a41f321bb770bf9caa460764d89",
+    "bin/timelapse-render": "d6b014f86af7d8f37d25fefd99e7c0af1e129ed99c46f3fff1aa3f13f5892031",
+    "lib/libgtk-4.so.1.2400.2": "18d572a553d824413468f70a1fb3c578060d2d332c6a2aef2341b81049f0f227",
+    "lib/timelapse-maker/ffmpeg/libavcodec.so.62.28.103": "90841475660856029ddf42cc276505b8cf26420a191e89d9e25b5d2d6c62681f",
+    "lib/timelapse-maker/ffmpeg/libavdevice.so.62.3.103": "21b63602951674a8879d56c3f091bb9112bebf52c1f01b87f2db106799e82f7d",
+    "lib/timelapse-maker/ffmpeg/libavfilter.so.11.14.103": "305644b7687a939807d67422779e453e8251dda58f9ea21995ba0268ac0cc4b7",
+    "lib/timelapse-maker/ffmpeg/libavformat.so.62.12.103": "df7c5553d031ba3b7be2c5eceb3a21009449ca12379a58328e18facb43b7eef6",
+    "lib/timelapse-maker/ffmpeg/libavutil.so.60.26.103": "0cc3dc13f03de19e9632f845f1bc793da9861f018f0c8126571eee553321ae32",
+    "lib/timelapse-maker/ffmpeg/libswresample.so.6.3.103": "a50834563aeb2a1ee7092b927ae87b2eff75323665b8364588bb8f0830054ecb",
+    "lib/timelapse-maker/ffmpeg/libswscale.so.9.5.103": "8283717b818e5081ab4ea6651e9f32ff17c48d8e63ccfd675ccff975a2aca8e2",
+    "lib/python3.14/site-packages/timelapse_maker/playback.py": "0aae1d8fa94dd6d31733ad74a50695b45f167302bc25cccf07e23291f7df7d42",
+    "lib/python3.14/site-packages/timelapse_maker/timing_ui.py": "a31a9c58bdddd1756243cfa8c080e5ee151397ed77caf5b8ce55b788123873e6",
+    "lib/python3.14/site-packages/timelapse_maker/retime.py": "4368a9257960ed6389b5fac7fdbbea71b13d9a591d6d69b3034ad94dc6232ca4",
+    "lib/python3.14/site-packages/timelapse_maker/retime_ui.py": "6cca244f40cf2dc11ac240733959a18f336f7ea4bdd3090c5dfc8453f59c319f",
+    "lib/python3.14/site-packages/timelapse_maker/deflicker.py": "602441b6a73e0ab91fd7ae95c7483f26de691de1f7bd434d6a7bf8d93cf2ed46",
+    "lib/python3.14/site-packages/timelapse_maker/deflicker_ui.py": "831c9e4886ee5032486279e17f15d4b29a25aee80d7796c8351754c503eaf7ec",
+    "lib/timelapse-maker/timelapse-cuda.so": "87e9abd12b151787e5e3de16d03efc6f4b66d6b07b2660cd38cd22db297a1b50",
+    "lib/timelapse-maker/timelapse-kernels.ptx": "5b14b648e52acdfd212942954f2455cdae33c15e213e21d902057ba26f9604bb"
+  },
+  "result": {
+    "source": "/home/carlosm/Documents/Dev/Py-Timelapse-Maker/timelapse_test_images",
+    "inventory_before": {
+      "files": 11023,
+      "bytes": 43962287616,
+      "suffixes": {
+        ".jpg": 11023
+      },
+      "metadata_sha256": "d97614605aba799232fb24f01909c428f4cbc0c74c577fd05af0a1018bbb41a4"
+    },
+    "app_module": "/app/lib/python3.14/site-packages/timelapse_maker/app.py",
+    "cache_root": "/home/carlosm/.codex/worktrees/9ea7/Py-Timelapse-Maker/build-native-foundation/flatpak-gpu/gui-cuda-retention-1200s/cache/timelapse-maker/previews",
+    "gtk_renderer": "VulkanRenderer",
+    "cache_limit_bytes": 134217728,
+    "long_sequence_fixture": false,
+    "retime_nodes": false,
+    "memory_profiling": "One-level Python tracing, glibc and proc checkpoints; timing includes diagnostic overhead.",
+    "gpu_scope": {
+      "limits": {
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      },
+      "events_before": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+      "peak_mib": 663.8515625,
+      "events_after": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+      "sequential_worker_pids": [
+        392
+      ]
+    },
+    "preview_backend": "cuda",
+    "sequence_frame_count": 115,
+    "first_source_path": "/home/carlosm/Documents/Dev/Py-Timelapse-Maker/timelapse_test_images/P1290001.JPG",
+    "analysis_seconds": 6.715991659002611,
+    "deflicker_settings": {
+      "input_fps": 24.0,
+      "output_fps": 24.0,
+      "codec_id": "h264_mp4",
+      "crf": 23,
+      "scale": "original",
+      "custom_width": null,
+      "custom_height": null,
+      "output_basename": "",
+      "crop_enabled": true,
+      "crop_x": 1576,
+      "crop_y": 12,
+      "crop_width": 1440,
+      "crop_height": 2560,
+      "retime_enabled": false,
+      "retime_speed": 1.0,
+      "retime_preset": "linear",
+      "retime_nodes": [],
+      "trim_start": 0,
+      "trim_end": null,
+      "hold_seconds": 0.0,
+      "deflicker_enabled": true,
+      "deflicker_strength": 0.6,
+      "deflicker_window": 31,
+      "deflicker_region": [
+        64,
+        864,
+        230,
+        400
+      ]
+    },
+    "prepare_seconds": 1.0097723480139393,
+    "cache_bytes": 63590432,
+    "source_size": [
+      4592,
+      2584
+    ],
+    "display_size": [
+      1280,
+      720
+    ],
+    "first_pass_seconds": 4.711853329994483,
+    "playback_seconds": 1200.4113102070114,
+    "capture_skipped": "Memory diagnosis excludes screenshot allocations",
+    "diagnostic_gc_collected": 0,
+    "diagnostic_malloc_trim": 1,
+    "completed": true,
+    "checkpoints": [
+      {
+        "label": "baseline",
+        "gui_mib": 241.54296875,
+        "total_mib": 241.54296875,
+        "swap_mib": 0.0,
+        "fd_count": 66,
+        "threads": 15,
+        "allocation": {
+          "python_bytes": 186549,
+          "trace_overhead_bytes": 162384,
+          "glibc_used_bytes": 41777056,
+          "glibc_free_bytes": 33228896,
+          "glibc_mmap_bytes": 1364032,
+          "smaps_kib": {
+            "Rss": 243432,
+            "Pss": 237497,
+            "Private_Dirty": 104568,
+            "Anonymous": 101272
+          }
+        }
+      },
+      {
+        "label": "before_prepare",
+        "gui_mib": 265.80859375,
+        "total_mib": 271.7734375,
+        "swap_mib": 0.0,
+        "fd_count": 75,
+        "threads": 29,
+        "allocation": {
+          "python_bytes": 4548008,
+          "trace_overhead_bytes": 4001872,
+          "glibc_used_bytes": 56350576,
+          "glibc_free_bytes": 35743888,
+          "glibc_mmap_bytes": 1364032,
+          "smaps_kib": {
+            "Rss": 268272,
+            "Pss": 258770,
+            "Private_Dirty": 125248,
+            "Anonymous": 121992
+          }
+        }
+      },
+      {
+        "label": "playback_60s",
+        "gui_mib": 281.890625,
+        "total_mib": 775.359375,
+        "swap_mib": 0.0,
+        "fd_count": 77,
+        "threads": 29,
+        "allocation": {
+          "python_bytes": 6468063,
+          "trace_overhead_bytes": 4952560,
+          "glibc_used_bytes": 65319216,
+          "glibc_free_bytes": 41524944,
+          "glibc_mmap_bytes": 1364032,
+          "smaps_kib": {
+            "Rss": 284732,
+            "Pss": 276237,
+            "Private_Dirty": 141708,
+            "Anonymous": 138452
+          },
+          "worker_kib": {
+            "VmRSS": 505312,
+            "VmData": 461360,
+            "VmSwap": 0
+          }
+        },
+        "painted_frames": 1437,
+        "loops": 12,
+        "interval_fps": 23.94529926557407,
+        "presented_frames": 1437,
+        "held_frames": 0,
+        "unfocused_paints": 0,
+        "active": true,
+        "gui_last_minute_median_mib": 281.66015625,
+        "aggregate_last_minute_peak_mib": 783.82421875
+      },
+      {
+        "label": "playback_120s",
+        "gui_mib": 282.50390625,
+        "total_mib": 595.03125,
+        "swap_mib": 0.0,
+        "fd_count": 77,
+        "threads": 29,
+        "allocation": {
+          "python_bytes": 7029116,
+          "trace_overhead_bytes": 5275216,
+          "glibc_used_bytes": 66153392,
+          "glibc_free_bytes": 41104464,
+          "glibc_mmap_bytes": 1364032,
+          "smaps_kib": {
+            "Rss": 285360,
+            "Pss": 276865,
+            "Private_Dirty": 142336,
+            "Anonymous": 139080
+          },
+          "worker_kib": {
+            "VmRSS": 320028,
+            "VmData": 259160,
+            "VmSwap": 0
+          }
+        },
+        "painted_frames": 2876,
+        "loops": 25,
+        "interval_fps": 23.976232447222284,
+        "presented_frames": 2876,
+        "held_frames": 0,
+        "unfocused_paints": 0,
+        "active": true,
+        "gui_last_minute_median_mib": 282.40234375,
+        "aggregate_last_minute_peak_mib": 781.421875
+      },
+      {
+        "label": "playback_180s",
+        "gui_mib": 282.52734375,
+        "total_mib": 780.08203125,
+        "swap_mib": 0.0,
+        "fd_count": 77,
+        "threads": 29,
+        "allocation": {
+          "python_bytes": 7033447,
+          "trace_overhead_bytes": 5277936,
+          "glibc_used_bytes": 66147344,
+          "glibc_free_bytes": 41114608,
+          "glibc_mmap_bytes": 1364032,
+          "smaps_kib": {
+            "Rss": 285384,
+            "Pss": 276889,
+            "Private_Dirty": 142360,
+            "Anonymous": 139104
+          },
+          "worker_kib": {
+            "VmRSS": 509496,
+            "VmData": 464704,
+            "VmSwap": 0
+          }
+        },
+        "painted_frames": 4315,
+        "loops": 37,
+        "interval_fps": 23.97543019000016,
+        "presented_frames": 4315,
+        "held_frames": 0,
+        "unfocused_paints": 0,
+        "active": true,
+        "gui_last_minute_median_mib": 282.515625,
+        "aggregate_last_minute_peak_mib": 782.8671875
+      },
+      {
+        "label": "playback_240s",
+        "gui_mib": 282.5625,
+        "total_mib": 775.01171875,
+        "swap_mib": 0.0,
+        "fd_count": 78,
+        "threads": 29,
+        "allocation": {
+          "python_bytes": 7047357,
+          "trace_overhead_bytes": 5285584,
+          "glibc_used_bytes": 66174304,
+          "glibc_free_bytes": 41226912,
+          "glibc_mmap_bytes": 1364032,
+          "smaps_kib": {
+            "Rss": 285420,
+            "Pss": 276925,
+            "Private_Dirty": 142396,
+            "Anonymous": 139140
+          },
+          "worker_kib": {
+            "VmRSS": 504268,
+            "VmData": 464704,
+            "VmSwap": 0
+          }
+        },
+        "painted_frames": 5754,
+        "loops": 50,
+        "interval_fps": 23.975724785727223,
+        "presented_frames": 5754,
+        "held_frames": 0,
+        "unfocused_paints": 0,
+        "active": true,
+        "gui_last_minute_median_mib": 282.546875,
+        "aggregate_last_minute_peak_mib": 782.484375
+      },
+      {
+        "label": "playback_300s",
+        "gui_mib": 282.58984375,
+        "total_mib": 568.40234375,
+        "swap_mib": 0.0,
+        "fd_count": 78,
+        "threads": 29,
+        "allocation": {
+          "python_bytes": 7024290,
+          "trace_overhead_bytes": 5279568,
+          "glibc_used_bytes": 66152816,
+          "glibc_free_bytes": 41256592,
+          "glibc_mmap_bytes": 1364032,
+          "smaps_kib": {
+            "Rss": 285448,
+            "Pss": 276953,
+            "Private_Dirty": 142424,
+            "Anonymous": 139168
+          },
+          "worker_kib": {
+            "VmRSS": 292672,
+            "VmData": 259168,
+            "VmSwap": 0
+          }
+        },
+        "painted_frames": 7195,
+        "loops": 62,
+        "interval_fps": 24.006212248102468,
+        "presented_frames": 7195,
+        "held_frames": 0,
+        "unfocused_paints": 0,
+        "active": true,
+        "gui_last_minute_median_mib": 282.5859375,
+        "aggregate_last_minute_peak_mib": 782.95703125
+      },
+      {
+        "label": "playback_360s",
+        "gui_mib": 282.6328125,
+        "total_mib": 776.99609375,
+        "swap_mib": 0.0,
+        "fd_count": 77,
+        "threads": 29,
+        "allocation": {
+          "python_bytes": 7046084,
+          "trace_overhead_bytes": 5285328,
+          "glibc_used_bytes": 66177296,
+          "glibc_free_bytes": 41240304,
+          "glibc_mmap_bytes": 1364032,
+          "smaps_kib": {
+            "Rss": 285492,
+            "Pss": 276997,
+            "Private_Dirty": 142468,
+            "Anonymous": 139212
+          },
+          "worker_kib": {
+            "VmRSS": 506228,
+            "VmData": 464712,
+            "VmSwap": 0
+          }
+        },
+        "painted_frames": 8634,
+        "loops": 75,
+        "interval_fps": 23.973234156143935,
+        "presented_frames": 8634,
+        "held_frames": 0,
+        "unfocused_paints": 0,
+        "active": true,
+        "gui_last_minute_median_mib": 282.609375,
+        "aggregate_last_minute_peak_mib": 781.74609375
+      },
+      {
+        "label": "playback_420s",
+        "gui_mib": 282.6875,
+        "total_mib": 569.13671875,
+        "swap_mib": 0.0,
+        "fd_count": 78,
+        "threads": 29,
+        "allocation": {
+          "python_bytes": 7035747,
+          "trace_overhead_bytes": 5286416,
+          "glibc_used_bytes": 66289792,
+          "glibc_free_bytes": 41148288,
+          "glibc_mmap_bytes": 1364032,
+          "smaps_kib": {
+            "Rss": 285548,
+            "Pss": 277053,
+            "Private_Dirty": 142524,
+            "Anonymous": 139268
+          },
+          "worker_kib": {
+            "VmRSS": 293324,
+            "VmData": 259168,
+            "VmSwap": 0
+          }
+        },
+        "painted_frames": 10073,
+        "loops": 87,
+        "interval_fps": 23.97587159574931,
+        "presented_frames": 10073,
+        "held_frames": 0,
+        "unfocused_paints": 0,
+        "active": true,
+        "gui_last_minute_median_mib": 282.65234375,
+        "aggregate_last_minute_peak_mib": 783.44140625
+      },
+      {
+        "label": "playback_480s",
+        "gui_mib": 282.71484375,
+        "total_mib": 776.77734375,
+        "swap_mib": 0.0,
+        "fd_count": 77,
+        "threads": 29,
+        "allocation": {
+          "python_bytes": 7057142,
+          "trace_overhead_bytes": 5291600,
+          "glibc_used_bytes": 66188144,
+          "glibc_free_bytes": 41262224,
+          "glibc_mmap_bytes": 1364032,
+          "smaps_kib": {
+            "Rss": 285576,
+            "Pss": 277081,
+            "Private_Dirty": 142552,
+            "Anonymous": 139296
+          },
+          "worker_kib": {
+            "VmRSS": 505920,
+            "VmData": 464712,
+            "VmSwap": 0
+          }
+        },
+        "painted_frames": 11512,
+        "loops": 100,
+        "interval_fps": 23.976229585298366,
+        "presented_frames": 11512,
+        "held_frames": 0,
+        "unfocused_paints": 0,
+        "active": true,
+        "gui_last_minute_median_mib": 282.703125,
+        "aggregate_last_minute_peak_mib": 783.3515625
+      },
+      {
+        "label": "playback_540s",
+        "gui_mib": 282.74609375,
+        "total_mib": 595.546875,
+        "swap_mib": 0.0,
+        "fd_count": 78,
+        "threads": 29,
+        "allocation": {
+          "python_bytes": 7054456,
+          "trace_overhead_bytes": 5290480,
+          "glibc_used_bytes": 66191712,
+          "glibc_free_bytes": 41279136,
+          "glibc_mmap_bytes": 1364032,
+          "smaps_kib": {
+            "Rss": 285608,
+            "Pss": 277113,
+            "Private_Dirty": 142584,
+            "Anonymous": 139328
+          },
+          "worker_kib": {
+            "VmRSS": 320308,
+            "VmData": 259168,
+            "VmSwap": 0
+          }
+        },
+        "painted_frames": 12950,
+        "loops": 112,
+        "interval_fps": 23.958626000443644,
+        "presented_frames": 12950,
+        "held_frames": 0,
+        "unfocused_paints": 0,
+        "active": true,
+        "gui_last_minute_median_mib": 282.734375,
+        "aggregate_last_minute_peak_mib": 783.16015625
+      },
+      {
+        "label": "playback_600s",
+        "gui_mib": 282.765625,
+        "total_mib": 779.17578125,
+        "swap_mib": 0.0,
+        "fd_count": 77,
+        "threads": 29,
+        "allocation": {
+          "python_bytes": 7055944,
+          "trace_overhead_bytes": 5291888,
+          "glibc_used_bytes": 66186688,
+          "glibc_free_bytes": 41292352,
+          "glibc_mmap_bytes": 1364032,
+          "smaps_kib": {
+            "Rss": 285628,
+            "Pss": 277133,
+            "Private_Dirty": 142604,
+            "Anonymous": 139348
+          },
+          "worker_kib": {
+            "VmRSS": 508324,
+            "VmData": 464712,
+            "VmSwap": 0
+          }
+        },
+        "painted_frames": 14389,
+        "loops": 125,
+        "interval_fps": 23.97785487425358,
+        "presented_frames": 14389,
+        "held_frames": 0,
+        "unfocused_paints": 0,
+        "active": true,
+        "gui_last_minute_median_mib": 282.75390625,
+        "aggregate_last_minute_peak_mib": 781.87890625
+      },
+      {
+        "label": "playback_660s",
+        "gui_mib": 282.78515625,
+        "total_mib": 780.07421875,
+        "swap_mib": 0.0,
+        "fd_count": 77,
+        "threads": 29,
+        "allocation": {
+          "python_bytes": 7059420,
+          "trace_overhead_bytes": 5293744,
+          "glibc_used_bytes": 66193600,
+          "glibc_free_bytes": 41297728,
+          "glibc_mmap_bytes": 1364032,
+          "smaps_kib": {
+            "Rss": 285648,
+            "Pss": 277153,
+            "Private_Dirty": 142624,
+            "Anonymous": 139368
+          },
+          "worker_kib": {
+            "VmRSS": 509224,
+            "VmData": 464712,
+            "VmSwap": 0
+          }
+        },
+        "painted_frames": 15829,
+        "loops": 137,
+        "interval_fps": 23.99014009800267,
+        "presented_frames": 15829,
+        "held_frames": 0,
+        "unfocused_paints": 0,
+        "active": true,
+        "gui_last_minute_median_mib": 282.77734375,
+        "aggregate_last_minute_peak_mib": 783.19140625
+      },
+      {
+        "label": "playback_720s",
+        "gui_mib": 282.80078125,
+        "total_mib": 593.20703125,
+        "swap_mib": 0.0,
+        "fd_count": 78,
+        "threads": 29,
+        "allocation": {
+          "python_bytes": 7044263,
+          "trace_overhead_bytes": 5291728,
+          "glibc_used_bytes": 66183008,
+          "glibc_free_bytes": 41377952,
+          "glibc_mmap_bytes": 1364032,
+          "smaps_kib": {
+            "Rss": 285664,
+            "Pss": 277169,
+            "Private_Dirty": 142640,
+            "Anonymous": 139384
+          },
+          "worker_kib": {
+            "VmRSS": 317856,
+            "VmData": 259168,
+            "VmSwap": 0
+          }
+        },
+        "painted_frames": 17270,
+        "loops": 150,
+        "interval_fps": 24.0116393285231,
+        "presented_frames": 17270,
+        "held_frames": 0,
+        "unfocused_paints": 0,
+        "active": true,
+        "gui_last_minute_median_mib": 282.796875,
+        "aggregate_last_minute_peak_mib": 783.51953125
+      },
+      {
+        "label": "playback_780s",
+        "gui_mib": 282.82421875,
+        "total_mib": 780.828125,
+        "swap_mib": 0.0,
+        "fd_count": 77,
+        "threads": 29,
+        "allocation": {
+          "python_bytes": 7064986,
+          "trace_overhead_bytes": 5297200,
+          "glibc_used_bytes": 66208448,
+          "glibc_free_bytes": 41426240,
+          "glibc_mmap_bytes": 1364032,
+          "smaps_kib": {
+            "Rss": 285688,
+            "Pss": 277193,
+            "Private_Dirty": 142664,
+            "Anonymous": 139408
+          },
+          "worker_kib": {
+            "VmRSS": 509956,
+            "VmData": 464712,
+            "VmSwap": 0
+          }
+        },
+        "painted_frames": 18709,
+        "loops": 162,
+        "interval_fps": 23.97665158480694,
+        "presented_frames": 18709,
+        "held_frames": 0,
+        "unfocused_paints": 0,
+        "active": true,
+        "gui_last_minute_median_mib": 282.81640625,
+        "aggregate_last_minute_peak_mib": 782.84765625
+      },
+      {
+        "label": "playback_840s",
+        "gui_mib": 282.84375,
+        "total_mib": 595.94140625,
+        "swap_mib": 0.0,
+        "fd_count": 77,
+        "threads": 29,
+        "allocation": {
+          "python_bytes": 7068312,
+          "trace_overhead_bytes": 5298832,
+          "glibc_used_bytes": 66209728,
+          "glibc_free_bytes": 41424960,
+          "glibc_mmap_bytes": 1364032,
+          "smaps_kib": {
+            "Rss": 285708,
+            "Pss": 277213,
+            "Private_Dirty": 142684,
+            "Anonymous": 139428
+          },
+          "worker_kib": {
+            "VmRSS": 320612,
+            "VmData": 261496,
+            "VmSwap": 0
+          }
+        },
+        "painted_frames": 20149,
+        "loops": 175,
+        "interval_fps": 23.991362978579243,
+        "presented_frames": 20149,
+        "held_frames": 0,
+        "unfocused_paints": 0,
+        "active": true,
+        "gui_last_minute_median_mib": 282.83203125,
+        "aggregate_last_minute_peak_mib": 785.55078125
+      },
+      {
+        "label": "playback_900s",
+        "gui_mib": 282.859375,
+        "total_mib": 781.0234375,
+        "swap_mib": 0.0,
+        "fd_count": 77,
+        "threads": 29,
+        "allocation": {
+          "python_bytes": 7072273,
+          "trace_overhead_bytes": 5301392,
+          "glibc_used_bytes": 66216976,
+          "glibc_free_bytes": 41417712,
+          "glibc_mmap_bytes": 1364032,
+          "smaps_kib": {
+            "Rss": 285724,
+            "Pss": 277229,
+            "Private_Dirty": 142700,
+            "Anonymous": 139444
+          },
+          "worker_kib": {
+            "VmRSS": 510120,
+            "VmData": 467040,
+            "VmSwap": 0
+          }
+        },
+        "painted_frames": 21589,
+        "loops": 187,
+        "interval_fps": 23.992489937580707,
+        "presented_frames": 21589,
+        "held_frames": 0,
+        "unfocused_paints": 0,
+        "active": true,
+        "gui_last_minute_median_mib": 282.8515625,
+        "aggregate_last_minute_peak_mib": 781.984375
+      },
+      {
+        "label": "playback_960s",
+        "gui_mib": 282.8984375,
+        "total_mib": 779.16796875,
+        "swap_mib": 0.0,
+        "fd_count": 77,
+        "threads": 29,
+        "allocation": {
+          "python_bytes": 7080533,
+          "trace_overhead_bytes": 5305808,
+          "glibc_used_bytes": 66225008,
+          "glibc_free_bytes": 41409680,
+          "glibc_mmap_bytes": 1364032,
+          "smaps_kib": {
+            "Rss": 285764,
+            "Pss": 277269,
+            "Private_Dirty": 142740,
+            "Anonymous": 139484
+          },
+          "worker_kib": {
+            "VmRSS": 508180,
+            "VmData": 467040,
+            "VmSwap": 0
+          }
+        },
+        "painted_frames": 23027,
+        "loops": 200,
+        "interval_fps": 23.95479033595585,
+        "presented_frames": 23027,
+        "held_frames": 0,
+        "unfocused_paints": 0,
+        "active": true,
+        "gui_last_minute_median_mib": 282.87109375,
+        "aggregate_last_minute_peak_mib": 782.21484375
+      },
+      {
+        "label": "playback_1020s",
+        "gui_mib": 282.921875,
+        "total_mib": 782.7734375,
+        "swap_mib": 0.0,
+        "fd_count": 77,
+        "threads": 29,
+        "allocation": {
+          "python_bytes": 7077157,
+          "trace_overhead_bytes": 5304912,
+          "glibc_used_bytes": 66257440,
+          "glibc_free_bytes": 41377248,
+          "glibc_mmap_bytes": 1364032,
+          "smaps_kib": {
+            "Rss": 285788,
+            "Pss": 277293,
+            "Private_Dirty": 142764,
+            "Anonymous": 139508
+          },
+          "worker_kib": {
+            "VmRSS": 511848,
+            "VmData": 467040,
+            "VmSwap": 0
+          }
+        },
+        "painted_frames": 24466,
+        "loops": 212,
+        "interval_fps": 23.97427069859223,
+        "presented_frames": 24466,
+        "held_frames": 0,
+        "unfocused_paints": 0,
+        "active": true,
+        "gui_last_minute_median_mib": 282.91015625,
+        "aggregate_last_minute_peak_mib": 786.5
+      },
+      {
+        "label": "playback_1080s",
+        "gui_mib": 282.93359375,
+        "total_mib": 782.0234375,
+        "swap_mib": 0.0,
+        "fd_count": 77,
+        "threads": 29,
+        "allocation": {
+          "python_bytes": 7081765,
+          "trace_overhead_bytes": 5307216,
+          "glibc_used_bytes": 66232800,
+          "glibc_free_bytes": 41401888,
+          "glibc_mmap_bytes": 1364032,
+          "smaps_kib": {
+            "Rss": 285800,
+            "Pss": 277305,
+            "Private_Dirty": 142776,
+            "Anonymous": 139520
+          },
+          "worker_kib": {
+            "VmRSS": 511068,
+            "VmData": 467040,
+            "VmSwap": 0
+          }
+        },
+        "painted_frames": 25904,
+        "loops": 225,
+        "interval_fps": 23.959383587091846,
+        "presented_frames": 25904,
+        "held_frames": 0,
+        "unfocused_paints": 0,
+        "active": true,
+        "gui_last_minute_median_mib": 282.9296875,
+        "aggregate_last_minute_peak_mib": 783.66015625
+      },
+      {
+        "label": "playback_1140s",
+        "gui_mib": 282.9375,
+        "total_mib": 782.5,
+        "swap_mib": 0.0,
+        "fd_count": 77,
+        "threads": 29,
+        "allocation": {
+          "python_bytes": 7083980,
+          "trace_overhead_bytes": 5308912,
+          "glibc_used_bytes": 66275072,
+          "glibc_free_bytes": 41359616,
+          "glibc_mmap_bytes": 1364032,
+          "smaps_kib": {
+            "Rss": 285804,
+            "Pss": 277309,
+            "Private_Dirty": 142780,
+            "Anonymous": 139524
+          },
+          "worker_kib": {
+            "VmRSS": 511552,
+            "VmData": 467040,
+            "VmSwap": 0
+          }
+        },
+        "painted_frames": 27343,
+        "loops": 237,
+        "interval_fps": 23.975299267285106,
+        "presented_frames": 27343,
+        "held_frames": 0,
+        "unfocused_paints": 0,
+        "active": true,
+        "gui_last_minute_median_mib": 282.93359375,
+        "aggregate_last_minute_peak_mib": 785.14453125
+      },
+      {
+        "label": "playback_1200s",
+        "gui_mib": 282.9453125,
+        "total_mib": 781.17578125,
+        "swap_mib": 0.0,
+        "fd_count": 77,
+        "threads": 29,
+        "allocation": {
+          "python_bytes": 7088568,
+          "trace_overhead_bytes": 5311024,
+          "glibc_used_bytes": 66249744,
+          "glibc_free_bytes": 41393136,
+          "glibc_mmap_bytes": 1364032,
+          "smaps_kib": {
+            "Rss": 285812,
+            "Pss": 277317,
+            "Private_Dirty": 142788,
+            "Anonymous": 139532
+          },
+          "worker_kib": {
+            "VmRSS": 510188,
+            "VmData": 467040,
+            "VmSwap": 0
+          }
+        },
+        "painted_frames": 28782,
+        "loops": 250,
+        "interval_fps": 23.97521612432992,
+        "presented_frames": 28782,
+        "held_frames": 0,
+        "unfocused_paints": 0,
+        "active": true,
+        "gui_last_minute_median_mib": 282.94140625,
+        "aggregate_last_minute_peak_mib": 785.6015625
+      },
+      {
+        "label": "reset",
+        "gui_mib": 282.89453125,
+        "total_mib": 282.89453125,
+        "swap_mib": 0.0,
+        "fd_count": 70,
+        "threads": 26,
+        "allocation": {
+          "python_bytes": 2783009,
+          "trace_overhead_bytes": 3868272,
+          "glibc_used_bytes": 53755792,
+          "glibc_free_bytes": 53887088,
+          "glibc_mmap_bytes": 1364032,
+          "smaps_kib": {
+            "Rss": 285760,
+            "Pss": 279604,
+            "Private_Dirty": 142760,
+            "Anonymous": 139452
+          }
+        }
+      },
+      {
+        "label": "after_gc",
+        "gui_mib": 282.90625,
+        "total_mib": 282.90625,
+        "swap_mib": 0.0,
+        "fd_count": 70,
+        "threads": 26,
+        "allocation": {
+          "python_bytes": 2633024,
+          "trace_overhead_bytes": 3796560,
+          "glibc_used_bytes": 53582784,
+          "glibc_free_bytes": 54060096,
+          "glibc_mmap_bytes": 1364032,
+          "smaps_kib": {
+            "Rss": 285772,
+            "Pss": 279616,
+            "Private_Dirty": 142772,
+            "Anonymous": 139464
+          }
+        }
+      },
+      {
+        "label": "after_trim",
+        "gui_mib": 245.3125,
+        "total_mib": 245.3125,
+        "swap_mib": 0.0,
+        "fd_count": 71,
+        "threads": 26,
+        "allocation": {
+          "python_bytes": 2704615,
+          "trace_overhead_bytes": 3830352,
+          "glibc_used_bytes": 54051840,
+          "glibc_free_bytes": 51944448,
+          "glibc_mmap_bytes": 1364032,
+          "smaps_kib": {
+            "Rss": 247296,
+            "Pss": 241140,
+            "Private_Dirty": 104296,
+            "Anonymous": 100988
+          }
+        }
+      }
+    ],
+    "disk_peak_bytes": 127180864,
+    "gui_peak_mib": 282.96875,
+    "aggregate_peak_mib": 786.5,
+    "minimum_host_available_mib": 12609.72265625,
+    "max_gui_swap_mib": 0.0,
+    "ready_frames": 28782,
+    "painted_frames": 28782,
+    "painted_fps": 23.97678175411104,
+    "frame_order_correct": true,
+    "presented_frames": 28782,
+    "presented_order_correct": true,
+    "held_presentations": 0,
+    "unfocused_paints": 0,
+    "focus_seconds": {
+      "focused": 1200.4047621270001,
+      "unfocused": 0.0
+    },
+    "focus_note": "Focus is recorded as context; it does not prove the window is unobscured.",
+    "ready_latency": {
+      "count": 1927,
+      "median_ms": 10.41,
+      "p95_ms": 15.73,
+      "p99_ms": 24.89,
+      "max_ms": 36.33
+    },
+    "paint_intervals": {
+      "count": 1926,
+      "median_ms": 41.34,
+      "p95_ms": 54.55,
+      "p99_ms": 62.96,
+      "max_ms": 79.57
+    },
+    "heartbeat": {
+      "count": 1426,
+      "median_ms": 16.07,
+      "p95_ms": 22.3,
+      "p99_ms": 30.27,
+      "max_ms": 38.41
+    },
+    "loop_count": 250,
+    "loop_paint_gaps_ms": [
+      31.321107991971076,
+      27.52888700342737,
+      50.089819997083396,
+      50.91762897791341,
+      35.22915599751286,
+      25.846939999610186,
+      27.978863014141098,
+      33.49440899910405,
+      34.92357401410118,
+      33.61664799740538,
+      37.03973998199217,
+      33.064367016777396,
+      50.73022498982027,
+      23.308303992962465,
+      27.565814001718536,
+      34.133425971958786,
+      49.65071499464102,
+      20.936187996994704,
+      50.60220998711884,
+      52.41054197540507,
+      23.899241001345217,
+      31.268846010789275,
+      36.20094800135121,
+      51.76317199948244,
+      22.912161017302424,
+      50.822513992898166,
+      33.600599999772385,
+      26.990354992449284,
+      32.229846983682364,
+      48.53573799482547,
+      33.01472699968144,
+      44.419537007343024,
+      28.316440992057323,
+      52.61428200174123,
+      32.753901003161445,
+      51.035270997090265,
+      31.718332989839837,
+      25.06884199101478,
+      24.797496997052804,
+      27.33275998616591,
+      33.94353098701686,
+      35.27925000526011,
+      31.659301021136343,
+      51.586904999567196,
+      33.71132499887608,
+      23.114087991416454,
+      51.3608839828521,
+      35.431934986263514,
+      44.084783003199846,
+      33.816923008998856,
+      46.63346699089743,
+      35.74700199533254,
+      25.544303993228823,
+      32.63422899181023,
+      34.403600002406165,
+      28.021465986967087,
+      22.847879998153076,
+      34.23183999257162,
+      21.443556004669517,
+      33.74100200016983,
+      26.944480021484196,
+      49.84284398960881,
+      32.15818098396994,
+      50.79163899063133,
+      34.93983097723685,
+      33.58845299226232,
+      31.59170100116171,
+      49.18646501027979,
+      34.98836202197708,
+      51.180946989916265,
+      33.9771680010017,
+      50.9283349965699,
+      33.75652799149975,
+      49.80590401100926,
+      32.30478201294318,
+      33.47126199514605,
+      29.707984998822212,
+      25.311916979262605,
+      27.36319598625414,
+      49.41276999306865,
+      33.42487500049174,
+      19.46597298956476,
+      25.984086008975282,
+      27.402762993006036,
+      34.88337597809732,
+      29.67040697694756,
+      25.024796021170914,
+      51.3735779968556,
+      37.07330301403999,
+      50.687828013906255,
+      32.00914399349131,
+      52.320226008305326,
+      53.181846014922485,
+      27.5218449824024,
+      44.437001983169466,
+      25.679109996417537,
+      33.0301399808377,
+      32.434601977001876,
+      32.742795010562986,
+      30.758140987018123,
+      26.869230990996584,
+      32.080377015518025,
+      27.49912001308985,
+      28.75370200490579,
+      35.51263999543153,
+      35.586828977102414,
+      23.60339800361544,
+      32.98566400189884,
+      31.52110200608149,
+      22.54613398690708,
+      33.88423001160845,
+      27.20321001834236,
+      60.51711301552132,
+      47.24173800786957,
+      32.463999988976866,
+      52.26912198122591,
+      35.30908198445104,
+      50.07431798730977,
+      32.122030010214075,
+      52.30559900519438,
+      26.975892978953198,
+      30.750784993870184,
+      36.22346298652701,
+      49.02553997817449,
+      47.02167201321572,
+      31.043491995660588,
+      51.713863998884335,
+      23.41175702167675,
+      49.96904902509414,
+      38.38461497798562,
+      50.70261799846776,
+      28.787784016458318,
+      50.249269988853484,
+      33.26473099878058,
+      51.13322800025344,
+      26.469062984688208,
+      30.40033800061792,
+      30.48458998091519,
+      33.85195601731539,
+      28.55419897241518,
+      36.892095988150686,
+      49.928749998798594,
+      33.31105300458148,
+      51.61647699424066,
+      33.04662599111907,
+      25.97379800863564,
+      32.87266299594194,
+      51.5044339990709,
+      39.00621898355894,
+      44.258746987907216,
+      32.29492899845354,
+      45.701044000452384,
+      35.159741004463285,
+      51.43532497459091,
+      55.421637021936476,
+      26.228025992168114,
+      28.69283899781294,
+      44.25730399088934,
+      27.994381001917645,
+      25.148510991130024,
+      51.58574099186808,
+      28.24154801783152,
+      48.160557984374464,
+      34.49180501047522,
+      50.864068005466834,
+      34.524299000622705,
+      30.79455898841843,
+      32.21268398920074,
+      49.974166991887614,
+      28.27979702851735,
+      46.1238179996144,
+      40.92732598655857,
+      51.932545989984646,
+      36.701375007396564,
+      43.931669992161915,
+      32.97891598776914,
+      51.75040502217598,
+      30.882503982866183,
+      41.167996008880436,
+      49.86633200314827,
+      33.26281098998152,
+      51.571174000855535,
+      29.67537599033676,
+      27.147735003381968,
+      32.0656519907061,
+      52.29886499000713,
+      33.98588197887875,
+      50.80902099143714,
+      33.88440498383716,
+      35.19678700831719,
+      38.996571995085105,
+      51.65306301205419,
+      36.811883008340374,
+      35.8577000151854,
+      55.19102799007669,
+      52.192440984072164,
+      33.37608798756264,
+      31.31663502426818,
+      16.769604000728577,
+      55.40957298944704,
+      35.64591001486406,
+      55.24514600983821,
+      36.726690974319354,
+      51.50112500996329,
+      29.856966983061284,
+      51.24041601084173,
+      35.821139987092465,
+      50.54381099762395,
+      29.02978300699033,
+      33.01738397567533,
+      34.07039202284068,
+      26.776119018904865,
+      34.16454201214947,
+      34.307399997487664,
+      36.16123698884621,
+      30.069744010688737,
+      40.371456008870155,
+      34.76862399838865,
+      28.407784004230052,
+      39.69325899379328,
+      38.647382985800505,
+      36.59959399374202,
+      33.79113299888559,
+      24.684694013558328,
+      29.021638998528942,
+      35.71610999642871,
+      50.454139010980725,
+      33.54449098696932,
+      51.474189007421955,
+      34.45172100327909,
+      26.36618001270108,
+      34.25831699860282,
+      51.63785500917584,
+      35.917091998271644,
+      51.94810300599784,
+      34.28274000179954,
+      51.41407699557021,
+      33.80534399184398,
+      33.61518000019714,
+      34.05386800295673,
+      49.91856898413971,
+      28.745432995492592,
+      45.09258997859433,
+      34.376443014480174,
+      27.183334983419627,
+      33.15008300705813,
+      51.24278200673871,
+      29.389745002845302,
+      51.524112990591675,
+      34.93186799460091
+    ],
+    "lifetime_max_paint_gap_ms": 84.77764498093165,
+    "lifetime_max_loop_gap_ms": 60.51711301552132,
+    "telemetry": {
+      "limit_per_ring": 2048,
+      "retained_frames": 2048,
+      "retained_memory_samples": 2048,
+      "total_memory_samples": 21251,
+      "retained_heartbeats": 2048,
+      "request_map_size": 4,
+      "generation_map_size": 4,
+      "note": "Counts, peaks, frame order and maxima cover the whole run. Distributions and raw samples cover retained tails only; checkpoints cover every minute in long runs."
+    },
+    "target_met": true,
+    "inventory_after": {
+      "files": 11023,
+      "bytes": 43962287616,
+      "suffixes": {
+        ".jpg": 11023
+      },
+      "metadata_sha256": "d97614605aba799232fb24f01909c428f4cbc0c74c577fd05af0a1018bbb41a4"
+    }
+  },
+  "allocation_summary_minutes_3_to_20": {
+    "python_bytes": {
+      "min_mib": 6.698884963989258,
+      "max_mib": 6.760185241699219,
+      "first_to_last_mib": 0.052567481994628906
+    },
+    "trace_overhead_bytes": {
+      "min_mib": 5.0334320068359375,
+      "max_mib": 5.0649871826171875,
+      "first_to_last_mib": 0.03155517578125
+    },
+    "glibc_used_bytes": {
+      "min_mib": 63.08302307128906,
+      "max_mib": 63.2188720703125,
+      "first_to_last_mib": 0.09765625
+    },
+    "glibc_free_bytes": {
+      "min_mib": 39.20994567871094,
+      "max_mib": 39.50714111328125,
+      "first_to_last_mib": 0.265625
+    },
+    "glibc_mmap_bytes": {
+      "min_mib": 1.30084228515625,
+      "max_mib": 1.30084228515625,
+      "first_to_last_mib": 0.0
+    },
+    "gui_minute_median": {
+      "min_mib": 282.515625,
+      "max_mib": 282.94140625,
+      "first_to_last_mib": 0.42578125
+    },
+    "gc_rss_change_mib": 0.01171875,
+    "trim_rss_released_mib": 37.59375
+  },
+  "guard": {
+    "limits": {
+      "memory.max": "2147483648",
+      "memory.swap.max": "0",
+      "memory.oom.group": "1"
+    },
+    "seconds": 1230.2376028359868,
+    "stop_reason": null,
+    "returncode": 0,
+    "cgroup_peak_mib": 42.20703125,
+    "events_before": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+    "events_after": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+    "samples_summary": {
+      "count": 5629,
+      "aggregate_rss_peak_mib": 811.48828125,
+      "minimum_host_available_mib": 12618.74609375,
+      "gpu_global_used_min_mib": 1196,
+      "gpu_global_used_max_mib": 1399
+    },
+    "telemetry_note": "At most 2048 tail samples; summary extrema and count cover the whole run.",
+    "gpu_note": "GPU-wide memory includes unrelated desktop applications."
+  },
+  "smoke": {
+    "source": "/home/carlosm/Documents/Dev/Py-Timelapse-Maker/timelapse_test_images",
+    "inventory_before": {
+      "files": 11023,
+      "bytes": 43962287616,
+      "suffixes": {
+        ".jpg": 11023
+      },
+      "metadata_sha256": "d97614605aba799232fb24f01909c428f4cbc0c74c577fd05af0a1018bbb41a4"
+    },
+    "app_module": "/app/lib/python3.14/site-packages/timelapse_maker/app.py",
+    "cache_root": "/home/carlosm/.codex/worktrees/9ea7/Py-Timelapse-Maker/build-native-foundation/flatpak-gpu/gui-cuda-profile-smoke/cache/timelapse-maker/previews",
+    "gtk_renderer": "VulkanRenderer",
+    "cache_limit_bytes": 134217728,
+    "long_sequence_fixture": false,
+    "retime_nodes": false,
+    "memory_profiling": "One-level Python tracing, glibc and proc checkpoints; timing includes diagnostic overhead.",
+    "gpu_scope": {
+      "limits": {
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      },
+      "events_before": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+      "peak_mib": 653.2109375,
+      "events_after": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+      "sequential_worker_pids": [
+        388
+      ]
+    },
+    "preview_backend": "cuda",
+    "sequence_frame_count": 115,
+    "first_source_path": "/home/carlosm/Documents/Dev/Py-Timelapse-Maker/timelapse_test_images/P1290001.JPG",
+    "analysis_seconds": 6.72378908097744,
+    "deflicker_settings": {
+      "input_fps": 24.0,
+      "output_fps": 24.0,
+      "codec_id": "h264_mp4",
+      "crf": 23,
+      "scale": "original",
+      "custom_width": null,
+      "custom_height": null,
+      "output_basename": "",
+      "crop_enabled": true,
+      "crop_x": 1576,
+      "crop_y": 12,
+      "crop_width": 1440,
+      "crop_height": 2560,
+      "retime_enabled": false,
+      "retime_speed": 1.0,
+      "retime_preset": "linear",
+      "retime_nodes": [],
+      "trim_start": 0,
+      "trim_end": null,
+      "hold_seconds": 0.0,
+      "deflicker_enabled": true,
+      "deflicker_strength": 0.6,
+      "deflicker_window": 31,
+      "deflicker_region": [
+        64,
+        864,
+        230,
+        400
+      ]
+    },
+    "prepare_seconds": 1.0178231959871482,
+    "cache_bytes": 63590432,
+    "source_size": [
+      4592,
+      2584
+    ],
+    "display_size": [
+      1280,
+      720
+    ],
+    "first_pass_seconds": 4.738379166985396,
+    "playback_seconds": 30.07489906498813,
+    "capture_skipped": "Memory diagnosis excludes screenshot allocations",
+    "diagnostic_gc_collected": 0,
+    "diagnostic_malloc_trim": 1,
+    "completed": true,
+    "checkpoints": [
+      {
+        "label": "baseline",
+        "gui_mib": 240.82421875,
+        "total_mib": 240.82421875,
+        "swap_mib": 0.0,
+        "fd_count": 66,
+        "threads": 16,
+        "allocation": {
+          "python_bytes": 185921,
+          "trace_overhead_bytes": 162064,
+          "glibc_used_bytes": 41764048,
+          "glibc_free_bytes": 33344304,
+          "glibc_mmap_bytes": 1364032,
+          "smaps_kib": {
+            "Rss": 242692,
+            "Pss": 236757,
+            "Private_Dirty": 104388,
+            "Anonymous": 101120
+          }
+        }
+      },
+      {
+        "label": "before_prepare",
+        "gui_mib": 265.0859375,
+        "total_mib": 271.046875,
+        "swap_mib": 0.0,
+        "fd_count": 75,
+        "threads": 29,
+        "allocation": {
+          "python_bytes": 4546011,
+          "trace_overhead_bytes": 3999920,
+          "glibc_used_bytes": 56238288,
+          "glibc_free_bytes": 35274544,
+          "glibc_mmap_bytes": 1364032,
+          "smaps_kib": {
+            "Rss": 267532,
+            "Pss": 258053,
+            "Private_Dirty": 125076,
+            "Anonymous": 121848
+          }
+        }
+      },
+      {
+        "label": "playback_10s",
+        "gui_mib": 278.390625,
+        "total_mib": 771.35546875,
+        "swap_mib": 0.0,
+        "fd_count": 80,
+        "threads": 30,
+        "allocation": {
+          "python_bytes": 5438741,
+          "trace_overhead_bytes": 4361872,
+          "glibc_used_bytes": 63729376,
+          "glibc_free_bytes": 39588128,
+          "glibc_mmap_bytes": 1364032,
+          "smaps_kib": {
+            "Rss": 281148,
+            "Pss": 270336,
+            "Private_Dirty": 138596,
+            "Anonymous": 135368
+          },
+          "worker_kib": {
+            "VmRSS": 498692,
+            "VmData": 453956,
+            "VmSwap": 0
+          }
+        },
+        "painted_frames": 239,
+        "loops": 2,
+        "interval_fps": 23.87665251141387,
+        "presented_frames": 239,
+        "held_frames": 0,
+        "unfocused_paints": 0,
+        "active": true,
+        "gui_last_minute_median_mib": 278.38671875,
+        "aggregate_last_minute_peak_mib": 775.76171875
+      },
+      {
+        "label": "playback_20s",
+        "gui_mib": 280.83984375,
+        "total_mib": 564.7890625,
+        "swap_mib": 0.0,
+        "fd_count": 81,
+        "threads": 30,
+        "allocation": {
+          "python_bytes": 5652262,
+          "trace_overhead_bytes": 4497968,
+          "glibc_used_bytes": 64089904,
+          "glibc_free_bytes": 42205392,
+          "glibc_mmap_bytes": 1364032,
+          "smaps_kib": {
+            "Rss": 283656,
+            "Pss": 272844,
+            "Private_Dirty": 141104,
+            "Anonymous": 137876
+          },
+          "worker_kib": {
+            "VmRSS": 284660,
+            "VmData": 248504,
+            "VmSwap": 0
+          }
+        },
+        "painted_frames": 480,
+        "loops": 4,
+        "interval_fps": 24.003801969552807,
+        "presented_frames": 480,
+        "held_frames": 0,
+        "unfocused_paints": 0,
+        "active": true,
+        "gui_last_minute_median_mib": 278.390625,
+        "aggregate_last_minute_peak_mib": 775.95703125
+      },
+      {
+        "label": "playback_30s",
+        "gui_mib": 280.4765625,
+        "total_mib": 773.59765625,
+        "swap_mib": 0.0,
+        "fd_count": 77,
+        "threads": 29,
+        "allocation": {
+          "python_bytes": 5876531,
+          "trace_overhead_bytes": 4617232,
+          "glibc_used_bytes": 64396288,
+          "glibc_free_bytes": 39400448,
+          "glibc_mmap_bytes": 1364032,
+          "smaps_kib": {
+            "Rss": 283284,
+            "Pss": 274793,
+            "Private_Dirty": 140732,
+            "Anonymous": 137504
+          },
+          "worker_kib": {
+            "VmRSS": 504956,
+            "VmData": 456456,
+            "VmSwap": 0
+          }
+        },
+        "painted_frames": 720,
+        "loops": 6,
+        "interval_fps": 23.96540949507892,
+        "presented_frames": 720,
+        "held_frames": 0,
+        "unfocused_paints": 0,
+        "active": true,
+        "gui_last_minute_median_mib": 278.39453125,
+        "aggregate_last_minute_peak_mib": 778.2265625
+      },
+      {
+        "label": "reset",
+        "gui_mib": 280.4296875,
+        "total_mib": 280.4296875,
+        "swap_mib": 0.0,
+        "fd_count": 70,
+        "threads": 26,
+        "allocation": {
+          "python_bytes": 1699969,
+          "trace_overhead_bytes": 3243696,
+          "glibc_used_bytes": 52086032,
+          "glibc_free_bytes": 51710704,
+          "glibc_mmap_bytes": 1364032,
+          "smaps_kib": {
+            "Rss": 283236,
+            "Pss": 277089,
+            "Private_Dirty": 140708,
+            "Anonymous": 137428
+          }
+        }
+      },
+      {
+        "label": "after_gc",
+        "gui_mib": 280.48046875,
+        "total_mib": 280.48046875,
+        "swap_mib": 0.0,
+        "fd_count": 70,
+        "threads": 26,
+        "allocation": {
+          "python_bytes": 1579525,
+          "trace_overhead_bytes": 2140688,
+          "glibc_used_bytes": 50909152,
+          "glibc_free_bytes": 52887584,
+          "glibc_mmap_bytes": 1364032,
+          "smaps_kib": {
+            "Rss": 283288,
+            "Pss": 277141,
+            "Private_Dirty": 140760,
+            "Anonymous": 137480
+          }
+        }
+      },
+      {
+        "label": "after_trim",
+        "gui_mib": 245.82421875,
+        "total_mib": 245.82421875,
+        "swap_mib": 0.0,
+        "fd_count": 70,
+        "threads": 26,
+        "allocation": {
+          "python_bytes": 1654077,
+          "trace_overhead_bytes": 2174960,
+          "glibc_used_bytes": 51240544,
+          "glibc_free_bytes": 51020192,
+          "glibc_mmap_bytes": 1364032,
+          "smaps_kib": {
+            "Rss": 247808,
+            "Pss": 241661,
+            "Private_Dirty": 105280,
+            "Anonymous": 102000
+          }
+        }
+      }
+    ],
+    "disk_peak_bytes": 127180864,
+    "gui_peak_mib": 280.84765625,
+    "aggregate_peak_mib": 778.2265625,
+    "minimum_host_available_mib": 12630.70703125,
+    "max_gui_swap_mib": 0.0,
+    "ready_frames": 721,
+    "painted_frames": 720,
+    "painted_fps": 23.940229971983253,
+    "frame_order_correct": true,
+    "presented_frames": 720,
+    "presented_order_correct": true,
+    "held_presentations": 0,
+    "unfocused_paints": 0,
+    "focus_seconds": {
+      "focused": 30.043645361001836,
+      "unfocused": 0.0
+    },
+    "focus_note": "Focus is recorded as context; it does not prove the window is unobscured.",
+    "ready_latency": {
+      "count": 721,
+      "median_ms": 9.33,
+      "p95_ms": 14.74,
+      "p99_ms": 26.73,
+      "max_ms": 36.59
+    },
+    "paint_intervals": {
+      "count": 719,
+      "median_ms": 41.04,
+      "p95_ms": 55.71,
+      "p99_ms": 64.92,
+      "max_ms": 72.38
+    },
+    "heartbeat": {
+      "count": 1428,
+      "median_ms": 16.07,
+      "p95_ms": 21.3,
+      "p99_ms": 32.86,
+      "max_ms": 50.24
+    },
+    "loop_count": 6,
+    "loop_paint_gaps_ms": [
+      35.5143969936762,
+      52.46453097788617,
+      34.91319000022486,
+      49.10036700312048,
+      33.81026702118106,
+      24.945395009126514
+    ],
+    "lifetime_max_paint_gap_ms": 72.38342898199335,
+    "lifetime_max_loop_gap_ms": 52.46453097788617,
+    "telemetry": {
+      "limit_per_ring": 2048,
+      "retained_frames": 958,
+      "retained_memory_samples": 1002,
+      "total_memory_samples": 1002,
+      "retained_heartbeats": 2048,
+      "request_map_size": 4,
+      "generation_map_size": 4,
+      "note": "Counts, peaks, frame order and maxima cover the whole run. Distributions and raw samples cover retained tails only; checkpoints cover every minute in long runs."
+    },
+    "target_met": true,
+    "inventory_after": {
+      "files": 11023,
+      "bytes": 43962287616,
+      "suffixes": {
+        ".jpg": 11023
+      },
+      "metadata_sha256": "d97614605aba799232fb24f01909c428f4cbc0c74c577fd05af0a1018bbb41a4"
+    }
+  },
+  "smoke_guard": {
+    "limits": {
+      "memory.max": "2147483648",
+      "memory.swap.max": "0",
+      "memory.oom.group": "1"
+    },
+    "seconds": 59.646760889998404,
+    "stop_reason": null,
+    "returncode": 0,
+    "cgroup_peak_mib": 35.84765625,
+    "events_before": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+    "events_after": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+    "samples_summary": {
+      "count": 272,
+      "aggregate_rss_peak_mib": 802.54296875,
+      "minimum_host_available_mib": 12638.3046875,
+      "gpu_global_used_min_mib": 1196,
+      "gpu_global_used_max_mib": 1399
+    },
+    "telemetry_note": "At most 2048 tail samples; summary extrema and count cover the whole run.",
+    "gpu_note": "GPU-wide memory includes unrelated desktop applications."
+  },
+  "source_sha256": {
+    "benchmarks/engine/prepared_playback_benchmark.py": "fff58a34640d0d3375f1ff0a6c920a7f7d77b13c8d25926949ef0d56327a0bda",
+    "benchmarks/engine/gpu_assessment_guard.py": "86db2ff47b1b17cce78a1cf60283e31fa5f04c5c13f53c9da4b9d4f525cdb5aa"
+  },
+  "artifacts": {
+    "build-native-foundation/flatpak-gpu/gui-cuda-retention-1200s/results.json": "8022efd3d1ba60656c79b41a84cfd2613f6049f3cc886fd5678e4564b22e5a07",
+    "build-native-foundation/flatpak-gpu/gui-cuda-retention-1200s/samples.json": "b9f2f0c49bef08c8685b0a653958c4482d5b00f80d9974dd2093ca655a868282",
+    "build-native-foundation/flatpak-gpu/gui-cuda-retention-1200s-guard.json": "aab7a865b6ef7f539c355cc5185e972dc9db9054e669d8948000553f05d6e683",
+    "build-native-foundation/flatpak-gpu/gui-cuda-retention-1200s.log": "6121fb70743f5427c844465ce58271c678245ab727e2544c4fb4e332e9edd136",
+    "build-native-foundation/cuda-retention/run-profile.py": "e0486ed236b315a25666d3eb60af37d5830e617f2ef9e289026ab2afc7529c44",
+    "build-native-foundation/cuda-retention/benchmark-before.py": "6c998bfd4c4c3434abb86fff6e736c57b8f12ff5624b93f2985e644945b77ac2",
+    "build-native-foundation/flatpak-gpu/gui-cuda-retention-1200s/after_gc-python-retention.txt": "e8b8e7140f9d29aed2b9d4d728880cfacac9ad4bfd54b7bdcb68365a91eb0999",
+    "build-native-foundation/flatpak-gpu/gui-cuda-retention-1200s/after_trim-python-retention.txt": "04ce244d9bbebad990f753420e98e355978fda19a85f3dbc8db0f0f74612ad59",
+    "build-native-foundation/flatpak-gpu/gui-cuda-retention-1200s/before_prepare-python-retention.txt": "676ef463075532ad2c430ad8ca7d1fae016d8be074cf1d84bae02001595dbacb",
+    "build-native-foundation/flatpak-gpu/gui-cuda-retention-1200s/reset-python-retention.txt": "fe888916af2b3105a90d67373c08eabf3774d9fc83818df39462715600d2c166"
+  },
+  "limits": {
+    "app_memory_mib": 2048,
+    "app_swap_mib": 0,
+    "app_oom_group": 1,
+    "diagnostic_charged_memory_stop_mib": 1536,
+    "aggregate_rss_stop_mib": 2048,
+    "minimum_host_available_mib": 3072,
+    "minimum_global_gpu_free_mib": 512,
+    "cache_mib": 128,
+    "inner_deadline_seconds": 1380,
+    "outer_deadline_seconds": 1440,
+    "telemetry_ring": 2048
+  },
+  "production_changes": false,
+  "intentional_oom_memory_stop_tests": false,
+  "interpretation": [
+    "Profiling changes allocation timing, memory and latency; preserve earlier unprofiled ten-minute run as performance baseline.",
+    "glibc counters include Python allocator use and are not a complete classification of GTK/driver memory.",
+    "One-level Python tracing started after window construction; results do not represent every startup allocation.",
+    "GC and malloc_trim occur only after reset in this diagnostic; neither is a production policy.",
+    "The original 2.63671875 MiB step equals one 1280x720 RGB8 frame; equality is a clue, not an allocation-stack attribution."
+  ],
+  "chart": {
+    "path": "benchmarks/engine/cuda-retention-2026-11-26.png",
+    "sha256": "49099896b7abaa54319f4d97d8c6fd63d3a9a7ebbab6a645ba5ba962a2fac929"
+  },
+  "cleanup": {
+    "native_workers_remaining": 0,
+    "gpu_global_used_mib_after": 1196,
+    "residual_cache_files": [
+      "playback/.lock"
+    ],
+    "playback_analysis_sessions_removed": true
+  },
+  "original_step": {
+    "bytes": 2764800,
+    "rgb8_frame_bytes": 2764800,
+    "interpretation": "Exact size match; original allocation stack not captured, so ownership/cause unproven."
+  },
+  "smoke_assertions": [
+    "all checkpoints have positive smaps RSS and trace metadata",
+    "screenshot excluded",
+    "last checkpoints reset/after_gc/after_trim",
+    "completed and zero child exit/no guard stop"
+  ]
+}

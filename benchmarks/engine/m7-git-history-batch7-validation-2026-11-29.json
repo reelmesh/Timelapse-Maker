@@ -1,0 +1,246 @@
+{
+  "schema": 1,
+  "date": "2026-11-29",
+  "scope": "M7 bounded Git history batch7 and source reconciliation",
+  "status": "15-captures-qualified-one-tag-mismatch-excluded",
+  "runtime_rebuild_qualified": false,
+  "complete_corresponding_source": false,
+  "historical_builder_provenance_verified": false,
+  "verification": {
+    "captured_identities": 15,
+    "capture_bytes": 9720373,
+    "existing_missing_tag_occurrences_covered": 11,
+    "new_git_occurrences_covered": 8,
+    "remaining_original_tag_occurrences": 263,
+    "representative": {
+      "element": "freedesktop-sdk.bst:components/patchelf.bst",
+      "tracked_files_verified": 144,
+      "tree_sha256": "dd1aa60fa7066e1f4608c508f3e5e937b076c898a6c4d5c0e0b99b0d4e9db309",
+      "git_metadata_verified": true,
+      "staged_git_metadata_only": true,
+      "identical_cached_only_readback": true
+    },
+    "cas_objects_verified": 2614,
+    "cas_bytes": 6250051,
+    "empty_mirror_verified": true,
+    "installed_preserved": true,
+    "capture_hashes_reverified": true
+  },
+  "reconciliation": {
+    "input_unmapped": 322,
+    "counts": {
+      "oci-record-matched": 1,
+      "unresolved": 145,
+      "project-archive-bytes-verified": 51,
+      "git-record-matched": 112,
+      "archive-record-matched": 8,
+      "plugin-records-matched": 5
+    },
+    "remaining_by_kind": {
+      "git_repo": 99,
+      "tar": 18,
+      "cpan": 7,
+      "git_module": 12,
+      "pypi": 3,
+      "remote": 2,
+      "cargo2": 3,
+      "anitya": 1
+    },
+    "inputs": {
+      "/home/carlosm/.codex/worktrees/6638/Py-Timelapse-Maker/build-native-m7-offline/qualification/mapping-v2.json": "ae88e2c17f4387de691d48211961194bf7548cce52f40e53d9b88cac6735cb2e",
+      "/home/carlosm/.codex/worktrees/6638/Py-Timelapse-Maker/packaging/runtime-source-materials.json": "80559dc5bb051d70ddfaa8619fd7c33c7a10ceab5feef24965d7b054f8f7bf35",
+      "/home/carlosm/.codex/worktrees/6638/Py-Timelapse-Maker/packaging/runtime-staging-junctions.json": "c08054c551c398fbea41886fdaeb5520906fe5d11dd06fc7e7e8c2e3c548de05",
+      "/home/carlosm/.codex/worktrees/6638/Py-Timelapse-Maker/packaging/runtime-source-archives.json": "5c7ce847cca1df45bfebb02b226b9d31c4fe8701128d6aff93a6acabf75d814d",
+      "/home/carlosm/.codex/worktrees/6638/Py-Timelapse-Maker/packaging/runtime-git-captures.json": "2e129bee99af806c52d3bb13c8f70b02157050f372d3ead336973c43a086cb13",
+      "/home/carlosm/.codex/worktrees/6638/Py-Timelapse-Maker/packaging/runtime-git-modules.json": "2eeef14f12eb3d5ad59b3474086f48aa884d1c575da2faf489b7c7c1316b2067",
+      "/home/carlosm/.codex/worktrees/6638/Py-Timelapse-Maker/packaging/runtime-oci-materials.json": "6ce4dcf3027c777eec41aca6926c71f75bbc1e3772ad40685c87431fba37bcac",
+      "/home/carlosm/.codex/worktrees/6638/Py-Timelapse-Maker/packaging/runtime-git-history-captures.json": "1d38176743623366ede1046264d9e0874bcce7454ca5007c6cbdb15b09e3492e"
+    }
+  },
+  "capture_limits": {
+    "sources": 16,
+    "per_repository_bytes": 33554432,
+    "batch_bytes": 134217728,
+    "command_seconds": 45,
+    "maximum_offset": 16
+  },
+  "tag_mismatch": {
+    "url": "https://github.com/libunwind/libunwind.git",
+    "expected_ref": "v1.8.3-0-g44aa1a5be2ca68825a17acdf534be4d25cff09b3",
+    "expected_commit": "44aa1a5be2ca68825a17acdf534be4d25cff09b3",
+    "observed_tag_object": "c9bf259a87b41aa385362aa11e12714628306cd8",
+    "observed_tag_type": "tag",
+    "observed_tag_commit": "7bda80a564cddc5b215a84509026030cf16dfd94",
+    "status": "upstream-tag-pin-mismatch",
+    "recipe_unchanged": true,
+    "not_admitted": true,
+    "repository": "/home/carlosm/.codex/worktrees/6638/Py-Timelapse-Maker/build-native-m7-history-batch7/captures/2911cf8b71c3b1e371e92f0e333b4bb770564d8d2135e4cda590b6c07b9af7c5.git"
+  },
+  "unit_checks": {
+    "rerun": false,
+    "reason": "Capture and reconciliation helpers unchanged from qualified batch1",
+    "prior_tests": 30,
+    "report": "build-native-m7-history-batch1/qualification/tests.xml",
+    "sha256": "4b327a2f16d512a28cfd8a196e35e04d06bdb4b6380b5298cf56fa155bd9dab3"
+  },
+  "cumulative_index": {
+    "path": "packaging/runtime-git-history-captures.json",
+    "sha256": "bafa5a56c537324caf3702b398720d95ee9a11532fb2b5ea4d5f7c6a336fb7b3",
+    "identities": 113
+  },
+  "guards": {
+    "inspect-failure": {
+      "kernel_peak_mib": 17.9453125,
+      "seconds": 0.40843086899258196,
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      }
+    },
+    "reconcile": {
+      "kernel_peak_mib": 41.8046875,
+      "seconds": 0.3529819780087564,
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      }
+    },
+    "seed": {
+      "kernel_peak_mib": 15.828125,
+      "seconds": 0.05135805599275045,
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      }
+    },
+    "checkout": {
+      "kernel_peak_mib": 148.26953125,
+      "seconds": 1.260398793994682,
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      }
+    },
+    "readback": {
+      "kernel_peak_mib": 127.328125,
+      "seconds": 1.2591298379993532,
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      }
+    },
+    "verify": {
+      "kernel_peak_mib": 31.46875,
+      "seconds": 16.177612138999393,
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      }
+    },
+    "capture": {
+      "returncode": 1,
+      "kernel_peak_mib": 38.61328125,
+      "seconds": 37.24623587500537,
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      }
+    }
+  },
+  "materials": {
+    "index": "build-native-m7-history-batch7/materials/INDEX.json",
+    "sha256": "f721c1c1bdecc93c6db690d20227aa27db0cc624320b7806b7325c27cc379e50",
+    "files": 191,
+    "bytes": 12604153,
+    "hash_readback_verified": true
+  },
+  "remaining": [
+    "145 unresolved source entries",
+    "263 original tag-backlog occurrences",
+    "module-parent and plugin-cache qualification",
+    "bootstrap OCI rehash/resource feasibility/full runtime rebuild",
+    "historical/native-wheel provenance,M3/human/platform/release gates"
+  ],
+  "limitations": [
+    "only one newly captured element had actual source-cache qualification",
+    "staged Git is metadata-only",
+    "broad application review and GUI smoke not rerun"
+  ]
+}

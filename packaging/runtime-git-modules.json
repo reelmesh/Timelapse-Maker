@@ -1,0 +1,1573 @@
+{
+  "schema": 1,
+  "scope": "Explicit git_module parent relationships from qualified capture receipts",
+  "complete_corresponding_source": false,
+  "summary": {
+    "explicit_module_records": 17,
+    "owner_relationships": 39,
+    "statuses": {
+      "gitlink-matched": 39
+    },
+    "other_gitlinks": 68
+  },
+  "relationships": [
+    {
+      "url": "https://github.com/p11-glue/pkcs11-json.git",
+      "commit": "6d56219d6cd640f3629fb621b01068d7e768efc6",
+      "owner": "org.gnome.Platform-manifest.json:components/p11-kit.bst",
+      "status": "gitlink-matched",
+      "path": "subprojects/pkcs11-json",
+      "parent": {
+        "url": "https://github.com/p11-glue/p11-kit.git",
+        "commit": "120050e353e8f43d7c40bbcc047f667f903f4de5"
+      },
+      "gitlink_commit": "6d56219d6cd640f3629fb621b01068d7e768efc6",
+      "declared_gitmodules_url": "https://github.com/p11-glue/pkcs11-json.git",
+      "resolved_gitmodules_url": "https://github.com/p11-glue/pkcs11-json.git",
+      "url_relationship": "matches"
+    },
+    {
+      "url": "https://github.com/p11-glue/pkcs11-json.git",
+      "commit": "6d56219d6cd640f3629fb621b01068d7e768efc6",
+      "owner": "org.gnome.Sdk-manifest.json:components/p11-kit.bst",
+      "status": "gitlink-matched",
+      "path": "subprojects/pkcs11-json",
+      "parent": {
+        "url": "https://github.com/p11-glue/p11-kit.git",
+        "commit": "120050e353e8f43d7c40bbcc047f667f903f4de5"
+      },
+      "gitlink_commit": "6d56219d6cd640f3629fb621b01068d7e768efc6",
+      "declared_gitmodules_url": "https://github.com/p11-glue/pkcs11-json.git",
+      "resolved_gitmodules_url": "https://github.com/p11-glue/pkcs11-json.git",
+      "url_relationship": "matches"
+    },
+    {
+      "url": "https://gitlab.com/gnutls/cligen.git",
+      "commit": "67883b2490664e3ae0c9b21b919c38ac6ece6705",
+      "owner": "org.gnome.Platform-manifest.json:components/gnutls.bst",
+      "status": "gitlink-matched",
+      "path": "cligen",
+      "parent": {
+        "url": "https://gitlab.com/gnutls/gnutls.git",
+        "commit": "b390d80208ed60f1b33ad899475951a8efb40ccd"
+      },
+      "gitlink_commit": "67883b2490664e3ae0c9b21b919c38ac6ece6705",
+      "declared_gitmodules_url": "https://gitlab.com/gnutls/cligen.git",
+      "resolved_gitmodules_url": "https://gitlab.com/gnutls/cligen.git",
+      "url_relationship": "matches"
+    },
+    {
+      "url": "https://gitlab.com/gnutls/cligen.git",
+      "commit": "67883b2490664e3ae0c9b21b919c38ac6ece6705",
+      "owner": "org.gnome.Sdk-manifest.json:components/gnutls.bst",
+      "status": "gitlink-matched",
+      "path": "cligen",
+      "parent": {
+        "url": "https://gitlab.com/gnutls/gnutls.git",
+        "commit": "b390d80208ed60f1b33ad899475951a8efb40ccd"
+      },
+      "gitlink_commit": "67883b2490664e3ae0c9b21b919c38ac6ece6705",
+      "declared_gitmodules_url": "https://gitlab.com/gnutls/cligen.git",
+      "resolved_gitmodules_url": "https://gitlab.com/gnutls/cligen.git",
+      "url_relationship": "matches"
+    },
+    {
+      "url": "https://gitlab.com/libidn/gnulib-mirror.git",
+      "commit": "1cc0125a28cba4e8503d853bf99b854fe4dd454c",
+      "owner": "org.gnome.Platform-manifest.json:components/gnutls.bst",
+      "status": "gitlink-matched",
+      "path": "gnulib",
+      "parent": {
+        "url": "https://gitlab.com/gnutls/gnutls.git",
+        "commit": "b390d80208ed60f1b33ad899475951a8efb40ccd"
+      },
+      "gitlink_commit": "1cc0125a28cba4e8503d853bf99b854fe4dd454c",
+      "declared_gitmodules_url": "https://gitlab.com/libidn/gnulib-mirror.git",
+      "resolved_gitmodules_url": "https://gitlab.com/libidn/gnulib-mirror.git",
+      "url_relationship": "matches"
+    },
+    {
+      "url": "https://gitlab.com/libidn/gnulib-mirror.git",
+      "commit": "1cc0125a28cba4e8503d853bf99b854fe4dd454c",
+      "owner": "org.gnome.Sdk-manifest.json:components/gnutls.bst",
+      "status": "gitlink-matched",
+      "path": "gnulib",
+      "parent": {
+        "url": "https://gitlab.com/gnutls/gnutls.git",
+        "commit": "b390d80208ed60f1b33ad899475951a8efb40ccd"
+      },
+      "gitlink_commit": "1cc0125a28cba4e8503d853bf99b854fe4dd454c",
+      "declared_gitmodules_url": "https://gitlab.com/libidn/gnulib-mirror.git",
+      "resolved_gitmodules_url": "https://gitlab.com/libidn/gnulib-mirror.git",
+      "url_relationship": "matches"
+    },
+    {
+      "url": "https://gitlab.com/gnutls/libtasn1.git",
+      "commit": "6b45b25e94ea538192cc0f97e9ad57171d1c6374",
+      "owner": "org.gnome.Platform-manifest.json:components/gnutls.bst",
+      "status": "gitlink-matched",
+      "path": "devel/libtasn1",
+      "parent": {
+        "url": "https://gitlab.com/gnutls/gnutls.git",
+        "commit": "b390d80208ed60f1b33ad899475951a8efb40ccd"
+      },
+      "gitlink_commit": "6b45b25e94ea538192cc0f97e9ad57171d1c6374",
+      "declared_gitmodules_url": "https://gitlab.com/gnutls/libtasn1.git",
+      "resolved_gitmodules_url": "https://gitlab.com/gnutls/libtasn1.git",
+      "url_relationship": "matches"
+    },
+    {
+      "url": "https://gitlab.com/gnutls/libtasn1.git",
+      "commit": "6b45b25e94ea538192cc0f97e9ad57171d1c6374",
+      "owner": "org.gnome.Sdk-manifest.json:components/gnutls.bst",
+      "status": "gitlink-matched",
+      "path": "devel/libtasn1",
+      "parent": {
+        "url": "https://gitlab.com/gnutls/gnutls.git",
+        "commit": "b390d80208ed60f1b33ad899475951a8efb40ccd"
+      },
+      "gitlink_commit": "6b45b25e94ea538192cc0f97e9ad57171d1c6374",
+      "declared_gitmodules_url": "https://gitlab.com/gnutls/libtasn1.git",
+      "resolved_gitmodules_url": "https://gitlab.com/gnutls/libtasn1.git",
+      "url_relationship": "matches"
+    },
+    {
+      "url": "https://github.com/publicsuffix/list.git",
+      "commit": "e1b8015c3b2f0f4f8c18659c2480fc1a22c07b20",
+      "owner": "org.gnome.Platform-manifest.json:components/libpsl.bst",
+      "status": "gitlink-matched",
+      "path": "list",
+      "parent": {
+        "url": "https://github.com/rockdaboot/libpsl.git",
+        "commit": "c486db8d221cbac55f87508d4da4db4497760997"
+      },
+      "gitlink_commit": "e1b8015c3b2f0f4f8c18659c2480fc1a22c07b20",
+      "declared_gitmodules_url": "https://github.com/publicsuffix/list",
+      "resolved_gitmodules_url": "https://github.com/publicsuffix/list",
+      "url_relationship": "explicit-recipe-url"
+    },
+    {
+      "url": "https://github.com/publicsuffix/list.git",
+      "commit": "e1b8015c3b2f0f4f8c18659c2480fc1a22c07b20",
+      "owner": "org.gnome.Sdk-manifest.json:components/libpsl.bst",
+      "status": "gitlink-matched",
+      "path": "list",
+      "parent": {
+        "url": "https://github.com/rockdaboot/libpsl.git",
+        "commit": "c486db8d221cbac55f87508d4da4db4497760997"
+      },
+      "gitlink_commit": "e1b8015c3b2f0f4f8c18659c2480fc1a22c07b20",
+      "declared_gitmodules_url": "https://github.com/publicsuffix/list",
+      "resolved_gitmodules_url": "https://github.com/publicsuffix/list",
+      "url_relationship": "explicit-recipe-url"
+    },
+    {
+      "url": "https://github.com/ngtcp2/sfparse.git",
+      "commit": "4b313cfd2e1b389ae632b36dcd50402307289af2",
+      "owner": "org.gnome.Platform-manifest.json:components/libnghttp3.bst",
+      "status": "gitlink-matched",
+      "path": "lib/sfparse",
+      "parent": {
+        "url": "https://github.com/ngtcp2/nghttp3.git",
+        "commit": "dbfc24286138cb0b6490160e7ca87fe1ce6722a0"
+      },
+      "gitlink_commit": "4b313cfd2e1b389ae632b36dcd50402307289af2",
+      "declared_gitmodules_url": "https://github.com/ngtcp2/sfparse",
+      "resolved_gitmodules_url": "https://github.com/ngtcp2/sfparse",
+      "url_relationship": "explicit-recipe-url"
+    },
+    {
+      "url": "https://github.com/ngtcp2/sfparse.git",
+      "commit": "4b313cfd2e1b389ae632b36dcd50402307289af2",
+      "owner": "org.gnome.Sdk-manifest.json:components/libnghttp3.bst",
+      "status": "gitlink-matched",
+      "path": "lib/sfparse",
+      "parent": {
+        "url": "https://github.com/ngtcp2/nghttp3.git",
+        "commit": "dbfc24286138cb0b6490160e7ca87fe1ce6722a0"
+      },
+      "gitlink_commit": "4b313cfd2e1b389ae632b36dcd50402307289af2",
+      "declared_gitmodules_url": "https://github.com/ngtcp2/sfparse",
+      "resolved_gitmodules_url": "https://github.com/ngtcp2/sfparse",
+      "url_relationship": "explicit-recipe-url"
+    },
+    {
+      "url": "https://git.savannah.gnu.org/git/gnulib.git",
+      "commit": "491f1bb7d3049f3ab7825f3ee665c209658e9965",
+      "owner": "org.gnome.Platform-manifest.json:sdk/enchant-2.bst",
+      "status": "gitlink-matched",
+      "path": "gnulib",
+      "parent": {
+        "url": "https://github.com/rrthomas/enchant.git",
+        "commit": "deccdff7b6ac8cbbdae634fe0b793af291f6caad"
+      },
+      "gitlink_commit": "491f1bb7d3049f3ab7825f3ee665c209658e9965",
+      "declared_gitmodules_url": "https://git.savannah.gnu.org/git/gnulib.git",
+      "resolved_gitmodules_url": "https://git.savannah.gnu.org/git/gnulib.git",
+      "url_relationship": "matches"
+    },
+    {
+      "url": "https://git.savannah.gnu.org/git/gnulib.git",
+      "commit": "491f1bb7d3049f3ab7825f3ee665c209658e9965",
+      "owner": "org.gnome.Sdk-manifest.json:sdk/enchant-2.bst",
+      "status": "gitlink-matched",
+      "path": "gnulib",
+      "parent": {
+        "url": "https://github.com/rrthomas/enchant.git",
+        "commit": "deccdff7b6ac8cbbdae634fe0b793af291f6caad"
+      },
+      "gitlink_commit": "491f1bb7d3049f3ab7825f3ee665c209658e9965",
+      "declared_gitmodules_url": "https://git.savannah.gnu.org/git/gnulib.git",
+      "resolved_gitmodules_url": "https://git.savannah.gnu.org/git/gnulib.git",
+      "url_relationship": "matches"
+    },
+    {
+      "url": "https://github.com/gnulib-modules/bootstrap.git",
+      "commit": "a42785aaa63db8a824292f87bc1a3f8863942601",
+      "owner": "org.gnome.Platform-manifest.json:sdk/enchant-2.bst",
+      "status": "gitlink-matched",
+      "path": "gl-mod/bootstrap",
+      "parent": {
+        "url": "https://github.com/rrthomas/enchant.git",
+        "commit": "deccdff7b6ac8cbbdae634fe0b793af291f6caad"
+      },
+      "gitlink_commit": "a42785aaa63db8a824292f87bc1a3f8863942601",
+      "declared_gitmodules_url": "https://github.com/gnulib-modules/bootstrap.git",
+      "resolved_gitmodules_url": "https://github.com/gnulib-modules/bootstrap.git",
+      "url_relationship": "matches"
+    },
+    {
+      "url": "https://github.com/gnulib-modules/bootstrap.git",
+      "commit": "a42785aaa63db8a824292f87bc1a3f8863942601",
+      "owner": "org.gnome.Sdk-manifest.json:sdk/enchant-2.bst",
+      "status": "gitlink-matched",
+      "path": "gl-mod/bootstrap",
+      "parent": {
+        "url": "https://github.com/rrthomas/enchant.git",
+        "commit": "deccdff7b6ac8cbbdae634fe0b793af291f6caad"
+      },
+      "gitlink_commit": "a42785aaa63db8a824292f87bc1a3f8863942601",
+      "declared_gitmodules_url": "https://github.com/gnulib-modules/bootstrap.git",
+      "resolved_gitmodules_url": "https://github.com/gnulib-modules/bootstrap.git",
+      "url_relationship": "matches"
+    },
+    {
+      "url": "https://github.com/zherczeg/sljit.git",
+      "commit": "de0259c7aaf36aa40cba8014f3fad3edde9307f9",
+      "owner": "org.gnome.Platform-manifest.json:bootstrap/pcre2.bst",
+      "status": "gitlink-matched",
+      "path": "deps/sljit",
+      "parent": {
+        "url": "https://github.com/PCRE2Project/pcre2.git",
+        "commit": "6f9d7c1373262c541324a16a358785b33ef116cf"
+      },
+      "gitlink_commit": "de0259c7aaf36aa40cba8014f3fad3edde9307f9",
+      "declared_gitmodules_url": "https://github.com/zherczeg/sljit.git",
+      "resolved_gitmodules_url": "https://github.com/zherczeg/sljit.git",
+      "url_relationship": "matches"
+    },
+    {
+      "url": "https://github.com/zherczeg/sljit.git",
+      "commit": "de0259c7aaf36aa40cba8014f3fad3edde9307f9",
+      "owner": "org.gnome.Sdk-manifest.json:bootstrap/pcre2.bst",
+      "status": "gitlink-matched",
+      "path": "deps/sljit",
+      "parent": {
+        "url": "https://github.com/PCRE2Project/pcre2.git",
+        "commit": "6f9d7c1373262c541324a16a358785b33ef116cf"
+      },
+      "gitlink_commit": "de0259c7aaf36aa40cba8014f3fad3edde9307f9",
+      "declared_gitmodules_url": "https://github.com/zherczeg/sljit.git",
+      "resolved_gitmodules_url": "https://github.com/zherczeg/sljit.git",
+      "url_relationship": "matches"
+    },
+    {
+      "url": "https://github.com/kkos/oniguruma.git",
+      "commit": "4ef89209a239c1aea328cf13c05a2807e5c146d1",
+      "owner": "org.gnome.Platform-manifest.json:components/jq.bst",
+      "status": "gitlink-matched",
+      "path": "vendor/oniguruma",
+      "parent": {
+        "url": "https://github.com/jqlang/jq.git",
+        "commit": "34f7186b86743a083a589741b6cea95293524108"
+      },
+      "gitlink_commit": "4ef89209a239c1aea328cf13c05a2807e5c146d1",
+      "declared_gitmodules_url": "https://github.com/kkos/oniguruma.git",
+      "resolved_gitmodules_url": "https://github.com/kkos/oniguruma.git",
+      "url_relationship": "matches"
+    },
+    {
+      "url": "https://github.com/kkos/oniguruma.git",
+      "commit": "4ef89209a239c1aea328cf13c05a2807e5c146d1",
+      "owner": "org.gnome.Sdk-manifest.json:components/jq.bst",
+      "status": "gitlink-matched",
+      "path": "vendor/oniguruma",
+      "parent": {
+        "url": "https://github.com/jqlang/jq.git",
+        "commit": "34f7186b86743a083a589741b6cea95293524108"
+      },
+      "gitlink_commit": "4ef89209a239c1aea328cf13c05a2807e5c146d1",
+      "declared_gitmodules_url": "https://github.com/kkos/oniguruma.git",
+      "resolved_gitmodules_url": "https://github.com/kkos/oniguruma.git",
+      "url_relationship": "matches"
+    },
+    {
+      "url": "https://gitlab.freedesktop.org/xorg/util/xcb-util-m4.git",
+      "commit": "c617eee22ae5c285e79e81ec39ce96862fd3262f",
+      "owner": "org.gnome.Platform-manifest.json:components/xcb-util.bst",
+      "status": "gitlink-matched",
+      "path": "m4",
+      "parent": {
+        "url": "https://gitlab.freedesktop.org/xorg/lib/libxcb-util.git",
+        "commit": "bffd8df1725c0fae9105a097e75b466e2f49d7bd"
+      },
+      "gitlink_commit": "c617eee22ae5c285e79e81ec39ce96862fd3262f",
+      "declared_gitmodules_url": "https://gitlab.freedesktop.org/xorg/util/xcb-util-m4.git",
+      "resolved_gitmodules_url": "https://gitlab.freedesktop.org/xorg/util/xcb-util-m4.git",
+      "url_relationship": "matches"
+    },
+    {
+      "url": "https://gitlab.freedesktop.org/xorg/util/xcb-util-m4.git",
+      "commit": "c617eee22ae5c285e79e81ec39ce96862fd3262f",
+      "owner": "org.gnome.Platform-manifest.json:components/xcb-util-image.bst",
+      "status": "gitlink-matched",
+      "path": "m4",
+      "parent": {
+        "url": "https://gitlab.freedesktop.org/xorg/lib/libxcb-image.git",
+        "commit": "1abfc17b1e08e46dbdf34b4ef36097a8c307a8ec"
+      },
+      "gitlink_commit": "c617eee22ae5c285e79e81ec39ce96862fd3262f",
+      "declared_gitmodules_url": "https://gitlab.freedesktop.org/xorg/util/xcb-util-m4.git",
+      "resolved_gitmodules_url": "https://gitlab.freedesktop.org/xorg/util/xcb-util-m4.git",
+      "url_relationship": "matches"
+    },
+    {
+      "url": "https://gitlab.freedesktop.org/xorg/util/xcb-util-m4.git",
+      "commit": "c617eee22ae5c285e79e81ec39ce96862fd3262f",
+      "owner": "org.gnome.Platform-manifest.json:components/xcb-util-renderutil.bst",
+      "status": "gitlink-matched",
+      "path": "m4",
+      "parent": {
+        "url": "https://gitlab.freedesktop.org/xorg/lib/libxcb-render-util.git",
+        "commit": "5293d8b6165f23b9f7a8bcc903da0e4d7a75984c"
+      },
+      "gitlink_commit": "c617eee22ae5c285e79e81ec39ce96862fd3262f",
+      "declared_gitmodules_url": "git://anongit.freedesktop.org/xcb/util-common-m4.git",
+      "resolved_gitmodules_url": null,
+      "url_relationship": "explicit-recipe-url"
+    },
+    {
+      "url": "https://gitlab.freedesktop.org/xorg/util/xcb-util-m4.git",
+      "commit": "c617eee22ae5c285e79e81ec39ce96862fd3262f",
+      "owner": "org.gnome.Platform-manifest.json:components/xcb-util-cursor.bst",
+      "status": "gitlink-matched",
+      "path": "m4",
+      "parent": {
+        "url": "https://gitlab.freedesktop.org/xorg/lib/libxcb-cursor.git",
+        "commit": "7b0fa99aa13084a9bf7be4180066f6a74b0adef1"
+      },
+      "gitlink_commit": "c617eee22ae5c285e79e81ec39ce96862fd3262f",
+      "declared_gitmodules_url": "https://gitlab.freedesktop.org/xorg/util/xcb-util-m4.git",
+      "resolved_gitmodules_url": "https://gitlab.freedesktop.org/xorg/util/xcb-util-m4.git",
+      "url_relationship": "matches"
+    },
+    {
+      "url": "https://gitlab.freedesktop.org/xorg/util/xcb-util-m4.git",
+      "commit": "c617eee22ae5c285e79e81ec39ce96862fd3262f",
+      "owner": "org.gnome.Platform-manifest.json:components/xcb-util-wm.bst",
+      "status": "gitlink-matched",
+      "path": "m4",
+      "parent": {
+        "url": "https://gitlab.freedesktop.org/xorg/lib/libxcb-wm.git",
+        "commit": "0c6681e465c9cc7b1fbb60778ba1eaa61ab01a14"
+      },
+      "gitlink_commit": "c617eee22ae5c285e79e81ec39ce96862fd3262f",
+      "declared_gitmodules_url": "https://gitlab.freedesktop.org/xorg/util/xcb-util-m4.git",
+      "resolved_gitmodules_url": "https://gitlab.freedesktop.org/xorg/util/xcb-util-m4.git",
+      "url_relationship": "matches"
+    },
+    {
+      "url": "https://gitlab.freedesktop.org/xorg/util/xcb-util-m4.git",
+      "commit": "c617eee22ae5c285e79e81ec39ce96862fd3262f",
+      "owner": "org.gnome.Platform-manifest.json:components/xcb-util-keysyms.bst",
+      "status": "gitlink-matched",
+      "path": "m4",
+      "parent": {
+        "url": "https://gitlab.freedesktop.org/xorg/lib/libxcb-keysyms.git",
+        "commit": "85e093f14b0ade2956e0a5d1c37cfde06d8b1ba6"
+      },
+      "gitlink_commit": "c617eee22ae5c285e79e81ec39ce96862fd3262f",
+      "declared_gitmodules_url": "git://anongit.freedesktop.org/xcb/util-common-m4.git",
+      "resolved_gitmodules_url": null,
+      "url_relationship": "explicit-recipe-url"
+    },
+    {
+      "url": "https://gitlab.freedesktop.org/xorg/util/xcb-util-m4.git",
+      "commit": "c617eee22ae5c285e79e81ec39ce96862fd3262f",
+      "owner": "org.gnome.Sdk-manifest.json:components/xcb-util.bst",
+      "status": "gitlink-matched",
+      "path": "m4",
+      "parent": {
+        "url": "https://gitlab.freedesktop.org/xorg/lib/libxcb-util.git",
+        "commit": "bffd8df1725c0fae9105a097e75b466e2f49d7bd"
+      },
+      "gitlink_commit": "c617eee22ae5c285e79e81ec39ce96862fd3262f",
+      "declared_gitmodules_url": "https://gitlab.freedesktop.org/xorg/util/xcb-util-m4.git",
+      "resolved_gitmodules_url": "https://gitlab.freedesktop.org/xorg/util/xcb-util-m4.git",
+      "url_relationship": "matches"
+    },
+    {
+      "url": "https://gitlab.freedesktop.org/xorg/util/xcb-util-m4.git",
+      "commit": "c617eee22ae5c285e79e81ec39ce96862fd3262f",
+      "owner": "org.gnome.Sdk-manifest.json:components/xcb-util-image.bst",
+      "status": "gitlink-matched",
+      "path": "m4",
+      "parent": {
+        "url": "https://gitlab.freedesktop.org/xorg/lib/libxcb-image.git",
+        "commit": "1abfc17b1e08e46dbdf34b4ef36097a8c307a8ec"
+      },
+      "gitlink_commit": "c617eee22ae5c285e79e81ec39ce96862fd3262f",
+      "declared_gitmodules_url": "https://gitlab.freedesktop.org/xorg/util/xcb-util-m4.git",
+      "resolved_gitmodules_url": "https://gitlab.freedesktop.org/xorg/util/xcb-util-m4.git",
+      "url_relationship": "matches"
+    },
+    {
+      "url": "https://gitlab.freedesktop.org/xorg/util/xcb-util-m4.git",
+      "commit": "c617eee22ae5c285e79e81ec39ce96862fd3262f",
+      "owner": "org.gnome.Sdk-manifest.json:components/xcb-util-renderutil.bst",
+      "status": "gitlink-matched",
+      "path": "m4",
+      "parent": {
+        "url": "https://gitlab.freedesktop.org/xorg/lib/libxcb-render-util.git",
+        "commit": "5293d8b6165f23b9f7a8bcc903da0e4d7a75984c"
+      },
+      "gitlink_commit": "c617eee22ae5c285e79e81ec39ce96862fd3262f",
+      "declared_gitmodules_url": "git://anongit.freedesktop.org/xcb/util-common-m4.git",
+      "resolved_gitmodules_url": null,
+      "url_relationship": "explicit-recipe-url"
+    },
+    {
+      "url": "https://gitlab.freedesktop.org/xorg/util/xcb-util-m4.git",
+      "commit": "c617eee22ae5c285e79e81ec39ce96862fd3262f",
+      "owner": "org.gnome.Sdk-manifest.json:components/xcb-util-cursor.bst",
+      "status": "gitlink-matched",
+      "path": "m4",
+      "parent": {
+        "url": "https://gitlab.freedesktop.org/xorg/lib/libxcb-cursor.git",
+        "commit": "7b0fa99aa13084a9bf7be4180066f6a74b0adef1"
+      },
+      "gitlink_commit": "c617eee22ae5c285e79e81ec39ce96862fd3262f",
+      "declared_gitmodules_url": "https://gitlab.freedesktop.org/xorg/util/xcb-util-m4.git",
+      "resolved_gitmodules_url": "https://gitlab.freedesktop.org/xorg/util/xcb-util-m4.git",
+      "url_relationship": "matches"
+    },
+    {
+      "url": "https://gitlab.freedesktop.org/xorg/util/xcb-util-m4.git",
+      "commit": "c617eee22ae5c285e79e81ec39ce96862fd3262f",
+      "owner": "org.gnome.Sdk-manifest.json:components/xcb-util-wm.bst",
+      "status": "gitlink-matched",
+      "path": "m4",
+      "parent": {
+        "url": "https://gitlab.freedesktop.org/xorg/lib/libxcb-wm.git",
+        "commit": "0c6681e465c9cc7b1fbb60778ba1eaa61ab01a14"
+      },
+      "gitlink_commit": "c617eee22ae5c285e79e81ec39ce96862fd3262f",
+      "declared_gitmodules_url": "https://gitlab.freedesktop.org/xorg/util/xcb-util-m4.git",
+      "resolved_gitmodules_url": "https://gitlab.freedesktop.org/xorg/util/xcb-util-m4.git",
+      "url_relationship": "matches"
+    },
+    {
+      "url": "https://gitlab.freedesktop.org/xorg/util/xcb-util-m4.git",
+      "commit": "c617eee22ae5c285e79e81ec39ce96862fd3262f",
+      "owner": "org.gnome.Sdk-manifest.json:components/xcb-util-keysyms.bst",
+      "status": "gitlink-matched",
+      "path": "m4",
+      "parent": {
+        "url": "https://gitlab.freedesktop.org/xorg/lib/libxcb-keysyms.git",
+        "commit": "85e093f14b0ade2956e0a5d1c37cfde06d8b1ba6"
+      },
+      "gitlink_commit": "c617eee22ae5c285e79e81ec39ce96862fd3262f",
+      "declared_gitmodules_url": "git://anongit.freedesktop.org/xcb/util-common-m4.git",
+      "resolved_gitmodules_url": null,
+      "url_relationship": "explicit-recipe-url"
+    },
+    {
+      "url": "https://git.savannah.gnu.org/git/gnulib.git",
+      "commit": "075df63ae24e351535a5f2c7b6b3b3acb2ed9a1a",
+      "owner": "org.gnome.Platform-manifest.json:components/wget2.bst",
+      "status": "gitlink-matched",
+      "path": "gnulib",
+      "parent": {
+        "url": "https://gitlab.com/gnuwget/wget2.git",
+        "commit": "485c6aa5ba38cb369c6eb8564ea97cddc854049e"
+      },
+      "gitlink_commit": "075df63ae24e351535a5f2c7b6b3b3acb2ed9a1a",
+      "declared_gitmodules_url": "https://git.savannah.gnu.org/git/gnulib.git",
+      "resolved_gitmodules_url": "https://git.savannah.gnu.org/git/gnulib.git",
+      "url_relationship": "matches"
+    },
+    {
+      "url": "https://git.savannah.gnu.org/git/gnulib.git",
+      "commit": "075df63ae24e351535a5f2c7b6b3b3acb2ed9a1a",
+      "owner": "org.gnome.Sdk-manifest.json:components/wget2.bst",
+      "status": "gitlink-matched",
+      "path": "gnulib",
+      "parent": {
+        "url": "https://gitlab.com/gnuwget/wget2.git",
+        "commit": "485c6aa5ba38cb369c6eb8564ea97cddc854049e"
+      },
+      "gitlink_commit": "075df63ae24e351535a5f2c7b6b3b3acb2ed9a1a",
+      "declared_gitmodules_url": "https://git.savannah.gnu.org/git/gnulib.git",
+      "resolved_gitmodules_url": "https://git.savannah.gnu.org/git/gnulib.git",
+      "url_relationship": "matches"
+    },
+    {
+      "url": "https://git.savannah.gnu.org/git/gnulib.git",
+      "commit": "7818455627c5e54813ac89924b8b67d0bc869146",
+      "owner": "org.gnome.Sdk-manifest.json:components/bison.bst",
+      "status": "gitlink-matched",
+      "path": "gnulib",
+      "parent": {
+        "url": "https://git.savannah.gnu.org/git/bison.git",
+        "commit": "9beba1919cad5dd08b0cac277c27896808719e4b"
+      },
+      "gitlink_commit": "7818455627c5e54813ac89924b8b67d0bc869146",
+      "declared_gitmodules_url": "git://git.savannah.gnu.org/gnulib.git",
+      "resolved_gitmodules_url": null,
+      "url_relationship": "explicit-recipe-url"
+    },
+    {
+      "url": "https://git.savannah.gnu.org/git/autoconf.git",
+      "commit": "66fdaea3cfb4e758212c1891913e9a59441d49af",
+      "owner": "org.gnome.Sdk-manifest.json:components/bison.bst",
+      "status": "gitlink-matched",
+      "path": "submodules/autoconf",
+      "parent": {
+        "url": "https://git.savannah.gnu.org/git/bison.git",
+        "commit": "9beba1919cad5dd08b0cac277c27896808719e4b"
+      },
+      "gitlink_commit": "66fdaea3cfb4e758212c1891913e9a59441d49af",
+      "declared_gitmodules_url": "git://git.sv.gnu.org/autoconf.git",
+      "resolved_gitmodules_url": null,
+      "url_relationship": "explicit-recipe-url"
+    },
+    {
+      "url": "https://git.savannah.gnu.org/git/gnulib.git",
+      "commit": "9829f0a93c40492875f67ee738e000611bdcf0e7",
+      "owner": "org.gnome.Sdk-manifest.json:components/patch.bst",
+      "status": "gitlink-matched",
+      "path": "gnulib",
+      "parent": {
+        "url": "https://git.savannah.gnu.org/git/patch.git",
+        "commit": "48ceda8200aaf30c3ce42c31cd70ff6087db2425"
+      },
+      "gitlink_commit": "9829f0a93c40492875f67ee738e000611bdcf0e7",
+      "declared_gitmodules_url": "git://git.sv.gnu.org/gnulib.git",
+      "resolved_gitmodules_url": null,
+      "url_relationship": "explicit-recipe-url"
+    },
+    {
+      "url": "https://git.savannah.gnu.org/git/paxutils.git",
+      "commit": "9ad2a83e9c8de70d83dbe956c144be51f66a9abb",
+      "owner": "org.gnome.Sdk-manifest.json:components/cpio.bst",
+      "status": "gitlink-matched",
+      "path": "paxutils",
+      "parent": {
+        "url": "https://git.savannah.gnu.org/git/cpio.git",
+        "commit": "900bab656ff24db5e3099941fb909c79c07962ed"
+      },
+      "gitlink_commit": "9ad2a83e9c8de70d83dbe956c144be51f66a9abb",
+      "declared_gitmodules_url": "git://git.sv.gnu.org/paxutils.git",
+      "resolved_gitmodules_url": null,
+      "url_relationship": "explicit-recipe-url"
+    },
+    {
+      "url": "https://git.savannah.gnu.org/git/gnulib.git",
+      "commit": "29d705ead11382c8d608dcc254394439cb43b9b8",
+      "owner": "org.gnome.Sdk-manifest.json:components/cpio.bst",
+      "status": "gitlink-matched",
+      "path": "gnulib",
+      "parent": {
+        "url": "https://git.savannah.gnu.org/git/cpio.git",
+        "commit": "900bab656ff24db5e3099941fb909c79c07962ed"
+      },
+      "gitlink_commit": "29d705ead11382c8d608dcc254394439cb43b9b8",
+      "declared_gitmodules_url": "git://git.sv.gnu.org/gnulib.git",
+      "resolved_gitmodules_url": null,
+      "url_relationship": "explicit-recipe-url"
+    }
+  ],
+  "other_gitlinks": [
+    {
+      "url": "https://github.com/openssl/openssl.git",
+      "commit": "45e844fa2a14ec92d146bd8f5778ac130b6625fb",
+      "gitlink": {
+        "path": "cloudflare-quiche",
+        "commit": "7ab6a55cfe471267d61e4d28ba43d41defcd87e0",
+        "declared_url": "https://github.com/cloudflare/quiche",
+        "url": "https://github.com/cloudflare/quiche"
+      },
+      "source_kinds": [
+        "git_repo"
+      ],
+      "status": "not-an-explicit-git-module-source"
+    },
+    {
+      "url": "https://github.com/openssl/openssl.git",
+      "commit": "45e844fa2a14ec92d146bd8f5778ac130b6625fb",
+      "gitlink": {
+        "path": "fuzz/corpora",
+        "commit": "ce771805c094d098c25a218bc8e9f7344eccbc5a",
+        "declared_url": "https://github.com/openssl/fuzz-corpora",
+        "url": "https://github.com/openssl/fuzz-corpora"
+      },
+      "source_kinds": [
+        "git_repo"
+      ],
+      "status": "not-an-explicit-git-module-source"
+    },
+    {
+      "url": "https://github.com/openssl/openssl.git",
+      "commit": "45e844fa2a14ec92d146bd8f5778ac130b6625fb",
+      "gitlink": {
+        "path": "gost-engine",
+        "commit": "74b1f4fddbc2d6de969815b1992ddc1ae7c643fe",
+        "declared_url": "https://github.com/gost-engine/engine",
+        "url": "https://github.com/gost-engine/engine"
+      },
+      "source_kinds": [
+        "git_repo"
+      ],
+      "status": "not-an-explicit-git-module-source"
+    },
+    {
+      "url": "https://github.com/openssl/openssl.git",
+      "commit": "45e844fa2a14ec92d146bd8f5778ac130b6625fb",
+      "gitlink": {
+        "path": "krb5",
+        "commit": "784c38f50e70a739400cdd3f2620bac2e2788e6c",
+        "declared_url": "https://github.com/krb5/krb5",
+        "url": "https://github.com/krb5/krb5"
+      },
+      "source_kinds": [
+        "git_repo"
+      ],
+      "status": "not-an-explicit-git-module-source"
+    },
+    {
+      "url": "https://github.com/openssl/openssl.git",
+      "commit": "45e844fa2a14ec92d146bd8f5778ac130b6625fb",
+      "gitlink": {
+        "path": "oqs-provider",
+        "commit": "7bc597c04b534ddea9b6654481deb31ded8e1bbc",
+        "declared_url": "https://github.com/open-quantum-safe/oqs-provider.git",
+        "url": "https://github.com/open-quantum-safe/oqs-provider.git"
+      },
+      "source_kinds": [
+        "git_repo"
+      ],
+      "status": "not-an-explicit-git-module-source"
+    },
+    {
+      "url": "https://github.com/openssl/openssl.git",
+      "commit": "45e844fa2a14ec92d146bd8f5778ac130b6625fb",
+      "gitlink": {
+        "path": "pkcs11-provider",
+        "commit": "64fc325ac0f91d03d76b3546df2998d3a38c525b",
+        "declared_url": "https://github.com/latchset/pkcs11-provider.git",
+        "url": "https://github.com/latchset/pkcs11-provider.git"
+      },
+      "source_kinds": [
+        "git_repo"
+      ],
+      "status": "not-an-explicit-git-module-source"
+    },
+    {
+      "url": "https://github.com/openssl/openssl.git",
+      "commit": "45e844fa2a14ec92d146bd8f5778ac130b6625fb",
+      "gitlink": {
+        "path": "pyca-cryptography",
+        "commit": "7e33b0e7739d633c77b8c478620167f693ed13f4",
+        "declared_url": "https://github.com/pyca/cryptography.git",
+        "url": "https://github.com/pyca/cryptography.git"
+      },
+      "source_kinds": [
+        "git_repo"
+      ],
+      "status": "not-an-explicit-git-module-source"
+    },
+    {
+      "url": "https://github.com/openssl/openssl.git",
+      "commit": "45e844fa2a14ec92d146bd8f5778ac130b6625fb",
+      "gitlink": {
+        "path": "python-ecdsa",
+        "commit": "4096fa01715929e08b97e73f3173aee9d57f2a3f",
+        "declared_url": "https://github.com/tlsfuzzer/python-ecdsa",
+        "url": "https://github.com/tlsfuzzer/python-ecdsa"
+      },
+      "source_kinds": [
+        "git_repo"
+      ],
+      "status": "not-an-explicit-git-module-source"
+    },
+    {
+      "url": "https://github.com/openssl/openssl.git",
+      "commit": "45e844fa2a14ec92d146bd8f5778ac130b6625fb",
+      "gitlink": {
+        "path": "tlsfuzzer",
+        "commit": "61f45d9701294fd87ef92d2a7e3dfb076653a562",
+        "declared_url": "https://github.com/tlsfuzzer/tlsfuzzer",
+        "url": "https://github.com/tlsfuzzer/tlsfuzzer"
+      },
+      "source_kinds": [
+        "git_repo"
+      ],
+      "status": "not-an-explicit-git-module-source"
+    },
+    {
+      "url": "https://github.com/openssl/openssl.git",
+      "commit": "45e844fa2a14ec92d146bd8f5778ac130b6625fb",
+      "gitlink": {
+        "path": "tlslite-ng",
+        "commit": "77ef321dde1a9e6bcf94d73c80f8789a770d8031",
+        "declared_url": "https://github.com/tlsfuzzer/tlslite-ng",
+        "url": "https://github.com/tlsfuzzer/tlslite-ng"
+      },
+      "source_kinds": [
+        "git_repo"
+      ],
+      "status": "not-an-explicit-git-module-source"
+    },
+    {
+      "url": "https://github.com/openssl/openssl.git",
+      "commit": "45e844fa2a14ec92d146bd8f5778ac130b6625fb",
+      "gitlink": {
+        "path": "wycheproof",
+        "commit": "2196000605e45d91097147c9c71f26b72af58003",
+        "declared_url": "https://github.com/google/wycheproof",
+        "url": "https://github.com/google/wycheproof"
+      },
+      "source_kinds": [
+        "git_repo"
+      ],
+      "status": "not-an-explicit-git-module-source"
+    },
+    {
+      "url": "https://gitlab.freedesktop.org/freetype/freetype.git",
+      "commit": "37515cf56ba3349656049edbed89ffc6f6466f2d",
+      "gitlink": {
+        "path": "subprojects/dlg",
+        "commit": "395ccad2c1e0daae535c4d20bb0a3f2424648e17",
+        "declared_url": "https://github.com/nyorain/dlg.git",
+        "url": "https://github.com/nyorain/dlg.git"
+      },
+      "source_kinds": [
+        "git_repo"
+      ],
+      "status": "not-an-explicit-git-module-source"
+    },
+    {
+      "url": "https://gitlab.freedesktop.org/gstreamer/gstreamer.git",
+      "commit": "2d3e05cbdad68e47d645f548899b432dc9fb4473",
+      "gitlink": {
+        "path": "subprojects/gst-integration-testsuites/medias",
+        "commit": "3843adf3e68b2e44bfb2d6faa95efb4e03fff3f0",
+        "declared_url": "https://gitlab.freedesktop.org/gstreamer/gst-integration-testsuites.git",
+        "url": "https://gitlab.freedesktop.org/gstreamer/gst-integration-testsuites.git"
+      },
+      "source_kinds": [
+        "git_repo"
+      ],
+      "status": "not-an-explicit-git-module-source"
+    },
+    {
+      "url": "https://github.com/libjxl/libjxl.git",
+      "commit": "a7a9c787341cf703dede03c2009fa460cae5e5df",
+      "gitlink": {
+        "path": "testdata",
+        "commit": "73695d303670c90e4d506ea89d9901b081385089",
+        "declared_url": "https://github.com/libjxl/testdata",
+        "url": "https://github.com/libjxl/testdata"
+      },
+      "source_kinds": [
+        "git_repo"
+      ],
+      "status": "not-an-explicit-git-module-source"
+    },
+    {
+      "url": "https://github.com/libjxl/libjxl.git",
+      "commit": "a7a9c787341cf703dede03c2009fa460cae5e5df",
+      "gitlink": {
+        "path": "third_party/brotli",
+        "commit": "028fb5a23661f123017c060daa546b55cf4bde29",
+        "declared_url": "https://github.com/google/brotli",
+        "url": "https://github.com/google/brotli"
+      },
+      "source_kinds": [
+        "git_repo"
+      ],
+      "status": "not-an-explicit-git-module-source"
+    },
+    {
+      "url": "https://github.com/libjxl/libjxl.git",
+      "commit": "a7a9c787341cf703dede03c2009fa460cae5e5df",
+      "gitlink": {
+        "path": "third_party/googletest",
+        "commit": "6910c9d9165801d8827d628cb72eb7ea9dd538c5",
+        "declared_url": "https://github.com/google/googletest",
+        "url": "https://github.com/google/googletest"
+      },
+      "source_kinds": [
+        "git_repo"
+      ],
+      "status": "not-an-explicit-git-module-source"
+    },
+    {
+      "url": "https://github.com/libjxl/libjxl.git",
+      "commit": "a7a9c787341cf703dede03c2009fa460cae5e5df",
+      "gitlink": {
+        "path": "third_party/highway",
+        "commit": "457c891775a7397bdb0376bb1031e6e027af1c48",
+        "declared_url": "https://github.com/google/highway",
+        "url": "https://github.com/google/highway"
+      },
+      "source_kinds": [
+        "git_repo"
+      ],
+      "status": "not-an-explicit-git-module-source"
+    },
+    {
+      "url": "https://github.com/libjxl/libjxl.git",
+      "commit": "a7a9c787341cf703dede03c2009fa460cae5e5df",
+      "gitlink": {
+        "path": "third_party/lcms",
+        "commit": "5176347635785e53ee5cee92328f76fda766ecc6",
+        "declared_url": "https://github.com/mm2/Little-CMS",
+        "url": "https://github.com/mm2/Little-CMS"
+      },
+      "source_kinds": [
+        "git_repo"
+      ],
+      "status": "not-an-explicit-git-module-source"
+    },
+    {
+      "url": "https://github.com/libjxl/libjxl.git",
+      "commit": "a7a9c787341cf703dede03c2009fa460cae5e5df",
+      "gitlink": {
+        "path": "third_party/libjpeg-turbo",
+        "commit": "8ecba3647edb6dd940463fedf38ca33a8e2a73d1",
+        "declared_url": "https://github.com/libjpeg-turbo/libjpeg-turbo.git",
+        "url": "https://github.com/libjpeg-turbo/libjpeg-turbo.git"
+      },
+      "source_kinds": [
+        "git_repo"
+      ],
+      "status": "not-an-explicit-git-module-source"
+    },
+    {
+      "url": "https://github.com/libjxl/libjxl.git",
+      "commit": "a7a9c787341cf703dede03c2009fa460cae5e5df",
+      "gitlink": {
+        "path": "third_party/libpng",
+        "commit": "872555f4ba910252783af1507f9e7fe1653be252",
+        "declared_url": "https://github.com/glennrp/libpng.git",
+        "url": "https://github.com/glennrp/libpng.git"
+      },
+      "source_kinds": [
+        "git_repo"
+      ],
+      "status": "not-an-explicit-git-module-source"
+    },
+    {
+      "url": "https://github.com/libjxl/libjxl.git",
+      "commit": "a7a9c787341cf703dede03c2009fa460cae5e5df",
+      "gitlink": {
+        "path": "third_party/sjpeg",
+        "commit": "94e0df6d0f8b44228de5be0ff35efb9f946a13c9",
+        "declared_url": "https://github.com/webmproject/sjpeg.git",
+        "url": "https://github.com/webmproject/sjpeg.git"
+      },
+      "source_kinds": [
+        "git_repo"
+      ],
+      "status": "not-an-explicit-git-module-source"
+    },
+    {
+      "url": "https://github.com/libjxl/libjxl.git",
+      "commit": "a7a9c787341cf703dede03c2009fa460cae5e5df",
+      "gitlink": {
+        "path": "third_party/skcms",
+        "commit": "96d9171c94b937a1b5f0293de7309ac16311b722",
+        "declared_url": "https://github.com/google/skcms",
+        "url": "https://github.com/google/skcms"
+      },
+      "source_kinds": [
+        "git_repo"
+      ],
+      "status": "not-an-explicit-git-module-source"
+    },
+    {
+      "url": "https://github.com/libjxl/libjxl.git",
+      "commit": "a7a9c787341cf703dede03c2009fa460cae5e5df",
+      "gitlink": {
+        "path": "third_party/zlib",
+        "commit": "51b7f2abdade71cd9bb0e7a373ef2610ec6f9daf",
+        "declared_url": "https://github.com/madler/zlib.git",
+        "url": "https://github.com/madler/zlib.git"
+      },
+      "source_kinds": [
+        "git_repo"
+      ],
+      "status": "not-an-explicit-git-module-source"
+    },
+    {
+      "url": "https://github.com/ebassi/graphene.git",
+      "commit": "4e2578450809c2099400cf85caf18eafcd7100aa",
+      "gitlink": {
+        "path": "subprojects/mutest",
+        "commit": "f0dcb2a48a4a8ef3dc1f7327bb0d4056a798c1a7",
+        "declared_url": "https://github.com/ebassi/mutest.git",
+        "url": "https://github.com/ebassi/mutest.git"
+      },
+      "source_kinds": [
+        "git_repo"
+      ],
+      "status": "not-an-explicit-git-module-source"
+    },
+    {
+      "url": "https://github.com/nghttp2/nghttp2.git",
+      "commit": "85e300c79fb6dbcfa9c1013215c8710c1c2cd3d2",
+      "gitlink": {
+        "path": "tests/munit",
+        "commit": "114805e1bab0222574b5eb3a92461ad5216647ed",
+        "declared_url": "https://github.com/ngtcp2/munit",
+        "url": "https://github.com/ngtcp2/munit"
+      },
+      "source_kinds": [
+        "git_repo"
+      ],
+      "status": "not-an-explicit-git-module-source"
+    },
+    {
+      "url": "https://github.com/nghttp2/nghttp2.git",
+      "commit": "85e300c79fb6dbcfa9c1013215c8710c1c2cd3d2",
+      "gitlink": {
+        "path": "third-party/mruby",
+        "commit": "831da26b9021de0369d17b71b5667e2941a1a32d",
+        "declared_url": "https://github.com/mruby/mruby",
+        "url": "https://github.com/mruby/mruby"
+      },
+      "source_kinds": [
+        "git_repo"
+      ],
+      "status": "not-an-explicit-git-module-source"
+    },
+    {
+      "url": "https://github.com/nghttp2/nghttp2.git",
+      "commit": "85e300c79fb6dbcfa9c1013215c8710c1c2cd3d2",
+      "gitlink": {
+        "path": "third-party/neverbleed",
+        "commit": "68f65c7b05f68e6fd93631668d4f469875946656",
+        "declared_url": "https://github.com/tatsuhiro-t/neverbleed.git",
+        "url": "https://github.com/tatsuhiro-t/neverbleed.git"
+      },
+      "source_kinds": [
+        "git_repo"
+      ],
+      "status": "not-an-explicit-git-module-source"
+    },
+    {
+      "url": "https://github.com/nghttp2/nghttp2.git",
+      "commit": "85e300c79fb6dbcfa9c1013215c8710c1c2cd3d2",
+      "gitlink": {
+        "path": "third-party/urlparse",
+        "commit": "59b068a7618a256c6823b0b9801b61d1d04677a3",
+        "declared_url": "https://github.com/ngtcp2/urlparse",
+        "url": "https://github.com/ngtcp2/urlparse"
+      },
+      "source_kinds": [
+        "git_repo"
+      ],
+      "status": "not-an-explicit-git-module-source"
+    },
+    {
+      "url": "https://gitlab.com/gnutls/gnutls.git",
+      "commit": "b390d80208ed60f1b33ad899475951a8efb40ccd",
+      "gitlink": {
+        "path": "devel/abi-dump",
+        "commit": "3adc82d09a76595d5b3d1f467ea0594224757c73",
+        "declared_url": "https://gitlab.com/gnutls/abi-dump.git",
+        "url": "https://gitlab.com/gnutls/abi-dump.git"
+      },
+      "source_kinds": [
+        "git_repo"
+      ],
+      "status": "not-an-explicit-git-module-source"
+    },
+    {
+      "url": "https://gitlab.com/gnutls/gnutls.git",
+      "commit": "b390d80208ed60f1b33ad899475951a8efb40ccd",
+      "gitlink": {
+        "path": "devel/nettle",
+        "commit": "40178e78ae73ec2a8cda8cd53664df9c73ac1961",
+        "declared_url": "https://gitlab.com/gnutls/nettle.git",
+        "url": "https://gitlab.com/gnutls/nettle.git"
+      },
+      "source_kinds": [
+        "git_repo"
+      ],
+      "status": "not-an-explicit-git-module-source"
+    },
+    {
+      "url": "https://gitlab.com/gnutls/gnutls.git",
+      "commit": "b390d80208ed60f1b33ad899475951a8efb40ccd",
+      "gitlink": {
+        "path": "devel/openssl",
+        "commit": "a7e992847de83aa36be0c399c89db3fb827b0be2",
+        "declared_url": "https://github.com/openssl/openssl.git",
+        "url": "https://github.com/openssl/openssl.git"
+      },
+      "source_kinds": [
+        "git_repo"
+      ],
+      "status": "not-an-explicit-git-module-source"
+    },
+    {
+      "url": "https://gitlab.com/gnutls/gnutls.git",
+      "commit": "b390d80208ed60f1b33ad899475951a8efb40ccd",
+      "gitlink": {
+        "path": "tests/suite/tls-fuzzer/python-ecdsa",
+        "commit": "55aca7830c41af8d6b66ce2ba71fb9aac35085ec",
+        "declared_url": "https://github.com/warner/python-ecdsa",
+        "url": "https://github.com/warner/python-ecdsa"
+      },
+      "source_kinds": [
+        "git_repo"
+      ],
+      "status": "not-an-explicit-git-module-source"
+    },
+    {
+      "url": "https://gitlab.com/gnutls/gnutls.git",
+      "commit": "b390d80208ed60f1b33ad899475951a8efb40ccd",
+      "gitlink": {
+        "path": "tests/suite/tls-fuzzer/tlsfuzzer",
+        "commit": "14555fe211456c46deccc4b2d94751dbd894aece",
+        "declared_url": "https://github.com/tomato42/tlsfuzzer.git",
+        "url": "https://github.com/tomato42/tlsfuzzer.git"
+      },
+      "source_kinds": [
+        "git_repo"
+      ],
+      "status": "not-an-explicit-git-module-source"
+    },
+    {
+      "url": "https://gitlab.com/gnutls/gnutls.git",
+      "commit": "b390d80208ed60f1b33ad899475951a8efb40ccd",
+      "gitlink": {
+        "path": "tests/suite/tls-fuzzer/tlslite-ng",
+        "commit": "02d1506badb16473faf50ebc3a413c6d789fe31f",
+        "declared_url": "https://github.com/tomato42/tlslite-ng.git",
+        "url": "https://github.com/tomato42/tlslite-ng.git"
+      },
+      "source_kinds": [
+        "git_repo"
+      ],
+      "status": "not-an-explicit-git-module-source"
+    },
+    {
+      "url": "https://gitlab.com/gnutls/gnutls.git",
+      "commit": "b390d80208ed60f1b33ad899475951a8efb40ccd",
+      "gitlink": {
+        "path": "tests/suite/tls-interoperability",
+        "commit": "20233dc815b05a10f34e5f67850d4d83f8409cab",
+        "declared_url": "https://gitlab.com/redhat-crypto/tests/interop.git",
+        "url": "https://gitlab.com/redhat-crypto/tests/interop.git"
+      },
+      "source_kinds": [
+        "git_repo"
+      ],
+      "status": "not-an-explicit-git-module-source"
+    },
+    {
+      "url": "https://github.com/ngtcp2/nghttp3.git",
+      "commit": "dbfc24286138cb0b6490160e7ca87fe1ce6722a0",
+      "gitlink": {
+        "path": "tests/munit",
+        "commit": "11e8e3466b2d6a8bdfd4b05a3d1ee7805c5d3442",
+        "declared_url": "https://github.com/ngtcp2/munit",
+        "url": "https://github.com/ngtcp2/munit"
+      },
+      "source_kinds": [
+        "git_repo"
+      ],
+      "status": "not-an-explicit-git-module-source"
+    },
+    {
+      "url": "https://github.com/ngtcp2/sfparse.git",
+      "commit": "4b313cfd2e1b389ae632b36dcd50402307289af2",
+      "gitlink": {
+        "path": "munit",
+        "commit": "11e8e3466b2d6a8bdfd4b05a3d1ee7805c5d3442",
+        "declared_url": "https://github.com/ngtcp2/munit",
+        "url": "https://github.com/ngtcp2/munit"
+      },
+      "source_kinds": [
+        "git_module"
+      ],
+      "status": "not-an-explicit-git-module-source"
+    },
+    {
+      "url": "https://github.com/ngtcp2/ngtcp2.git",
+      "commit": "f9e9ff01ad2c8116bc09de4f644b0028a61486a6",
+      "gitlink": {
+        "path": "tests/munit",
+        "commit": "11e8e3466b2d6a8bdfd4b05a3d1ee7805c5d3442",
+        "declared_url": "https://github.com/ngtcp2/munit",
+        "url": "https://github.com/ngtcp2/munit"
+      },
+      "source_kinds": [
+        "git_repo"
+      ],
+      "status": "not-an-explicit-git-module-source"
+    },
+    {
+      "url": "https://github.com/ngtcp2/ngtcp2.git",
+      "commit": "f9e9ff01ad2c8116bc09de4f644b0028a61486a6",
+      "gitlink": {
+        "path": "third-party/urlparse",
+        "commit": "c8168839c89fc5c5917c375e1bd6ffeddf3f7f88",
+        "declared_url": "https://github.com/ngtcp2/urlparse",
+        "url": "https://github.com/ngtcp2/urlparse"
+      },
+      "source_kinds": [
+        "git_repo"
+      ],
+      "status": "not-an-explicit-git-module-source"
+    },
+    {
+      "url": "https://github.com/PJK/libcbor.git",
+      "commit": "6730c20ab487c0b4dc5fb3fea918937085355bac",
+      "gitlink": {
+        "path": "doxygen-theme",
+        "commit": "46111c61a9f49b7a9886127e679d4317478fab1c",
+        "declared_url": "https://github.com/nnen/doxygen-theme.git",
+        "url": "https://github.com/nnen/doxygen-theme.git"
+      },
+      "source_kinds": [
+        "git_repo"
+      ],
+      "status": "not-an-explicit-git-module-source"
+    },
+    {
+      "url": "https://github.com/libsdl-org/SDL_image.git",
+      "commit": "0891fc30428b518e7d018677bd6fa95c1a50f4c6",
+      "gitlink": {
+        "path": "external/aom",
+        "commit": "d59e64a7e71faefdea541ed6d68efbc88f8b9226",
+        "declared_url": "https://github.com/libsdl-org/aom.git",
+        "url": "https://github.com/libsdl-org/aom.git"
+      },
+      "source_kinds": [
+        "git_repo"
+      ],
+      "status": "not-an-explicit-git-module-source"
+    },
+    {
+      "url": "https://github.com/libsdl-org/SDL_image.git",
+      "commit": "0891fc30428b518e7d018677bd6fa95c1a50f4c6",
+      "gitlink": {
+        "path": "external/dav1d",
+        "commit": "a6b395b472c2b1911a49936840e18535b071c1bd",
+        "declared_url": "https://github.com/libsdl-org/dav1d.git",
+        "url": "https://github.com/libsdl-org/dav1d.git"
+      },
+      "source_kinds": [
+        "git_repo"
+      ],
+      "status": "not-an-explicit-git-module-source"
+    },
+    {
+      "url": "https://github.com/libsdl-org/SDL_image.git",
+      "commit": "0891fc30428b518e7d018677bd6fa95c1a50f4c6",
+      "gitlink": {
+        "path": "external/jpeg",
+        "commit": "9db4612eee1913e689f58ce62cd3b8708b290fd3",
+        "declared_url": "https://github.com/libsdl-org/jpeg.git",
+        "url": "https://github.com/libsdl-org/jpeg.git"
+      },
+      "source_kinds": [
+        "git_repo"
+      ],
+      "status": "not-an-explicit-git-module-source"
+    },
+    {
+      "url": "https://github.com/libsdl-org/SDL_image.git",
+      "commit": "0891fc30428b518e7d018677bd6fa95c1a50f4c6",
+      "gitlink": {
+        "path": "external/libavif",
+        "commit": "ee829431ceaed31a34b7e1420f7f18180e7eae23",
+        "declared_url": "https://github.com/libsdl-org/libavif.git",
+        "url": "https://github.com/libsdl-org/libavif.git"
+      },
+      "source_kinds": [
+        "git_repo"
+      ],
+      "status": "not-an-explicit-git-module-source"
+    },
+    {
+      "url": "https://github.com/libsdl-org/SDL_image.git",
+      "commit": "0891fc30428b518e7d018677bd6fa95c1a50f4c6",
+      "gitlink": {
+        "path": "external/libjxl",
+        "commit": "2dac6356c045c0773b109b3f9ef67df208fca05b",
+        "declared_url": "https://github.com/libsdl-org/libjxl.git",
+        "url": "https://github.com/libsdl-org/libjxl.git"
+      },
+      "source_kinds": [
+        "git_repo"
+      ],
+      "status": "not-an-explicit-git-module-source"
+    },
+    {
+      "url": "https://github.com/libsdl-org/SDL_image.git",
+      "commit": "0891fc30428b518e7d018677bd6fa95c1a50f4c6",
+      "gitlink": {
+        "path": "external/libpng",
+        "commit": "c6d485422a9248843de1ee2323bff94fae8f381e",
+        "declared_url": "https://github.com/libsdl-org/libpng.git",
+        "url": "https://github.com/libsdl-org/libpng.git"
+      },
+      "source_kinds": [
+        "git_repo"
+      ],
+      "status": "not-an-explicit-git-module-source"
+    },
+    {
+      "url": "https://github.com/libsdl-org/SDL_image.git",
+      "commit": "0891fc30428b518e7d018677bd6fa95c1a50f4c6",
+      "gitlink": {
+        "path": "external/libtiff",
+        "commit": "9a51cfd52c32d0b0b8ff718387e4290cab887d5e",
+        "declared_url": "https://github.com/libsdl-org/libtiff.git",
+        "url": "https://github.com/libsdl-org/libtiff.git"
+      },
+      "source_kinds": [
+        "git_repo"
+      ],
+      "status": "not-an-explicit-git-module-source"
+    },
+    {
+      "url": "https://github.com/libsdl-org/SDL_image.git",
+      "commit": "0891fc30428b518e7d018677bd6fa95c1a50f4c6",
+      "gitlink": {
+        "path": "external/libwebp",
+        "commit": "0b4545ee8210ff72ec47ab1ad56c2e7460663d11",
+        "declared_url": "https://github.com/libsdl-org/libwebp.git",
+        "url": "https://github.com/libsdl-org/libwebp.git"
+      },
+      "source_kinds": [
+        "git_repo"
+      ],
+      "status": "not-an-explicit-git-module-source"
+    },
+    {
+      "url": "https://github.com/libsdl-org/SDL_image.git",
+      "commit": "0891fc30428b518e7d018677bd6fa95c1a50f4c6",
+      "gitlink": {
+        "path": "external/zlib",
+        "commit": "0e68590d11e618d60866aa86629fbda128bc068a",
+        "declared_url": "https://github.com/libsdl-org/zlib.git",
+        "url": "https://github.com/libsdl-org/zlib.git"
+      },
+      "source_kinds": [
+        "git_repo"
+      ],
+      "status": "not-an-explicit-git-module-source"
+    },
+    {
+      "url": "https://github.com/libsdl-org/SDL_mixer.git",
+      "commit": "72a81869b45e249e8e67102db4e98dd2441f05a1",
+      "gitlink": {
+        "path": "external/flac",
+        "commit": "833a260a7bc29f80899d33e8c1beb2fc56b4905b",
+        "declared_url": "https://github.com/libsdl-org/flac.git",
+        "url": "https://github.com/libsdl-org/flac.git"
+      },
+      "source_kinds": [
+        "git_repo"
+      ],
+      "status": "not-an-explicit-git-module-source"
+    },
+    {
+      "url": "https://github.com/libsdl-org/SDL_mixer.git",
+      "commit": "72a81869b45e249e8e67102db4e98dd2441f05a1",
+      "gitlink": {
+        "path": "external/libgme",
+        "commit": "8ebb4f65096fdf980b39be2283699d523ddc09af",
+        "declared_url": "https://github.com/libsdl-org/game-music-emu.git",
+        "url": "https://github.com/libsdl-org/game-music-emu.git"
+      },
+      "source_kinds": [
+        "git_repo"
+      ],
+      "status": "not-an-explicit-git-module-source"
+    },
+    {
+      "url": "https://github.com/libsdl-org/SDL_mixer.git",
+      "commit": "72a81869b45e249e8e67102db4e98dd2441f05a1",
+      "gitlink": {
+        "path": "external/libxmp",
+        "commit": "75e85f8a5be65f9f95fb946086bee17da158166f",
+        "declared_url": "https://github.com/libsdl-org/libxmp.git",
+        "url": "https://github.com/libsdl-org/libxmp.git"
+      },
+      "source_kinds": [
+        "git_repo"
+      ],
+      "status": "not-an-explicit-git-module-source"
+    },
+    {
+      "url": "https://github.com/libsdl-org/SDL_mixer.git",
+      "commit": "72a81869b45e249e8e67102db4e98dd2441f05a1",
+      "gitlink": {
+        "path": "external/mpg123",
+        "commit": "6e97a7fdf112a950977dad73de10be0d17ddb6b8",
+        "declared_url": "https://github.com/libsdl-org/mpg123.git",
+        "url": "https://github.com/libsdl-org/mpg123.git"
+      },
+      "source_kinds": [
+        "git_repo"
+      ],
+      "status": "not-an-explicit-git-module-source"
+    },
+    {
+      "url": "https://github.com/libsdl-org/SDL_mixer.git",
+      "commit": "72a81869b45e249e8e67102db4e98dd2441f05a1",
+      "gitlink": {
+        "path": "external/ogg",
+        "commit": "936fdd822a4e4fc963197b3eda931b89b52859a0",
+        "declared_url": "https://github.com/libsdl-org/ogg.git",
+        "url": "https://github.com/libsdl-org/ogg.git"
+      },
+      "source_kinds": [
+        "git_repo"
+      ],
+      "status": "not-an-explicit-git-module-source"
+    },
+    {
+      "url": "https://github.com/libsdl-org/SDL_mixer.git",
+      "commit": "72a81869b45e249e8e67102db4e98dd2441f05a1",
+      "gitlink": {
+        "path": "external/opus",
+        "commit": "ac9f053e1db9cc1c7608b74e029c25ded0254e3e",
+        "declared_url": "https://github.com/libsdl-org/opus.git",
+        "url": "https://github.com/libsdl-org/opus.git"
+      },
+      "source_kinds": [
+        "git_repo"
+      ],
+      "status": "not-an-explicit-git-module-source"
+    },
+    {
+      "url": "https://github.com/libsdl-org/SDL_mixer.git",
+      "commit": "72a81869b45e249e8e67102db4e98dd2441f05a1",
+      "gitlink": {
+        "path": "external/opusfile",
+        "commit": "9e5322c62de32d2b2ad88324b3ad311174cec41d",
+        "declared_url": "https://github.com/libsdl-org/opusfile.git",
+        "url": "https://github.com/libsdl-org/opusfile.git"
+      },
+      "source_kinds": [
+        "git_repo"
+      ],
+      "status": "not-an-explicit-git-module-source"
+    },
+    {
+      "url": "https://github.com/libsdl-org/SDL_mixer.git",
+      "commit": "72a81869b45e249e8e67102db4e98dd2441f05a1",
+      "gitlink": {
+        "path": "external/tremor",
+        "commit": "7afc84841ffa2e9610b65950fd233e6c428699c7",
+        "declared_url": "https://github.com/libsdl-org/tremor.git",
+        "url": "https://github.com/libsdl-org/tremor.git"
+      },
+      "source_kinds": [
+        "git_repo"
+      ],
+      "status": "not-an-explicit-git-module-source"
+    },
+    {
+      "url": "https://github.com/libsdl-org/SDL_mixer.git",
+      "commit": "72a81869b45e249e8e67102db4e98dd2441f05a1",
+      "gitlink": {
+        "path": "external/vorbis",
+        "commit": "eefe62244630a2d2c37ba5e6fb1a1fd8ad93ece5",
+        "declared_url": "https://github.com/libsdl-org/vorbis.git",
+        "url": "https://github.com/libsdl-org/vorbis.git"
+      },
+      "source_kinds": [
+        "git_repo"
+      ],
+      "status": "not-an-explicit-git-module-source"
+    },
+    {
+      "url": "https://github.com/libsdl-org/SDL_mixer.git",
+      "commit": "72a81869b45e249e8e67102db4e98dd2441f05a1",
+      "gitlink": {
+        "path": "external/wavpack",
+        "commit": "c88aaf8fb902c547a11053273df289d4b892335f",
+        "declared_url": "https://github.com/libsdl-org/wavpack.git",
+        "url": "https://github.com/libsdl-org/wavpack.git"
+      },
+      "source_kinds": [
+        "git_repo"
+      ],
+      "status": "not-an-explicit-git-module-source"
+    },
+    {
+      "url": "https://github.com/libsdl-org/SDL_ttf.git",
+      "commit": "a1ce3670aec736ecbf0936c43f2f0cc53aa61e5b",
+      "gitlink": {
+        "path": "external/freetype",
+        "commit": "9973564cfa63763a3e4ac67c09147899539b1e07",
+        "declared_url": "https://github.com/libsdl-org/freetype.git",
+        "url": "https://github.com/libsdl-org/freetype.git"
+      },
+      "source_kinds": [
+        "git_repo"
+      ],
+      "status": "not-an-explicit-git-module-source"
+    },
+    {
+      "url": "https://github.com/libsdl-org/SDL_ttf.git",
+      "commit": "a1ce3670aec736ecbf0936c43f2f0cc53aa61e5b",
+      "gitlink": {
+        "path": "external/harfbuzz",
+        "commit": "564bf9818a18709776856533829c0c04950773d6",
+        "declared_url": "https://github.com/libsdl-org/harfbuzz.git",
+        "url": "https://github.com/libsdl-org/harfbuzz.git"
+      },
+      "source_kinds": [
+        "git_repo"
+      ],
+      "status": "not-an-explicit-git-module-source"
+    },
+    {
+      "url": "https://github.com/libsdl-org/SDL_ttf.git",
+      "commit": "a1ce3670aec736ecbf0936c43f2f0cc53aa61e5b",
+      "gitlink": {
+        "path": "external/plutosvg",
+        "commit": "2983eb6919feea272d793bc386384e3f5b97b03c",
+        "declared_url": "https://github.com/libsdl-org/plutosvg.git",
+        "url": "https://github.com/libsdl-org/plutosvg.git"
+      },
+      "source_kinds": [
+        "git_repo"
+      ],
+      "status": "not-an-explicit-git-module-source"
+    },
+    {
+      "url": "https://github.com/libsdl-org/SDL_ttf.git",
+      "commit": "a1ce3670aec736ecbf0936c43f2f0cc53aa61e5b",
+      "gitlink": {
+        "path": "external/plutovg",
+        "commit": "3e6f922f453da1c9e7d1d7f66cac1d9724a18b47",
+        "declared_url": "https://github.com/libsdl-org/plutovg.git",
+        "url": "https://github.com/libsdl-org/plutovg.git"
+      },
+      "source_kinds": [
+        "git_repo"
+      ],
+      "status": "not-an-explicit-git-module-source"
+    },
+    {
+      "url": "https://gitlab.com/gnuwget/wget2.git",
+      "commit": "485c6aa5ba38cb369c6eb8564ea97cddc854049e",
+      "gitlink": {
+        "path": "wiki",
+        "commit": "5b86a953536d829b8b2016fb9216add156a9374c",
+        "declared_url": "https://gitlab.com/gnuwget/wget2.wiki.git",
+        "url": "https://gitlab.com/gnuwget/wget2.wiki.git"
+      },
+      "source_kinds": [
+        "git_repo"
+      ],
+      "status": "not-an-explicit-git-module-source"
+    },
+    {
+      "url": "https://github.com/taglib/taglib.git",
+      "commit": "54ae7d8ac45755e286a5c574280f48d5bef93aef",
+      "gitlink": {
+        "path": "3rdparty/utfcpp",
+        "commit": "819011bb01628fe1aa2f1da9f2c842a48fd5680b",
+        "declared_url": "https://github.com/nemtrif/utfcpp.git",
+        "url": "https://github.com/nemtrif/utfcpp.git"
+      },
+      "source_kinds": [
+        "git_repo"
+      ],
+      "status": "not-an-explicit-git-module-source"
+    },
+    {
+      "url": "https://github.com/google/woff2.git",
+      "commit": "1bccf208bca986e53a647dfe4811322adb06ecf8",
+      "gitlink": {
+        "path": "brotli",
+        "commit": "5b4769990dc14a2bd466d2599c946c5652cba4b2",
+        "declared_url": "https://github.com/google/brotli.git",
+        "url": "https://github.com/google/brotli.git"
+      },
+      "source_kinds": [
+        "git_repo"
+      ],
+      "status": "not-an-explicit-git-module-source"
+    },
+    {
+      "url": "https://sourceware.org/git/libabigail.git",
+      "commit": "768011858b2f4742ca41cda5808ed88678f0eca6",
+      "gitlink": {
+        "path": "big-tests",
+        "commit": "c8afa6c77adb510cae0a84b5ed94296a10ee58d3"
+      },
+      "source_kinds": [
+        "git_repo"
+      ],
+      "status": "not-an-explicit-git-module-source"
+    },
+    {
+      "url": "https://github.com/git/git.git",
+      "commit": "a018953688f1b10bddf91bff8747068f5f4746a4",
+      "gitlink": {
+        "path": "sha1collisiondetection",
+        "commit": "855827c583bc30645ba427885caa40c5b81764d2",
+        "declared_url": "https://github.com/cr-marcstevens/sha1collisiondetection.git",
+        "url": "https://github.com/cr-marcstevens/sha1collisiondetection.git"
+      },
+      "source_kinds": [
+        "git_repo"
+      ],
+      "status": "not-an-explicit-git-module-source"
+    }
+  ],
+  "limits": [
+    "This consumes capture receipts; it does not independently re-run Git object verification.",
+    "git_repo and git_module plugins do not recursively fetch/stage gitlinks.",
+    "git_module stages its explicit ref; a different parent gitlink is reported, not silently substituted.",
+    "Other gitlinks are not evidence that builds need their contents; no complete BuildStream evaluation or recursive source closure is claimed.",
+    "Unknown source ordering, staging directories, ambiguous parents and missing captures remain unresolved."
+  ],
+  "inputs": {
+    "inventory_sha256": "07e6b355f76d34197529ced1f37a68df1ce5f522d76651b2630080b454fe52e2",
+    "capture_sha256": "2e129bee99af806c52d3bb13c8f70b02157050f372d3ead336973c43a086cb13"
+  },
+  "plugin_evidence": {
+    "archive": "build-native-m7-sources/runtime-project/buildstream_plugins_community-2.4.0.tar.gz",
+    "sha256": "6101ba093ed9a3c27f9faeefbcf08742b4c1e248e08c401df938bbeacbea0744",
+    "members": {
+      "buildstream_plugins_community-2.4.0/src/buildstream_plugins_community/sources/git_repo.py": "7088ff29f65b4e3250cd265e6337a5cbf34d527f4b5b71022b2b83f7553a5e45",
+      "buildstream_plugins_community-2.4.0/src/buildstream_plugins_community/sources/_git_utils.py": "6a29dc6c2f79be685af593434bb3de9b25576f970c3496fcf2db868e54b7cf8f",
+      "buildstream_plugins_community-2.4.0/src/buildstream_plugins_community/sources/git_module.py": "50bf9979be085dd5e7ee8e07fb754c45322d6988e29c22e1de94cbec3aa06d1a",
+      "buildstream_plugins_community-2.4.0/src/buildstream_plugins_community/sources/git_tag.py": "92d982e3142e6e433f9fd7ebcc9a282c792c938c93ac767c4757d51fcef676f4"
+    }
+  }
+}

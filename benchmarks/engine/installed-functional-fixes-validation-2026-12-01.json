@@ -1,0 +1,91 @@
+{
+  "date": "2026-12-01",
+  "installed": {
+    "branch": "functional-fixes",
+    "commit": "d94b7683384c42cff15b834d01f5960eaa01a5f1849311cf78ec635ffae87a8f",
+    "location": "/home/carlosm/.local/share/flatpak/app/io.github.reelmesh.PyTimelapseMaker/x86_64/functional-fixes/d94b7683384c42cff15b834d01f5960eaa01a5f1849311cf78ec635ffae87a8f",
+    "payload_entries": 5177,
+    "all_payload_hashes_match": true,
+    "changes_from_ui_compact": [
+      "bin/timelapse-render",
+      "lib/python3.14/site-packages/timelapse_maker/__pycache__/automation.cpython-314.pyc",
+      "lib/python3.14/site-packages/timelapse_maker/__pycache__/cli.cpython-314.pyc",
+      "lib/python3.14/site-packages/timelapse_maker/__pycache__/combined.cpython-314.pyc",
+      "lib/python3.14/site-packages/timelapse_maker/__pycache__/engine.cpython-314.pyc",
+      "lib/python3.14/site-packages/timelapse_maker/__pycache__/gui_control.cpython-314.pyc",
+      "lib/python3.14/site-packages/timelapse_maker/__pycache__/mcp_server.cpython-314.pyc",
+      "lib/python3.14/site-packages/timelapse_maker/__pycache__/metadata.cpython-314.pyc",
+      "lib/python3.14/site-packages/timelapse_maker/__pycache__/preview.cpython-314.pyc",
+      "lib/python3.14/site-packages/timelapse_maker/__pycache__/project.cpython-314.pyc",
+      "lib/python3.14/site-packages/timelapse_maker/__pycache__/rendering.cpython-314.pyc",
+      "lib/python3.14/site-packages/timelapse_maker/app.py",
+      "lib/python3.14/site-packages/timelapse_maker/automation.py",
+      "lib/python3.14/site-packages/timelapse_maker/cli.py",
+      "lib/python3.14/site-packages/timelapse_maker/combined.py",
+      "lib/python3.14/site-packages/timelapse_maker/engine.py",
+      "lib/python3.14/site-packages/timelapse_maker/gui_control.py",
+      "lib/python3.14/site-packages/timelapse_maker/lens.py",
+      "lib/python3.14/site-packages/timelapse_maker/lens_ui.py",
+      "lib/python3.14/site-packages/timelapse_maker/mcp_server.py",
+      "lib/python3.14/site-packages/timelapse_maker/metadata.py",
+      "lib/python3.14/site-packages/timelapse_maker/operations.py",
+      "lib/python3.14/site-packages/timelapse_maker/preview.py",
+      "lib/python3.14/site-packages/timelapse_maker/project.py",
+      "lib/python3.14/site-packages/timelapse_maker/rendering.py",
+      "lib/python3.14/site-packages/timelapse_maker/retime_ui.py",
+      "lib/python3.14/site-packages/timelapse_maker/timing_ui.py"
+    ],
+    "preserved": {
+      "foundation": "95857d612ff7f82aa1dcfcaea7c90034a68b81e1037dc47b453a09e8b7750c62",
+      "m6-qualification": "f801d69f06386c408ead7d0d468cd8e658c15a56214b772dfb9dbc8b96966ccc",
+      "m7-clean": "86e08f60a355777ba5cabf689cbec8606430d7b8f21dccb2157bf68a52c84913",
+      "master": "412e964ff380e7ca6b3afdf5daa2120e9a9002cb5294861101c2ad7b3c363753",
+      "current": "x86_64/foundation",
+      "user_config": {
+        "glib-2.0/settings/keyfile": "14e279f60bc8fdeed1ae6ae8553e03af9573da69a06086f005208bb5eaccaf94",
+        "user-dirs.dirs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "m7-preferences": "ea17256827f7247677e91eb7730d7a8459220292143b7ba1c4b15b60e03687c1",
+      "ui-polish": "42a7ca9709bfbb9643dd9a80cc94469fb235de4955426bd9c42e637df7a8e265",
+      "ui-workflow": "f9e3bae05277fb0560ff86f786bf1164f1dd8a4237b637fa4874633219559def",
+      "ui-review": "3aa7b1726ab11171cb78f4cfe06b9caf5c950ef2a1ab0d72b2c2b2175aae8900",
+      "ui-compact": "e824830ae699cc54f09aaca94380a4b9103b306cd6569eba62c4c90b8be59991"
+    },
+    "bundle": "build-native-functional-fixes/TimelapseMaker-functional-fixes-2026-12-01.flatpak",
+    "bundle_sha256": "0d2244ed66fb972ff0bb2ddcb53e4e0b052af7a9f296441fa2c621758487a9de"
+  },
+  "passed": 8,
+  "source_evidence": "benchmarks/engine/functional-fixes-validation-2026-12-01.json",
+  "checks": [
+    "Installed source/renderer identity",
+    "GUI separate and combined playable exports and metadata",
+    "Corrected Trim and End Hold save/reopen",
+    "Export failure callbacks",
+    "Bounded native metadata rejection preserves output",
+    "Installed CLI/MCP catalog, framing transfer, stale revision, undo/redo and external CLI bridge",
+    "Atomic save, recovery and stale-save protection"
+  ],
+  "scope": {
+    "seconds": 13.184636188991135,
+    "kernel_peak_mib": 395.7890625,
+    "stop_reason": null,
+    "returncode": 0
+  },
+  "preserved_after_smoke": {
+    "foundation": "95857d612ff7f82aa1dcfcaea7c90034a68b81e1037dc47b453a09e8b7750c62",
+    "m6-qualification": "f801d69f06386c408ead7d0d468cd8e658c15a56214b772dfb9dbc8b96966ccc",
+    "m7-clean": "86e08f60a355777ba5cabf689cbec8606430d7b8f21dccb2157bf68a52c84913",
+    "master": "412e964ff380e7ca6b3afdf5daa2120e9a9002cb5294861101c2ad7b3c363753",
+    "current": "x86_64/foundation",
+    "user_config": {
+      "glib-2.0/settings/keyfile": "14e279f60bc8fdeed1ae6ae8553e03af9573da69a06086f005208bb5eaccaf94",
+      "user-dirs.dirs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "ui-workflow": "f9e3bae05277fb0560ff86f786bf1164f1dd8a4237b637fa4874633219559def",
+    "ui-compact": "e824830ae699cc54f09aaca94380a4b9103b306cd6569eba62c4c90b8be59991",
+    "m7-preferences": "ea17256827f7247677e91eb7730d7a8459220292143b7ba1c4b15b60e03687c1",
+    "ui-polish": "42a7ca9709bfbb9643dd9a80cc94469fb235de4955426bd9c42e637df7a8e265",
+    "ui-review": "3aa7b1726ab11171cb78f4cfe06b9caf5c950ef2a1ab0d72b2c2b2175aae8900"
+  },
+  "main_plan_unchanged": true
+}

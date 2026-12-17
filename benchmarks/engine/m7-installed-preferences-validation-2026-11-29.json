@@ -1,0 +1,123 @@
+{
+  "date": "2026-11-29",
+  "scope": "New installed m7-preferences candidate with compiled preferences schema fix",
+  "installed": {
+    "branch": "m7-preferences",
+    "commit": "ea17256827f7247677e91eb7730d7a8459220292143b7ba1c4b15b60e03687c1",
+    "location": "/home/carlosm/.local/share/flatpak/app/io.github.reelmesh.PyTimelapseMaker/x86_64/m7-preferences/ea17256827f7247677e91eb7730d7a8459220292143b7ba1c4b15b60e03687c1",
+    "payload_entries": 5197,
+    "all_payload_hashes_match": true,
+    "changes_from_clean": [
+      "share/glib-2.0/schemas/gschemas.compiled"
+    ],
+    "bundle": "build-native-m7-preferences/TimelapseMaker-m7-preferences-2026-11-29.flatpak",
+    "bundle_sha256": "d232fab8a0f5d9d13932a620ee7ba01d0ddf15ee4897440d7d996889dd4e92df"
+  },
+  "preserved_before": {
+    "foundation": "95857d612ff7f82aa1dcfcaea7c90034a68b81e1037dc47b453a09e8b7750c62",
+    "m6-qualification": "f801d69f06386c408ead7d0d468cd8e658c15a56214b772dfb9dbc8b96966ccc",
+    "m7-clean": "86e08f60a355777ba5cabf689cbec8606430d7b8f21dccb2157bf68a52c84913",
+    "master": "412e964ff380e7ca6b3afdf5daa2120e9a9002cb5294861101c2ad7b3c363753",
+    "current": "x86_64/foundation",
+    "user_config": {
+      "user-dirs.dirs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "preserved_after": {
+    "foundation": "95857d612ff7f82aa1dcfcaea7c90034a68b81e1037dc47b453a09e8b7750c62",
+    "m6-qualification": "f801d69f06386c408ead7d0d468cd8e658c15a56214b772dfb9dbc8b96966ccc",
+    "m7-clean": "86e08f60a355777ba5cabf689cbec8606430d7b8f21dccb2157bf68a52c84913",
+    "master": "412e964ff380e7ca6b3afdf5daa2120e9a9002cb5294861101c2ad7b3c363753",
+    "current": "x86_64/foundation",
+    "user_config": {
+      "user-dirs.dirs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "tests": {
+    "tests": "6",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "time": "8.131"
+  },
+  "runs": {
+    "package": {
+      "returncode": 0,
+      "seconds": 73.9642949290137,
+      "kernel_peak_mib": 674.83984375,
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      },
+      "stop_reason": null
+    },
+    "installed-smoke": {
+      "returncode": 0,
+      "seconds": 8.94295315099589,
+      "kernel_peak_mib": 361.640625,
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      },
+      "stop_reason": null
+    }
+  },
+  "checks": [
+    "Actual GTK preference controls -> installed CLI -> installed stdio MCP -> reopened GTK, persistent isolated keyfile settings and stale revision rejection.",
+    "Installed compiled schema cache contains all eight preference keys and typed defaults, without schema-directory override.",
+    "Installed payload CPU/native/library provenance, notices and shared CLI/native delivery catalogs.",
+    "Installed GUI project import/edit/save through MCP plus external host CLI inspection.",
+    "Atomic saves retain mode, deleted file recreation and stale overwrite rejection; unsafe project extensions rejected."
+  ],
+  "limits": [
+    "Schema-only incremental candidate; native dependencies were not rebuilt.",
+    "Persistent isolated keyfile backend; user dconf and broad historical settings migration not qualified.",
+    "No broad media suite, hardware soak, public release, tag or push; remaining M3 and release gates unchanged."
+  ],
+  "raw_artifact_sha256": {
+    "build-native-m7-preferences/qualification/after.json": "451466d10e96fdf9d72ff9b81e8a7f8daa37dd9867070529162aa1b4746174bb",
+    "build-native-m7-preferences/qualification/before.json": "29cc595b8665fa9fb37455d09e59befb6591516fd1a3fcaad3e519105fd18389",
+    "build-native-m7-preferences/qualification/finalize.py": "46a4834e97ae7c1e49a71e9a2e121a52581146aed456b2f1586b910a1284a576",
+    "build-native-m7-preferences/qualification/installed-hashes.json": "2b4d6c804c1c5a75146fc021f8706380799bff97a9d3be3829a100b05b737bf9",
+    "build-native-m7-preferences/qualification/installed-smoke-bridge-ready.checked": "f1ccd5dc6595e886e05ae5db9c1783e55a105953bd6a4056f59dbf76a71d2946",
+    "build-native-m7-preferences/qualification/installed-smoke-bridge-ready.json": "8d2553d6ee227654f74d23617da7a2a7ec8928f74102211d2f80646b0ffff522",
+    "build-native-m7-preferences/qualification/installed-smoke-outer.json": "d2b9476a887d9c63768f31ce9a1558581a64e42e50e877809dffe15850053fbe",
+    "build-native-m7-preferences/qualification/installed-smoke-scope.json": "b6a908623f9345ddb84ee75eb570fa747b7109da6b0f0e6f8559397ffdddbd14",
+    "build-native-m7-preferences/qualification/installed-smoke-source.json": "69808b1bd43916a1977780257a7c56c75079e528f44b2bed2b032955dba3ab26",
+    "build-native-m7-preferences/qualification/installed-smoke.log": "bdf7a1b9ce0482b1e1c65fabcba1a473bbb1330fe2b0fe8b2baedee76755dcf4",
+    "build-native-m7-preferences/qualification/installed-smoke.xml": "f63251a90cb8a6c55df0ae05a5d4fdc4d5e67492c547d71dfc6d6603644b641b",
+    "build-native-m7-preferences/qualification/installed.json": "eebaceebd7185ce91db5acac1389d9687fa4bf2a18e66bf7ad3b9181e5683d51",
+    "build-native-m7-preferences/qualification/outer-hardware.py": "557854abbcea8b437be786c8f175da0daa41d675cbdb3d986976242be9d53630",
+    "build-native-m7-preferences/qualification/package-command.json": "120bb90bfc75b1fc92fe13419af557a089efba972e0d958173686b29c90bd733",
+    "build-native-m7-preferences/qualification/package-outer.json": "749880394f7c6cbe4d4c52472efebf51ccd3ef58472af2917bd220c7d6ae9ec8",
+    "build-native-m7-preferences/qualification/package-scope.json": "8f6b545111b7a542372a59a7888eeb6d76112a7b403b93da8cb47910f520006a",
+    "build-native-m7-preferences/qualification/package.log": "87a48a3956f46cfec27d77ff67cf4c4d50dd2297200a691c635f8e413b74e873",
+    "build-native-m7-preferences/qualification/package.py": "90ea1f0f7e1300a89e59ae764d1e4370fd95257af8669b7cddf715abb533bda1",
+    "build-native-m7-preferences/qualification/run-package.py": "a7287c8c895efed0ee03d2d08c9988f1eff740a301197a2468b8c72c341e63a9",
+    "build-native-m7-preferences/qualification/run-tests.py": "cbec3a8de99471397a782cd9d990e115a3ec96a7ffb3f2899aef009c09d5ddea",
+    "build-native-m7-preferences/qualification/scope-hardware.py": "2b6ebbb4d805808085e79819191536dfcd43ea95188b9bafd966584a705e2922"
+  },
+  "new_test_sha256": "5fc6bb05b65c5dadb3bc79a697ae9b38a3c023c148e68b51112ae1387c648268"
+}

@@ -1,0 +1,212 @@
+{
+  "date": "2026-11-25",
+  "scope": "Bounded two-thread ICC conversion after stage profiling; M1 remains incomplete",
+  "git_head": "8381d6b89a783b3d9f68f5d2aa4f8471e89fc58d",
+  "working_tree": "Uncommitted development preserved; no push/release",
+  "sources_sha256": {
+    "native/color.hpp": "c22588c3f8ef04ef85f0a073300bdc1c8e59450de0b98b579afafcbee8bcb1ff",
+    "native/renderer.cpp": "43fdc61712574eb11473401dda76aa30586e94064d68cb596ad7bfe079050e35",
+    "native/memory.hpp": "aed431335de9225cf9aee8253e82056f8f4370dea9d21f961e603e2585abe6b6",
+    "native/meson.build": "31a42834744816eb98f439af66932bff7178e39c100a1efac6e30d6b0a393699",
+    "tests/test_native.py": "b845514fcab792171043db74cecaf3ae2b0f3b63881f26d090d8399013fe1749",
+    "tests/test_gpu.py": "01fc3b14d10084b30b15d88e8afc91dd982cfc5e679006df6b677d34d49015fa",
+    "benchmarks/engine/stage-profile.patch": "8780dce9be6e827694b499c5eba2d06fc044af41284789ba2b63e6d9b3377c04",
+    "benchmarks/engine/native_benchmark.py": "c6b58c0370f2d26fa09bb31005db0fa383841426d26a00dbcd3f5370401cde44",
+    "io.github.reelmesh.PyTimelapseMaker.yml": "b143cb026ef5fbb3722dd729916a23cb541e6c15fec9a868c782b67278ee1dfa",
+    "packaging/runtime-baseline.json": "4ca56981dfb5c8d83e770ce8dde98adc840324b7f134b11e4d57c38714369bb5"
+  },
+  "tests": {
+    "sdk_cpu": {
+      "summary": "167 passed, 14 skipped in 9.62s",
+      "log_sha256": "e7e25145ff2f86a4227809338e5e281a8bf679bd2e8fffbf74192a7ae9c162a9"
+    },
+    "installed_wayland": {
+      "summary": "168 passed, 13 skipped, 3 warnings in 10.90s",
+      "log_sha256": "3b02009b4471f85e5f40581740b902fbebb93c91c94f93efb5e2e50561d2fd7f"
+    },
+    "nvidia": {
+      "summary": "79 passed, 1 warning in 48.94s",
+      "log_sha256": "4481d734633c562624efbe2ed46486b45bb58441dfbaed8d527ed51d9082c33e"
+    },
+    "asan_ubsan_lsan": {
+      "summary": "70 passed, 3 skipped, 1 warning in 48.35s",
+      "log_sha256": "54c31cd7d7cd33da8951fec285b393ed1569fd0d0b70049d8484a07f68ee47a0"
+    },
+    "kernel_memory_probes": {
+      "passed": 3,
+      "failed": 0
+    }
+  },
+  "installed_commit": "1866775246624c1ba4456751715162e176a1b14ccd550cb39689908f7ff25377",
+  "native_package_binary_sha256": "474e19451502dd44a1979352baa2347c13ce3f5e24640e98706069a0c317285b",
+  "native_host_binary_sha256": "cfaff01578a79dc86458934f9423a1623c7e1485d1e072499085f003a6fd955c",
+  "runtime": {
+    "date": "2026-11-25",
+    "branch": "51",
+    "architecture": "x86_64",
+    "sdk_commit": "17ad4fe17f65974cd25cbe07a55c06e836a4370bd339727bf871bf71f8ab9d58",
+    "platform_commit": "8aba85f0de529e165481ae5e7162643aae8b85ef3522e09680b7fb7fa277dcac",
+    "gtk": "4.24.1",
+    "libadwaita": "1.10.0",
+    "libvpx": "1.17.0",
+    "note": "Historical reproduction commits. CI follows security updates within GNOME 51 and must requalify changed runtime dependencies. GTK 4.24.2 is the next patch adoption gate.",
+    "lcms2": "2.19"
+  },
+  "serial_baseline": {
+    "record": "color-memory-validation-2026-11-25.json",
+    "sha256": "6b00dfd07dc34c36e724b760b52b5272b124388ce75146fe779f884e3c1c54a2",
+    "renderer_sha256": "32e50681fd2fd630010d3cf83c82d2817bb25f9041764f8ef6c7882e9a52889c",
+    "runs": [
+      {
+        "backend": "cpu",
+        "frames": 115,
+        "seconds": 53.017,
+        "peak_rss_mib": 168.1,
+        "middle_rss_mib": 168.0,
+        "final_rss_mib": 168.1,
+        "output_bytes": 30395874,
+        "width": 1920,
+        "height": 1080,
+        "pixel_format": "yuv422p10le",
+        "log": [
+          "memory_enforcement=address-space+rss-watchdog budget=4294967296\nworking_memory_estimate=332529664 budget=4294967296 source_depth=16 managed_srgb=1\nprocessing_backend=cpu output=1920x1080\nencoded_frames=115"
+        ]
+      },
+      {
+        "backend": "cuda",
+        "frames": 115,
+        "seconds": 54.873,
+        "peak_rss_mib": 373.7,
+        "middle_rss_mib": 373.6,
+        "final_rss_mib": 356.7,
+        "output_bytes": 30503514,
+        "width": 1920,
+        "height": 1080,
+        "pixel_format": "yuv422p10le",
+        "log": [
+          "memory_enforcement=data-segment+rss-watchdog budget=4294967296\nworking_memory_estimate=332529664 budget=4294967296 source_depth=16 managed_srgb=1\nprocessing_backend=cuda output=1920x1080\nencoded_frames=115"
+        ]
+      }
+    ]
+  },
+  "stage_profile": {
+    "initial_cpu": [
+      {
+        "backend": "cpu",
+        "frames": 24,
+        "seconds": 11.424,
+        "peak_rss_mib": 167.9,
+        "middle_rss_mib": 167.9,
+        "final_rss_mib": 109.0,
+        "output_bytes": 6344074,
+        "width": 1920,
+        "height": 1080,
+        "pixel_format": "yuv422p10le",
+        "log": [
+          "memory_enforcement=address-space+rss-watchdog budget=4294967296\nworking_memory_estimate=332529664 budget=4294967296 source_depth=16 managed_srgb=1\nprocessing_backend=cpu output=1920x1080\nstage_read_seconds=0.0392471\nstage_decode_seconds=0.0297174\nstage_color_seconds=10.9771\nstage_filters_seconds=0.0888461\nstage_gpu_seconds=0\nstage_encode_seconds=0.125108\nstage_mux_seconds=0.00225388\nstage_probe_seconds=0.0318774\nencoded_frames=24"
+        ]
+      }
+    ],
+    "threaded": [
+      {
+        "backend": "cpu",
+        "frames": 24,
+        "seconds": 6.308,
+        "peak_rss_mib": 167.9,
+        "middle_rss_mib": 156.0,
+        "final_rss_mib": 138.4,
+        "output_bytes": 6344074,
+        "width": 1920,
+        "height": 1080,
+        "pixel_format": "yuv422p10le",
+        "log": [
+          "memory_enforcement=address-space+rss-watchdog budget=4294967296\nworking_memory_estimate=332529664 budget=4294967296 source_depth=16 managed_srgb=1\nprocessing_backend=cpu output=1920x1080\nstage_read_seconds=0.0387527\nstage_decode_seconds=0.0287768\nstage_color_seconds=5.85243\nstage_filters_seconds=0.0889191\nstage_gpu_seconds=0\nstage_encode_seconds=0.13566\nstage_mux_seconds=0.00252645\nstage_probe_seconds=0.0310686\nencoded_frames=24"
+        ]
+      },
+      {
+        "backend": "cuda",
+        "frames": 24,
+        "seconds": 6.75,
+        "peak_rss_mib": 374.1,
+        "middle_rss_mib": 374.1,
+        "final_rss_mib": 357.1,
+        "output_bytes": 6366538,
+        "width": 1920,
+        "height": 1080,
+        "pixel_format": "yuv422p10le",
+        "log": [
+          "memory_enforcement=data-segment+rss-watchdog budget=4294967296\nworking_memory_estimate=332529664 budget=4294967296 source_depth=16 managed_srgb=1\nprocessing_backend=cuda output=1920x1080\nstage_read_seconds=0.0393686\nstage_decode_seconds=0.0298081\nstage_color_seconds=5.78714\nstage_filters_seconds=0.100429\nstage_gpu_seconds=0.100637\nstage_encode_seconds=0.129336\nstage_mux_seconds=0.00226285\nstage_probe_seconds=0.0310737\nencoded_frames=24"
+        ]
+      }
+    ],
+    "instrumentation_sha256": "8780dce9be6e827694b499c5eba2d06fc044af41284789ba2b63e6d9b3377c04",
+    "measured_color_source_sha256": "2fa016954f6c2c85a1c7ab19fe66449800fd927671af63826a82c5aa16b28186",
+    "notes": "Wall time in calls, including waits. Color includes pixel packing and ICC. Initialization/teardown/output sync not fully attributed. Initial CPU run completed; its following CUDA attempt failed because sandbox device access was absent. Final stages completed with device access. Exploratory NOCACHE candidate was not adopted; production flags unchanged."
+  },
+  "production_benchmark": {
+    "runs": [
+      {
+        "backend": "cpu",
+        "frames": 115,
+        "seconds": 29.47,
+        "peak_rss_mib": 168.1,
+        "middle_rss_mib": 168.1,
+        "final_rss_mib": 156.3,
+        "output_bytes": 30395874,
+        "width": 1920,
+        "height": 1080,
+        "pixel_format": "yuv422p10le",
+        "log": [
+          "memory_enforcement=address-space+rss-watchdog budget=4294967296\nworking_memory_estimate=332529664 budget=4294967296 source_depth=16 managed_srgb=1\nprocessing_backend=cpu output=1920x1080\nencoded_frames=115"
+        ]
+      },
+      {
+        "backend": "cuda",
+        "frames": 115,
+        "seconds": 31.668,
+        "peak_rss_mib": 373.9,
+        "middle_rss_mib": 373.9,
+        "final_rss_mib": 356.9,
+        "output_bytes": 30503514,
+        "width": 1920,
+        "height": 1080,
+        "pixel_format": "yuv422p10le",
+        "log": [
+          "memory_enforcement=data-segment+rss-watchdog budget=4294967296\nworking_memory_estimate=332529664 budget=4294967296 source_depth=16 managed_srgb=1\nprocessing_backend=cuda output=1920x1080\nencoded_frames=115"
+        ]
+      }
+    ],
+    "renderer_sha256": "df35364f5eba8e5ce3303deee29530aa9bf42f4a44db6bca6f0cf36f9087830b",
+    "fixture_sha256": "5e7b98409f23d6cb68f1ceb432aa9bfd5697145ca8b92f8ac4b656890eacdf2c",
+    "fixture_recipe": "1920x1080 uint16 RGB: R=(x*31+y*7)%65536, G=(x*17+y*47)%65536, B=(x*11+y*29)%65536; test_native._linear_icc and _profiled_png; one source repeated via symlinks. ProRes 1080p export.",
+    "notes": "Single run per backend; 115 repetitions of generated 1080p 16-bit linear RGB PNG. Measured worker predates only widening row-offset multiplication to size_t; final worker tested separately. No completed 1150-frame managed run or multi-camera speed claim."
+  },
+  "decoded_equivalence": [
+    {
+      "backend": "cpu",
+      "frames": 115,
+      "decoded_rgb48le_frames_identical": true,
+      "framemd5_sha256": "1f4d100558e33843267c566b5dea88d36a015eb32c1c3e8622fb20320f61f4c9"
+    },
+    {
+      "backend": "cuda",
+      "frames": 115,
+      "decoded_rgb48le_frames_identical": true,
+      "framemd5_sha256": "b5d3da2ba1b2ab96d1e6f095ef4b42121e7981933f1d31e26c58b2ccf1f0a13b"
+    }
+  ],
+  "checks": [
+    "Installed worker matches package build bytes; installed Python files match checkout",
+    "All 115 RGB48 decoded frames match serial baseline within each backend",
+    "Four serial-reference integration cases cover RGB/grayscale, odd/padded rows, small/large frames, split-boundary repeated pixels and buffer reuse",
+    "Profiling patch reproduces diagnostic source exactly; git diff whitespace check passed"
+  ],
+  "limits": [
+    "Two CPU color threads maximum; no GPU ICC conversion or all-core scheduling",
+    "No ThreadSanitizer run; ASan/UBSan/LSan cover our worker, not rebuilt FFmpeg/LCMS",
+    "Managed preview/display and wide-gamut/HDR support remain outside this slice",
+    "Strict aggregate GPU memory cap and packaged GPU qualification pending",
+    "AMD hardware and non-Linux core qualification pending",
+    "Hosted CI and release publication not performed"
+  ]
+}

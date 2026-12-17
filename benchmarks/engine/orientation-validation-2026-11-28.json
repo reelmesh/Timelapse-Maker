@@ -1,0 +1,360 @@
+{
+  "date": "2026-11-28",
+  "scope": "Stored-raster EXIF orientation parity: candidate CPU worker, fallback FFmpeg, synthetic still images; installed app unchanged",
+  "base": "e0c82960776c4b6c39e55660634342a1cfa7e13b",
+  "policy": "Preserve stored raster and existing crop coordinates; suppress unapplied orientation metadata. No source rewrite or schema change.",
+  "installed_commit_unchanged": "95857d612ff7f82aa1dcfcaea7c90034a68b81e1037dc47b453a09e8b7750c62",
+  "environment": {
+    "ffmpeg": "8.1.3",
+    "ffprobe": "8.1.3",
+    "native": "Candidate compiled with GNOME SDK against installed private FFmpeg libraries",
+    "backend": "cpu"
+  },
+  "candidate_sha256": "7b2621b5076816a1e527bf2e1b10c551b2833d9d4fee5246c56d1bab87c97310",
+  "native_color_assertions": "EXIF declaration, conflicts and pixel-format metadata checks passed",
+  "pure": {
+    "tests": 362,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "pure_deselected": "2 native frame-preview cases, executed in guarded media run instead",
+  "guarded_successful_tests": 50,
+  "orientation_tests": 40,
+  "orientation_coverage": [
+    "EXIF 1\u20138: JPEG, RGB16 TIFF, RGB16 PNG, lossless still WebP",
+    "Mixed tags per sequence; exact frame order",
+    "Stored-raster crop, source/output frame preview, save/reopen",
+    "Two-slot JPEG native preview cache",
+    "No output display-matrix side data; default consumer pixel/dimension checks",
+    "Source bytes preserved; JPEG/WebP tagged versus neutral own-pipeline references"
+  ],
+  "regression_coverage": [
+    "2 native frame-preview pixel cases",
+    "6 managed-color delivery cases",
+    "GUI/CLI saved-state and native output parity",
+    "Real MCP client/server render, frame preview and cancellation preserving existing output"
+  ],
+  "runs": {
+    "compile": {
+      "returncode": 127,
+      "seconds": 0.05175023000629153,
+      "kernel_peak_mib": 14.0625,
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      },
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "stop_reason": null,
+      "outer_events_unchanged": true,
+      "outer_stop_reason": null
+    },
+    "compile-sdk": {
+      "returncode": 0,
+      "seconds": 5.394948449000367,
+      "kernel_peak_mib": 367.0625,
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      },
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "stop_reason": null,
+      "outer_events_unchanged": true,
+      "outer_stop_reason": null
+    },
+    "tagged-parity": {
+      "returncode": 1,
+      "seconds": 8.16055171500193,
+      "kernel_peak_mib": 159.22265625,
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      },
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "stop_reason": null,
+      "outer_events_unchanged": true,
+      "outer_stop_reason": null,
+      "tests": {
+        "tests": 41,
+        "failures": 24,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "tagged-parity-fixed": {
+      "returncode": 1,
+      "seconds": 8.112524062002194,
+      "kernel_peak_mib": 156.62890625,
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      },
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "stop_reason": null,
+      "outer_events_unchanged": true,
+      "outer_stop_reason": null,
+      "tests": {
+        "tests": 41,
+        "failures": 21,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "tagged-parity-final": {
+      "returncode": 0,
+      "seconds": 14.20091273599246,
+      "kernel_peak_mib": 155.703125,
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      },
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "stop_reason": null,
+      "outer_events_unchanged": true,
+      "outer_stop_reason": null,
+      "tests": {
+        "tests": 41,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "webp-parity": {
+      "returncode": 0,
+      "seconds": 6.143016788002569,
+      "kernel_peak_mib": 74.625,
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      },
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "stop_reason": null,
+      "outer_events_unchanged": true,
+      "outer_stop_reason": null,
+      "tests": {
+        "tests": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "environment": {
+      "returncode": 0,
+      "seconds": 0.10184344899607822,
+      "kernel_peak_mib": 23.66796875,
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      },
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "stop_reason": null,
+      "outer_events_unchanged": true,
+      "outer_stop_reason": null
+    }
+  },
+  "failed_attempts": [
+    {
+      "report": "build-native-mcp/qualification/orientation-baseline.xml",
+      "result": {
+        "tests": 4,
+        "failures": 2,
+        "errors": 0,
+        "skipped": 0
+      },
+      "reason": "Installed native preview forwarded display-matrix metadata; fallback autorotated stored pixels. Nonneutral TIFF/PNG baseline failures reproduced."
+    },
+    {
+      "run": "compile",
+      "reason": "Captured runtime lacks c++/pkg-config; retried inside SDK, without modifying installed app."
+    },
+    {
+      "run": "tagged-parity",
+      "reason": "21 fixture assertions looked for the wrong probe label/location; 3 mixed-tag fallback failures revealed filter graph timing resets."
+    },
+    {
+      "run": "tagged-parity-fixed",
+      "reason": "Input identity display matrix fixes mixed-tag output. Remaining 21 source metadata assertions corrected to inspect frame/stream labels Display Matrix and 3x3 displaymatrix."
+    }
+  ],
+  "source_sha256": {
+    "timelapse_maker/__init__.py": "dd60d4013018b4ae6a569a445b13e013b1ccb97354999a40b0222453b19ccaf3",
+    "timelapse_maker/__main__.py": "ecfead1b2375bdc9017241962dff040692507d20fba6c530782708057fa10e7e",
+    "timelapse_maker/_storage.py": "8be5e07953123e8b83846868334462cce9d03154bf328bde0c1bc0e73dea0538",
+    "timelapse_maker/access.py": "ca1b9336d08766de071d04b19c255f024aade8ecdd671c842bb5ca807486a3b8",
+    "timelapse_maker/app.py": "1ca2b72319d3b6bed00fc8e5dfd84d68e712a44b7df212e2757ce907f0e9d39d",
+    "timelapse_maker/automation.py": "6111b7505323bd6dff480977303bcd6e5cc67850a7c2c10f1820e42526b8d631",
+    "timelapse_maker/cli.py": "18bfdef4e1109a4746f174b3832edde3fa8e6c6c83ae90b661beb298f0db58c7",
+    "timelapse_maker/combined.py": "fb4a505084702afeb89eaf3b0485d294976f10701dac3253699083aa0fb5b4ba",
+    "timelapse_maker/deflicker.py": "602441b6a73e0ab91fd7ae95c7483f26de691de1f7bd434d6a7bf8d93cf2ed46",
+    "timelapse_maker/deflicker_ui.py": "831c9e4886ee5032486279e17f15d4b29a25aee80d7796c8351754c503eaf7ec",
+    "timelapse_maker/engine.py": "d1c4611b9f41bd43110a3350832c77ab043de17def05d7560daf94808f3c99e6",
+    "timelapse_maker/export_ui.py": "d8f24a02b12268ff2db248c769e6cb4dbea2b7f70894c7b347cc1a4268c7be92",
+    "timelapse_maker/framing.py": "a1e0fed95f6fdbce00ed011776fd9c600029f6ea8bcb6ceb7d30adcbf7991211",
+    "timelapse_maker/jobs.py": "483360537af9419f6004bccbcf8000f5402fd1e132d07683a74358df2315e0da",
+    "timelapse_maker/mcp_server.py": "504791932b0cf33f488707c232e40bb96e3f7440dadf2d4a1c6bce1f99407558",
+    "timelapse_maker/monitoring.py": "8e29ebd2cb8b97bc19a539b5cd06b7ed1c4613329bc580005915b0e6927d4c19",
+    "timelapse_maker/native.py": "24b5a35b1a55f1ae79aa4a08d1b33089b4492595d6b841634869d45ffa455cc5",
+    "timelapse_maker/operations.py": "70b67bf1509708bebaeade8f650f53bc53bce2d3b2ec461a1f57219c5c905016",
+    "timelapse_maker/playback.py": "0aae1d8fa94dd6d31733ad74a50695b45f167302bc25cccf07e23291f7df7d42",
+    "timelapse_maker/presets.py": "bc8dd7be51780f2de37de1ee7311fe3a293b899c4f9ff1f34c8b5d4616006aaf",
+    "timelapse_maker/preview.py": "ea54486f25ff702f50f1840e4be683de5e6d7d025de0bc159a59853e20054301",
+    "timelapse_maker/project.py": "cdc1fa7c8da753ab95506556ff69935e9edc4b082142226ac136f3faffaaed26",
+    "timelapse_maker/proxy.py": "be0aae4f48a12e039b7b259a9a9e2c0684cdfdf756d4589018c97803250939d9",
+    "timelapse_maker/rendering.py": "aeda7068a690ddc3153d69fa987cb27b47b78dc852a765d38695b33c59afabf9",
+    "timelapse_maker/retime.py": "4368a9257960ed6389b5fac7fdbbea71b13d9a591d6d69b3034ad94dc6232ca4",
+    "timelapse_maker/retime_ui.py": "6cca244f40cf2dc11ac240733959a18f336f7ea4bdd3090c5dfc8453f59c319f",
+    "timelapse_maker/runner.py": "7519ce6585f8846adfb8ac9c0f83f3f96e9ae57281b65661d0d52993c0921cfb",
+    "timelapse_maker/timing_ui.py": "a31a9c58bdddd1756243cfa8c080e5ee151397ed77caf5b8ce55b788123873e6",
+    "native/color.hpp": "43fff8ce57723ebcab8f8e96a8943a83b666cb0f8bfbb80efc3c0f571e3f1c38",
+    "native/cuda_backend.cpp": "3495dfebb35ca027943942f4b35f17b1416872d8f17b83ec3e85e424bf368ad2",
+    "native/exposure.hpp": "274e9f2e95d344adb46df9b34c5d1a168c31bb01117dfe9ed882b0accb52a5d3",
+    "native/hip_backend.cpp": "3e13710a257b0bdc4dcee04c024a7f767f66104e0335c970290c16d7b8ea85c6",
+    "native/kernels.cu": "c58522d1f684cc4ed423830c027622e0bb8448a803cef4d123846354a8ec32c5",
+    "native/memory.hpp": "83cd3777cf5218e2e5789710600e19c5c467aa74ba6f06cc7b7850af5ec28af7",
+    "native/renderer.cpp": "6284e145a5e1c02a5d8d8e0ea459a6f2a1d9cf335f7ae62403d7894b8a1a6d04",
+    "native/resample.hpp": "609397bc80d67d27e6c602031d8b2c59c2638fad800c5769c573dc05d08dbcf2"
+  },
+  "test_sha256": {
+    "tests/test_app.py": "3ccc32e8abad6e220d27a9864bab8bf6fcc0526dd461c425b1d311163e5ebf1b",
+    "tests/test_project.py": "64b2d4428e3e87976f42f6340c3ace1870f436e455e9fd0e24dc2f720c075f2e",
+    "tests/test_operations.py": "ffed826ee17bc0a753518cdc1df7452036da9469828b39cf9e34c1895b442030",
+    "tests/test_rendering.py": "86bd53b8cb10cdb511e49ffce330ebf4b6c6b126417896e793a7ab7787e65568",
+    "tests/test_cli.py": "c873ae43f7fc2c871c9c25f1dcb2e8d91511c564ec7592dcf974446e3dec94a4",
+    "tests/test_engine.py": "82cdf6af4451e536aff79dae5c7a1b0bce84598b3b770ae05a09b1599d6fffb6",
+    "tests/test_proxy.py": "c1099992aac0fef2e19c33cc559e3dbad8fdb05da303f91ec649cff1f3c0eb35",
+    "tests/test_timing.py": "73138b8d29b74da2ff39fae7e6f717d14793b0ea0062681ef3661417c59ca92f",
+    "tests/test_retime.py": "26f64816197d5007823647782dde9726edd2b3a4f0ab68966e6a8799e59f204d",
+    "tests/test_presets.py": "26337f2ae5ef590c96ea2c906d55a83b294a8df2bfdfc20fbacc2df9624ac22f",
+    "tests/test_jobs.py": "be46e846deaf7dd366c26211e638374e35942bc5bead55ceff30df8ad68a79f5",
+    "tests/test_frame_preview.py": "9be0fe1e083b14d87e338ae619c146659c380f36be745285759dc136cf9fed03",
+    "tests/test_automation.py": "7ce57cfd2ddbdacee02206bac26eaa037adb2dbb38069597fabb119445c1209b",
+    "tests/test_identity_workflow.py": "20de54e2dc63f465559d8b0a927e8ccc6b7f30c4b576a7deaff01ce4cba9445b",
+    "tests/test_orientation.py": "055506eaa70d92c221da9c2380f9a9976e69387bbeccf97451be2ed675f32b71",
+    "tests/test_native.py": "8a5b0b772d3f1f6eaad74020a9f839ba907fd3f0938ef2bb64efb7bc0ce76685",
+    "tests/test_operations_integration.py": "4f478b8a92dfd6ac88bfdfa1305f9e56329c714a862e04b95527a94556a1eb67",
+    "tests/test_mcp_integration.py": "981ffcadf59825e0e66abd74547f967d808e2bc49d28d30929f5fbf3a573926c"
+  },
+  "harness_sha256": {
+    "build-native-orientation/qualification/run.py": "084192d1c64aff4240dfb4fe9a35221ce27e79d323813a06571f741d1e518648",
+    "build-native-orientation/qualification/scope-guard.py": "9221a47c624903d06d07b518e5a03253cec11b839d5f60559153c2f364a0b6f9",
+    "build-native-orientation/qualification/compile.sh": "0bcffd0465e19323633a2359d8d0d96b36ab62d251f334ddd7fa99eb7a7757d1",
+    "benchmarks/engine/gpu_assessment_guard.py": "3dffd7142a311d0a673f562c50afe2ca19e6e30461c29437ad216edded42c439"
+  },
+  "artifact_sha256": {
+    "build-native-orientation/qualification/compile-outer.json": "5ae1732ed043e9bb22cae852e0bad199e294413d1885f7702963192b53bd66a4",
+    "build-native-orientation/qualification/compile-scope.json": "b01ad0d3b7f313b8219ab75303b0129d807e6a4cf2fa7230b33c51bf3d1f8040",
+    "build-native-orientation/qualification/compile-sdk-outer.json": "0c2c510bd14a3affb8d341098f1730b5e811a770a3d6be1f1cd5c0d849bbc168",
+    "build-native-orientation/qualification/compile-sdk-scope.json": "e9d86f65088846df499f2a070b547c8852595884ee327e63c5938041aa7329f9",
+    "build-native-orientation/qualification/compile-sdk-source.json": "a65e91d9a6068fdb8a3e64e20a249ce5781aba062357db1d420b024f37597705",
+    "build-native-orientation/qualification/compile-sdk.log": "f1bfbb8aa028d6e24efee2589fe3d4657eb6e8269325f69ef59671f7e2499afe",
+    "build-native-orientation/qualification/compile-source.json": "a65e91d9a6068fdb8a3e64e20a249ce5781aba062357db1d420b024f37597705",
+    "build-native-orientation/qualification/compile.log": "654db9c3f63790b7cf78da05520b7fcdfba8b8791ed2ee9b218d508057de5b45",
+    "build-native-orientation/qualification/environment-outer.json": "8270821f9e48ec7f41e9e3a867e19af85faf5924901c680c19247dd78d94665e",
+    "build-native-orientation/qualification/environment-scope.json": "131d5dec88159b56a44e078d8d1f0e02a17f9169e254f3fe819b76c88040b348",
+    "build-native-orientation/qualification/environment-source.json": "48abe51bd2d25b70d5bff88af2bc7f6f24759d7c43598311f1e4c65ba4a16b52",
+    "build-native-orientation/qualification/environment.log": "12d398b79ca05f370dd848cdf67ba0b168ad8c3789d0b5fc257ddce9c7015848",
+    "build-native-orientation/qualification/pure-final.xml": "202518d6ff012f4c12145d62a3fbf801e66cdfa2935460c4c9581bf5063d8693",
+    "build-native-orientation/qualification/pure.xml": "f19ece2ff87d1e7c8f942d6da56dd15da55764653154dc9ce2a0bc09e4a193de",
+    "build-native-orientation/qualification/tagged-parity-final-outer.json": "ee67fa13807dc02f8b83f9569cd1310746ca085211beb9e50f8a7689cf2ede76",
+    "build-native-orientation/qualification/tagged-parity-final-scope.json": "ea317a37eceda6339f4265cdeb4e3b133ba882504b7d04933759ecf8bd3d4f6a",
+    "build-native-orientation/qualification/tagged-parity-final-source.json": "48abe51bd2d25b70d5bff88af2bc7f6f24759d7c43598311f1e4c65ba4a16b52",
+    "build-native-orientation/qualification/tagged-parity-final.log": "182cc33b1b889b96d6c36b5080b4e33791d0220a945fe9cfe77f2693a235f93f",
+    "build-native-orientation/qualification/tagged-parity-final.xml": "54c6859e0a9157ecf751ebf385ff96081c77eb5fbedda893a60a4ece9738db40",
+    "build-native-orientation/qualification/tagged-parity-fixed-outer.json": "04b3b867ce9e9153bc6783880c90968f14dcf8678b735a4e50d35592e60f860a",
+    "build-native-orientation/qualification/tagged-parity-fixed-scope.json": "45fedfbd725d7e07300b543de252ee70f9515a130a00c589dca18ccf071f5f63",
+    "build-native-orientation/qualification/tagged-parity-fixed-source.json": "48abe51bd2d25b70d5bff88af2bc7f6f24759d7c43598311f1e4c65ba4a16b52",
+    "build-native-orientation/qualification/tagged-parity-fixed.log": "8d19fea1bc00c3f01819668b518184244fbbc9baf5b3a6aa66064a167ad7dd54",
+    "build-native-orientation/qualification/tagged-parity-fixed.xml": "07fa4c34a3c9ef910dac1030007260b7a5266bef02b8c155e9a3c0c3ac3da2de",
+    "build-native-orientation/qualification/tagged-parity-outer.json": "dba6b817cf763c2789a55659004a69e718022b23be018c6ea363d794ab561b8b",
+    "build-native-orientation/qualification/tagged-parity-scope.json": "92f95b4c0eb93c0648ab2f70b88d451b87b58912bbe7d8428b5adbac985b5afb",
+    "build-native-orientation/qualification/tagged-parity-source.json": "a65e91d9a6068fdb8a3e64e20a249ce5781aba062357db1d420b024f37597705",
+    "build-native-orientation/qualification/tagged-parity.log": "8c0c741831d661479764de94b2f0b382e2c2187374db6e0e79db38b99a11d74b",
+    "build-native-orientation/qualification/tagged-parity.xml": "bb236b2533318443a1ab0fe764ec35a436c5fdaf0322c6b4c01da91e77fec11c",
+    "build-native-orientation/qualification/webp-parity-outer.json": "a68b8a416e8ffe0619383a01cf903270e0120eaab4083f0079ff9d434a10b78f",
+    "build-native-orientation/qualification/webp-parity-scope.json": "f0f5ac69503c492eed99421440f8024f352a1aa1db439c6af2dcb29b5a252cc8",
+    "build-native-orientation/qualification/webp-parity-source.json": "48abe51bd2d25b70d5bff88af2bc7f6f24759d7c43598311f1e4c65ba4a16b52",
+    "build-native-orientation/qualification/webp-parity.log": "07d6269292e8dfd4c80e731e5fb936c523781ff08edadbd877b4bec11cf14cd6",
+    "build-native-orientation/qualification/webp-parity.xml": "2fe39f17045833c79f0626716f9ca7ae3fa797c50fb260d7956f51b86edca693"
+  },
+  "source_integrity": "Final media and WebP runs have identical production hashes, matching current source; native hashes also match successful compile. Only nine WebP cases were appended after the 41-case run.",
+  "private_scratch_remaining": [],
+  "media_workers_remaining": [],
+  "review": "Independent native/fallback review found no outstanding issue; required FFmpeg option/filter support documented. No wholesale EXIF/ICC removal.",
+  "remaining": [
+    "Candidate is uninstalled; no release/client registration.",
+    "Remaining M2 semantic/operation acceptance closure before M3.",
+    "No automatic upright transform, arbitrary container matrices or animated WebP qualification.",
+    "No new GPU, tagged-source combined/Deflicker workflow, sanitizer, real-camera/display or non-Linux qualification."
+  ],
+  "documentation_checks": "Local links in all eight updated guides resolve; Python compileall and git diff --check pass."
+}

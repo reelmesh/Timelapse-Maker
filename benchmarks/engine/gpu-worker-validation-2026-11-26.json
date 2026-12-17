@@ -1,0 +1,149 @@
+{
+  "date": "2026-11-26",
+  "scope": "Native/host opt-in reusable preview worker; installed Flatpak and CPU default unchanged",
+  "hardware": "Quadro RTX 3000, 6144 MiB VRAM",
+  "performance": {
+    "seconds": 120.01299203498638,
+    "frames": 2881,
+    "fps": 24.00000258279643,
+    "loops": 25,
+    "worker_pids": [
+      2355058
+    ],
+    "analysis_seconds": 6.761841618019389,
+    "initial_window_seconds": 1.093742476979969,
+    "max_disk_mib": 121.28912353515625,
+    "max_read_seconds": 0.025108966015977785,
+    "seeks": [
+      {
+        "frame": 57,
+        "seconds": 1.1298871870094445
+      },
+      {
+        "frame": 0,
+        "seconds": 1.1652751500078011
+      },
+      {
+        "frame": 114,
+        "seconds": 1.1575134540034924
+      }
+    ],
+    "inventory_before": {
+      "files": 11023,
+      "bytes": 43962287616,
+      "suffixes": {
+        ".jpg": 11023
+      },
+      "metadata_sha256": "d97614605aba799232fb24f01909c428f4cbc0c74c577fd05af0a1018bbb41a4"
+    },
+    "inventory_after": {
+      "files": 11023,
+      "bytes": 43962287616,
+      "suffixes": {
+        ".jpg": 11023
+      },
+      "metadata_sha256": "d97614605aba799232fb24f01909c428f4cbc0c74c577fd05af0a1018bbb41a4"
+    },
+    "cleanup_verified": true,
+    "limitations": [
+      "Host cache consumption paced at 24 fps, not GTK/Wayland presentation.",
+      "Original JPEG fixture only; AMD and Flatpak GPU execution unqualified."
+    ],
+    "read_p99_ms": 20.18024100107141,
+    "worker_cgroup_peak_mib": 446.30859375,
+    "aggregate_rss_peak_mib": 573.3203125,
+    "rss_medians_30s_mib": [
+      552.4453125,
+      567.453125,
+      568.955078125,
+      568.98828125
+    ],
+    "minimum_host_available_mib": 12048.18359375,
+    "gpu_global_min_mib": 1196,
+    "gpu_global_max_mib": 1397,
+    "gpu_global_mib_after_cleanup": 1196,
+    "guard": {
+      "limits": {
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      },
+      "seconds": 131.95653729100013,
+      "stop_reason": null,
+      "returncode": 0,
+      "cgroup_peak_mib": 168.61328125,
+      "events_before": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+      "events_after": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0\nsock_throttled 0\n",
+      "gpu_note": "GPU-wide memory includes unrelated desktop applications."
+    },
+    "charged_memory_note": "Supervisor and GPU worker use separate verified 2 GiB user scopes. Their charged-memory peaks are not one aggregate total; RSS sampling follows descendants across scopes.",
+    "raw_report": "/home/carlosm/.codex/worktrees/9ea7/Py-Timelapse-Maker/build-native-foundation/gpu-worker/playback/results.json",
+    "raw_guard": "/home/carlosm/.codex/worktrees/9ea7/Py-Timelapse-Maker/build-native-foundation/gpu-worker/playback-guard.json"
+  },
+  "tests": {
+    "gpu_and_worker": {
+      "passed": 55,
+      "log": "/home/carlosm/.codex/worktrees/9ea7/Py-Timelapse-Maker/build-native-foundation/gpu-worker/final-tests.log",
+      "guard": "/home/carlosm/.codex/worktrees/9ea7/Py-Timelapse-Maker/build-native-foundation/gpu-worker/final-tests-guard.json"
+    },
+    "asan_lsan": {
+      "passed": 60,
+      "skipped": 6,
+      "log": "/home/carlosm/.codex/worktrees/9ea7/Py-Timelapse-Maker/build-native-foundation/gpu-worker/asan-tests.log"
+    },
+    "host_application_worker": {
+      "passed": 38,
+      "skipped": 18,
+      "log": "/home/carlosm/.codex/worktrees/9ea7/Py-Timelapse-Maker/build-native-foundation/gpu-worker/python-tests.log"
+    },
+    "core_regression": {
+      "passed": 309,
+      "skipped": 8,
+      "deselected": 4,
+      "log": "/home/carlosm/.codex/worktrees/9ea7/Py-Timelapse-Maker/build-native-foundation/gpu-worker/final-core-tests.log"
+    },
+    "prohibited_memory_stop_oom_tests": "not run",
+    "startup_followup": {
+      "passed": 2,
+      "deselected": 22,
+      "log": "/home/carlosm/.codex/worktrees/9ea7/Py-Timelapse-Maker/build-native-foundation/gpu-worker/startup-tests.log"
+    }
+  },
+  "installed_commit_unchanged": "229b6a60dc44a8e9b7722f745b424e0c9a9588cccf355a0543ebdaeb2ea7b1a4",
+  "implementation": [
+    "Lifetime GPU context/device buffers with geometry-keyed reuse and fixed resource configuration.",
+    "Shared canonical CPU exposure lookup; no synthetic-ramp adapter.",
+    "One request/window at a time, <=24 source frames, <=64 KiB/127 argv elements.",
+    "PlaybackSession owns worker; cancellation/failure/close reap it before temporary-file cleanup.",
+    "Default CPU path unchanged; explicit host preview backend selector, Flatpak refusal retained."
+  ],
+  "remaining": [
+    "Flatpak containment/driver packaging and GTK/Wayland presentation.",
+    "AMD device execution and multi-hour/idle retention.",
+    "Broader camera/profile/storage and real device-failure testing.",
+    "Distant uncached seeks can restart the worker and take about one second.",
+    "GPU and FFmpeg Lanczos differ; precision contract is tested against independent float64 reference."
+  ],
+  "sha256": {
+    "native/renderer.cpp": "b279a371c481a45f4d57ac8fd39a55be05c94b8d24dac50b5fedaedf4a890b2f",
+    "native/exposure.hpp": "274e9f2e95d344adb46df9b34c5d1a168c31bb01117dfe9ed882b0accb52a5d3",
+    "native/resample.hpp": "609397bc80d67d27e6c602031d8b2c59c2638fad800c5769c573dc05d08dbcf2",
+    "native/kernels.cu": "c58522d1f684cc4ed423830c027622e0bb8448a803cef4d123846354a8ec32c5",
+    "native/cuda_backend.cpp": "3495dfebb35ca027943942f4b35f17b1416872d8f17b83ec3e85e424bf368ad2",
+    "native/hip_backend.cpp": "3e13710a257b0bdc4dcee04c024a7f767f66104e0335c970290c16d7b8ea85c6",
+    "timelapse_maker/runner.py": "46f057fc68c36329c98fb695d6bbf556601abd3ac372badb98f90c915a7954d5",
+    "timelapse_maker/playback.py": "0aae1d8fa94dd6d31733ad74a50695b45f167302bc25cccf07e23291f7df7d42",
+    "timelapse_maker/app.py": "370263922800b9c217e47254253b0d96399e2a2a693507436de922f72ddd0af0",
+    "tests/test_preview_worker.py": "3ed0f9779738377bb0998fa79aff8a00e134e3004c21700fbc3001d576d6619f",
+    "tests/test_gpu.py": "4f5c55f2b7abaf5658928311675f5bbd1f2548684b5cecb6fae989c401021ee6",
+    "tests/test_native.py": "78d9e15050f5b9895774e77d299a4c5e71c5533b54a988c8e2ed1b875fea936d",
+    "benchmarks/engine/gpu_worker_benchmark.py": "4bed9e4ac016cdb66a23793f632fea5c73b01f6a586e72b8dcc73ce334678544",
+    "benchmarks/engine/gpu_assessment_guard.py": "529b5cb2143b15ebe03678ce276b46f209b03a8bd6331861ec20ae9cb601ef09",
+    "build-native/native/timelapse-render": "18579b3c3d1bb7a313e23a832f94ea96a08570c56dd0b689c6ba0159a9875a5f",
+    "build-native/native/timelapse-cuda.so": "72a6806d71ec5987e61b5d2fe77de1df6f0477e73ac40ea90c0e51e0c1337574",
+    "build-native/native/timelapse-hip.so": "ea0063b220f60a300eada284b3c457edae3a59ec3a5c7ba1206514a2dd949e83",
+    "build-native/native/timelapse-kernels.ptx": "5b14b648e52acdfd212942954f2455cdae33c15e213e21d902057ba26f9604bb",
+    "build-native-asan/native/timelapse-render": "b5cfaea46cf37bec2f0bf87cc640847fa158e97ad69b0c30f4f3c5d9d0fdadb3"
+  },
+  "measured_vs_final": "Rendering, scheduling and buffer lifetime code match the measured run. Final client adds replacement decoding for invalid diagnostic bytes and promptly closes an incompatible handshake; these error-only paths pass dedicated startup tests."
+}

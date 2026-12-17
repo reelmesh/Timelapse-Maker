@@ -1,0 +1,304 @@
+{
+  "date": "2026-11-25",
+  "scope": "Native host GPU/auto cgroup-v2 charged-memory containment; Flatpak remains CPU only and M1 remains incomplete",
+  "git_head": "8381d6b89a783b3d9f68f5d2aa4f8471e89fc58d",
+  "working_tree": "Uncommitted development preserved; no push or release",
+  "systemd": "systemd 259 (259.10-1.fc44)",
+  "kernel": "7.3.4-202.nobara.fc44.x86_64",
+  "runtime": {
+    "date": "2026-11-25",
+    "branch": "51",
+    "architecture": "x86_64",
+    "sdk_commit": "17ad4fe17f65974cd25cbe07a55c06e836a4370bd339727bf871bf71f8ab9d58",
+    "platform_commit": "8aba85f0de529e165481ae5e7162643aae8b85ef3522e09680b7fb7fa277dcac",
+    "gtk": "4.24.1",
+    "libadwaita": "1.10.0",
+    "libvpx": "1.17.0",
+    "note": "Historical reproduction commits. CI follows security updates within GNOME 51 and must requalify changed runtime dependencies. GTK 4.24.2 is the next patch adoption gate.",
+    "lcms2": "2.19"
+  },
+  "capabilities": {
+    "protocol": 1,
+    "ffmpeg": "8.1.3",
+    "license": "GPL version 2 or later",
+    "configuration": "--prefix=/app --libdir=/app/lib/timelapse-maker/ffmpeg --disable-everything --disable-autodetect --disable-programs --disable-doc --enable-shared --disable-static --enable-gpl --enable-pthreads --enable-libx264 --enable-libx265 --enable-libvpx --enable-zlib --enable-lzma --enable-protocol=file --enable-demuxer=image2 --enable-parser='mjpeg,png,webp' --enable-decoder='mjpeg,png,tiff,webp' --enable-encoder='libx264,libx265,libvpx_vp9,prores_ks,dnxhd,ffv1' --enable-muxer='mov,mp4,matroska,webm' --enable-filter='buffer,buffersink,crop,scale,format,setpts,settb,tpad,fps,trim'",
+    "encoders": [
+      "dnxhd",
+      "ffv1",
+      "prores_ks",
+      "libvpx-vp9",
+      "libx264",
+      "libx265"
+    ],
+    "encoder_details": {
+      "dnxhd": {
+        "pixel_formats": [
+          "yuv422p",
+          "yuv422p10le",
+          "yuv444p10le",
+          "gbrp10le"
+        ]
+      },
+      "ffv1": {
+        "pixel_formats": [
+          "yuv420p",
+          "yuva420p",
+          "yuva422p",
+          "yuv444p",
+          "yuva444p",
+          "yuv440p",
+          "yuv422p",
+          "yuv411p",
+          "yuv410p",
+          "bgr0",
+          "bgra",
+          "yuv420p16le",
+          "yuv422p16le",
+          "yuv444p16le",
+          "yuv444p9le",
+          "yuv422p9le",
+          "yuv420p9le",
+          "yuv420p10le",
+          "yuv422p10le",
+          "yuv444p10le",
+          "yuv420p12le",
+          "yuv422p12le",
+          "yuv444p12le",
+          "yuva444p16le",
+          "yuva422p16le",
+          "yuva420p16le",
+          "yuva444p12le",
+          "yuva422p12le",
+          "yuva444p10le",
+          "yuva422p10le",
+          "yuva420p10le",
+          "yuva444p9le",
+          "yuva422p9le",
+          "yuva420p9le",
+          "gray16le",
+          "gray",
+          "gbrp9le",
+          "gbrp10le",
+          "gbrp12le",
+          "gbrp14le",
+          "gbrap14le",
+          "gbrap10le",
+          "gbrap12le",
+          "ya8",
+          "gray10le",
+          "gray12le",
+          "gray14le",
+          "gbrp16le",
+          "rgb48le",
+          "gbrap16le",
+          "rgba64le",
+          "gray9le",
+          "yuv420p14le",
+          "yuv422p14le",
+          "yuv444p14le",
+          "yuv440p10le",
+          "yuv440p12le",
+          "yaf16le",
+          "grayf16le",
+          "gbrpf16le",
+          "gbrpf32le"
+        ]
+      },
+      "prores_ks": {
+        "pixel_formats": [
+          "yuv422p10le",
+          "yuv444p10le",
+          "yuva444p10le"
+        ]
+      },
+      "libvpx-vp9": {
+        "pixel_formats": [
+          "yuv420p",
+          "yuva420p",
+          "yuv422p",
+          "yuva422p",
+          "yuv440p",
+          "yuv444p",
+          "yuva444p",
+          "yuv420p10le",
+          "yuva420p10le",
+          "yuv422p10le",
+          "yuva422p10le",
+          "yuv440p10le",
+          "yuv444p10le",
+          "yuva444p10le",
+          "yuv420p12le",
+          "yuv422p12le",
+          "yuv440p12le",
+          "yuv444p12le",
+          "yuva444p12le",
+          "gbrp",
+          "gbrap",
+          "gbrp10le",
+          "gbrap10le",
+          "gbrp12le",
+          "gbrap12le"
+        ]
+      },
+      "libx264": {
+        "pixel_formats": [
+          "yuv420p",
+          "yuvj420p",
+          "yuv422p",
+          "yuvj422p",
+          "yuv444p",
+          "yuvj444p",
+          "nv12",
+          "nv16",
+          "nv21",
+          "yuv420p10le",
+          "yuv422p10le",
+          "yuv444p10le",
+          "nv20le",
+          "gray",
+          "gray10le"
+        ]
+      },
+      "libx265": {
+        "pixel_formats": [
+          "yuv420p",
+          "yuvj420p",
+          "yuv422p",
+          "yuvj422p",
+          "yuv444p",
+          "yuvj444p",
+          "gbrp",
+          "gray",
+          "yuva420p"
+        ]
+      }
+    },
+    "preflight": true,
+    "icc_sdr": true,
+    "gpu_memory_policy": "cgroup-v2-required",
+    "lcms_version": 2190
+  },
+  "sources_sha256": {
+    "native/renderer.cpp": "7fe2ef83f13b3fdfe3c350c5929d9eef8d78a4fbb80723aa962091936f0172e0",
+    "native/memory.hpp": "962f2f2620225d16a97dd85ec4a9625252de6e995a8865014978ec0ac3aa6ddc",
+    "native/color.hpp": "c22588c3f8ef04ef85f0a073300bdc1c8e59450de0b98b579afafcbee8bcb1ff",
+    "native/meson.build": "31a42834744816eb98f439af66932bff7178e39c100a1efac6e30d6b0a393699",
+    "timelapse_maker/runner.py": "6d922cf6847f05368b73d062e8855ffeba040b54877c67d9515f92ab5b7ec359",
+    "timelapse_maker/native.py": "cf82eb3a61eafd8bba74ed799e6a2c99af6d9e93f91c8c4221d559d803f6f150",
+    "tests/native/memory_probe.cpp": "051376f9cd7e9cdcab5ff360601b61d9a1ac4c2230e35c28fc32d5d2ba55253b",
+    "tests/test_memory_scope.py": "5d093bd86e92315b174f1af6e3f712e0bbb98503d673052d804777004745ac9e",
+    "tests/test_native.py": "38f2726ce3e7c643193c02b638793775005cdd2c296864b881c2c9ef8f250c11",
+    "tests/test_gpu.py": "01fc3b14d10084b30b15d88e8afc91dd982cfc5e679006df6b677d34d49015fa",
+    "benchmarks/engine/native_benchmark.py": "9dbc209ae55f644abed005905cf5d16be33ff338face2308fbb24fb338e51a6e",
+    "io.github.reelmesh.PyTimelapseMaker.yml": "b143cb026ef5fbb3722dd729916a23cb541e6c15fec9a868c782b67278ee1dfa",
+    "packaging/runtime-baseline.json": "4ca56981dfb5c8d83e770ce8dde98adc840324b7f134b11e4d57c38714369bb5"
+  },
+  "tests": {
+    "sdk_cpu": {
+      "summary": "171 passed, 24 skipped in 10.73s",
+      "log_sha256": "baf601bc460cbb869ad67b77d423231fe0b660fdbbc85a1c4f267611978139e3"
+    },
+    "installed_wayland": {
+      "summary": "172 passed, 23 skipped, 3 warnings in 9.81s",
+      "log_sha256": "b810646099083f87bcd8bbff99a35770b7919b892ca2287a657bc4608406f3df"
+    },
+    "nvidia_and_cgroups": {
+      "summary": "93 passed, 1 warning in 53.87s",
+      "log_sha256": "1287b5aebafbad6ef6af83ab09e834f97d5c7c906d32b5e5315fc59da6a28b43"
+    },
+    "asan_ubsan_lsan_and_cgroups": {
+      "summary": "84 passed, 3 skipped, 1 warning in 52.82s",
+      "log_sha256": "f6a166227af4cd94bac7a4f662327150e055c24b98a7c17d50ad94c413d81066"
+    },
+    "focused_controller_checks": {
+      "summary": "15 passed, 72 deselected in 5.78s",
+      "log_sha256": "7a7aa420935bdab877e078ef032692cf2f6ee066673819ced557ccbfaf4f1561"
+    },
+    "meson_allocation_and_watchdog_probes": {
+      "passed": 3,
+      "failed": 0
+    }
+  },
+  "installed_commit": "45129370e90e85d80e5d881270d994bb027a4045b1845800c35be51355636fe0",
+  "native_package_binary_sha256": "c15bef9ad2817b65a3119b9f00968d344f09f4d117801141a47f5b17f17a1945",
+  "native_host_binary_sha256": "a7f3917ead358e853cd7a566b334ac8789b4ebcbbd1af03184953963bed806f4",
+  "kernel_controller_checks": [
+    "Verified actual memory.max=134217728, memory.swap.max=0 and memory.oom.group=1 inside a fresh user scope",
+    "Rejected larger leaf memory.max, enabled swap and disabled group OOM killing",
+    "256 MiB shared allocation in a 128 MiB scope receives SIGKILL (-9), distinct from watchdog exit(137)",
+    "OOM, ignored-SIGTERM cancellation and callback failure preserve existing export and remove temporary directory",
+    "Absent user-manager connection prevents execution; direct uncontained GPU preflight fails before media initialization",
+    "Scope exec preserves PID, environment, working directory, pipes and literal dollar-sign paths"
+  ],
+  "benchmark": {
+    "memory_budget_mib": 1024,
+    "runs": [
+      {
+        "backend": "cpu",
+        "frames": 115,
+        "seconds": 29.408,
+        "peak_rss_mib": 168.1,
+        "middle_rss_mib": 168.1,
+        "final_rss_mib": 156.2,
+        "output_bytes": 30395874,
+        "width": 1920,
+        "height": 1080,
+        "pixel_format": "yuv422p10le",
+        "log": [
+          "memory_enforcement=address-space+rss-watchdog budget=1073741824\nworking_memory_estimate=332529664 budget=1073741824 source_depth=16 managed_srgb=1\nprocessing_backend=cpu output=1920x1080\nencoded_frames=115"
+        ],
+        "sampled_cgroup_peak_mib": null,
+        "sampled_cgroup_oom_kills": null
+      },
+      {
+        "backend": "cuda",
+        "frames": 115,
+        "seconds": 30.958,
+        "peak_rss_mib": 374.0,
+        "middle_rss_mib": 373.9,
+        "final_rss_mib": 357.0,
+        "output_bytes": 30503514,
+        "width": 1920,
+        "height": 1080,
+        "pixel_format": "yuv422p10le",
+        "log": [
+          "memory_cgroup=v2 max=1073741824 swap=0 oom_group=1\nmemory_enforcement=data-segment+rss-watchdog budget=1073741824\nworking_memory_estimate=332529664 budget=1073741824 source_depth=16 managed_srgb=1\nprocessing_backend=cuda output=1920x1080\nencoded_frames=115"
+        ],
+        "sampled_cgroup_peak_mib": 196.7,
+        "sampled_cgroup_oom_kills": 0
+      }
+    ],
+    "fixture_sha256": "5e7b98409f23d6cb68f1ceb432aa9bfd5697145ca8b92f8ac4b656890eacdf2c",
+    "fixture_reference": "color-memory-validation-2026-11-25.json: managed_stress.fixture_recipe",
+    "notes": "115 repetitions of generated 1080p 16-bit linear RGB PNG. Single runs, not universal performance claims. Cgroup counters sampled while rendering; not guaranteed final values. Accounted memory differs from RSS and may exclude driver-owned or already-owned shared pages."
+  },
+  "decoded_equivalence": [
+    {
+      "backend": "cpu",
+      "frames": 115,
+      "decoded_rgb48_identical": true,
+      "frame_hashes_sha256": "1f4d100558e33843267c566b5dea88d36a015eb32c1c3e8622fb20320f61f4c9"
+    },
+    {
+      "backend": "cuda",
+      "frames": 115,
+      "decoded_rgb48_identical": true,
+      "frame_hashes_sha256": "b5d3da2ba1b2ab96d1e6f095ef4b42121e7981933f1d31e26c58b2ccf1f0a13b"
+    }
+  ],
+  "checks": [
+    "Installed worker matches package build bytes; installed Python files match checkout",
+    "Installed GPU/HIP/auto refusal checked from /tmp using /app Python module",
+    "Three Meson allocation/watchdog tests passed without requiring host-controller access",
+    "Historical profiling patch still applies; git diff whitespace check passed"
+  ],
+  "limits": [
+    "Kernel memory.max can temporarily overshoot; applies to cgroup charges, not all machine RAM or VRAM",
+    "Driver-owned and shared-page accounting require further device/platform qualification",
+    "Flatpak cgroup controller unavailable; no host-execution or unrestricted systemd permissions added",
+    "Minimum launcher flags require systemd 254; actual validation used systemd 259",
+    "No AMD hardware test, no non-Linux core qualification",
+    "Sanitizers instrument worker, not rebuilt dependencies; controller probes are unsanitized",
+    "Hosted CI and release publication not performed"
+  ]
+}

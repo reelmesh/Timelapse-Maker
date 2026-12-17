@@ -1,0 +1,643 @@
+{
+  "date": "2026-11-25",
+  "scope": "Installed Wayland GUI with real full-resolution JPEG sequences; no application code changes",
+  "installed_commit": "faeb579e42bf1820bee52e7011d4ea99bae253837461e9c2e79bfcc12de9855e",
+  "installed_files_verified": 25,
+  "provenance": "virtualization-validation-2026-11-25.json",
+  "runtime": {
+    "date": "2026-11-25",
+    "branch": "51",
+    "architecture": "x86_64",
+    "sdk_commit": "17ad4fe17f65974cd25cbe07a55c06e836a4370bd339727bf871bf71f8ab9d58",
+    "platform_commit": "8aba85f0de529e165481ae5e7162643aae8b85ef3522e09680b7fb7fa277dcac",
+    "gtk": "4.24.1",
+    "libadwaita": "1.10.0",
+    "libvpx": "1.17.0",
+    "note": "Historical reproduction commits. CI follows security updates within GNOME 51 and must requalify changed runtime dependencies. The runtime GTK remains 4.24.1; packaging/gtk.json supplies app-private GTK 4.24.2 pending runtime adoption.",
+    "lcms2": "2.19",
+    "app_gtk": "4.24.2"
+  },
+  "hardware": {
+    "cpu": "Intel Core i7-10850H",
+    "host_ram_mib": 31669.75,
+    "gpu": "Quadro RTX 3000",
+    "gpu_memory_mib": 6144
+  },
+  "harness_sha256": "40ad9b3cf1bbda6c0424511ba40113d68bb5e9512592ba2ade2f5d53dc6dce89",
+  "harness_self_check": "passed, including subprocess launched by a non-main thread",
+  "measurements": {
+    "source": "/home/carlosm/Documents/Dev/Py-Timelapse-Maker/timelapse_test_images",
+    "inventory_before": {
+      "files": 11023,
+      "bytes": 43962287616,
+      "suffixes": {
+        ".jpg": 11023
+      },
+      "metadata_sha256": "d97614605aba799232fb24f01909c428f4cbc0c74c577fd05af0a1018bbb41a4"
+    },
+    "app_module": "/app/lib/python3.14/site-packages/timelapse_maker/app.py",
+    "native_memory_mib": "2048",
+    "limits": {
+      "aggregate_rss_mib": 2048,
+      "minimum_host_available_mib": 3072,
+      "timeout_seconds": 600
+    },
+    "sampling_interval_ms": 50,
+    "heartbeat_interval_ms": 16,
+    "phases": [
+      {
+        "name": "baseline",
+        "seconds": 0.714
+      },
+      {
+        "name": "import",
+        "seconds": 2.722
+      },
+      {
+        "name": "import_scroll",
+        "seconds": 4.521
+      },
+      {
+        "name": "capture",
+        "seconds": 6.542
+      },
+      {
+        "name": "all_sequence_previews",
+        "seconds": 6.909
+      },
+      {
+        "name": "capture",
+        "seconds": 25.586
+      },
+      {
+        "name": "framing",
+        "seconds": 26.183
+      },
+      {
+        "name": "capture",
+        "seconds": 26.385
+      },
+      {
+        "name": "sequential_scrub_1",
+        "seconds": 26.692
+      },
+      {
+        "name": "sequential_scrub_2",
+        "seconds": 62.245
+      },
+      {
+        "name": "sequential_scrub_3",
+        "seconds": 95.873
+      },
+      {
+        "name": "sequential_scrub_4",
+        "seconds": 129.376
+      },
+      {
+        "name": "sequential_scrub_5",
+        "seconds": 162.894
+      },
+      {
+        "name": "sequential_scrub_6",
+        "seconds": 196.519
+      },
+      {
+        "name": "rapid_scrub",
+        "seconds": 230.386
+      },
+      {
+        "name": "playback",
+        "seconds": 232.451
+      },
+      {
+        "name": "project_roundtrip",
+        "seconds": 242.492
+      },
+      {
+        "name": "idle_end",
+        "seconds": 245.575
+      },
+      {
+        "name": "reset",
+        "seconds": 248.585
+      }
+    ],
+    "errors": [],
+    "gtk_renderer": "VulkanRenderer",
+    "display": "GdkWaylandDisplay",
+    "catalog_ui_commits_ms": [
+      15.27,
+      16.99,
+      16.47,
+      17.03
+    ],
+    "import_seconds": 0.09,
+    "sequences": [
+      {
+        "first": 1250061,
+        "frames": 939
+      },
+      {
+        "first": 1260001,
+        "frames": 410
+      },
+      {
+        "first": 1260412,
+        "frames": 588
+      },
+      {
+        "first": 1270001,
+        "frames": 758
+      },
+      {
+        "first": 1270764,
+        "frames": 236
+      },
+      {
+        "first": 1280001,
+        "frames": 999
+      },
+      {
+        "first": 1290001,
+        "frames": 115
+      },
+      {
+        "first": 1290117,
+        "frames": 883
+      },
+      {
+        "first": 1300001,
+        "frames": 432
+      },
+      {
+        "first": 1300434,
+        "frames": 566
+      },
+      {
+        "first": 1310001,
+        "frames": 610
+      },
+      {
+        "first": 1310612,
+        "frames": 388
+      },
+      {
+        "first": 1320001,
+        "frames": 962
+      },
+      {
+        "first": 1330002,
+        "frames": 998
+      },
+      {
+        "first": 1340001,
+        "frames": 352
+      },
+      {
+        "first": 1340354,
+        "frames": 437
+      },
+      {
+        "first": 1340792,
+        "frames": 208
+      },
+      {
+        "first": 1350001,
+        "frames": 999
+      },
+      {
+        "first": 1360001,
+        "frames": 143
+      }
+    ],
+    "crop_source_pixels": [
+      1576,
+      12,
+      1440,
+      2560
+    ],
+    "completed": true,
+    "elapsed_seconds": 251.653,
+    "checkpoints": [
+      {
+        "label": "baseline",
+        "gui_rss_mib": 201.37,
+        "total_rss_mib": 201.37,
+        "gui_swap_mib": 0.0,
+        "thumbnail_entries": 0,
+        "bound_cards": 0
+      },
+      {
+        "label": "import_ready",
+        "gui_rss_mib": 218.74,
+        "total_rss_mib": 224.71,
+        "gui_swap_mib": 0.0,
+        "thumbnail_entries": 15,
+        "bound_cards": 38
+      },
+      {
+        "label": "all_sequences_previewed",
+        "gui_rss_mib": 241.18,
+        "total_rss_mib": 247.15,
+        "gui_swap_mib": 0.0,
+        "thumbnail_entries": 27,
+        "bound_cards": 38
+      },
+      {
+        "label": "cycle_1",
+        "gui_rss_mib": 250.3,
+        "total_rss_mib": 256.27,
+        "gui_swap_mib": 0.0,
+        "thumbnail_entries": 35,
+        "bound_cards": 38
+      },
+      {
+        "label": "cycle_2",
+        "gui_rss_mib": 253.46,
+        "total_rss_mib": 259.43,
+        "gui_swap_mib": 0.0,
+        "thumbnail_entries": 35,
+        "bound_cards": 38
+      },
+      {
+        "label": "cycle_3",
+        "gui_rss_mib": 268.4,
+        "total_rss_mib": 274.37,
+        "gui_swap_mib": 0.0,
+        "thumbnail_entries": 35,
+        "bound_cards": 38
+      },
+      {
+        "label": "cycle_4",
+        "gui_rss_mib": 268.98,
+        "total_rss_mib": 274.95,
+        "gui_swap_mib": 0.0,
+        "thumbnail_entries": 35,
+        "bound_cards": 38
+      },
+      {
+        "label": "cycle_5",
+        "gui_rss_mib": 272.5,
+        "total_rss_mib": 278.46,
+        "gui_swap_mib": 0.0,
+        "thumbnail_entries": 35,
+        "bound_cards": 38
+      },
+      {
+        "label": "cycle_6",
+        "gui_rss_mib": 275.98,
+        "total_rss_mib": 281.95,
+        "gui_swap_mib": 0.0,
+        "thumbnail_entries": 35,
+        "bound_cards": 38
+      },
+      {
+        "label": "rapid_scrub_ready",
+        "gui_rss_mib": 276.01,
+        "total_rss_mib": 281.98,
+        "gui_swap_mib": 0.0,
+        "thumbnail_entries": 35,
+        "bound_cards": 38
+      },
+      {
+        "label": "playback_stopped",
+        "gui_rss_mib": 276.29,
+        "total_rss_mib": 282.26,
+        "gui_swap_mib": 0.0,
+        "thumbnail_entries": 35,
+        "bound_cards": 38
+      },
+      {
+        "label": "reopen_1",
+        "gui_rss_mib": 277.75,
+        "total_rss_mib": 283.71,
+        "gui_swap_mib": 0.0,
+        "thumbnail_entries": 8,
+        "bound_cards": 38
+      },
+      {
+        "label": "reopen_2",
+        "gui_rss_mib": 277.81,
+        "total_rss_mib": 283.78,
+        "gui_swap_mib": 0.0,
+        "thumbnail_entries": 8,
+        "bound_cards": 38
+      },
+      {
+        "label": "reopen_3",
+        "gui_rss_mib": 278.04,
+        "total_rss_mib": 284.01,
+        "gui_swap_mib": 0.0,
+        "thumbnail_entries": 8,
+        "bound_cards": 38
+      },
+      {
+        "label": "idle_end",
+        "gui_rss_mib": 277.91,
+        "total_rss_mib": 283.88,
+        "gui_swap_mib": 0.0,
+        "thumbnail_entries": 8,
+        "bound_cards": 38
+      },
+      {
+        "label": "reset",
+        "gui_rss_mib": 267.49,
+        "total_rss_mib": 273.46,
+        "gui_swap_mib": 0.0,
+        "thumbnail_entries": 0,
+        "bound_cards": 0
+      }
+    ],
+    "inventory_after": {
+      "files": 11023,
+      "bytes": 43962287616,
+      "suffixes": {
+        ".jpg": 11023
+      },
+      "metadata_sha256": "d97614605aba799232fb24f01909c428f4cbc0c74c577fd05af0a1018bbb41a4"
+    },
+    "source_metadata_unchanged": true,
+    "memory": {
+      "gui_peak_rss_mib": 278.05,
+      "descendants_peak_rss_mib": 64.89,
+      "aggregate_peak_rss_mib": 328.88,
+      "minimum_host_available_mib": 9761.81,
+      "gui_max_swap_mib": 0.0
+    },
+    "heartbeat_by_phase": {
+      "startup": {
+        "count": 1,
+        "median_ms": 35.46,
+        "p95_ms": 35.46,
+        "p99_ms": 35.46,
+        "max_ms": 35.46
+      },
+      "baseline": {
+        "count": 124,
+        "median_ms": 16.1,
+        "p95_ms": 16.21,
+        "p99_ms": 16.27,
+        "max_ms": 16.44
+      },
+      "import": {
+        "count": 111,
+        "median_ms": 16.06,
+        "p95_ms": 17.17,
+        "p99_ms": 17.61,
+        "max_ms": 33.32
+      },
+      "import_scroll": {
+        "count": 122,
+        "median_ms": 16.09,
+        "p95_ms": 16.4,
+        "p99_ms": 25.22,
+        "max_ms": 37.38
+      },
+      "capture": {
+        "count": 56,
+        "median_ms": 16.07,
+        "p95_ms": 111.62,
+        "p99_ms": 179.82,
+        "max_ms": 179.82
+      },
+      "all_sequence_previews": {
+        "count": 1143,
+        "median_ms": 16.06,
+        "p95_ms": 16.81,
+        "p99_ms": 23.35,
+        "max_ms": 49.87
+      },
+      "framing": {
+        "count": 12,
+        "median_ms": 16.07,
+        "p95_ms": 17.3,
+        "p99_ms": 17.3,
+        "max_ms": 17.3
+      },
+      "sequential_scrub_1": {
+        "count": 2135,
+        "median_ms": 16.06,
+        "p95_ms": 20.62,
+        "p99_ms": 30.27,
+        "max_ms": 43.21
+      },
+      "sequential_scrub_2": {
+        "count": 2016,
+        "median_ms": 16.06,
+        "p95_ms": 22.24,
+        "p99_ms": 30.23,
+        "max_ms": 33.84
+      },
+      "sequential_scrub_3": {
+        "count": 2023,
+        "median_ms": 16.06,
+        "p95_ms": 18.77,
+        "p99_ms": 28.68,
+        "max_ms": 59.72
+      },
+      "sequential_scrub_4": {
+        "count": 2012,
+        "median_ms": 16.06,
+        "p95_ms": 21.34,
+        "p99_ms": 29.97,
+        "max_ms": 35.35
+      },
+      "sequential_scrub_5": {
+        "count": 2017,
+        "median_ms": 16.06,
+        "p95_ms": 21.75,
+        "p99_ms": 29.87,
+        "max_ms": 34.12
+      },
+      "sequential_scrub_6": {
+        "count": 2027,
+        "median_ms": 16.06,
+        "p95_ms": 21.95,
+        "p99_ms": 30.3,
+        "max_ms": 36.54
+      },
+      "rapid_scrub": {
+        "count": 125,
+        "median_ms": 16.08,
+        "p95_ms": 18.21,
+        "p99_ms": 23.98,
+        "max_ms": 32.29
+      },
+      "playback": {
+        "count": 606,
+        "median_ms": 16.06,
+        "p95_ms": 20.24,
+        "p99_ms": 27.48,
+        "max_ms": 31.45
+      },
+      "project_roundtrip": {
+        "count": 182,
+        "median_ms": 16.06,
+        "p95_ms": 25.23,
+        "p99_ms": 31.49,
+        "max_ms": 31.54
+      },
+      "idle_end": {
+        "count": 183,
+        "median_ms": 16.11,
+        "p95_ms": 16.35,
+        "p99_ms": 34.91,
+        "max_ms": 46.43
+      },
+      "reset": {
+        "count": 187,
+        "median_ms": 16.08,
+        "p95_ms": 16.3,
+        "p99_ms": 16.54,
+        "max_ms": 30.2
+      }
+    },
+    "preview_ready_by_phase": {
+      "import": {
+        "count": 1,
+        "median_ms": 357.87,
+        "p95_ms": 357.87,
+        "p99_ms": 357.87,
+        "max_ms": 357.87
+      },
+      "all_sequence_previews": {
+        "count": 56,
+        "median_ms": 275.17,
+        "p95_ms": 300.53,
+        "p99_ms": 352.04,
+        "max_ms": 352.04
+      },
+      "capture": {
+        "count": 1,
+        "median_ms": 258.95,
+        "p95_ms": 258.95,
+        "p99_ms": 258.95,
+        "max_ms": 258.95
+      },
+      "sequential_scrub_1": {
+        "count": 115,
+        "median_ms": 264.07,
+        "p95_ms": 280.57,
+        "p99_ms": 298.29,
+        "max_ms": 301.92
+      },
+      "sequential_scrub_2": {
+        "count": 115,
+        "median_ms": 245.89,
+        "p95_ms": 285.53,
+        "p99_ms": 289.43,
+        "max_ms": 301.04
+      },
+      "sequential_scrub_3": {
+        "count": 115,
+        "median_ms": 246.04,
+        "p95_ms": 285.48,
+        "p99_ms": 306.77,
+        "max_ms": 352.98
+      },
+      "sequential_scrub_4": {
+        "count": 115,
+        "median_ms": 244.9,
+        "p95_ms": 284.2,
+        "p99_ms": 291.03,
+        "max_ms": 313.54
+      },
+      "sequential_scrub_5": {
+        "count": 115,
+        "median_ms": 247.65,
+        "p95_ms": 284.12,
+        "p99_ms": 289.83,
+        "max_ms": 291.65
+      },
+      "sequential_scrub_6": {
+        "count": 115,
+        "median_ms": 246.35,
+        "p95_ms": 288.91,
+        "p99_ms": 298.01,
+        "max_ms": 302.77
+      },
+      "rapid_scrub": {
+        "count": 1,
+        "median_ms": 261.74,
+        "p95_ms": 261.74,
+        "p99_ms": 261.74,
+        "max_ms": 261.74
+      },
+      "playback": {
+        "count": 37,
+        "median_ms": 246.86,
+        "p95_ms": 263.21,
+        "p99_ms": 267.13,
+        "max_ms": 267.13
+      },
+      "project_roundtrip": {
+        "count": 3,
+        "median_ms": 247.75,
+        "p95_ms": 249.7,
+        "p99_ms": 249.7,
+        "max_ms": 249.7
+      }
+    },
+    "preview_first_paint": {
+      "count": 766,
+      "median_ms": 265.99,
+      "p95_ms": 303.15,
+      "p99_ms": 314.27,
+      "max_ms": 361.86
+    },
+    "input_callback_duration": {
+      "count": 827,
+      "median_ms": 0.74,
+      "p95_ms": 3.28,
+      "p99_ms": 4.69,
+      "max_ms": 6.43
+    },
+    "requested_previews": 885,
+    "completed_current_previews": 789,
+    "decoded_source_dimensions": [
+      [
+        4592,
+        2584
+      ]
+    ]
+  },
+  "additional_measurements": {
+    "unique_viewer_source_files": 169,
+    "max_descendant_processes": 2,
+    "gpu_global_before_mib": 1196,
+    "gpu_global_peak_mib": 1199,
+    "gpu_global_after_mib": 1196,
+    "gpu_stop_reason": null
+  },
+  "preliminary_run": {
+    "path": "build-native-foundation/real-photo-run-1",
+    "completed": true,
+    "excluded_metrics": "Descendant/aggregate RSS omitted children owned by worker threads. First-paint measurements included previews made while hidden. Both sampler errors corrected before recorded run.",
+    "gui_peak_rss_mib": 273.75,
+    "project_roundtrip_max_heartbeat_ms": 209.53,
+    "note": "The 209.53 ms outlier did not recur in the corrected run; retain as an unresolved observation."
+  },
+  "interpretation": [
+    "Import/card navigation remains responsive in this 19-sequence catalog; this is not a 11023-card fixture.",
+    "Preview-ready latency around 250 ms and 37 completed playback frames in approximately 10 seconds do not meet the proposed 24 fps playback target.",
+    "GUI RSS rose from 250.30 to 275.98 MiB across scrub cycles 1 to 6 with 35 thumbnails. New Project emptied cards/cache but retained 267.49 MiB versus a 201.37 MiB baseline. A plateau or leak is not established; allocator/GTK/driver/test instrumentation retention needs profiling and a longer soak.",
+    "GPU-wide memory is contextual, includes unrelated desktop applications, and does not qualify CUDA/HIP processing. The preview worker was CPU and GTK used Vulkan."
+  ],
+  "limits": [
+    "50 ms RSS sampling can miss brief peaks and double-count shared pages; excludes OS file cache and GPU allocations.",
+    "Full catalog imported; 169 distinct viewer files decoded, plus thumbnails. Viewer limited to 1280 pixels per axis; not full-resolution display inspection.",
+    "Warm directory/filesystem caches and other desktop activity uncontrolled. Real test totals 251.653 seconds, not a long-duration stability guarantee.",
+    "Heartbeat is a scheduled 16 ms interval, not display frame rate or physical input latency. First paint is GTK after-paint, not compositor scanout.",
+    "No export, intentional OOM, AMD/CUDA processing, slow-storage, TIFF/RAW/HDR, or manual keyboard/accessibility qualification."
+  ],
+  "local_artifact_sha256": {
+    "build-native-foundation/real-photo-run-2/results.json": "50d0157939474a44cd1c81802378ce35d37917e9054065a0e8684126d64694c2",
+    "build-native-foundation/real-photo-run-2/memory-samples.json": "326a415f50221dcb91b373dc45607b190280e07af026c4b269c13ea2aef48d30",
+    "build-native-foundation/real-photo-run-2/preview-samples.json": "1bf4121dcf7a266657947709fdf7e13fa939f45efbe4e05bf03edcc84d8e8dd1",
+    "build-native-foundation/real-photo-run-2/import.png": "4bde60afdb59487b6e5c2eaca9524e2bdd0d5f86b511219822e31fb04bbc4774",
+    "build-native-foundation/real-photo-run-2/sequences.png": "c06fd91192b257ca71cf91d3a9bebeb732320777847e4d06feceebd9ed96b832",
+    "build-native-foundation/real-photo-run-2/framing.png": "edfdc0d0e708e668d2f38cf6cc3cc0f7a70add74a40f9ee14bb999b1d91ae310",
+    "build-native-foundation/real-photo-run-2/test-project.tlmaker": "62da8740d9f81c0379957b4c7ce8c55fa5c4cba4c666f2abed739a1d3d453feb",
+    "build-native-foundation/real-photo-gpu-2.json": "3160d113aa9c0ae22704d6f54c39067d0c0fc0e9c82e45058486a901593c4f8d"
+  }
+}

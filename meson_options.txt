@@ -1,0 +1,5 @@
+option('native_renderer', type: 'feature', value: 'auto', description: 'Build the direct FFmpeg-library renderer')
+option('cuda', type: 'feature', value: 'auto', description: 'Build the optional CUDA driver backend')
+option('hip', type: 'feature', value: 'disabled', description: 'Build the optional HIP backend')
+option('gpu_cuda_arch', type: 'string', value: 'compute_75', description: 'Minimum CUDA virtual architecture')
+option('gpu_hip_arch', type: 'string', value: 'gfx1100', description: 'HIP GPU architecture (must match qualified hardware)')

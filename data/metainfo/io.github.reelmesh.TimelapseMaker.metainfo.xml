@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.reelmesh.TimelapseMaker</id>
+  <name>Timelapse Maker</name>
+  <summary>Frame, retime and render photo sequences into timelapse videos</summary>
+  <developer id="io.github.reelmesh">
+    <name>reelmesh</name>
+  </developer>
+  <url type="homepage">https://github.com/reelmesh/Timelapse-Maker</url>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <description>
+    <p>Timelapse Maker is a project-based timelapse editor for Linux Wayland. Organize numbered photo sequences, keep their original resolution when needed, and export separate clips or one ordered video.</p>
+    <p>Frame photographs with ratio-locked crops and saved presets, animate Pan &amp; Zoom, straighten horizons and perspective, flip, warp and apply lens correction. Trim clips, shape their speed, add holds and reduce exposure flicker while checking the output timeline.</p>
+    <p>The native renderer supports conventional SDR photographs, including supported JPEG, PNG, TIFF and still WebP inputs and 16-bit PNG/TIFF workflows. RAW development, HDR/float processing and BigTIFF pixel decoding are not supported.</p>
+    <p>Save projects, undo edits during the session, review missing-source replacements before relinking, and use the same editing and rendering operations through the desktop interface, command line and scoped local MCP automation. Export includes software delivery profiles and explicitly selected NVIDIA encoding on qualified systems.</p>
+  </description>
+  <launchable type="desktop-id">io.github.reelmesh.TimelapseMaker.desktop</launchable>
+  <releases>
+    <release version="0.6.0" date="2026-12-17" type="development">
+      <description>
+        <p>Media, Edit and Deliver pages; clean-up tools (exposure ramp, colour drift, dust spots, stabilize, denoise); Transform; an editor-ready output check; finished-frame preview; faster editing. New application ID.</p>
+      </description>
+    </release>
+    <release version="0.5.1" date="2026-11-10">
+      <description>
+        <p>Fixed output collisions, retime accuracy, cancellation, persistence safety, and preview-cache reliability.</p>
+      </description>
+    </release>
+    <release version="0.5.0" date="2026-07-09">
+      <description>
+        <p>Ported the app to GTK 4/libadwaita, split the rendering engine, and added Flatpak packaging metadata.</p>
+      </description>
+    </release>
+  </releases>
+  <content_rating type="oars-1.1" />
+</component>

@@ -1,0 +1,128 @@
+{
+  "date": "2026-12-02",
+  "branch": "codex/ui-polish",
+  "commit": "07b4409036f73565c538252ab1235005152631bd",
+  "base_payload": "functional-fixes (verified identical to tag pre-ui-polish-2026-12-02 app sources and schema)",
+  "source_sha256": {
+    "app.py": "56590a5fb80c27e05cdfd5bbcfe8ef7ca9bd45203f64254632abae4901b313df",
+    "automation.py": "00f1093a7588bd38ec13b059734f8ea606bde33c782b9e7d2c587ae80218ec00",
+    "cli.py": "d4ba1d770b2aaa5876e74377fbd6d6a2ab220d70f4d1b59325e828fbb41441fd",
+    "combined.py": "fbd3147505da64c6049c92e5b63d41c6bd6a9df7bdf6e8e50bc83304481a9d8f",
+    "data/lensfun/README.md": "181cdda0aa583a4f01d67a6f2a228b82b21ac51d47f32a18998747a2a6916d66",
+    "data/lensfun/distortion.json": "d4cc71cd022384ecd05d81b8817e69a69bce4ec6965dd2cc0354b74d0f756c5a",
+    "deflicker_ui.py": "7d184c732f90d84eb6db9ac9389439ce178336cb4a2bc5952c738b5e26e33629",
+    "engine.py": "b54a4997f181bb333b3e4fed4d638b73483543f0419ba0eb470939885f81431d",
+    "export_ui.py": "56329e3016725fa7c534a5f9463ea02c841bd66e659887333816e3d02270e00a",
+    "jobs.py": "be0fbaec8776a5bc596374caf594f08650b74fcba2d5daeddb00e1daffe782ed",
+    "lens.py": "df99ec50f037898f82dac2123049fea95f854d780de7900c4f36eeceadb275dc",
+    "lens_ui.py": "ad3808c38f4f87b56d18c9d5ab8c7d5d5a63a8f9cd69b88dd1e455dda2740dbf",
+    "mcp_server.py": "218b5c06a736b535ea0c31633ffc94097409057974d30db4f55e59df457c9289",
+    "metadata.py": "5d27ff503309d6f9b784d0a9224cfc3a07b3c87bc4259fedcbca5daa4cd0ef87",
+    "monitoring.py": "1c90433c5236f545c53224886b89bf5c7162f55e65fa362672bf3119a6b176ca",
+    "naming.py": "996181a3eead6308c4d2e1e1c7a8c7423592c98001a7670421b7241d5eef21e7",
+    "native.py": "fe29e35649e23ace62c5da44b8014da302e09407ff7aacf4a2d2b64a5cc1c506",
+    "operations.py": "96d4d9072ed63ac83baf221f1d8d8da1980ef96d268228a162999059742a866e",
+    "pan_zoom_ui.py": "3421587c3ddb89390a3748c80dcecb23b393a41b1f1258c47f2e0a5cd6c2e453",
+    "preferences.py": "e07a7c33aa741b68db641bc2a1335f8e277a6971ad1979080dd95f1c96787e0e",
+    "preferences_ui.py": "be024f98e12bf32524c25a13a43b1f91a4dd939a560f25936f6c3e0e499dd75a",
+    "project.py": "82064a251b8580469b5443bbf544159901221108b6ae10b266ffb6a2f50f138b",
+    "rendering.py": "688142cf7ee2969bdeb16876b8d84554396afc45edf7e89aa5fe71c6d809e06c",
+    "retime_ui.py": "7ca9a02b01b35ac5d8363a8eb08704dee03acc8b75ba961c0dcb37e8a8cab395",
+    "shortcuts_ui.py": "299068c895f21929c625b54f13c7e3e7935312369a6016aee556b8063a1fcda4",
+    "straighten_ui.py": "de02fb1036cf3d3d0eef838ef9ba69419b4c8e2ea3054ae4dd6f55f6f537ed50",
+    "timeline.py": "8bb8ba09032c47b91d175d2202c471f50febbe52abd059f93597a100e5a65947",
+    "timeline_ui.py": "34109390eea3e8ff9791a121114daa2ffb0da17b255f118210a26bda75667b2a",
+    "timing_ui.py": "d1d4ab761a9c8b1764cbb3d0b9d8225c513e1620abd40b04834e08b311093913",
+    "warp_ui.py": "c3cafd27f645af5f17539f11a3938a79b9872d1806416158dd1ad231d1b50879",
+    "workspace.css": "22fa05171a9d48e33441fe9a9045f1525851603790fb6173790ad2902987010e"
+  },
+  "schema_sha256": "90ec104ae3d55843b3e7ef2cff9bb6d23482e61ab34aa2852ff1bdc7e4642a78",
+  "native_changes": "renderer.cpp audit fixes 4-5 plus lens vignetting/TCA (build-native-audit-0212); multi-threaded geometry/vignetting row bands",
+  "source_checks": {
+    "fast": "349 passed + monitoring 54",
+    "gui_batches": "26 + 20 (1 skipped) + 131 passed, peak RSS < 850 MiB",
+    "split_review_fixes": "13 passed (compare/warp/lens)",
+    "straighten_event_fix": "tests/test_straighten_events.py 3 passed; test_straighten_gui 3 passed",
+    "audit_fixes": "native 59+66+186 pass (3 pre-existing failures: 1 lens composed case, 2 stale stubs fixed); new native tests fail on old renderer, pass on new; GUI 26+20(1 skip)+90 pass",
+    "lens_parity": "lens 53 pass; Lensfun parity 4 pass; colour native 17 pass; native 60+66+188; GUI 26+20(1 skip)+128 and reruns; fast 476+",
+    "threading": "geometry/lens native 80 pass bit-exact; native 193 + 69 pass; 12 MP all lens corrections 13.8 -> 3.6 s/frame",
+    "hang_diagnostics": "SIGUSR1 faulthandler stack dump; freeze not reproduced: 0.2 s max click latency during full-catalogue export"
+  },
+  "limits": [
+    "No installed export/render run",
+    "No human walkthrough",
+    "sysfs GPU path (AMD/Intel) unqualified"
+  ],
+  "previous_installs": [
+    {
+      "branch": "ui-features",
+      "commit": "c3934a257653357d6bca359bf87dc8a58e2414916914bb89a1d190efa7ef321e",
+      "payload_entries": 5175,
+      "all_payload_hashes_match": true,
+      "bundle": "build-native-ui-features/TimelapseMaker-ui-features-2026-12-02.flatpak",
+      "bundle_sha256": "8b4046194033386520cff799c8dc9a33457d37bd907b241f941f195a5efb59f1",
+      "preserved_branches_unchanged": true,
+      "current_default": "x86_64/foundation"
+    },
+    {
+      "branch": "ui-features",
+      "commit": "9e303fff4f1488b278c4bffd0b4d7c141bd091fd6f9ca73c373da1d8ae766e08",
+      "payload_entries": 5174,
+      "all_payload_hashes_match": true,
+      "bundle": "build-native-ui-features/TimelapseMaker-ui-features-2026-12-02.flatpak",
+      "bundle_sha256": "9a634a42f1bf75f0fb183802e85cbbf14b569e3fb454d0c34351c32420b78a92",
+      "current_default": "x86_64/foundation"
+    },
+    {
+      "branch": "ui-features",
+      "commit": "b145692f075088acd78f6064b0c6cc3f05025e63c0c188e6535477fd5c799080",
+      "payload_entries": 5174,
+      "all_payload_hashes_match": true,
+      "bundle": "build-native-ui-features/TimelapseMaker-ui-features-2026-12-02.flatpak",
+      "bundle_sha256": "347ae6b6497a12420c17a244a71339e21bb6be046947f35f35c89178628a7f3e",
+      "current_default": "x86_64/foundation"
+    },
+    {
+      "branch": "ui-features",
+      "commit": "f1ec6dde35829b7de90edfeecbc951d14f1208d721bb86f5ac185e6ea20bd050",
+      "payload_entries": 5174,
+      "all_payload_hashes_match": true,
+      "bundle": "build-native-ui-features/TimelapseMaker-ui-features-2026-12-02.flatpak",
+      "bundle_sha256": "bd1883223306f3a47becde413c5e328ef32338a8e14fd8fb5e031bdd5e2b0483",
+      "current_default": "x86_64/foundation"
+    },
+    {
+      "branch": "ui-features",
+      "commit": "4c411ecd0ec0df5ed5a5deba78b98f34b8ce93f95e0620fb5ee3081a0da8dbdd",
+      "payload_entries": 5174,
+      "all_payload_hashes_match": true,
+      "bundle": "build-native-ui-features/TimelapseMaker-ui-features-2026-12-02.flatpak",
+      "bundle_sha256": "ff93835c53c6e2c248f4d33f2f13e25baea1c6b554d7671d2500c88b23b2c3a4",
+      "current_default": "x86_64/foundation"
+    },
+    {
+      "branch": "ui-features",
+      "commit": "4b20c7713a8eeb5f647c4d35531e693bf430aea383b50b9d153ca6611a33f374",
+      "payload_entries": 5173,
+      "all_payload_hashes_match": true,
+      "bundle": "build-native-ui-features/TimelapseMaker-ui-features-2026-12-02.flatpak",
+      "bundle_sha256": "155a33815eb3dfb7beb3497b6496a82ce91cb7f7d6686fd0b7a1eed4316670b4",
+      "current_default": "x86_64/foundation"
+    }
+  ],
+  "renderer_sha256": "5519aceafd8cccd441394ef39c917ac9adb8de313cf6cb437376bc51cbc619d3",
+  "installed": {
+    "branch": "ui-features",
+    "commit": "ecb22a389cb8c7bd975713ece38672ff7ac94584a9988f864c169fdc24b3bcdf",
+    "payload_entries": 5173,
+    "all_payload_hashes_match": true,
+    "bundle": "build-native-ui-features/TimelapseMaker-ui-features-2026-12-02.flatpak",
+    "bundle_sha256": "9cc64a6c8bb7803e51ef3496e9c7b8ed40631ec48dea5c1d2ffc6a0a00610fc2",
+    "current_default": "x86_64/foundation"
+  },
+  "gpu_sha256": {
+    "timelapse-cuda.so": "640636c76d91295665fc9a65c37eeb6e952a273fc8a678ef209c09beac488514",
+    "timelapse-kernels.ptx": "5b14b648e52acdfd212942954f2455cdae33c15e213e21d902057ba26f9604bb",
+    "timelapse-spatial.ptx": "5bc1a58fd3b82cdd88fe64371ade0259d709f51d48bfe4b5dd933eb9dc3f4716"
+  }
+}

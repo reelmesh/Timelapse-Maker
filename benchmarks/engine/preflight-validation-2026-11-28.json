@@ -1,0 +1,104 @@
+{
+  "date": "2026-11-28",
+  "scope": "Standalone shared native preflight via CLI validate and MCP render_validate; candidate Python source with unchanged installed CPU worker",
+  "base": "e0c82960776c4b6c39e55660634342a1cfa7e13b",
+  "installed_commit_unchanged": "95857d612ff7f82aa1dcfcaea7c90034a68b81e1037dc47b453a09e8b7750c62",
+  "pure": {
+    "tests": 351,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "protocol": {
+    "tests": 6,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "guarded_native": {
+    "tests": 5,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "native_cases": [
+    "tests.test_validation_integration.test_cli_validation_preflights_without_analysis_or_publication[False]",
+    "tests.test_validation_integration.test_cli_validation_preflights_without_analysis_or_publication[True]",
+    "tests.test_validation_integration.test_combined_validation_rejects_canvas_mismatch_before_publication",
+    "tests.test_operations_integration.test_saved_edits_and_native_pixels_match_cli_and_gui",
+    "tests.test_mcp_integration.test_real_mcp_saved_render_and_held_preview_match_rgb16_source"
+  ],
+  "seconds": 3.1275510269915685,
+  "peak_mib": 155.16796875,
+  "limits": {
+    "memory.high": "1342177280",
+    "memory.max": "2147483648",
+    "memory.swap.max": "0",
+    "memory.oom.group": "1"
+  },
+  "events_delta": {
+    "low": 0,
+    "high": 0,
+    "max": 0,
+    "oom": 0,
+    "oom_kill": 0,
+    "oom_group_kill": 0,
+    "sock_throttled": 0
+  },
+  "guard_stop": null,
+  "outer_events_unchanged": true,
+  "source_sha256": {
+    "timelapse_maker/__init__.py": "dd60d4013018b4ae6a569a445b13e013b1ccb97354999a40b0222453b19ccaf3",
+    "timelapse_maker/__main__.py": "ecfead1b2375bdc9017241962dff040692507d20fba6c530782708057fa10e7e",
+    "timelapse_maker/_storage.py": "8be5e07953123e8b83846868334462cce9d03154bf328bde0c1bc0e73dea0538",
+    "timelapse_maker/access.py": "ca1b9336d08766de071d04b19c255f024aade8ecdd671c842bb5ca807486a3b8",
+    "timelapse_maker/app.py": "1ca2b72319d3b6bed00fc8e5dfd84d68e712a44b7df212e2757ce907f0e9d39d",
+    "timelapse_maker/automation.py": "6111b7505323bd6dff480977303bcd6e5cc67850a7c2c10f1820e42526b8d631",
+    "timelapse_maker/cli.py": "18bfdef4e1109a4746f174b3832edde3fa8e6c6c83ae90b661beb298f0db58c7",
+    "timelapse_maker/combined.py": "fb4a505084702afeb89eaf3b0485d294976f10701dac3253699083aa0fb5b4ba",
+    "timelapse_maker/deflicker.py": "602441b6a73e0ab91fd7ae95c7483f26de691de1f7bd434d6a7bf8d93cf2ed46",
+    "timelapse_maker/deflicker_ui.py": "831c9e4886ee5032486279e17f15d4b29a25aee80d7796c8351754c503eaf7ec",
+    "timelapse_maker/engine.py": "612be4dd8e19a6924fba1a5e72a7a14d86424945d5b64ca8ed17c2e923d05dad",
+    "timelapse_maker/export_ui.py": "d8f24a02b12268ff2db248c769e6cb4dbea2b7f70894c7b347cc1a4268c7be92",
+    "timelapse_maker/framing.py": "a1e0fed95f6fdbce00ed011776fd9c600029f6ea8bcb6ceb7d30adcbf7991211",
+    "timelapse_maker/jobs.py": "483360537af9419f6004bccbcf8000f5402fd1e132d07683a74358df2315e0da",
+    "timelapse_maker/mcp_server.py": "504791932b0cf33f488707c232e40bb96e3f7440dadf2d4a1c6bce1f99407558",
+    "timelapse_maker/monitoring.py": "8e29ebd2cb8b97bc19a539b5cd06b7ed1c4613329bc580005915b0e6927d4c19",
+    "timelapse_maker/native.py": "24b5a35b1a55f1ae79aa4a08d1b33089b4492595d6b841634869d45ffa455cc5",
+    "timelapse_maker/operations.py": "70b67bf1509708bebaeade8f650f53bc53bce2d3b2ec461a1f57219c5c905016",
+    "timelapse_maker/playback.py": "0aae1d8fa94dd6d31733ad74a50695b45f167302bc25cccf07e23291f7df7d42",
+    "timelapse_maker/presets.py": "bc8dd7be51780f2de37de1ee7311fe3a293b899c4f9ff1f34c8b5d4616006aaf",
+    "timelapse_maker/preview.py": "ea54486f25ff702f50f1840e4be683de5e6d7d025de0bc159a59853e20054301",
+    "timelapse_maker/project.py": "cdc1fa7c8da753ab95506556ff69935e9edc4b082142226ac136f3faffaaed26",
+    "timelapse_maker/proxy.py": "ea5d9e594cd5efa3b5107793b3537ff75443343ef5d05b32bd34c8e0689a7037",
+    "timelapse_maker/rendering.py": "aeda7068a690ddc3153d69fa987cb27b47b78dc852a765d38695b33c59afabf9",
+    "timelapse_maker/retime.py": "4368a9257960ed6389b5fac7fdbbea71b13d9a591d6d69b3034ad94dc6232ca4",
+    "timelapse_maker/retime_ui.py": "6cca244f40cf2dc11ac240733959a18f336f7ea4bdd3090c5dfc8453f59c319f",
+    "timelapse_maker/runner.py": "7519ce6585f8846adfb8ac9c0f83f3f96e9ae57281b65661d0d52993c0921cfb",
+    "timelapse_maker/timing_ui.py": "a31a9c58bdddd1756243cfa8c080e5ee151397ed77caf5b8ce55b788123873e6"
+  },
+  "test_sha256": {
+    "tests/test_rendering.py": "86bd53b8cb10cdb511e49ffce330ebf4b6c6b126417896e793a7ab7787e65568",
+    "tests/test_cli.py": "c873ae43f7fc2c871c9c25f1dcb2e8d91511c564ec7592dcf974446e3dec94a4",
+    "tests/test_jobs.py": "be46e846deaf7dd366c26211e638374e35942bc5bead55ceff30df8ad68a79f5",
+    "tests/test_automation.py": "7ce57cfd2ddbdacee02206bac26eaa037adb2dbb38069597fabb119445c1209b",
+    "tests/test_mcp_server.py": "a1247600fe5e4299aee60081d1619fd654028d384d610e3f98ed559cbee8e727",
+    "tests/test_validation_integration.py": "d870eaf644e753c47558ecde2812f27283b110f3d4f1d25db36e2c99424f47ba",
+    "tests/test_operations_integration.py": "4f478b8a92dfd6ac88bfdfa1305f9e56329c714a862e04b95527a94556a1eb67",
+    "tests/test_mcp_integration.py": "981ffcadf59825e0e66abd74547f967d808e2bc49d28d30929f5fbf3a573926c"
+  },
+  "private_scratch_remaining": [],
+  "media_workers_remaining": [],
+  "review": "Independent review confirmed no render/publication branch leak. Deflicker reference bounds remain untested by native first-frame preflight; results now explicitly report unchecked items and say Native preflight passed.",
+  "unchecked": [
+    "Full-source decoding",
+    "Deflicker analysis and reference-area bounds",
+    "Final output writability/free space"
+  ],
+  "remaining": [
+    "Source not installed or registered with a desktop MCP client.",
+    "EXIF/display-matrix orientation policy/parity remains M2 work.",
+    "Validation may create destination/cache folders; no media publication or project saves.",
+    "No new GPU/AMD/platform or real-photo release qualification."
+  ]
+}

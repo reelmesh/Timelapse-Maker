@@ -1,0 +1,98 @@
+"""Clean-up tools in the real window: shortcuts, Inspector editors, Spots on the Source viewer, undo, persistence."""
+import pytest
+
+from timelapse_maker.app import Gdk, Gio
+from test_relink_ui import settle, window_for_test
+from test_transform_gui import _photos
+from test_workspace import wait_preview
+
+pytestmark = pytest.mark.skipif(Gdk.Display.get_default() is None, reason='requires guarded GTK runtime')
+
+
+def _open(window, tmp_path):
+    window._drop_folder(None, Gio.File.new_for_path(str(_photos(tmp_path / 'clip'))), 0, 0); wait_preview(window)
+    window._confirm_import(); settle(); wait_preview(window)
+    window._page_buttons['Edit'].set_active(True); settle(); wait_preview(window)
+
+
+def _widget_point(window, x, y):
+    ox, oy, scale = window._source_map
+    return ox + x * scale, oy + y * scale
+
+
+def test_spots_tool_adds_moves_resizes_removes_and_undoes(tmp_path, monkeypatch):
+    monkeypatch.setenv('XDG_CONFIG_HOME', str(tmp_path / 'config'))
+    window = window_for_test(full=True)
+    monkeypatch.setattr(window, '_preview_cache_root', lambda: tmp_path / 'cache')
+    try:
+        _open(window, tmp_path)
+        window._window_key(None, Gdk.KEY_h, 0, 0); settle(); wait_preview(window)
+        assert window.framing_tool.get_active_id() == 'spots' and window.tool_rail.active == 'spots'
+        assert 'spots' in window.inspector.expanded and hasattr(window, '_source_map')
+        # A click on Source adds a spot at that source pixel and turns the tool on, as one undo step.
+        wx, wy = _widget_point(window, 100, 50)
+        window._crop_begin(None, wx, wy); window._crop_end(None, 0, 0); settle()
+        settings = window._settings()
+        assert settings.spots_enabled and len(settings.spots) == 1
+        x, y, r = settings.spots[0]
+        assert abs(x - 100) < 1.5 and abs(y - 50) < 1.5 and r == window.spots_editor.radius
+        assert window.history.current.settings_for(window.active_ref).spots == settings.spots
+        # The window's still preview now heals the spot through the renderer (and still loads).
+        settle(); wait_preview(window)
+        assert window._still_spots == settings.spots and window.preview_pixbuf is not None, window.preview_label.get_label()
+        # Dragging the spot moves it; scrolling resizes the selected spot.
+        scale = window._source_map[2]
+        window._crop_begin(None, wx, wy); window._crop_update(None, 20 * scale, 0); window._crop_end(None, 20 * scale, 0); settle()
+        assert abs(window._settings().spots[0][0] - 120) < 1.5
+        window._cleanup_scroll(None, 0, -1); settle()
+        assert window._settings().spots[0][2] > r
+        # Delete removes it; Undo brings it back.
+        window._window_key(None, Gdk.KEY_Delete, 0, 0); settle()
+        assert window._settings().spots == ()
+        window.activate_action('win.undo', None); settle(); wait_preview(window)
+        assert len(window._settings().spots) == 1
+    finally:
+        window.destroy(); settle()
+
+
+def test_time_cleanup_tools_and_stabilize_area_edit_the_clip(tmp_path, monkeypatch):
+    monkeypatch.setenv('XDG_CONFIG_HOME', str(tmp_path / 'config'))
+    window = window_for_test(full=True)
+    monkeypatch.setattr(window, '_preview_cache_root', lambda: tmp_path / 'cache')
+    try:
+        _open(window, tmp_path)
+        # E, G and Q open their Inspector rows on the Timing page; E shows the ramp graph in the curve panel.
+        for key, tool in ((Gdk.KEY_e, 'ramp'), (Gdk.KEY_g, 'color_drift'), (Gdk.KEY_q, 'denoise')):
+            window._window_key(None, key, 0, 0); settle()
+            assert window.tool_rail.active == tool or window.inspector.active == tool
+            assert tool in window.inspector.expanded
+        window._window_key(None, Gdk.KEY_e, 0, 0); settle()
+        assert window.curve_panel.get_visible() and window.curve_stack.get_visible_child_name() == 'ramp'
+        # The editors' patches land on the clip.
+        window.cleanup_editors['denoise'].enabled.set_active(True); settle()
+        window.cleanup_editors['ramp'].enabled.set_active(True); settle()
+        settings = window.history.current.settings_for(window.active_ref)
+        assert settings.denoise_enabled and settings.ramp_enabled
+        # Choosing Retime directly leaves the clean-up tool.
+        window.retime_tool.emit('clicked'); settle()
+        assert window.inspector.active == 'retime'
+        # K: draw the Stabilize analysis area on Source.
+        window._window_key(None, Gdk.KEY_k, 0, 0); settle(); wait_preview(window)
+        assert window.framing_tool.get_active_id() == 'stabilize'
+        scale = window._source_map[2]
+        wx, wy = _widget_point(window, 40, 30)
+        window._crop_begin(None, wx, wy); window._crop_update(None, 200 * scale, 120 * scale)
+        window._crop_end(None, 200 * scale, 120 * scale); settle()
+        region = window.history.current.settings_for(window.active_ref).stabilize_region
+        assert region is not None and abs(region[2] - 200) <= 2 and abs(region[3] - 120) <= 2
+        # Turning Stabilize on runs the motion analysis in the background and reports it.
+        import time
+        window.stabilize_editor.enabled.set_active(True); settle()
+        deadline = time.monotonic() + 60
+        while not window.stabilize_editor.status.get_text().startswith(('Ready', 'Analysis unavailable')):
+            assert time.monotonic() < deadline, window.stabilize_editor.status.get_text()
+            settle(); time.sleep(.05)
+        assert window.stabilize_editor.status.get_text().startswith('Ready · largest shift'), window.stabilize_editor.status.get_text()
+        settle(); wait_preview(window)
+    finally:
+        window.destroy(); settle()

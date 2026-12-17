@@ -1,0 +1,192 @@
+--- native/renderer.cpp
++++ native/renderer.cpp
+@@ -27,6 +27,16 @@
+ #include <libavutil/imgutils.h>
+ #include <libavutil/opt.h>
+ #include <libavutil/pixdesc.h>
++}
++static double stage_seconds[13]{};
++static std::mutex stage_mutex;
++template<class F> auto timed(int stage, F f) {
++    auto start = std::chrono::steady_clock::now();
++    auto result = f();
++    double seconds = std::chrono::duration<double>(std::chrono::steady_clock::now()-start).count();
++    std::lock_guard<std::mutex> lock(stage_mutex);
++    stage_seconds[stage] += seconds;
++    return result;
+ }
+ namespace fs = std::filesystem;
+ namespace {
+@@ -314,8 +324,8 @@
+                 lock.unlock();
+                 std::exception_ptr error;
+                 try {
+-                    check(avcodec_send_packet(input_.decoder, packet_.p), "send preview packet");
+-                    check(avcodec_receive_frame(input_.decoder, frame_.p), "decode preview image");
++                    check(timed(1, [&] { return avcodec_send_packet(input_.decoder, packet_.p); }), "send preview packet");
++                    check(timed(1, [&] { return avcodec_receive_frame(input_.decoder, frame_.p); }), "decode preview image");
+                 } catch (...) {
+                     error = std::current_exception();
+                 }
+@@ -582,7 +592,7 @@
+             av_dict_set_int(&probe, "max_pixels", (budget - 64 * 1024 * 1024) / 64, 0);
+             av_dict_set(&probe, "threads", "1", 0);
+         }
+-        int inspected = avformat_find_stream_info(in.format, probe_options.data());
++        int inspected = timed(7, [&] { return avformat_find_stream_info(in.format, probe_options.data()); });
+         for (auto &probe : probe_options)
+             av_dict_free(&probe);
+         check(inspected, "inspect sequence");
+@@ -607,7 +617,7 @@
+             for (;;) {
+                 if (interrupt(nullptr)) throw std::runtime_error("cancelled");
+                 av_packet_unref(packet.p);
+-                int result = av_read_frame(in.format, packet.p);
++                int result = timed(0, [&] { return av_read_frame(in.format, packet.p); });
+                 if (result < 0) return result;
+                 if (packet.p->stream_index != stream) continue;
+                 int index = source_packets++;
+@@ -631,13 +641,13 @@
+         std::vector<uint8_t> cache_row;
+         auto packets = [&]() {
+             for (;;) {
+-                int result = avcodec_receive_packet(out.encoder, compressed.p);
++                int result = timed(5, [&] { return avcodec_receive_packet(out.encoder, compressed.p); });
+                 if (result == AVERROR(EAGAIN) || result == AVERROR_EOF)
+                     break;
+                 check(result, "receive encoder packet");
+                 av_packet_rescale_ts(compressed.p, out.encoder->time_base, out.stream->time_base);
+                 compressed.p->stream_index = out.stream->index;
+-                check(av_interleaved_write_frame(out.format, compressed.p), "write encoded packet");
++                check(timed(6, [&] { return av_interleaved_write_frame(out.format, compressed.p); }), "write encoded packet");
+                 av_packet_unref(compressed.p);
+             }
+         };
+@@ -645,21 +655,21 @@
+             for (;;) {
+                 if (cancelled || memory_exceeded.load())
+                     throw std::runtime_error("cancelled");
+-                int result = av_buffersink_get_frame(active->sink, filtered.p);
++                int result = timed(3, [&] { return av_buffersink_get_frame(active->sink, filtered.p); });
+                 if (result == AVERROR(EAGAIN) || result == AVERROR_EOF)
+                     break;
+                 check(result, "receive processed frame");
+                 if (cache) {
+                     if (output_count >= selected_frames)
+                         throw std::runtime_error("playback cache produced too many frames");
+-                    display_cache_frame(out, filtered.p, geometry, cache_row);
++                    timed(11, [&] { display_cache_frame(out, filtered.p, geometry, cache_row); return 0; });
+                     av_frame_unref(filtered.p);
+                     ++output_count;
+                     continue;
+                 }
+                 filtered.p->pts = av_rescale_q(filtered.p->pts, av_buffersink_get_time_base(active->sink),
+                                                out.encoder->time_base);
+-                check(avcodec_send_frame(out.encoder, filtered.p), "send encoder frame");
++                check(timed(5, [&] { return avcodec_send_frame(out.encoder, filtered.p); }), "send encoder frame");
+                 av_frame_unref(filtered.p);
+                 packets();
+                 if (++output_count > 10000000)
+@@ -689,18 +699,18 @@
+             source_width = decoded.p->width; source_height = decoded.p->height;
+             decoded.p->pts = index;
+             decoded.p->duration = 1;
+-            AVFrame *working = color.apply(decoded.p);
++            AVFrame *working = timed(2, [&] { return color.apply(decoded.p); });
+             if (exposure_pixels) {
+                 exposure::validate_color(working);
+                 if (!exposure_graph.graph)
+                     exposure_graph.init(working, input_tb, input_fps, "format=rgb48be");
+-                check(av_buffersrc_add_frame_flags(exposure_graph.source, working, AV_BUFFERSRC_FLAG_KEEP_REF),
++                check(timed(9, [&] { return av_buffersrc_add_frame_flags(exposure_graph.source, working, AV_BUFFERSRC_FLAG_KEEP_REF); }),
+                       "convert deflicker input");
+-                check(av_buffersink_get_frame(exposure_graph.sink, exposure_frame.p), "receive deflicker input");
++                check(timed(9, [&] { return av_buffersink_get_frame(exposure_graph.sink, exposure_frame.p); }), "receive deflicker input");
+                 working = exposure_frame.p;
+                 if (correct) {
+                     int source_index = preview_indices.empty() ? index : preview_indices.at(index);
+-                    exposure_pixels->apply(working, exposure_curve.read(source_index));
++                    timed(10, [&] { exposure_pixels->apply(working, exposure_curve.read(source_index)); return 0; });
+                 }
+             }
+             auto ready = std::make_unique<PreparedFrame>();
+@@ -879,9 +889,9 @@
+                 initialized = true;
+             }
+             if (gpu.context) {
+-                check(av_buffersrc_add_frame_flags(pre.source, working, AV_BUFFERSRC_FLAG_KEEP_REF),
++                check(timed(3, [&] { return av_buffersrc_add_frame_flags(pre.source, working, AV_BUFFERSRC_FLAG_KEEP_REF); }),
+                       "convert GPU input");
+-                check(av_buffersink_get_frame(pre.sink, converted.p), "receive 16-bit GPU input");
++                check(timed(3, [&] { return av_buffersink_get_frame(pre.sink, converted.p); }), "receive 16-bit GPU input");
+                 av_frame_unref(gpu_frame.p);
+                 gpu_frame.p->buf[0] = av_buffer_pool_get(pool.p);
+                 if (!gpu_frame.p->buf[0])
+@@ -902,15 +912,15 @@
+                     destination[c] = reinterpret_cast<uint16_t *>(gpu_frame.p->data[c]);
+                 }
+                 char error[512]{};
+-                if (gpu.process(gpu.context, source, converted.p->linesize, destination,
+-                                gpu_frame.p->linesize, error, sizeof(error)))
++                if (timed(4, [&] { return gpu.process(gpu.context, source, converted.p->linesize, destination,
++                                gpu_frame.p->linesize, error, sizeof(error)); }))
+                     throw std::runtime_error(std::string("GPU processing failed: ") + error);
+                 av_frame_unref(converted.p);
+-                check(av_buffersrc_add_frame_flags(post.source, gpu_frame.p, AV_BUFFERSRC_FLAG_KEEP_REF),
++                check(timed(3, [&] { return av_buffersrc_add_frame_flags(post.source, gpu_frame.p, AV_BUFFERSRC_FLAG_KEEP_REF); }),
+                       "submit GPU frame");
+                 av_frame_unref(gpu_frame.p);
+             } else
+-                check(av_buffersrc_add_frame_flags(cpu.source, working, AV_BUFFERSRC_FLAG_KEEP_REF),
++                check(timed(3, [&] { return av_buffersrc_add_frame_flags(cpu.source, working, AV_BUFFERSRC_FLAG_KEEP_REF); }),
+                       "submit source frame");
+             ++input_count;
+             drain();
+@@ -931,7 +941,7 @@
+             if (correct) std::cerr << "preview_processing_overlap=1\n";
+             for (int index = 0; index < selected_frames && !interrupt(nullptr); ++index) {
+                 int slot = index % 2;
+-                workers[slot]->take(decoded.p);
++                timed(8, [&] { workers[slot]->take(decoded.p); return 0; });
+                 if (submitted < selected_frames) {
+                     submit(slot);
+                     ++submitted;
+@@ -952,15 +962,15 @@
+                     int result = read_packet();
+                     if (result == AVERROR_EOF) {
+                         eof = true;
+-                        check(avcodec_send_packet(in.decoder, nullptr), "drain decoder");
++                        check(timed(1, [&] { return avcodec_send_packet(in.decoder, nullptr); }), "drain decoder");
+                     } else {
+                         check(result, "read source packet");
+-                        check(avcodec_send_packet(in.decoder, packet.p), "send decoder packet");
++                        check(timed(1, [&] { return avcodec_send_packet(in.decoder, packet.p); }), "send decoder packet");
+                         av_packet_unref(packet.p);
+                     }
+                 }
+                 for (;;) {
+-                    int result = avcodec_receive_frame(in.decoder, decoded.p);
++                    int result = timed(1, [&] { return avcodec_receive_frame(in.decoder, decoded.p); });
+                     if (result == AVERROR(EAGAIN) || result == AVERROR_EOF)
+                         break;
+                     check(result, "decode image");
+@@ -989,7 +999,7 @@
+         check(av_buffersrc_close(active->source, input_count, AV_BUFFERSRC_FLAG_PUSH), "close filter input");
+         drain();
+         if (!cache) {
+-            check(avcodec_send_frame(out.encoder, nullptr), "drain encoder");
++            check(timed(5, [&] { return avcodec_send_frame(out.encoder, nullptr); }), "drain encoder");
+             packets();
+         }
+         if (cache && output_count != selected_frames)
+@@ -999,7 +1009,9 @@
+         if (output_count == 0)
+             throw std::runtime_error("render produced no output frames");
+         // Session caches are disposable; persistent output still requires fsync.
+-        out.finish(!cache);
++        timed(12, [&] { out.finish(!cache); return 0; });
++        const char *names[] = {"read", "decode", "color", "filters", "gpu", "encode", "mux", "probe", "decode_wait", "exposure_convert", "exposure_gain", "cache_write", "finish"};
++        for (int i=0; i<13; ++i) std::cerr << "stage_" << names[i] << "_seconds=" << stage_seconds[i] << "\n";
+         std::cerr << "encoded_frames=" << output_count << "\n";
+         std::cout << "progress=end\n";
+         return 0;

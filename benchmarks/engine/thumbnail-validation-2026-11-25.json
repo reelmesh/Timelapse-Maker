@@ -1,0 +1,111 @@
+{
+  "date": "2026-11-25",
+  "scope": "Managed Import/Sequences thumbnails and filmstrip; partial M3, existing layout retained",
+  "git_head": "8381d6b89a783b3d9f68f5d2aa4f8471e89fc58d",
+  "tests": {
+    "installed_python_wayland": "208 passed, 23 skipped, 4 deselected",
+    "focused_gui_and_scheduler": "26 passed",
+    "native_still_and_thumbnail": "11 passed, 95 deselected"
+  },
+  "tests_note": "Suites overlap. Installed suite imports /app modules before pytest from /tmp. Existing GTK/GLib/asyncio deprecation warnings remain.",
+  "contract": {
+    "decoding": "Same native CPU decode/ICC/PNG path as the main viewer and export; no photo I/O on GTK thread",
+    "scheduling": "One shared still/thumbnail worker. Latest viewer request cancels a thumbnail, waits for worker exit, then takes priority. Duplicate thumbnail requests share decoding.",
+    "demand": "Viewport intersection skips off-screen cards and hidden pages; scroll invalidation requests newly visible cards; obsolete filmstrip waiters removed on clip change",
+    "cache": "128 LRU entries at <=220 pixels per axis, <24 MiB RGB/RGBA pixels; metadata/widgets/GTK render surfaces/native decoder/main viewer are separate costs",
+    "failures": "Failure cached with tooltip. Cancellation is retryable. Project replacement/close clears cache and requests; stale completions ignored.",
+    "temporary_files": "Existing nested previews/stills directory; files removed after bounded Pixbuf load"
+  },
+  "evidence": [
+    "Duplicate consumers use one decode; viewer preemption waits; cancellation does not poison cache; LRU eviction, negative cache, close and thread-start failure exercised",
+    "GTK color sample agrees with expected sRGB; bad ICC thumbnail exposes error; card views and filmstrip share cached images",
+    "Forty-sequence scroll case keeps the last off-screen card undecoded initially and loads it when scrolled into view",
+    "Native 1600x1000 managed source becomes a 220x138 RGB16 thumbnail within three code values of analytic sRGB",
+    "Import/select/crop/save/reopen and original-coordinate crop checks pass against installed /app modules",
+    "Import/Sequences/Framing widget captures at 1440x960, 1100x760 and 1800x1048; compositor constrains requested large height. Synthetic images check layout, not camera/display qualification."
+  ],
+  "installed_commit": "d510d2f161352570fae91e2fb1581aaea5405cbf97407686664ff1eec661d3e4",
+  "runtime": {
+    "date": "2026-11-25",
+    "branch": "51",
+    "architecture": "x86_64",
+    "sdk_commit": "17ad4fe17f65974cd25cbe07a55c06e836a4370bd339727bf871bf71f8ab9d58",
+    "platform_commit": "8aba85f0de529e165481ae5e7162643aae8b85ef3522e09680b7fb7fa277dcac",
+    "gtk": "4.24.1",
+    "libadwaita": "1.10.0",
+    "libvpx": "1.17.0",
+    "note": "Historical reproduction commits. CI follows security updates within GNOME 51 and must requalify changed runtime dependencies. The runtime GTK remains 4.24.1; packaging/gtk.json supplies app-private GTK 4.24.2 pending runtime adoption.",
+    "lcms2": "2.19",
+    "app_gtk": "4.24.2"
+  },
+  "source_sha256": {
+    "native/renderer.cpp": "b455b3bfa8479dc13db352dbd42885738f58bd6677c8047b16f1d20072fef460",
+    "native/color.hpp": "ed7673d62c0e403a13a7d327d750b7973c3cd3f0b05afa8a864498d0e802ea07",
+    "timelapse_maker/native.py": "46185f7376b7098f9241511ec8bc5f0e6d1e5c2215963f0f931b54815420566c",
+    "timelapse_maker/app.py": "08d4e08d2507f15e3a89b06ad6d21f07d1227eb105d0307c21105320637da267",
+    "timelapse_maker/proxy.py": "76fc15d9ac21d779a0d56d0df3e594f48993b1b39ab94058faf5da6f80c505ef",
+    "tests/test_native.py": "6ae4645ca3c6dd33f4f30deb14b1acf6513e1bebec8f8a14d00fdc3010c12431",
+    "tests/test_app.py": "f0623d0ecf419984a4ea20ec7ac56906698745a5c20c1586d0de1c1887c7beee",
+    "tests/test_workspace.py": "db26f63092bba27cd73da27091ad53b302e7b4b222f7db0f4b7d6b68cbe4ccfc",
+    "tests/test_proxy.py": "f0465ca947bb7cdb843f9d1710e7e224dbd5f2e4600cb7be4087c4b478c19908",
+    "packaging/native-dependencies.json": "3eb2cb78cc52f975c79d9e465c71c4f7f45f180555b153ed2d50353c00ca5fe2"
+  },
+  "installed_verified_sha256": {
+    "lib/python3.14/site-packages/timelapse_maker/__init__.py": "dd60d4013018b4ae6a569a445b13e013b1ccb97354999a40b0222453b19ccaf3",
+    "lib/python3.14/site-packages/timelapse_maker/_storage.py": "47b06b08cd3f19f5dfe98963ed2cd2cd4fee0d64e35423b465ae6051ffd5be84",
+    "lib/python3.14/site-packages/timelapse_maker/app.py": "08d4e08d2507f15e3a89b06ad6d21f07d1227eb105d0307c21105320637da267",
+    "lib/python3.14/site-packages/timelapse_maker/engine.py": "6883fad0ad3b539b770850e81fc424a749b17ea30de25d8fbcdd1b306152bfe5",
+    "lib/python3.14/site-packages/timelapse_maker/framing.py": "a1e0fed95f6fdbce00ed011776fd9c600029f6ea8bcb6ceb7d30adcbf7991211",
+    "lib/python3.14/site-packages/timelapse_maker/monitoring.py": "8e29ebd2cb8b97bc19a539b5cd06b7ed1c4613329bc580005915b0e6927d4c19",
+    "lib/python3.14/site-packages/timelapse_maker/native.py": "46185f7376b7098f9241511ec8bc5f0e6d1e5c2215963f0f931b54815420566c",
+    "lib/python3.14/site-packages/timelapse_maker/presets.py": "877b525ed764aa4432fa9d158dc1f91763c38fc3dd035fe3c1cee628bdcbe161",
+    "lib/python3.14/site-packages/timelapse_maker/project.py": "c96d8a5226965b9e01d4bd1e37993955e481d756643e22e1db95a4c90aaede6e",
+    "lib/python3.14/site-packages/timelapse_maker/proxy.py": "76fc15d9ac21d779a0d56d0df3e594f48993b1b39ab94058faf5da6f80c505ef",
+    "lib/python3.14/site-packages/timelapse_maker/runner.py": "6d922cf6847f05368b73d062e8855ffeba040b54877c67d9515f92ab5b7ec359",
+    "lib/python3.14/site-packages/timelapse_maker/workspace.css": "ec312ff09fe35354ae5c9c2054f2e82d0e4f4b06b1637cc7936bcf282cd6c24e",
+    "lib/python3.14/site-packages/timelapse_maker/timelapse-maker-mark.svg": "b60bd8c8be99bc83faeb3e776efe8048b7e64efc014be49ccae457f53acccc82",
+    "lib/python3.14/site-packages/timelapse_maker/icons/project.svg": "407151d8f59fe3261a25946e9343f60774ad7e26548444e45b6c0919b5db6d99",
+    "lib/python3.14/site-packages/timelapse_maker/icons/save.svg": "58556cf60baf64edb6135db19a5a19818e38f99543e6841cd7708a50a0bf7142",
+    "lib/python3.14/site-packages/timelapse_maker/icons/preferences.svg": "4970a2cc43708b99b0024503a232873c2c543a41f321bb770bf9caa460764d89",
+    "bin/timelapse-render": "a28006f815741c15fe20d2d51769879aad627fdadad5764d2b5af18565b4c541",
+    "lib/libgtk-4.so.1.2400.2": "18d572a553d824413468f70a1fb3c578060d2d332c6a2aef2341b81049f0f227",
+    "lib/timelapse-maker/ffmpeg/libavcodec.so.62.28.103": "90841475660856029ddf42cc276505b8cf26420a191e89d9e25b5d2d6c62681f",
+    "lib/timelapse-maker/ffmpeg/libavdevice.so.62.3.103": "21b63602951674a8879d56c3f091bb9112bebf52c1f01b87f2db106799e82f7d",
+    "lib/timelapse-maker/ffmpeg/libavfilter.so.11.14.103": "305644b7687a939807d67422779e453e8251dda58f9ea21995ba0268ac0cc4b7",
+    "lib/timelapse-maker/ffmpeg/libavformat.so.62.12.103": "df7c5553d031ba3b7be2c5eceb3a21009449ca12379a58328e18facb43b7eef6",
+    "lib/timelapse-maker/ffmpeg/libavutil.so.60.26.103": "0cc3dc13f03de19e9632f845f1bc793da9861f018f0c8126571eee553321ae32",
+    "lib/timelapse-maker/ffmpeg/libswresample.so.6.3.103": "a50834563aeb2a1ee7092b927ae87b2eff75323665b8364588bb8f0830054ecb",
+    "lib/timelapse-maker/ffmpeg/libswscale.so.9.5.103": "8283717b818e5081ab4ea6651e9f32ff17c48d8e63ccfd675ccff975a2aca8e2"
+  },
+  "native_and_libraries_unchanged_from": "still-preview-validation-2026-11-25.json",
+  "bundle_sha256": "5efb8dae02e6ac2cc618a2b700f8721521835b3be47ca378ac64990029070e44",
+  "logs_sha256": {
+    "native": "9f03559f2159aae5286e23e099c35acf6910b08867d87a70f201554141a54925",
+    "scroll": "96c2a91a35d1ec47ff497d51cd2c15018f5fac47488741e9e8c3ab86ed5d52de",
+    "installed-final": "08d8900ebda31a104a1cf175203491f387b430fc08f049707cec3be340ea3078",
+    "package-final": "07aa33cd1ac5ac181028fee0959603977b6b8fd1b5e96704caa46a3d7715f510",
+    "install-final": "a828a82b4b0d046b3c14edf8eed49945ae29059a03367295ca4c1bd2284ffde3",
+    "capture-final": "3276122b2b51531b6a3c0ccad41c331bd302d708ecceaef881c3bd074e8905a3"
+  },
+  "captures_sha256": {
+    "thumbnail-framing-compact.png": "85e133caa6efdcc6405c7f0af8e686483523f337b4a8fd328967b9a437508c9e",
+    "thumbnail-framing-large.png": "2860f8062945a646fa443a701bc4cbf7686c7981b6d81efe91aae310a18e80c1",
+    "thumbnail-framing-normal.png": "4ec2fb721ffa2af75c90be3b35c98c63e2f0c16827dc539dbcdee927a373197c",
+    "thumbnail-import-compact.png": "cff9a88076be9ec7ff18bdc6c0c82addfa396c09d911d5face99842a26885340",
+    "thumbnail-import-large.png": "f25ec7c28c56baf00c665e2772816de348b3f557719baf7420b5c7e955a79fd0",
+    "thumbnail-import-normal.png": "8f91db92a680879d0667b237b54f23337f3414bfded5b2cb0b4d8fea3866a45c",
+    "thumbnail-sequences-compact.png": "c9c1f60e4eb591f6c12f10fcb63a9f89437d0e6dc095616643b97d170130acf2",
+    "thumbnail-sequences-large.png": "d00bdb274d8c7ab1d17a4d60a0c4480513b15db2035bb95c4e75a34f79cd9237",
+    "thumbnail-sequences-normal.png": "5620cd42ea7caeb40d0a8b824a96dfa57d0bdf7e5b3f851dae4b6b79fa52981f"
+  },
+  "remaining_limits": [
+    "Directory scanning and file metadata still need asynchronous migration; card widgets/sequence metadata remain proportional to catalog size.",
+    "Timing/Build Preview still uses the legacy proxy path.",
+    "Current display remains 8-bit GdkPixbuf/Cairo; calibrated display, real-camera/LUT input and full-resolution inspection remain unqualified.",
+    "Thumbnail path cache is cleared by rescan/reopen; it does not watch external source-file edits.",
+    "This is not an aggregate application/GPU memory cap or a real-time playback guarantee.",
+    "Intentional memory-stop probes were excluded. GPU and sanitizer suites were not repeated for these Python-only changes; native executable/media-library hashes are unchanged.",
+    "No release or push. AMD hardware, packaged GPU and actual Windows/macOS qualification remain open."
+  ],
+  "source_checkpoint": "build-native-foundation/baseline/source-after-thumbnails.tar.gz"
+}

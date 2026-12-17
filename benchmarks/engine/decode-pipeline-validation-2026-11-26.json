@@ -1,0 +1,508 @@
+{
+  "date": "2026-11-26",
+  "scope": "Two fixed native decoder slots overlap full-resolution 8-bit JPEG decoding with existing preview processing",
+  "installed_commit": "c800a6cf2fd9e8666168b049f1f8203d22a9ffca72a259091e0e910ef8440a62",
+  "installed_verified_sha256": {
+    "lib/python3.14/site-packages/timelapse_maker/__init__.py": "dd60d4013018b4ae6a569a445b13e013b1ccb97354999a40b0222453b19ccaf3",
+    "lib/python3.14/site-packages/timelapse_maker/_storage.py": "47b06b08cd3f19f5dfe98963ed2cd2cd4fee0d64e35423b465ae6051ffd5be84",
+    "lib/python3.14/site-packages/timelapse_maker/app.py": "3100a98700d409e7dc8b50ffa868ebe8e9a4578fbdfa890201390a92f71b7afa",
+    "lib/python3.14/site-packages/timelapse_maker/engine.py": "8f188dca8541beba8f2a1e9ecd777a31092fb459aa7b1ac6bd800afb1cc23063",
+    "lib/python3.14/site-packages/timelapse_maker/framing.py": "a1e0fed95f6fdbce00ed011776fd9c600029f6ea8bcb6ceb7d30adcbf7991211",
+    "lib/python3.14/site-packages/timelapse_maker/monitoring.py": "8e29ebd2cb8b97bc19a539b5cd06b7ed1c4613329bc580005915b0e6927d4c19",
+    "lib/python3.14/site-packages/timelapse_maker/native.py": "77eb0e4ae4fb53c00a8fad423a1dff0738ccd5f15ad97207e9ca30951e86ce0a",
+    "lib/python3.14/site-packages/timelapse_maker/presets.py": "877b525ed764aa4432fa9d158dc1f91763c38fc3dd035fe3c1cee628bdcbe161",
+    "lib/python3.14/site-packages/timelapse_maker/project.py": "c96d8a5226965b9e01d4bd1e37993955e481d756643e22e1db95a4c90aaede6e",
+    "lib/python3.14/site-packages/timelapse_maker/proxy.py": "76fc15d9ac21d779a0d56d0df3e594f48993b1b39ab94058faf5da6f80c505ef",
+    "lib/python3.14/site-packages/timelapse_maker/runner.py": "6d922cf6847f05368b73d062e8855ffeba040b54877c67d9515f92ab5b7ec359",
+    "lib/python3.14/site-packages/timelapse_maker/workspace.css": "59a4468e4209742993b0a53f85da82f0084cc9fed344a6ab65f21dff48585cb0",
+    "lib/python3.14/site-packages/timelapse_maker/timelapse-maker-mark.svg": "b60bd8c8be99bc83faeb3e776efe8048b7e64efc014be49ccae457f53acccc82",
+    "lib/python3.14/site-packages/timelapse_maker/icons/project.svg": "407151d8f59fe3261a25946e9343f60774ad7e26548444e45b6c0919b5db6d99",
+    "lib/python3.14/site-packages/timelapse_maker/icons/save.svg": "58556cf60baf64edb6135db19a5a19818e38f99543e6841cd7708a50a0bf7142",
+    "lib/python3.14/site-packages/timelapse_maker/icons/preferences.svg": "4970a2cc43708b99b0024503a232873c2c543a41f321bb770bf9caa460764d89",
+    "bin/timelapse-render": "ee6835a59e067f1e192273afb9475a7253950b9a18643975dbfae382816b2ac2",
+    "lib/libgtk-4.so.1.2400.2": "18d572a553d824413468f70a1fb3c578060d2d332c6a2aef2341b81049f0f227",
+    "lib/timelapse-maker/ffmpeg/libavcodec.so.62.28.103": "90841475660856029ddf42cc276505b8cf26420a191e89d9e25b5d2d6c62681f",
+    "lib/timelapse-maker/ffmpeg/libavdevice.so.62.3.103": "21b63602951674a8879d56c3f091bb9112bebf52c1f01b87f2db106799e82f7d",
+    "lib/timelapse-maker/ffmpeg/libavfilter.so.11.14.103": "305644b7687a939807d67422779e453e8251dda58f9ea21995ba0268ac0cc4b7",
+    "lib/timelapse-maker/ffmpeg/libavformat.so.62.12.103": "df7c5553d031ba3b7be2c5eceb3a21009449ca12379a58328e18facb43b7eef6",
+    "lib/timelapse-maker/ffmpeg/libavutil.so.60.26.103": "0cc3dc13f03de19e9632f845f1bc793da9861f018f0c8126571eee553321ae32",
+    "lib/timelapse-maker/ffmpeg/libswresample.so.6.3.103": "a50834563aeb2a1ee7092b927ae87b2eff75323665b8364588bb8f0830054ecb",
+    "lib/timelapse-maker/ffmpeg/libswscale.so.9.5.103": "8283717b818e5081ab4ea6651e9f32ff17c48d8e63ccfd675ccff975a2aca8e2",
+    "lib/python3.14/site-packages/timelapse_maker/playback.py": "3d8f504a0d7e881fcdf24aabdcdd7afc45b2a457d21ee4b201b79eadd16184d1"
+  },
+  "source_sha256": {
+    "native/renderer.cpp": "0d607a87f766868c75ecb72f829082b5107f3a1dfec83b2e91c9e32b6d69f1d9",
+    "timelapse_maker/app.py": "3100a98700d409e7dc8b50ffa868ebe8e9a4578fbdfa890201390a92f71b7afa",
+    "timelapse_maker/playback.py": "3d8f504a0d7e881fcdf24aabdcdd7afc45b2a457d21ee4b201b79eadd16184d1",
+    "timelapse_maker/native.py": "77eb0e4ae4fb53c00a8fad423a1dff0738ccd5f15ad97207e9ca30951e86ce0a",
+    "tests/test_playback.py": "bd68c587681541655bf50e11e267caba58cdde8600972684d2dc8b483b78a60e",
+    "benchmarks/engine/decode_pipeline_benchmark.py": "26dcce7324efe26cb1c7707ddb8dc2d4981202d7f3353935637741deb269f072",
+    "benchmarks/engine/prepared_playback_benchmark.py": "39a22ab5bf0ae300ec1ac97f686672018d70671721a214f1724735463a20a5ee",
+    "benchmarks/engine/stage-profile.patch": "762283304af1cad17b9d565623cb723e9d1429bca7b13220e551da4c3ebed033"
+  },
+  "ffmpeg_and_gtk_unchanged_from": "windowed-playback-validation-2026-11-26.json",
+  "tests": {
+    "host": "227 passed, 31 skipped, 4 deselected",
+    "installed": "235 passed, 23 skipped, 4 deselected",
+    "asan_ubsan_lsan": "112 passed, 8 skipped, 4 deselected"
+  },
+  "test_notes": "Suites overlap. Private FFmpeg not sanitizer-instrumented. Intentional memory-stop and real GPU/cgroup probes excluded. Existing GTK/GLib deprecation warnings remain.",
+  "comparison": {
+    "source": "/home/carlosm/Documents/Dev/Py-Timelapse-Maker/timelapse_test_images",
+    "inventory": {
+      "files": 11023,
+      "bytes": 43962287616,
+      "suffixes": {
+        ".jpg": 11023
+      },
+      "metadata_sha256": "d97614605aba799232fb24f01909c428f4cbc0c74c577fd05af0a1018bbb41a4"
+    },
+    "binaries": {
+      "baseline": {
+        "path": "/home/carlosm/.codex/worktrees/9ea7/Py-Timelapse-Maker/build-native-foundation/decode-followup/timelapse-render-baseline",
+        "sha256": "28e00c0087e1508a800e08ae03d586dcd54fbb2b560cb8bf730b406b11f8b591"
+      },
+      "candidate": {
+        "path": "/home/carlosm/.codex/worktrees/9ea7/Py-Timelapse-Maker/build-native/native/timelapse-render",
+        "sha256": "fa3834ade21feb76d25e599f04b4e3b1cf1767810a6845e68076717fe547a0be"
+      }
+    },
+    "results": [
+      {
+        "mode": "baseline",
+        "start": 0,
+        "frames": 24,
+        "seconds": 1.7542740970093291,
+        "fps": 13.680872356785628,
+        "aggregate_peak_mib": 122.15625,
+        "worker_peak_mib": 96.171875,
+        "sha256": "6f80bc6740bf17ae00aa5d7eda246ee6a6e4061168c0d3b2bfaed5f5e5d23b63",
+        "log": "memory_enforcement=address-space+rss-watchdog budget=2147483648\nworking_memory_estimate=885497856 budget=2147483648 source_depth=8 managed_srgb=0\nprocessing_backend=cpu output=1280x720 source_size=4592x2584\nencoded_frames=24"
+      },
+      {
+        "mode": "candidate",
+        "start": 0,
+        "frames": 24,
+        "seconds": 0.8064643199904822,
+        "fps": 29.75953108537182,
+        "aggregate_peak_mib": 198.4453125,
+        "worker_peak_mib": 172.078125,
+        "sha256": "6f80bc6740bf17ae00aa5d7eda246ee6a6e4061168c0d3b2bfaed5f5e5d23b63",
+        "log": "memory_enforcement=address-space+rss-watchdog budget=2147483648\npreview_decode_workers=2\nworking_memory_estimate=885497856 budget=2147483648 source_depth=8 managed_srgb=0\nprocessing_backend=cpu output=1280x720 source_size=4592x2584\nencoded_frames=24"
+      },
+      {
+        "mode": "baseline",
+        "start": 24,
+        "frames": 24,
+        "seconds": 1.7707007700228132,
+        "fps": 13.553955815860853,
+        "aggregate_peak_mib": 121.79296875,
+        "worker_peak_mib": 95.421875,
+        "sha256": "0bbbb0fb647b8cd423cd7ae576f9ac290d99ef525f6b85fb606d0291a915de23",
+        "log": "memory_enforcement=address-space+rss-watchdog budget=2147483648\nworking_memory_estimate=885497856 budget=2147483648 source_depth=8 managed_srgb=0\nprocessing_backend=cpu output=1280x720 source_size=4592x2584\nencoded_frames=24"
+      },
+      {
+        "mode": "candidate",
+        "start": 24,
+        "frames": 24,
+        "seconds": 0.8030553399876226,
+        "fps": 29.885860668543604,
+        "aggregate_peak_mib": 203.87109375,
+        "worker_peak_mib": 177.5,
+        "sha256": "0bbbb0fb647b8cd423cd7ae576f9ac290d99ef525f6b85fb606d0291a915de23",
+        "log": "memory_enforcement=address-space+rss-watchdog budget=2147483648\npreview_decode_workers=2\nworking_memory_estimate=885497856 budget=2147483648 source_depth=8 managed_srgb=0\nprocessing_backend=cpu output=1280x720 source_size=4592x2584\nencoded_frames=24"
+      },
+      {
+        "mode": "baseline",
+        "start": 48,
+        "frames": 24,
+        "seconds": 1.7821262379875407,
+        "fps": 13.46705945315182,
+        "aggregate_peak_mib": 122.52734375,
+        "worker_peak_mib": 96.15625,
+        "sha256": "b4be4dddf076f8841086fc9bb80b93f6c195f32917795bf436fd33db4a7ee70c",
+        "log": "memory_enforcement=address-space+rss-watchdog budget=2147483648\nworking_memory_estimate=885497856 budget=2147483648 source_depth=8 managed_srgb=0\nprocessing_backend=cpu output=1280x720 source_size=4592x2584\nencoded_frames=24"
+      },
+      {
+        "mode": "candidate",
+        "start": 48,
+        "frames": 24,
+        "seconds": 0.8387265630008187,
+        "fps": 28.61480851891962,
+        "aggregate_peak_mib": 204.42578125,
+        "worker_peak_mib": 178.0546875,
+        "sha256": "b4be4dddf076f8841086fc9bb80b93f6c195f32917795bf436fd33db4a7ee70c",
+        "log": "memory_enforcement=address-space+rss-watchdog budget=2147483648\npreview_decode_workers=2\nworking_memory_estimate=885497856 budget=2147483648 source_depth=8 managed_srgb=0\nprocessing_backend=cpu output=1280x720 source_size=4592x2584\nencoded_frames=24"
+      },
+      {
+        "mode": "baseline",
+        "start": 72,
+        "frames": 24,
+        "seconds": 1.7580879160086624,
+        "fps": 13.651194449073131,
+        "aggregate_peak_mib": 125.484375,
+        "worker_peak_mib": 99.11328125,
+        "sha256": "9934adbc56710ac93f6175670f8699c56fcea089f442f1322b3b8218f51f2781",
+        "log": "memory_enforcement=address-space+rss-watchdog budget=2147483648\nworking_memory_estimate=885497856 budget=2147483648 source_depth=8 managed_srgb=0\nprocessing_backend=cpu output=1280x720 source_size=4592x2584\nencoded_frames=24"
+      },
+      {
+        "mode": "candidate",
+        "start": 72,
+        "frames": 24,
+        "seconds": 0.8103574650012888,
+        "fps": 29.616559403154053,
+        "aggregate_peak_mib": 205.26953125,
+        "worker_peak_mib": 178.8984375,
+        "sha256": "9934adbc56710ac93f6175670f8699c56fcea089f442f1322b3b8218f51f2781",
+        "log": "memory_enforcement=address-space+rss-watchdog budget=2147483648\npreview_decode_workers=2\nworking_memory_estimate=885497856 budget=2147483648 source_depth=8 managed_srgb=0\nprocessing_backend=cpu output=1280x720 source_size=4592x2584\nencoded_frames=24"
+      },
+      {
+        "mode": "baseline",
+        "start": 96,
+        "frames": 19,
+        "seconds": 1.4993249810067937,
+        "fps": 12.67236939335296,
+        "aggregate_peak_mib": 122.15625,
+        "worker_peak_mib": 95.78125,
+        "sha256": "1bddd928ea31347c3fa127fda0de822d08523d53f6c8c6b17845d69f74085df9",
+        "log": "memory_enforcement=address-space+rss-watchdog budget=2147483648\nworking_memory_estimate=885497856 budget=2147483648 source_depth=8 managed_srgb=0\nprocessing_backend=cpu output=1280x720 source_size=4592x2584\nencoded_frames=19"
+      },
+      {
+        "mode": "candidate",
+        "start": 96,
+        "frames": 19,
+        "seconds": 0.6593768279999495,
+        "fps": 28.81508599207471,
+        "aggregate_peak_mib": 200.1640625,
+        "worker_peak_mib": 173.7890625,
+        "sha256": "1bddd928ea31347c3fa127fda0de822d08523d53f6c8c6b17845d69f74085df9",
+        "log": "memory_enforcement=address-space+rss-watchdog budget=2147483648\npreview_decode_workers=2\nworking_memory_estimate=885497856 budget=2147483648 source_depth=8 managed_srgb=0\nprocessing_backend=cpu output=1280x720 source_size=4592x2584\nencoded_frames=19"
+      },
+      {
+        "mode": "baseline",
+        "start": 0,
+        "frames": 115,
+        "seconds": 7.841419152013259,
+        "fps": 14.665712643415334,
+        "aggregate_peak_mib": 128.91015625,
+        "worker_peak_mib": 102.53125,
+        "sha256": "6c781060194234ca6a4ef3205f7f4004175307ad795fabe5735c1fe00c21db16",
+        "log": "memory_enforcement=address-space+rss-watchdog budget=2147483648\nworking_memory_estimate=885497856 budget=2147483648 source_depth=8 managed_srgb=0\nprocessing_backend=cpu output=1280x720 source_size=4592x2584\nencoded_frames=115"
+      },
+      {
+        "mode": "candidate",
+        "start": 0,
+        "frames": 115,
+        "seconds": 3.253112415986834,
+        "fps": 35.35076114641881,
+        "aggregate_peak_mib": 206.203125,
+        "worker_peak_mib": 179.8203125,
+        "sha256": "6c781060194234ca6a4ef3205f7f4004175307ad795fabe5735c1fe00c21db16",
+        "log": "memory_enforcement=address-space+rss-watchdog budget=2147483648\npreview_decode_workers=2\nworking_memory_estimate=885497856 budget=2147483648 source_depth=8 managed_srgb=0\nprocessing_backend=cpu output=1280x720 source_size=4592x2584\nencoded_frames=115"
+      }
+    ],
+    "note": "Serial then candidate, non-randomized. File hashing is outside RSS/timing measurement. All cache bytes match; scratch pixel files removed."
+  },
+  "cold_playback": {
+    "source": "/home/carlosm/Documents/Dev/Py-Timelapse-Maker/timelapse_test_images",
+    "inventory_before": {
+      "files": 11023,
+      "bytes": 43962287616,
+      "suffixes": {
+        ".jpg": 11023
+      },
+      "metadata_sha256": "d97614605aba799232fb24f01909c428f4cbc0c74c577fd05af0a1018bbb41a4"
+    },
+    "app_module": "/app/lib/python3.14/site-packages/timelapse_maker/app.py",
+    "cache_root": "/home/carlosm/.codex/worktrees/9ea7/Py-Timelapse-Maker/build-native-foundation/decode-cold-playback/cache/timelapse-maker/previews",
+    "gtk_renderer": "VulkanRenderer",
+    "cache_limit_bytes": 134217728,
+    "long_sequence_fixture": true,
+    "sequence_frame_count": 2600,
+    "prepare_seconds": 0.6904409420094453,
+    "cache_bytes": 66355232,
+    "source_size": [
+      4592,
+      2584
+    ],
+    "display_size": [
+      1280,
+      720
+    ],
+    "seek_indices": [
+      23,
+      24,
+      47,
+      1200,
+      1223,
+      2599,
+      0
+    ],
+    "playback_seconds": 120.05202408798505,
+    "completed": true,
+    "checkpoints": [
+      {
+        "label": "baseline",
+        "gui_mib": 241.48046875,
+        "total_mib": 241.48046875,
+        "swap_mib": 0.0
+      },
+      {
+        "label": "before_prepare",
+        "gui_mib": 249.6015625,
+        "total_mib": 255.6015625,
+        "swap_mib": 0.0
+      },
+      {
+        "label": "seek_23",
+        "gui_mib": 254.6328125,
+        "total_mib": 273.0625,
+        "swap_mib": 0.0
+      },
+      {
+        "label": "seek_24",
+        "gui_mib": 257.703125,
+        "total_mib": 280.1328125,
+        "swap_mib": 0.0
+      },
+      {
+        "label": "seek_47",
+        "gui_mib": 257.703125,
+        "total_mib": 332.29296875,
+        "swap_mib": 0.0
+      },
+      {
+        "label": "seek_1200",
+        "gui_mib": 257.72265625,
+        "total_mib": 283.078125,
+        "swap_mib": 0.0
+      },
+      {
+        "label": "seek_1223",
+        "gui_mib": 257.72265625,
+        "total_mib": 333.36328125,
+        "swap_mib": 0.0
+      },
+      {
+        "label": "seek_2599",
+        "gui_mib": 257.73046875,
+        "total_mib": 282.7578125,
+        "swap_mib": 0.0
+      },
+      {
+        "label": "seek_0",
+        "gui_mib": 257.7421875,
+        "total_mib": 281.09765625,
+        "swap_mib": 0.0
+      },
+      {
+        "label": "playback_10s",
+        "gui_mib": 260.40625,
+        "total_mib": 334.91015625,
+        "swap_mib": 0.0
+      },
+      {
+        "label": "playback_20s",
+        "gui_mib": 260.40625,
+        "total_mib": 365.28515625,
+        "swap_mib": 0.0
+      },
+      {
+        "label": "playback_30s",
+        "gui_mib": 263.04296875,
+        "total_mib": 331.66796875,
+        "swap_mib": 0.0
+      },
+      {
+        "label": "playback_40s",
+        "gui_mib": 263.046875,
+        "total_mib": 361.87890625,
+        "swap_mib": 0.0
+      },
+      {
+        "label": "playback_50s",
+        "gui_mib": 263.046875,
+        "total_mib": 360.3046875,
+        "swap_mib": 0.0
+      },
+      {
+        "label": "playback_60s",
+        "gui_mib": 263.390625,
+        "total_mib": 362.0546875,
+        "swap_mib": 0.0
+      },
+      {
+        "label": "playback_70s",
+        "gui_mib": 263.87109375,
+        "total_mib": 361.45703125,
+        "swap_mib": 0.0
+      },
+      {
+        "label": "playback_80s",
+        "gui_mib": 264.3515625,
+        "total_mib": 362.734375,
+        "swap_mib": 0.0
+      },
+      {
+        "label": "playback_90s",
+        "gui_mib": 264.83203125,
+        "total_mib": 390.87109375,
+        "swap_mib": 0.0
+      },
+      {
+        "label": "playback_100s",
+        "gui_mib": 265.31640625,
+        "total_mib": 364.20703125,
+        "swap_mib": 0.0
+      },
+      {
+        "label": "playback_110s",
+        "gui_mib": 265.6953125,
+        "total_mib": 394.44921875,
+        "swap_mib": 0.0
+      },
+      {
+        "label": "playback_120s",
+        "gui_mib": 265.9609375,
+        "total_mib": 395.99609375,
+        "swap_mib": 0.0
+      },
+      {
+        "label": "reset",
+        "gui_mib": 258.4453125,
+        "total_mib": 258.4453125,
+        "swap_mib": 0.0
+      }
+    ],
+    "disk_peak_bytes": 132710464,
+    "gui_peak_mib": 271.453125,
+    "aggregate_peak_mib": 402.18359375,
+    "minimum_host_available_mib": 10214.38671875,
+    "max_gui_swap_mib": 0.0,
+    "ready_frames": 2873,
+    "painted_frames": 2872,
+    "painted_fps": 23.922961914370866,
+    "ready_latency": {
+      "count": 2873,
+      "median_ms": 4.19,
+      "p95_ms": 12.37,
+      "p99_ms": 25.64,
+      "max_ms": 425.55
+    },
+    "paint_intervals": {
+      "count": 2871,
+      "median_ms": 42.11,
+      "p95_ms": 51.7,
+      "p99_ms": 59.8,
+      "max_ms": 433.9
+    },
+    "heartbeat": {
+      "count": 7187,
+      "median_ms": 16.07,
+      "p95_ms": 18.6,
+      "p99_ms": 24.92,
+      "max_ms": 33.28
+    },
+    "frame_order_correct": true,
+    "target_met": true,
+    "inventory_after": {
+      "files": 11023,
+      "bytes": 43962287616,
+      "suffixes": {
+        ".jpg": 11023
+      },
+      "metadata_sha256": "d97614605aba799232fb24f01909c428f4cbc0c74c577fd05af0a1018bbb41a4"
+    }
+  },
+  "cold_analysis": {
+    "ten_second_painted_fps": [
+      24.1,
+      24.0,
+      24.0,
+      24.0,
+      24.0,
+      24.0,
+      24.0,
+      24.0,
+      24.0,
+      24.0,
+      23.0,
+      24.0
+    ],
+    "largest_paint_gaps_seconds_and_indices": [
+      [
+        0.43389723502332345,
+        2599,
+        0
+      ],
+      [
+        0.06543428901932202,
+        714,
+        715
+      ],
+      [
+        0.0636223719920963,
+        1870,
+        1871
+      ],
+      [
+        0.06314753400511108,
+        307,
+        308
+      ],
+      [
+        0.06266810101806186,
+        1558,
+        1559
+      ]
+    ],
+    "before_wrap_fps": 24.006447644834815,
+    "distinct_logical_indices": 2600,
+    "scheduled_intervals": {
+      "count": 2871,
+      "median_ms": 47.49,
+      "p95_ms": 50.09,
+      "p99_ms": 50.31,
+      "max_ms": 433.17
+    }
+  },
+  "profile": {
+    "elapsed_seconds": 3.171828687976813,
+    "decode_call_seconds": 5.60558,
+    "filter_call_seconds": 2.22844,
+    "consumer_decode_wait_seconds": 0.296782,
+    "note": "Disposable instrumented worker; synchronized counters include overlapping decode calls, not additive wall-time stages."
+  },
+  "gpu_context": {
+    "maximum_global_used_mib": 1199,
+    "stop_reason": null,
+    "note": "GPU-wide usage includes other desktop applications; not attributable exclusively to Timelapse Maker."
+  },
+  "guards": {
+    "worker_budget_mib": 2048,
+    "benchmark_aggregate_stop_mib": 2048,
+    "minimum_host_available_stop_mib": 3072,
+    "minimum_global_vram_free_stop_mib": 512,
+    "diagnostic_disk_limit_mib": 128,
+    "production_disk_limit_mib": 5120,
+    "decoder_slots": 2,
+    "additional_consumer_frame": 1
+  },
+  "artifacts": {
+    "comparison": "build-native-foundation/decode-pipeline-comparison/results.json",
+    "gui": "build-native-foundation/decode-cold-playback/results.json",
+    "raw_samples": "build-native-foundation/decode-cold-playback/samples.json",
+    "capture": "build-native-foundation/decode-cold-playback/framing.png",
+    "gpu": "build-native-foundation/decode-cold-gpu.json"
+  },
+  "visual_check": "Actual Framing screenshot inspected; source/output crop alignment and paused frame label correct.",
+  "limitations": [
+    "Fast path is multi-frame, known 8-bit JPEG only; other formats/high-bit inputs, stills and exports keep serial decode.",
+    "One 433.9 ms paint gap on loop from index 2599 to 0 with the two-window diagnostic cache; preceding continuous playback averages 24.0064 fps.",
+    "2600 logical images are symlinks to 115 distinct supplied photos; fresh application cache, operating-system file cache not flushed.",
+    "Measured process RSS increases with fixed decoder overlap; metadata, GTK/driver allocations and filesystem page cache are separate.",
+    "Two-minute run does not establish hours-long memory stability; benchmark telemetry itself grows.",
+    "GPU image processing/AMD, HDR/display calibration and non-Linux execution were not qualified.",
+    "No intentional OOM tests, push or release."
+  ]
+}

@@ -16,6 +16,8 @@ The project is designed around a practical photography workflow: render from ful
 - JSON preset compatibility preserved.
 - Flatpak bundle included as `TimelapseMaker-0.5.0.flatpak`.
 
+The bundle in the `v0.5.0` tag predates the reliability fixes released in 0.5.1.
+
 ## Verification
 
 The release bundle was built and smoke-tested with:
@@ -32,6 +34,6 @@ flatpak run --command=python3 io.github.reelmesh.PyTimelapseMaker -c 'import tim
 
 ## Known Limits
 
-- The legacy PyQt files remain in the repo while parity is verified.
-- FFmpeg availability inside the Flatpak should be checked on each target release environment.
+- The retired PyQt files were removed from the current source after source acceptance; legacy JSON preset import remains.
+- FFmpeg availability and the advertised encoders should still be checked on each target release environment.
 - Hardware encoder support is best-effort because it depends on FFmpeg build options, drivers, and sandbox permissions.

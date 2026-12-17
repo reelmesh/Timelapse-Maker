@@ -1,0 +1,262 @@
+{
+  "date": "2026-11-29",
+  "status": "M7 preparation slice complete; milestone release gate remains open",
+  "installed_unchanged": {
+    "foundation": "95857d612ff7f82aa1dcfcaea7c90034a68b81e1037dc47b453a09e8b7750c62",
+    "m6-qualification": "f801d69f06386c408ead7d0d468cd8e658c15a56214b772dfb9dbc8b96966ccc",
+    "current": "x86_64/foundation"
+  },
+  "bundle": {
+    "kind": "unpublished-incremental-M7-rehearsal",
+    "release_ready": false,
+    "installed_unchanged": {
+      "foundation": "95857d612ff7f82aa1dcfcaea7c90034a68b81e1037dc47b453a09e8b7750c62",
+      "m6-qualification": "f801d69f06386c408ead7d0d468cd8e658c15a56214b772dfb9dbc8b96966ccc",
+      "current": "x86_64/foundation"
+    },
+    "branch": "m7-rehearsal",
+    "commit": "5e7598bbaa540621a83fd36f88a6b529ce1b136c2425a878dc4153a8d6a1b113",
+    "bundle": "build-native-m7/artifacts/TimelapseMaker-m7-rehearsal-2026-11-29.flatpak",
+    "bundle_sha256": "d5cacad3ec713ef2ada394e12fc0545fa3ba46a100a54040932d5164ccf350ba",
+    "payload_files": 4209,
+    "roundtrip_all_payload_hashes_match": true,
+    "changed_from_installed": [
+      "share/licenses/timelapse-maker/app/LICENSE",
+      "share/licenses/timelapse-maker/nv-codec-headers/README",
+      "share/licenses/timelapse-maker/nv-codec-headers/dynlink_cuda.h",
+      "share/licenses/timelapse-maker/nv-codec-headers/dynlink_cuviddec.h",
+      "share/licenses/timelapse-maker/nv-codec-headers/dynlink_loader.h",
+      "share/licenses/timelapse-maker/nv-codec-headers/dynlink_nvcuvid.h",
+      "share/licenses/timelapse-maker/nv-codec-headers/nvEncodeAPI.h",
+      "share/metainfo/io.github.reelmesh.PyTimelapseMaker.metainfo.xml"
+    ],
+    "dependency_sources": [
+      {
+        "module": "ffmpeg",
+        "source": {
+          "type": "archive",
+          "url": "https://ffmpeg.org/releases/ffmpeg-8.1.3.tar.xz",
+          "sha256": "7138d28c96d9d3e3af4ee3d8cad72741f8ffb40da90c1112235dea3ecd3178a3"
+        },
+        "bundled": true,
+        "file": "dependency-sources/ffmpeg-8.1.3.tar.xz"
+      },
+      {
+        "module": "nv-codec-headers",
+        "source": {
+          "type": "archive",
+          "url": "https://github.com/FFmpeg/nv-codec-headers/releases/download/n13.0.19.1/nv-codec-headers-13.0.19.1.tar.gz",
+          "sha256": "eab9d02d461035a4baded23d4f2e2834e5b17934820b79cea45baaf0c85383eb"
+        },
+        "bundled": true,
+        "file": "dependency-sources/nv-codec-headers-13.0.19.1.tar.gz"
+      },
+      {
+        "module": "x264",
+        "source": {
+          "type": "archive",
+          "url": "https://code.videolan.org/videolan/x264/-/archive/0480cb05fa188d37ae87e8f4fd8f1aea3711f7ee/x264-0480cb05fa188d37ae87e8f4fd8f1aea3711f7ee.tar.gz",
+          "sha256": "d0967a1348c85dfde363bb52610403be898171493100561efa0dd05d5fd1ae50"
+        },
+        "bundled": true,
+        "file": "dependency-sources/x264-0480cb05fa188d37ae87e8f4fd8f1aea3711f7ee.tar.gz"
+      },
+      {
+        "module": "x265",
+        "source": {
+          "type": "archive",
+          "url": "https://download.videolan.org/pub/videolan/x265/x265_4.2.tar.gz",
+          "sha256": "40b1ea0453e0309f0eba934e0ddf533f8f6295966679e8894e8f1c1c8d5e1210"
+        },
+        "bundled": true,
+        "file": "dependency-sources/x265_4.2.tar.gz"
+      },
+      {
+        "module": "gtk",
+        "source": {
+          "type": "archive",
+          "url": "https://download.gnome.org/sources/gtk/4.24/gtk-4.24.2.tar.xz",
+          "sha256": "05561abc25d1b1400136bf79ab68830cb4b053d1922ae97e551b3f19755bf3cb"
+        },
+        "bundled": false
+      }
+    ],
+    "limits": [
+      "Not clean/tagged build or clean install/update qualification",
+      "Application version marker remains historical 0.5.1",
+      "Dependency source set incomplete; installed CUDA provenance and native-wheel/runtime inputs remain gates"
+    ]
+  },
+  "source_snapshot": {
+    "files": 455,
+    "dirty": true,
+    "head_tags": [],
+    "release_ready": false,
+    "two_snapshots_byte_identical": true,
+    "all_archived_files_match_manifest_and_worktree": true
+  },
+  "source_manifest_sha256": "bda7f9aa4f7d536ed80b72a4344b2d0d3d4ef46c5050cf530bf6642fc39a1089",
+  "source_tool_tests": {
+    "tests": 5,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "packaging_checks": {
+    "appstream": "pass; existing uppercase component-ID advisory",
+    "desktop_file": "pass",
+    "meson_native_disabled_install": "pass; 48 Python modules match source and application LICENSE installed",
+    "payload_roundtrip": "4209 file hashes, symlink targets and Flatpak metadata match"
+  },
+  "runs": [
+    {
+      "returncode": 1,
+      "seconds": 63.63557556600426,
+      "kernel_peak_mib": 541.75,
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      },
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "stop_reason": null,
+      "name": "package",
+      "outer_stop_reason": null
+    },
+    {
+      "returncode": 1,
+      "seconds": 7.396365741005866,
+      "kernel_peak_mib": 328.0703125,
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      },
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "stop_reason": null,
+      "name": "roundtrip",
+      "outer_stop_reason": null
+    },
+    {
+      "returncode": 0,
+      "seconds": 15.926424182005576,
+      "kernel_peak_mib": 712.84765625,
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      },
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "stop_reason": null,
+      "name": "verify-user",
+      "outer_stop_reason": null
+    },
+    {
+      "returncode": 0,
+      "seconds": 1.5106925930012949,
+      "kernel_peak_mib": 68.3828125,
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      },
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "stop_reason": null,
+      "name": "source",
+      "outer_stop_reason": null
+    }
+  ],
+  "artifact_sha256": {
+    "build-native-m7/artifacts/BUILD_REHEARSAL.py": "a2c048b0ce6325e85849558021757d6e5f5dc51d9dcc57afde180d083619a405",
+    "build-native-m7/artifacts/README.txt": "1f14b3c545a45071fc0fdc2ed894c571e7205d1de9abbec61e165686e6b8f7a1",
+    "build-native-m7/artifacts/TimelapseMaker-m7-rehearsal-2026-11-29.flatpak": "d5cacad3ec713ef2ada394e12fc0545fa3ba46a100a54040932d5164ccf350ba",
+    "build-native-m7/artifacts/VERIFY_REHEARSAL.py": "8df58b7591d5fdf163635bb90505103301554531f1cf56d17fe50708bfd72420",
+    "build-native-m7/artifacts/application-source/SHA256SUMS": "bb671f96b6c05998b287afd430f17fc7e6afc545f6b8a9e2f926022da536d4f7",
+    "build-native-m7/artifacts/application-source/source-manifest.json": "bda7f9aa4f7d536ed80b72a4344b2d0d3d4ef46c5050cf530bf6642fc39a1089",
+    "build-native-m7/artifacts/application-source/timelapse-maker-source.tar.gz": "72f83032b30efeffd5ab3f0f7c2bce6095c62513aed895d3ec8359d069367caa",
+    "build-native-m7/artifacts/dependency-inventory.json": "831d39ed9a8f2839b59ec59a6bf5f0c319ab4c22fb51736c7a024e7fa1067f52",
+    "build-native-m7/artifacts/dependency-sources/ffmpeg-8.1.3.tar.xz": "7138d28c96d9d3e3af4ee3d8cad72741f8ffb40da90c1112235dea3ecd3178a3",
+    "build-native-m7/artifacts/dependency-sources/nv-codec-headers-13.0.19.1.tar.gz": "eab9d02d461035a4baded23d4f2e2834e5b17934820b79cea45baaf0c85383eb",
+    "build-native-m7/artifacts/dependency-sources/x264-0480cb05fa188d37ae87e8f4fd8f1aea3711f7ee.tar.gz": "d0967a1348c85dfde363bb52610403be898171493100561efa0dd05d5fd1ae50",
+    "build-native-m7/artifacts/dependency-sources/x265_4.2.tar.gz": "40b1ea0453e0309f0eba934e0ddf533f8f6295966679e8894e8f1c1c8d5e1210",
+    "build-native-m7/artifacts/docs/M7_DEPENDENCY_INVENTORY.md": "64e995388a38de74e45a04d089d9a9e38d06fa139a73fb301f275256c91f89a8",
+    "build-native-m7/artifacts/docs/M7_RELEASE_PREPARATION.md": "de78cf345f6cdda50f85c3502a38712772bc1c3ed240a61d0c2bcca541b4a6f0",
+    "build-native-m7/artifacts/docs/RELEASE_NOTES_DEVELOPMENT.md": "c8b0b798eb42e904b3d4200781fa968dad15ac336a8f4ded14c045ea47d3d7f1",
+    "build-native-m7/artifacts/rehearsal.json": "a9bebe165782429ca2c0e665ba0b40966298211bf766111847edf4151d7d936d"
+  },
+  "raw_checks_sha256": {
+    "build-native-m7/qualification/candidate-hashes.json": "1587c061d38216c2eb2f95d3c55ed07d70803ed41f8dceb2034bf421bac2ce26",
+    "build-native-m7/qualification/meson-install.log": "952b654717e94a61fb2dfb4bbd4588956bd434411ce35671d18c5f5d03034886",
+    "build-native-m7/qualification/meson-setup.log": "f6666babd7c7f189020658d633db56539959d504d945031a25cf688b91e6d5b2",
+    "build-native-m7/qualification/outer-hardware.py": "557854abbcea8b437be786c8f175da0daa41d675cbdb3d986976242be9d53630",
+    "build-native-m7/qualification/package-command.json": "bb3965053cbde07778feceda4b805d73c8957bf679b0569f51d91c7bcab3bfc8",
+    "build-native-m7/qualification/package-first-attempt.py": "8b2450f6549b9dbf12ddf2354aba8a3655d15a547116f7ea32215a3603c7cc50",
+    "build-native-m7/qualification/package-outer.json": "93d7f2661006dbdcc111a19c0d621d7cb9706f61e0a4603afa3972d0d1278f58",
+    "build-native-m7/qualification/package-scope.json": "31aa846b909db9124aebe6952dd9efe130d9f517ce1e076ed963a5e2e2fea89d",
+    "build-native-m7/qualification/package.log": "1b830ba24704e7c1b0f308be8a24449d7353eda3a2946289535f08fb82097916",
+    "build-native-m7/qualification/package.py": "a2c048b0ce6325e85849558021757d6e5f5dc51d9dcc57afde180d083619a405",
+    "build-native-m7/qualification/roundtrip-command.json": "7ad9579e793c87211828198ceab037ffa8faa729170b156c656912932c3d48a7",
+    "build-native-m7/qualification/roundtrip-outer.json": "04cc43015a8d66442f3bc6493885af8d8a6a56f789874f39fa15af50526edbe0",
+    "build-native-m7/qualification/roundtrip-scope.json": "b0bf4ecaa9a98dd8473be8216d30d63a5b23b87ab1a6f57e2e0cbfebc518f332",
+    "build-native-m7/qualification/roundtrip.log": "ad12133e13d7db59e4501003de5a7f8ccf3d3093f768005c6caa0a590b11f24c",
+    "build-native-m7/qualification/roundtrip.py": "c63dd0b9db9135f47c9497fa3f9f9188c3f0452de359e571742d31d1cc0dc021",
+    "build-native-m7/qualification/run-package.py": "2ba4c8346488ef2b37a5d113c3ceb15f1c0aee0a7a838a09dd5080775c24ec7f",
+    "build-native-m7/qualification/run-roundtrip.py": "a066f2e5d403c2ee625e1db5a17cf0bfd4625c13f3076dbac8a0fb0e83960a88",
+    "build-native-m7/qualification/run-source.py": "c31dd8f6fa004a84eaba12985df8b7f6f7fe3b9e6691297f0e01980c1038a3b3",
+    "build-native-m7/qualification/run-verify-user.py": "1e3588f7814c347b0672466df2b63874e7e005075b39be1cc3faeb82381f93a4",
+    "build-native-m7/qualification/scope-hardware.py": "2b6ebbb4d805808085e79819191536dfcd43ea95188b9bafd966584a705e2922",
+    "build-native-m7/qualification/source-command.json": "0428b089770d3634eb0cf7cc19db8a19ec68e751c463eaf00912572456977a37",
+    "build-native-m7/qualification/source-outer.json": "f26df143adab6a2b23233916e57211a959829b76386c2803556028e9a281d7a0",
+    "build-native-m7/qualification/source-result.json": "56cf376bb1c3d31dbc875b9b1ea6788a717392e0facc66143e6697eed953ead6",
+    "build-native-m7/qualification/source-scope.json": "38bda97d0f7262359abdca82d06c75e5248c432afa408e949f405cef0e7a038e",
+    "build-native-m7/qualification/source-tests.xml": "9290255bc62b7d557e5b13ea4ecfa66a8c7de4d61ea95c572693aa9ffbf4a63d",
+    "build-native-m7/qualification/source.log": "82b71f60bed80f1a25cf5a0ec87eaf3be9f153591366fe324381a059008508e0",
+    "build-native-m7/qualification/source.py": "3cd28887a607662a3aec9dbccda8f639f9d39107e1f2972594433ef93eeeed2b",
+    "build-native-m7/qualification/verify-user-command.json": "726f78711ef409da970cb07a32e4a765f47507f26ceb7f38213e6e85fc37f6f8",
+    "build-native-m7/qualification/verify-user-outer.json": "7f902845fa76cb7562d00f197cbcf4edd24313b2dc7951808351b7a47f20d3f7",
+    "build-native-m7/qualification/verify-user-scope.json": "6dc161b525620c4f9fc241ff0db573429667d184101625d5718db0ab81a98c57",
+    "build-native-m7/qualification/verify-user.log": "a7322cb262ae19044cb2f38609fef37e177721161083a761d1a523f057586d15",
+    "build-native-m7/qualification/verify-user.py": "8df58b7591d5fdf163635bb90505103301554531f1cf56d17fe50708bfd72420"
+  },
+  "notes": [
+    "First bundle-import attempt lacked repository initialization; second checkout attempted root ownership; fixed with fresh-repo init and user-mode checkout. Existing bundle reused; failed logs retained.",
+    "No application code/native/library changes, new installation, clean dependency build, broad test/soak, memory-stop probe, tag, commit, push or publication.",
+    "Partial dependency sources and incremental CUDA payload are not clean release provenance; M3, platform, visual/accessibility/human and remaining release gates remain open."
+  ]
+}

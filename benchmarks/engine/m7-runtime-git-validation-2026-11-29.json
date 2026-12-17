@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "date": "2026-11-29",
+  "scope": "Runtime Git configuration evidence only; no network, Git object collection, rebuild, installation or release",
+  "summary": {
+    "git_rows": 348,
+    "manifest_owner_associations": 653,
+    "statuses": {
+      "configuration-pin-matched": 348
+    },
+    "source_kinds": {
+      "git_repo": 291,
+      "git_module": 17,
+      "git": 2,
+      "go_module": 38
+    },
+    "rows_with_project_snapshot": 0,
+    "rows_with_inherited_pin": 31,
+    "rows_replacing_junction_elements": 10,
+    "configuration_files": 329
+  },
+  "report": "packaging/runtime-git-sources.json",
+  "report_sha256": "07e6b355f76d34197529ced1f37a68df1ce5f522d76651b2630080b454fe52e2",
+  "tests": {
+    "command": "python3 -m pytest -q tests/test_runtime_git_sources.py",
+    "passed": 26,
+    "failed": 0,
+    "elapsed_seconds": 0.11
+  },
+  "evidence_files_rehashed": 329,
+  "junction_patches_rehashed": 2,
+  "complete_corresponding_source": false,
+  "limitations": [
+    "No Git object fetch, commit/tree verification, source export or offline checkout performed.",
+    "Conditional and composition semantics are recorded as reachable evidence, not fully evaluated.",
+    "Explicit git_module pins do not verify parent gitlinks, nested submodules or LFS.",
+    "Project snapshot archive matches do not replace Git object verification.",
+    "No runtime rebuild, installed application change or release qualification."
+  ],
+  "limits": {
+    "max_recipe_nodes": 100000,
+    "max_recipe_depth": 80,
+    "max_include_visits_per_owner": 100,
+    "max_traversed_nodes_per_owner": 100000,
+    "yaml_aliases": "rejected"
+  }
+}

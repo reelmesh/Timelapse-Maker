@@ -1,0 +1,60 @@
+{
+  "scope": "Digest-checked OCI manifests/config only; builder tag resolution today does not prove historical CI image",
+  "images": [
+    {
+      "name": "bootstrap",
+      "repository": "freedesktop-sdk/freedesktop-sdk-binary-seed/freedesktop-sdk-binary-seed",
+      "reference": "sha256:cc3395813209a6a6da63989a99c0463ec1eb67e5c90b68063a508b6d6b2640cc",
+      "historical_identity_pinned": true,
+      "layers_collected": true,
+      "resolved_manifest": "sha256:cc3395813209a6a6da63989a99c0463ec1eb67e5c90b68063a508b6d6b2640cc",
+      "status": "metadata-verified",
+      "config": {
+        "mediaType": "application/vnd.docker.container.image.v1+json",
+        "size": 508,
+        "digest": "sha256:e67c41d81cfebbc3109a08286139279b0885bddba2b9d5966b029cda009f2053"
+      },
+      "layers": [
+        {
+          "mediaType": "application/vnd.docker.image.rootfs.diff.tar.gzip",
+          "size": 238447800,
+          "digest": "sha256:a196ff1f61681df011aad93e4ef2c7620e663c4fed5b8fdd4ab57526f0904832"
+        }
+      ],
+      "compressed_layer_bytes": 238447800,
+      "layer_count": 1,
+      "layer_hashes_verified": true,
+      "layer_material": "build-native-m7-sources/runtime-oci/a196ff1f61681df011aad93e4ef2c7620e663c4fed5b8fdd4ab57526f0904832.blob",
+      "layer_bytes": 238447800
+    },
+    {
+      "name": "ci-builder",
+      "repository": "freedesktop-sdk/infrastructure/freedesktop-sdk-docker-images/bst2",
+      "reference": "0fadcdcabdb66c7b6cd3721072fd41abe38f5c10",
+      "historical_identity_pinned": false,
+      "layers_collected": false,
+      "resolved_manifest": "sha256:3e1d4973335903b36c7eacfcaa1e90526e1198e90df2d969d03995039fa15b3b",
+      "amd64_manifest": "sha256:491ae0e945ad3b628c818d8dc54968cd484dce72abfb29b8528606393cc38d93",
+      "status": "metadata-verified",
+      "config": {
+        "mediaType": "application/vnd.docker.container.image.v1+json",
+        "size": 443,
+        "digest": "sha256:56000a23093247129203fdd4f7d8acf8b5ca5e9704b2dc90851abebfbcb1851c"
+      },
+      "layers": [
+        {
+          "mediaType": "application/vnd.docker.image.rootfs.diff.tar.gzip",
+          "size": 25121454,
+          "digest": "sha256:4bd2e891760730557364c89ac14deea83e56bc39c9ea35ac00330a9bbb1b9108"
+        },
+        {
+          "mediaType": "application/vnd.docker.image.rootfs.diff.tar.gzip",
+          "size": 493533143,
+          "digest": "sha256:4bd5119e19e139dd74235deec2e2d2f6127694fcb678cbbd4053a4709e90ff02"
+        }
+      ],
+      "compressed_layer_bytes": 518654597,
+      "layer_count": 2
+    }
+  ]
+}

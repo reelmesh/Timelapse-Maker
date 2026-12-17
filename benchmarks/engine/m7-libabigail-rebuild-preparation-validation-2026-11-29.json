@@ -1,0 +1,665 @@
+{
+  "date": "2026-11-29",
+  "scope": "M7 bounded libabigail capture and runtime rebuild preparation",
+  "complete_corresponding_source": false,
+  "capture": {
+    "inventory_rows": 348,
+    "distinct_git_identities": 346,
+    "all_inventory_git_objects_verified": true,
+    "libabigail_commit": "768011858b2f4742ca41cda5808ed88678f0eca6",
+    "tree": "70b82bb365abc1290049257346a7ad7ce136f53a",
+    "blob_count": 2763,
+    "accepted_stores": 45,
+    "maximum_store_bytes": 132754387,
+    "store_limit_bytes": 134217728,
+    "accepted_store_bytes": 531479521,
+    "byte_limit_retries": 3,
+    "verification_repository": "verify-0000.git",
+    "gitlinks": [
+      {
+        "path": "big-tests",
+        "commit": "c8afa6c77adb510cae0a84b5ed94296a10ee58d3"
+      }
+    ],
+    "lfs_pointer_scan_performed": false
+  },
+  "modules": {
+    "explicit_module_records": 17,
+    "owner_relationships": 39,
+    "statuses": {
+      "gitlink-matched": 39
+    },
+    "other_gitlinks": 68
+  },
+  "runtime_rebuild_preparation": {
+    "ready_for_runtime_build": false,
+    "blockers": [
+      "Effective BuildStream graph and source staging have not been evaluated.",
+      "Captured Git/archive/local materials are not imported into an isolated BuildStream source cache.",
+      "Bootstrap layer bytes must be reverified before unpacking or executing the image.",
+      "Pinned build tool environment and sandbox capabilities have not been qualified under existing guards.",
+      "3 local source records have unresolved project contexts.",
+      "BuildStream/BuildBox executables are missing from the current PATH."
+    ],
+    "tool_recipe": {
+      "gnome_minimum": "2.6",
+      "freedesktop_minimum": "2.5",
+      "buildstream_ref": "2.8.1-0-g94f476e9fbb9a89094b6af59497fc5fcf73f6775",
+      "buildbox_ref": "1.4.30-0-g337bef0a8b82a560218e0679b7f3236b7dce2e83",
+      "python_requirement": ">=3.10",
+      "build_requirements": [
+        "setuptools>=77",
+        "wheel",
+        "Cython>=0.29.25",
+        "packaging"
+      ],
+      "runtime_requirements_lock": [
+        "click==8.3.3",
+        "grpcio==1.80.0",
+        "Jinja2==3.1.6",
+        "packaging==26.2",
+        "pluginbase==1.0.1",
+        "protobuf==7.34.1",
+        "psutil==7.2.2",
+        "ruamel.yaml==0.19.1",
+        "ruamel.yaml.clib==0.2.15",
+        "pyroaring==1.1.0",
+        "ujson==5.12.0",
+        "## The following requirements were added by pip freeze:",
+        "MarkupSafe==3.0.3",
+        "typing_extensions==4.15.0"
+      ],
+      "plugin_sources": [
+        "buildstream-plugins",
+        "buildstream_plugins-2.7.0",
+        "buildstream_plugins_community-2.4.0"
+      ],
+      "host_python": "3.14.8",
+      "host_paths_only_not_version_qualification": {
+        "bst": null,
+        "buildbox-run": null,
+        "buildbox-casd": null,
+        "bwrap": "/usr/bin/bwrap",
+        "git": "/usr/bin/git",
+        "patch": "/usr/bin/patch"
+      },
+      "historical_ci_image_proven": false
+    },
+    "isolated_plan": {
+      "root": "/home/carlosm/.codex/worktrees/6638/Py-Timelapse-Maker/build-native-m7-runtime-rebuild",
+      "created": false,
+      "directories": [
+        "project",
+        "toolchain",
+        "config",
+        "cache",
+        "logs",
+        "artifacts"
+      ],
+      "environment": {
+        "XDG_CONFIG_HOME": "/home/carlosm/.codex/worktrees/6638/Py-Timelapse-Maker/build-native-m7-runtime-rebuild/config",
+        "XDG_CACHE_HOME": "/home/carlosm/.codex/worktrees/6638/Py-Timelapse-Maker/build-native-m7-runtime-rebuild/cache"
+      },
+      "architecture": "x86_64",
+      "x86_64_v3": false,
+      "source_graph_targets": [
+        "sdk-platform.bst",
+        "sdk.bst"
+      ],
+      "manifest_targets": [
+        "flatpak/platform/manifest.bst",
+        "flatpak/sdk/manifest.bst"
+      ],
+      "packaging_target_later": "flatpak/runtimes-repo.bst",
+      "sequence": [
+        "Qualify pinned isolated BuildStream/BuildBox environment and resource admission.",
+        "Stage exact GNOME/FDSDK projects, junction patches and plugin sources without modifying originals.",
+        "Disable remote execution and artifact push; explicitly control source/cache network access.",
+        "Evaluate effective graph/options and resolve local contexts before source-cache import.",
+        "Check offline source staging and bootstrap integrity, then admit one guarded build target at a time.",
+        "Compare generated module manifests and qualify an isolated result; do not install or publish."
+      ]
+    },
+    "receipt": {
+      "path": "build-native-m7-libabigail/qualification/runtime-rebuild-preparation.json",
+      "sha256": "66903616db9866165bf8191fd4317b7c26db54045c1c9ef2bde5ff38023408d0"
+    }
+  },
+  "tests": {
+    "passed": 34,
+    "seconds": 4.62,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "junit": {
+      "path": "build-native-m7-libabigail/qualification/tests.xml",
+      "sha256": "6261e4ddbaa6a001c467ac5a548f1b19dda5168d9cf35a2317a0c7f355e458f4"
+    }
+  },
+  "independent_review": "Passed focused recheck after interrupted verification, archive bounds, BuildBox lookup and segmented identity/status fixes.",
+  "guards": {
+    "scopes": 52,
+    "summed_scope_seconds": 210.121,
+    "peak_charged_mib": 268.82421875,
+    "memory_limit_events": 0,
+    "outer_guard_stops": 0,
+    "collector_byte_limit_stops": 3,
+    "limits": {
+      "memory.high": "1342177280",
+      "memory.max": "2147483648",
+      "memory.swap.max": "0",
+      "memory.oom.group": "1"
+    }
+  },
+  "preservation": {
+    "installed_builds_default_and_settings_unchanged": true,
+    "before": {
+      "foundation": "95857d612ff7f82aa1dcfcaea7c90034a68b81e1037dc47b453a09e8b7750c62",
+      "m6-qualification": "f801d69f06386c408ead7d0d468cd8e658c15a56214b772dfb9dbc8b96966ccc",
+      "m7-clean": "86e08f60a355777ba5cabf689cbec8606430d7b8f21dccb2157bf68a52c84913",
+      "master": "412e964ff380e7ca6b3afdf5daa2120e9a9002cb5294861101c2ad7b3c363753",
+      "current": "x86_64/foundation",
+      "user_config": {
+        "user-dirs.dirs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "m7-preferences": "ea17256827f7247677e91eb7730d7a8459220292143b7ba1c4b15b60e03687c1"
+    },
+    "after": {
+      "foundation": "95857d612ff7f82aa1dcfcaea7c90034a68b81e1037dc47b453a09e8b7750c62",
+      "m6-qualification": "f801d69f06386c408ead7d0d468cd8e658c15a56214b772dfb9dbc8b96966ccc",
+      "m7-clean": "86e08f60a355777ba5cabf689cbec8606430d7b8f21dccb2157bf68a52c84913",
+      "master": "412e964ff380e7ca6b3afdf5daa2120e9a9002cb5294861101c2ad7b3c363753",
+      "current": "x86_64/foundation",
+      "user_config": {
+        "user-dirs.dirs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "m7-preferences": "ea17256827f7247677e91eb7730d7a8459220292143b7ba1c4b15b60e03687c1"
+    }
+  },
+  "materials": {
+    "files": 419,
+    "bytes": 533275056,
+    "index_sha256": "a1fd01dd1b395fff7ff0d83c304ce9b36217a929e5204578a62c2ee6d0b1d050",
+    "checksums_sha256": "b78822d4b32df990eacd4b8b9db048fbd5a29560f90fcd904a427592d0a828bd",
+    "installed_builds_default_and_settings_unchanged": true
+  },
+  "materials_directory": "build-native-m7-sources/libabigail-segmented",
+  "receipts": [
+    {
+      "path": "packaging/runtime-libabigail-capture.json",
+      "sha256": "215c678f68c0570a9b4ec934b31317ac2f1959c5cabe2c28a82bfcd7a21f3206"
+    },
+    {
+      "path": "packaging/runtime-git-captures.json",
+      "sha256": "2e129bee99af806c52d3bb13c8f70b02157050f372d3ead336973c43a086cb13"
+    },
+    {
+      "path": "packaging/runtime-git-modules.json",
+      "sha256": "2eeef14f12eb3d5ad59b3474086f48aa884d1c575da2faf489b7c7c1316b2067"
+    },
+    {
+      "path": "packaging/collect-segmented-git.py",
+      "sha256": "9e09e9e7ff89888dfb34f89164d1b8f589d026677c1266d42778f2566cdb8872"
+    },
+    {
+      "path": "packaging/prepare-runtime-rebuild.py",
+      "sha256": "3f649810cdbe36f3258407eda449d400aea0c95746689cec031fd1b2184262a5"
+    },
+    {
+      "path": "tests/test_segmented_git_capture.py",
+      "sha256": "9adae4ac6c494c6dc74f50a33b01bb81744912bd7154a4eff34444065fe883f3"
+    },
+    {
+      "path": "tests/test_runtime_rebuild_preparation.py",
+      "sha256": "b69b117f013f15eefc0b7f78fe92478c2ff61af55ede6d9e56836daff95853d5"
+    },
+    {
+      "path": "docs/M7_LIBABIGAIL_CAPTURE.md",
+      "sha256": "2cf2f56b9a3e185743125aaacefc882f06275488d0f1e2d96f691ed461f5ade4"
+    },
+    {
+      "path": "docs/M7_RUNTIME_REBUILD_PREPARATION.md",
+      "sha256": "b45bcb41a871d0c046a7116a178e518e300baef4a3ee1be7571f6329083c075f"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-000-scope.json",
+      "sha256": "b8185b05b12cc7247183aeabb17d49865373ce9934214f9c0818db32ec585e33"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-001-scope.json",
+      "sha256": "5f411e47535d6fe3c954dc288e4762722fdddb9747aed2bad912027d2a4d3364"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-002-scope.json",
+      "sha256": "86fe7ca4726f33b50a505db88e2a1fd1d2ec646d0cc6652c7e0e76a949b721c4"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-003-scope.json",
+      "sha256": "4810b543691d698bebe9a4d8aad6b57caf88ae761381bbbc641f8de4656cc41d"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-004-scope.json",
+      "sha256": "1b6f5049e3c1ac43c2c4ca8afb51853f06aa20b9272b41037b86402f2ffe82d6"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-005-scope.json",
+      "sha256": "693126ce5b655dd3f9fb256e050675bb4406ab82c30fc013e2cfe2ee042f7ee9"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-006-scope.json",
+      "sha256": "5f38a7e17c33548a880894a3347200c635f64c6b7d09162884ca7156149e2b25"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-007-scope.json",
+      "sha256": "d07e9001f05e23d60d403499095a74f0bc58c7bfcb207b9c687228cad424f1aa"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-008-scope.json",
+      "sha256": "0d0522dfe983c83b45cc804fb95a78a2b7c5bef9f75e0fab64fd323aab5600e6"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-009-scope.json",
+      "sha256": "50ba7500977ab639aac349b4b0ca2754f44556fbb66948f8dc5590e2e1cc3a7e"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-010-scope.json",
+      "sha256": "832af185e076160ab11d37d30bb60f916733ac0dda135fead5458aba6a952e19"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-011-scope.json",
+      "sha256": "4e1c47a5775062331b2ed11811ca6abb9b0355dcb685cac92808a9f37beca87d"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-012-scope.json",
+      "sha256": "7063878d0761f226223959c6e1ad36ad07894d94ab4ba575de81228ab5652d4e"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-013-scope.json",
+      "sha256": "ea5885bd82c227db3b46e8a3a4a8d3f930ff8fbab0c1d96ed4b8a3d479e1ec36"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-014-scope.json",
+      "sha256": "abd2e82b0d270a83773a67d118517c6b225cf71eddf5e975f8ededa9a45f65a7"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-015-scope.json",
+      "sha256": "cb477a770b208848c24988aa7fa21b0b4d1711c71e20e7e2318b4de136d0c934"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-016-scope.json",
+      "sha256": "7fc7c9e56d1776e044249e2d606342404d60fc58844460c6fcf108c1cd4c0743"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-017-scope.json",
+      "sha256": "0cebe99b2df50ddbb8368e353f1adca3c601b61221bce793c204bf893b08d697"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-018-scope.json",
+      "sha256": "e059649a3d19c366974f5dbbe48cbe353e0962e41c8eef70e4b581f249ba6be7"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-019-scope.json",
+      "sha256": "1b741336194e6f5263fa97dbe960b8b1d0fa18cde227480f20c53b7e07ea4b73"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-020-scope.json",
+      "sha256": "22a74e1d8504f4d34dacf4172b4acfb4d2f0dc558e666efcdf1436633874a0ba"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-021-scope.json",
+      "sha256": "58a76d0042357cc5f8bc0531a626dcc6c4572941ee9fca40ec3142634847b395"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-022-scope.json",
+      "sha256": "c1bce0b0918e46f7a5e8ca9459c6db7f310395096033c737950396f015876929"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-023-scope.json",
+      "sha256": "6d679c3ab5995f938a7a0241b2de0423a7263fee0e9105e304073f68c12e558d"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-024-scope.json",
+      "sha256": "957167d7d7572771e9628263d104b2ca2e7ab357eb55cfb1c6b896b878f83325"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-025-scope.json",
+      "sha256": "f2d8f6a867570cc6a060075802ece037a6a13a60227408d166277d99377b6b12"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-026-scope.json",
+      "sha256": "0090544f4b8be2a555fb874274297f86e527d30aa3465c606b05e9d88af7cb88"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-027-scope.json",
+      "sha256": "2a778f0dbcaa9a2472f3b3cf993529598c91683ef28c65aa2f4ca7a5e83c6fa9"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-028-scope.json",
+      "sha256": "213a600a1e0c341ca5fcf789d77f42cd2576dc0d2e67e25de23951bfa7e65d8f"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-029-scope.json",
+      "sha256": "21e5eff8965e69f8e74e7e17605013f39161bf257bcb9f96776814b0bdf4cf2e"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-030-scope.json",
+      "sha256": "74e48573f5fae1b840f359b6e753469134985c45695f9daee7843a00f2dfd70a"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-031-scope.json",
+      "sha256": "ae599a7ffa08987d2f814e9cabdc1ed75055e8a1aa94200c3c8cfeb65dc2fc26"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-032-scope.json",
+      "sha256": "16bb904c6481d8a5658d3eb657751a595ab888c93cc75c14bc93af1c5f96471f"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-033-scope.json",
+      "sha256": "d76b0f69ec68e03ef0d4581b704c3e95bd931ee3573e534190c63096c5c10dab"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-034-scope.json",
+      "sha256": "360184be7573229389029cd37ed5be103fb33dcbee6f74fa2623c3ede0bef060"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-035-scope.json",
+      "sha256": "04085fc5fbece722e6ae896a96b6ef4a1faca8dae97beac5df8025195c8d29a0"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-036-scope.json",
+      "sha256": "2f2a091673b5906a51b41b338ee729fd061847332a212b4c121f1ba011a7cc79"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-037-scope.json",
+      "sha256": "1f5611af7b878051bf20083d9aa515d22b91e04f936976e2fdbdb5f5d9bf817c"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-038-scope.json",
+      "sha256": "3a265be3118c15bc7a43b1676b7dfbb9365147825c553dfa6f699f0e6eea49f8"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-039-scope.json",
+      "sha256": "3d6dbce0347cf42e6eb2488170bfef8cf749c6dd074d5d5d5d0017f49c0382b5"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-040-scope.json",
+      "sha256": "82edb973e51b16c6b7171b31244ce597ed0f7ce01f5b893f4efd92574e95d424"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-041-scope.json",
+      "sha256": "f71fb043a72d18cc12d3c9fc6aaa5419440ac1cc27b9366a36e3d23bd9a8eaac"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-042-scope.json",
+      "sha256": "64d2df3113ebd2fd3f9cc202df859f4a2b69c4064a96779a31b56893c6dfeed7"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-043-scope.json",
+      "sha256": "532f7efdc404ee460f348f46a20a5231b77222ad281f94003e369ceb50ad00b3"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-044-scope.json",
+      "sha256": "490a867071795e7aee5828fb2df3b8ff8cf2e69942d2d24ea60061c6d3dcd12a"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-045-scope.json",
+      "sha256": "18f0fe0ed2dd2565f0e154fd66c55869d08155b715ba7a1320da5fbc2f9617a0"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-046-scope.json",
+      "sha256": "e67fe114c539555d34a9f494e7734c534a78175d7cee0b925a4568c26a1bbea7"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-047-scope.json",
+      "sha256": "60de79c9d62345c4c814b0ab2bb642ce8ef609f8477e38cda83dfeb18ee81edb"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/metadata-scope.json",
+      "sha256": "3e211b98949039cf546c07f170990eddbe33f79995f7b6bc8e654e8ff88e772c"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/prepare-scope.json",
+      "sha256": "821286453a6287022d0ddbca8f5c83860b2ee9c4f1719258b6e6ae898eed851f"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/seal-scope.json",
+      "sha256": "164902349896222d3afccc4f7b611f3511de60679cca5deb252f9d82fc912350"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/verify-scope.json",
+      "sha256": "fcd07788ee20fcd65939bb8920d6f315126dbdfadfa77ec091fa5170716a383e"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-000-outer.json",
+      "sha256": "cbe14478fd2ff9201e7a5fb27e3298d013bd94c119ae60449ef255adc0827f59"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-001-outer.json",
+      "sha256": "c5bb4a95db71da2d7f683a64fdd7d7fa0d7206f735f29aac8837ddf2735731c1"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-002-outer.json",
+      "sha256": "9b8ff12904ce7da0ee0712487a04497342d66c0e37c12bbe5b7a3c1626f6e74a"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-003-outer.json",
+      "sha256": "514aea8426bcc1a246195e899197a28e7aef35e0244e39bf327e30491a973909"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-004-outer.json",
+      "sha256": "fc30974c81a2cdbc5b4937421eda4c7ff3fc77427819abfbaf606b68d5512794"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-005-outer.json",
+      "sha256": "6b792aca64fd2074ca32bd4896f3ad6272b8e8378af77c21a72ef238a87eef74"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-006-outer.json",
+      "sha256": "839fa85aed3b5fe41fb7978bca244d83b496031817447dba8bceea51e8e7c2f0"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-007-outer.json",
+      "sha256": "6b8673912ba52b303e5b1e9b5ecd701f54a291153f9538627912cebf0d65aef3"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-008-outer.json",
+      "sha256": "9c1fe78232c74247d7bcc88834616149ab97d5b6626b1a7c0829bc457ea808b5"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-009-outer.json",
+      "sha256": "f3740819e9f6d42a726cf2a39ba5f6ddbb23c8cf6acb339bf63e1d857f262226"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-010-outer.json",
+      "sha256": "bcf883dd36723771527d6230027acdf385db5c5f517a867c69f195eb7c683f49"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-011-outer.json",
+      "sha256": "bced29120b5bce8b81c79da9d300b1bc0ad9278e72337ba70cfeab0253a9ba5e"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-012-outer.json",
+      "sha256": "83b3554b62f994dc5122adad12b2f70b429487abe519ad78880b3ea5216701f6"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-013-outer.json",
+      "sha256": "fb6c9107eda68cce187923c22d592f67f0da6a1ee52be985ab41f31944914e4e"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-014-outer.json",
+      "sha256": "925d2cdeabaea3ca9a07bac243f2c4d0ae8e8ef0b6cccc070163b1ffd4fefdc6"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-015-outer.json",
+      "sha256": "d6882273b62249a651309beccc0c489d640fbd11c5d046c235b58254e7347d6e"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-016-outer.json",
+      "sha256": "41b1de1114dff1f2bbd76be897e1792d4690759fc87053c35d4e15800d009f3c"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-017-outer.json",
+      "sha256": "6db0329febe8730ebc822c2fd69f5e73cdfd872880f652b49a9e956ae46b47e6"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-018-outer.json",
+      "sha256": "59446b49cbd5292893c8b3ce965df50f64ea4cab991e4d4e7884c0d60bcb9859"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-019-outer.json",
+      "sha256": "6ce73cef714f035090410f09a5e504165bda749a1fd7913b9542bacbe41f6d2a"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-020-outer.json",
+      "sha256": "5668db2457a556ac2b84d3e1b6b0f18bca21e07928c0349476a77af398600060"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-021-outer.json",
+      "sha256": "aa7a82b9901f063bc69e9dc8e19e1de8a4f1dfb0737ad9c53b5e9b01e6588a37"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-022-outer.json",
+      "sha256": "16f3ff32ae9b2877bc4c61f677a83d3b5267fa4b4cdb8a533d32bcb1bbe923ba"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-023-outer.json",
+      "sha256": "19a45404b6dc46a5ffd36793e31a2c90291922f7f53726d7e323dcc263b2a8e3"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-024-outer.json",
+      "sha256": "1f4e24d307f8736ba5f7926ed140422e1e31eac169923f45bd462961d0ec48d4"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-025-outer.json",
+      "sha256": "5cc378a28fa4268e7aa166d2d785e5ffeee045556bb3fca12092c6aab8dac8e0"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-026-outer.json",
+      "sha256": "f4a9b794450eb092735e54e94604eb2869b36d2b41ec9ac5d944dbc3099582d1"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-027-outer.json",
+      "sha256": "bcc039c5a19bb162ed3f30232cfe4d2af8818aa27ad134d36b81a8b8e9630524"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-028-outer.json",
+      "sha256": "93d7253060fcc4b7d1677fe227a8f2233fd3c119531dbd8104567a8379cab1df"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-029-outer.json",
+      "sha256": "5f201bedba5fe1015669381440ca74eef4cde232f397ba3eefc198a0b2cddc9a"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-030-outer.json",
+      "sha256": "930162345b68fba4ac15ef868552d80a8b58a9ef6aaa2d18d5f5beafd04fe4e7"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-031-outer.json",
+      "sha256": "30a7c2a7dbff219e9f3213dd5e72b2598abbca107db09abc284568efc1cb9df6"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-032-outer.json",
+      "sha256": "34e5948aae05509874929036c202d2d9b4dab2a79bf456f47f47e50565bfd1f2"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-033-outer.json",
+      "sha256": "743f22fd59a704e8308392e32ae4cab682058238fd916e30d29d39ecade5618d"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-034-outer.json",
+      "sha256": "86815f7633a9d992fc5486df660cdd029dc637e9720cba0dedee3ba19cfaf6c6"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-035-outer.json",
+      "sha256": "42402cfc850aca281b5472e80d77acd5ef7be8e45f2d88d678edf7f3ff2188eb"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-036-outer.json",
+      "sha256": "82b56d09e437c037d89a2f9d96ee98cbcf9d14cb7c817c531580f331a0d837ce"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-037-outer.json",
+      "sha256": "ec88aa636bf35090a037f78fee8a3f0151432617b7164bfdc8b39a7a7709567d"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-038-outer.json",
+      "sha256": "8de1df69ea92e2510c697805f7932a11879cc696a870128d2ccc3ba1d0432227"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-039-outer.json",
+      "sha256": "c6d0328ba97d88a2e5fce0084b14230175d8ae5262a6d3242f5e8aa06c6151cb"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-040-outer.json",
+      "sha256": "7d6f75744954388f61b3b2247b920373f3438d1ae7e6aac068a4e116eaf45b20"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-041-outer.json",
+      "sha256": "8160c1a6fee571d602812556833cff9e5a848e57063e8eb64ada5010729e7196"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-042-outer.json",
+      "sha256": "3c7fb86e310a4264c7cf6938c1d99a5b970bae99bae9603efa737f8e567b3327"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-043-outer.json",
+      "sha256": "9c3ce8016cf1863afd32a72aaa6263253b476f9dd50a7d0139324c6f005ddb6e"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-044-outer.json",
+      "sha256": "faa3ca2ffc62d8bccde503a2b75181f1ee541879212fb0c78a8b0c62ec740391"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-045-outer.json",
+      "sha256": "9fb8f9aa6147407f8934ea6472607bae7d47b5f2761a1b6f895ebd7770ad7de8"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-046-outer.json",
+      "sha256": "ba4b4c61f84c36f72baf59ed8df4ac91e9ff1856fab3efc53aaac8f76d84290b"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/batch-047-outer.json",
+      "sha256": "b1dbf01dd83b2a19344a695e1b57ed2d53fe5206e47afbf9a9c5e301d12dabaf"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/metadata-outer.json",
+      "sha256": "051e8c6653113bc45503cf73ad8ac6965cb7a508319b8ff20dae8630c89ee2d7"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/prepare-outer.json",
+      "sha256": "eec2b2ca6383f0fd345affc9cbe3bc37dbd9ffa60aab449d9f411e6dc4445de5"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/seal-outer.json",
+      "sha256": "513a947d7415405904ea9b0654c63379fe4a726ca52d3a485598330cd0006e7d"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/verify-outer.json",
+      "sha256": "f53a70502bc5a86063418a2535abc3beca49b29e49a0a8e8189440a1d71c3d38"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/materials.json",
+      "sha256": "e0694da588ca38ed1315c07a799ef5954032b245a0253fcb59fe07859847ce99"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/tests.log",
+      "sha256": "2f8375c0b9bc40ab6d4e2a81c80334c5c591c6718369cce4a7b7ff0536b8a30b"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/seal.py",
+      "sha256": "9c6f2b2a62abacc6144ec1effe7a00ca6f9314ec5fd8235e82d157edc005e628"
+    },
+    {
+      "path": "build-native-m7-libabigail/qualification/run-batches.py",
+      "sha256": "50521f2af94c7be6220d162f084ede90537744a893daaf51e3cece2f7a6bf27a"
+    }
+  ],
+  "limits": [
+    "Segmented Git is a self-contained collection of bounded stores, not a monolithic mirror; staging adapter remains unqualified.",
+    "68 unstaged upstream Git links are recorded; full recursive upstream closure is not claimed.",
+    "Libabigail LFS pointer scan was not performed.",
+    "Effective BuildStream graph, isolated source cache, tool/sandbox qualification and bootstrap revalidation remain open.",
+    "Three local source context ambiguities, historical provenance and M3/human/hardware/platform/release gates remain open.",
+    "No application behavior, atomic/stale-save protection, build/install/tag/publish or broad media review changed/performed."
+  ]
+}

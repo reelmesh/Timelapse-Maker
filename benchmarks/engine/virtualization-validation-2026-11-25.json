@@ -1,0 +1,122 @@
+{
+  "date": "2026-11-25",
+  "scope": "Virtualized Import/Sequences grids and included-clip picker; partial M3",
+  "git_head": "8381d6b89a783b3d9f68f5d2aa4f8471e89fc58d",
+  "tests": {
+    "installed_python_wayland": "214 passed, 23 skipped, 4 deselected",
+    "host": "207 passed, 30 skipped, 4 deselected",
+    "focused_gui_and_app": "31 passed"
+  },
+  "tests_note": "Suites overlap. Installed run imports /app Python before pytest from /tmp. Host run precedes final visual-sizing adjustment; installed suite covers delivered source. Existing GTK/GLib/asyncio deprecation warnings remain.",
+  "contract": {
+    "models": "One shared Gio.ListStore of lightweight catalog items; GridView factories for Import/Sequences and ListView over SelectionFilterModel for the clip picker.",
+    "selection": "Gtk.MultiSelection stores export inclusion independently from viewed-clip Gtk.SingleSelection. Project references remain the persistence format.",
+    "recycling": "Bind refreshes text, checkbox state and current thumbnail source. Unbind detaches old thumbnail waiters; teardown disconnects callbacks and clears draw functions.",
+    "thumbnails": "Only viewport-visible images request native decoding; existing 128-entry LRU and single preview worker retained. Late completion redraws the current bound item.",
+    "geometry": "Thumbnail widget measures 16:9 height from width; no resize-driven content-height mutation. Existing layout, spacing, labels and selection styling retained.",
+    "complexity": "Indexed active-clip lookup, set-based membership when copying project selection, reused catalog references across edits. Removed eager per-sequence buttons/check widgets."
+  },
+  "catalog_measurement": {
+    "sequences": 10000,
+    "initial_live_card_images": 258,
+    "peak_live_card_images": 261,
+    "clip_picker_live_labels": 206,
+    "scan_ui_commit_seconds": 0.1769246089970693,
+    "thumbnail_cache_entries": 39
+  },
+  "catalog_measurement_note": "10,000 single-frame sequences are hard links to one generated 32x20 PNG. Live card-image counts include GTK prefetch in both grids; they are not total application widget/memory counts. UI commit is one observed run, not a real-time guarantee.",
+  "evidence": [
+    "Large catalog scrolls to beginning/middle/end across both grids without allocating one card per sequence",
+    "An export checkbox remains unchecked after scrolling away/back, then can be rechecked independently of active-clip selection",
+    "Included-clip picker reaches and activates the last item with a bounded label pool",
+    "Measured card size retains 16:9 proportions; cache remains <=128; New Project clears all bound cards and selection",
+    "Import/select/crop/save/reopen, background scanning/metadata, cancellation and manual relinking tests still pass",
+    "Nine installed widget captures at 1440x960, 1100x760 and maximized 1920x1048 checked for layout continuity"
+  ],
+  "installed_commit": "faeb579e42bf1820bee52e7011d4ea99bae253837461e9c2e79bfcc12de9855e",
+  "runtime": {
+    "date": "2026-11-25",
+    "branch": "51",
+    "architecture": "x86_64",
+    "sdk_commit": "17ad4fe17f65974cd25cbe07a55c06e836a4370bd339727bf871bf71f8ab9d58",
+    "platform_commit": "8aba85f0de529e165481ae5e7162643aae8b85ef3522e09680b7fb7fa277dcac",
+    "gtk": "4.24.1",
+    "libadwaita": "1.10.0",
+    "libvpx": "1.17.0",
+    "note": "Historical reproduction commits. CI follows security updates within GNOME 51 and must requalify changed runtime dependencies. The runtime GTK remains 4.24.1; packaging/gtk.json supplies app-private GTK 4.24.2 pending runtime adoption.",
+    "lcms2": "2.19",
+    "app_gtk": "4.24.2"
+  },
+  "source_sha256": {
+    "native/renderer.cpp": "b455b3bfa8479dc13db352dbd42885738f58bd6677c8047b16f1d20072fef460",
+    "native/color.hpp": "ed7673d62c0e403a13a7d327d750b7973c3cd3f0b05afa8a864498d0e802ea07",
+    "timelapse_maker/native.py": "46185f7376b7098f9241511ec8bc5f0e6d1e5c2215963f0f931b54815420566c",
+    "timelapse_maker/app.py": "5c2b951c3b6a6f384d1f63d946c5d15992ae0aa818c6f248730498ff6a7ec551",
+    "timelapse_maker/proxy.py": "76fc15d9ac21d779a0d56d0df3e594f48993b1b39ab94058faf5da6f80c505ef",
+    "tests/test_native.py": "6ae4645ca3c6dd33f4f30deb14b1acf6513e1bebec8f8a14d00fdc3010c12431",
+    "tests/test_app.py": "d9b6a89c0d5fe4bc0284b675089e1d0340a874b25b3294393247af531745bdb9",
+    "tests/test_workspace.py": "5b86236378e0efaa2c1cbfb764c1c28323b58a51347e7692e0a4f96d910f1de0",
+    "tests/test_proxy.py": "f0465ca947bb7cdb843f9d1710e7e224dbd5f2e4600cb7be4087c4b478c19908",
+    "packaging/native-dependencies.json": "3eb2cb78cc52f975c79d9e465c71c4f7f45f180555b153ed2d50353c00ca5fe2",
+    "timelapse_maker/engine.py": "8f188dca8541beba8f2a1e9ecd777a31092fb459aa7b1ac6bd800afb1cc23063",
+    "tests/test_engine.py": "9a4efb11f59a09040502fb0b6cdcec6e52a16ca434c63172d7aeac9e202a0f8e",
+    "timelapse_maker/workspace.css": "59a4468e4209742993b0a53f85da82f0084cc9fed344a6ab65f21dff48585cb0"
+  },
+  "installed_verified_sha256": {
+    "lib/python3.14/site-packages/timelapse_maker/__init__.py": "dd60d4013018b4ae6a569a445b13e013b1ccb97354999a40b0222453b19ccaf3",
+    "lib/python3.14/site-packages/timelapse_maker/_storage.py": "47b06b08cd3f19f5dfe98963ed2cd2cd4fee0d64e35423b465ae6051ffd5be84",
+    "lib/python3.14/site-packages/timelapse_maker/app.py": "5c2b951c3b6a6f384d1f63d946c5d15992ae0aa818c6f248730498ff6a7ec551",
+    "lib/python3.14/site-packages/timelapse_maker/engine.py": "8f188dca8541beba8f2a1e9ecd777a31092fb459aa7b1ac6bd800afb1cc23063",
+    "lib/python3.14/site-packages/timelapse_maker/framing.py": "a1e0fed95f6fdbce00ed011776fd9c600029f6ea8bcb6ceb7d30adcbf7991211",
+    "lib/python3.14/site-packages/timelapse_maker/monitoring.py": "8e29ebd2cb8b97bc19a539b5cd06b7ed1c4613329bc580005915b0e6927d4c19",
+    "lib/python3.14/site-packages/timelapse_maker/native.py": "46185f7376b7098f9241511ec8bc5f0e6d1e5c2215963f0f931b54815420566c",
+    "lib/python3.14/site-packages/timelapse_maker/presets.py": "877b525ed764aa4432fa9d158dc1f91763c38fc3dd035fe3c1cee628bdcbe161",
+    "lib/python3.14/site-packages/timelapse_maker/project.py": "c96d8a5226965b9e01d4bd1e37993955e481d756643e22e1db95a4c90aaede6e",
+    "lib/python3.14/site-packages/timelapse_maker/proxy.py": "76fc15d9ac21d779a0d56d0df3e594f48993b1b39ab94058faf5da6f80c505ef",
+    "lib/python3.14/site-packages/timelapse_maker/runner.py": "6d922cf6847f05368b73d062e8855ffeba040b54877c67d9515f92ab5b7ec359",
+    "lib/python3.14/site-packages/timelapse_maker/workspace.css": "59a4468e4209742993b0a53f85da82f0084cc9fed344a6ab65f21dff48585cb0",
+    "lib/python3.14/site-packages/timelapse_maker/timelapse-maker-mark.svg": "b60bd8c8be99bc83faeb3e776efe8048b7e64efc014be49ccae457f53acccc82",
+    "lib/python3.14/site-packages/timelapse_maker/icons/project.svg": "407151d8f59fe3261a25946e9343f60774ad7e26548444e45b6c0919b5db6d99",
+    "lib/python3.14/site-packages/timelapse_maker/icons/save.svg": "58556cf60baf64edb6135db19a5a19818e38f99543e6841cd7708a50a0bf7142",
+    "lib/python3.14/site-packages/timelapse_maker/icons/preferences.svg": "4970a2cc43708b99b0024503a232873c2c543a41f321bb770bf9caa460764d89",
+    "bin/timelapse-render": "a28006f815741c15fe20d2d51769879aad627fdadad5764d2b5af18565b4c541",
+    "lib/libgtk-4.so.1.2400.2": "18d572a553d824413468f70a1fb3c578060d2d332c6a2aef2341b81049f0f227",
+    "lib/timelapse-maker/ffmpeg/libavcodec.so.62.28.103": "90841475660856029ddf42cc276505b8cf26420a191e89d9e25b5d2d6c62681f",
+    "lib/timelapse-maker/ffmpeg/libavdevice.so.62.3.103": "21b63602951674a8879d56c3f091bb9112bebf52c1f01b87f2db106799e82f7d",
+    "lib/timelapse-maker/ffmpeg/libavfilter.so.11.14.103": "305644b7687a939807d67422779e453e8251dda58f9ea21995ba0268ac0cc4b7",
+    "lib/timelapse-maker/ffmpeg/libavformat.so.62.12.103": "df7c5553d031ba3b7be2c5eceb3a21009449ca12379a58328e18facb43b7eef6",
+    "lib/timelapse-maker/ffmpeg/libavutil.so.60.26.103": "0cc3dc13f03de19e9632f845f1bc793da9861f018f0c8126571eee553321ae32",
+    "lib/timelapse-maker/ffmpeg/libswresample.so.6.3.103": "a50834563aeb2a1ee7092b927ae87b2eff75323665b8364588bb8f0830054ecb",
+    "lib/timelapse-maker/ffmpeg/libswscale.so.9.5.103": "8283717b818e5081ab4ea6651e9f32ff17c48d8e63ccfd675ccff975a2aca8e2"
+  },
+  "native_and_libraries_unchanged_from": "scan-validation-2026-11-25.json",
+  "bundle_sha256": "23c5140f8e5ec33ac7336cc5cf59c739ee4a593181444168f14ab2064a4fa0d8",
+  "logs_sha256": {
+    "host": "049affdebfa77064b91da08c44b3e1afe9f16e632760af14c46f091bc13a224d",
+    "gui-final": "560d4aa24c71cff7016c5ee12cba73e4a78f4408ba0ed2befab441066b5575e4",
+    "installed": "1726211c6f9fcecca091ed844cab2c4d018380271be98bc29a59f3276c36f597",
+    "package": "07aa33cd1ac5ac181028fee0959603977b6b8fd1b5e96704caa46a3d7715f510",
+    "install": "a828a82b4b0d046b3c14edf8eed49945ae29059a03367295ca4c1bd2284ffde3",
+    "capture-installed": "2369386e03ba052740b869503fbd89199deec56ec36793a9af88929ae523205a"
+  },
+  "metrics_sha256": "f5f749574f6cf162791c7859de819f352cbd6cdadc949880bc327068f2cad913",
+  "captures_sha256": {
+    "virtual-import-normal.png": "c9a424dae77f360bb053cfc2401d630236b9f0c9365e3b5ac910b978b815ea68",
+    "virtual-import-compact.png": "2625eae30c5bc0a7bc5bdc8d8769c5d9f3e51414b7a5111c0864b23514325fec",
+    "virtual-import-maximized.png": "366fa84a4ecd48104864acc95f8022542cc9d5ba48d2a53ffd337a2e362064aa",
+    "virtual-sequences-normal.png": "17bde6a7ef8ef23efda10e3afb0c921d4deff054c372213a3a55ae87b3815fc6",
+    "virtual-sequences-compact.png": "9f33ee0bb8095a526bce9b67886532598fea27ad1d9b0670ee6ef0699262b6fd",
+    "virtual-sequences-maximized.png": "bfcc32665ea84997fbd371f375b380ecdba441fe2be15c6454e813a637266038",
+    "virtual-framing-normal.png": "4ec2fb721ffa2af75c90be3b35c98c63e2f0c16827dc539dbcdee927a373197c",
+    "virtual-framing-compact.png": "85e133caa6efdcc6405c7f0af8e686483523f337b4a8fd328967b9a437508c9e",
+    "virtual-framing-maximized.png": "637e8f1c13a6f10e26e993a68ec28cd846306153c2f1fd7670b6e89ebbb1ace0"
+  },
+  "remaining_limits": [
+    "Catalog items/frame paths, selection snapshots and undo history still scale with catalog/frame/edit count; no aggregate application/GPU memory cap.",
+    "Large full-resolution real-photo catalogs, slow storage, extended editing sessions and manual keyboard/accessibility walkthrough remain unqualified.",
+    "Native Timing/Build Preview migration, display calibration, packaged GPU and AMD qualification remain open.",
+    "Intentional memory-stop probes excluded. Native/GPU/sanitizer requalification not repeated for GTK/Python/CSS changes; native/private-library hashes unchanged.",
+    "Source checkpoint retained locally. No push or release."
+  ],
+  "source_checkpoint": "build-native-foundation/baseline/source-after-virtualization.tar.gz"
+}

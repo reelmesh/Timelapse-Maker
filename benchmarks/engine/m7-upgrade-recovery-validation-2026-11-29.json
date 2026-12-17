@@ -1,0 +1,216 @@
+{
+  "date": "2026-11-29",
+  "scope": "Isolated foundation schema7 to corrected clean schema14 same-ref Flatpak update and rollback",
+  "preserved_before": {
+    "foundation": "95857d612ff7f82aa1dcfcaea7c90034a68b81e1037dc47b453a09e8b7750c62",
+    "m6-qualification": "f801d69f06386c408ead7d0d468cd8e658c15a56214b772dfb9dbc8b96966ccc",
+    "m7-clean": "86e08f60a355777ba5cabf689cbec8606430d7b8f21dccb2157bf68a52c84913",
+    "master": "412e964ff380e7ca6b3afdf5daa2120e9a9002cb5294861101c2ad7b3c363753",
+    "current": "x86_64/foundation",
+    "user_config": {
+      "user-dirs.dirs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "preserved_after": {
+    "foundation": "95857d612ff7f82aa1dcfcaea7c90034a68b81e1037dc47b453a09e8b7750c62",
+    "m6-qualification": "f801d69f06386c408ead7d0d468cd8e658c15a56214b772dfb9dbc8b96966ccc",
+    "m7-clean": "86e08f60a355777ba5cabf689cbec8606430d7b8f21dccb2157bf68a52c84913",
+    "master": "412e964ff380e7ca6b3afdf5daa2120e9a9002cb5294861101c2ad7b3c363753",
+    "current": "x86_64/foundation",
+    "user_config": {
+      "user-dirs.dirs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "temporary_commits": {
+    "old": "3b0a426d407f01c099245dbdbb307b2d4f102c68516845cc8a895c550c202e1d",
+    "candidate": "7ce8d93d50a64346bfd2f49f1e178e3bed66307f29eae0ebb3c1f44f9fad8422"
+  },
+  "update": {
+    "commit": "7ce8d93d50a64346bfd2f49f1e178e3bed66307f29eae0ebb3c1f44f9fad8422",
+    "state_unchanged_by_update": true
+  },
+  "schema_fix": {
+    "changed_files": [
+      "share/glib-2.0/schemas/gschemas.compiled"
+    ],
+    "before": "5066bdcc9ec35e8359585ae8444b53c6b7c389e038ecfc1e816b5e884cca459d",
+    "after": "fe8a3d46daa623cd0d70e13e9e6cdffd5863330d66fe313b8a0e0dc764cf90d1"
+  },
+  "candidate": {
+    "source_version": 7,
+    "saved_version": 14,
+    "clip_id": "1097a62b-6de1-4b49-a72b-b996f5784792",
+    "original_preserved": true,
+    "preferences_migrated_and_persisted": true,
+    "presets_preserved": true,
+    "stale_save_rejected_with_overwrite": true,
+    "offline_verified_relink_retains_settings_and_identity": true,
+    "gui_cli_mcp_reopen_agree": true
+  },
+  "rollback": {
+    "commit": "3b0a426d407f01c099245dbdbb307b2d4f102c68516845cc8a895c550c202e1d",
+    "backup_restore": true,
+    "old_build_open_and_resave": true,
+    "new_schema_rejected": true
+  },
+  "tests": {
+    "tests": "2",
+    "failures": "0",
+    "errors": "0",
+    "skipped": "0",
+    "time": "4.347"
+  },
+  "post_review_seeded_preset_guard_checked": true,
+  "runs": {
+    "candidate-update": {
+      "returncode": 0,
+      "seconds": 10.163942033992498,
+      "kernel_peak_mib": 427.34375,
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      },
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "stop_reason": null
+    },
+    "installed-upgrade": {
+      "returncode": 0,
+      "seconds": 5.09094438100874,
+      "kernel_peak_mib": 316.1484375,
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      },
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "stop_reason": null
+    },
+    "rollback": {
+      "returncode": 0,
+      "seconds": 1.5612575679988367,
+      "kernel_peak_mib": 68.765625,
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      },
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "stop_reason": null
+    },
+    "cleanup": {
+      "returncode": 0,
+      "seconds": 1.0073316670022905,
+      "kernel_peak_mib": 67.578125,
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      },
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "stop_reason": null
+    }
+  },
+  "temporary_branch_and_remote_removed": true,
+  "production_change": "Meson post_install compiles application preferences into installed schema cache",
+  "preserved_installed_builds_include_fix": false,
+  "limitations": [
+    "Old-build preferences seeded with private compilation of old schema because installed foundation cache omits it.",
+    "Keyfile backend and two synthetic PNGs; real-user dconf and arbitrary historical release migrations not qualified.",
+    "Corrected candidate only differs from clean payload in compiled schema cache; no native/dependency rebuild.",
+    "Rollback restores config backup and old project; schema14 project remains intentionally unreadable by old build.",
+    "M3, source closure, GPU/AMD, human accessibility/visual and tagged release gates remain open."
+  ],
+  "harness_failures": [
+    "Missing export directory in initial staging.",
+    "Old seed and explicit installed regression exposed actual absent app schema.",
+    "Flatpak overrode XDG paths; two newly created fixture files moved to private config, original config hashes restored; subsequent XDG overrides occur inside sandbox."
+  ],
+  "changed_source_hashes": {
+    "meson.build": "293094e4f05834ee476f1034bd03d7f06d006f48f9ba96fd34c28bb8e83bbf5c",
+    "tests/test_m7_clean_build.py": "e0979ae5975b6a8d7e5d0d193a660f0921b69714d6a0ae9790b8cea5dbcf178f",
+    "tests/test_m7_upgrade_recovery.py": "2072a284e5f1c352d55bf9e1ecf3cd00a2aa77b2d0a1822470c170b189ae2d37"
+  },
+  "raw_evidence_hashes": {
+    "build-native-m7-upgrade/qualification/after.json": "29cc595b8665fa9fb37455d09e59befb6591516fd1a3fcaad3e519105fd18389",
+    "build-native-m7-upgrade/qualification/attempt1/before.json": "29cc595b8665fa9fb37455d09e59befb6591516fd1a3fcaad3e519105fd18389",
+    "build-native-m7-upgrade/qualification/attempt1/prepare-outer.json": "ff1531647346136d3c14b3d82233ba0b532a5581520e41e7c65efd6a67e8b675",
+    "build-native-m7-upgrade/qualification/attempt1/prepare-scope.json": "4499988c89c86f9b716f278a1b335de89b6e75d22e2b6a5c09f7062c7a65e544",
+    "build-native-m7-upgrade/qualification/attempt1/prepare.log": "5d553a731052bb6f3b5a0d6b5141ebf6e5f98af4d527c1107fcd64ac1bf0a4aa",
+    "build-native-m7-upgrade/qualification/before.json": "29cc595b8665fa9fb37455d09e59befb6591516fd1a3fcaad3e519105fd18389",
+    "build-native-m7-upgrade/qualification/candidate-update-outer.json": "214cf89302dd8b4950aa4931620f78dcbe674d9d7fe122e3bfd2b3e4b433f25a",
+    "build-native-m7-upgrade/qualification/candidate-update-scope.json": "a812959e0f566a8ff852d4b1017b480201e563b8591480783a04928a24681ceb",
+    "build-native-m7-upgrade/qualification/candidate-update.log": "9c4d3bb5785a0f06629099a07c059981c7fa9d445df099a7fc685bc5dd6223a1",
+    "build-native-m7-upgrade/qualification/cleanup-outer.json": "7f009ee79bc6adfada8a6c31d0e57b27c1dac0ebb4c0ef8d4783fc1de25669c7",
+    "build-native-m7-upgrade/qualification/cleanup-scope.json": "64044a48ba7fa20b69df932d4fbe213884a12ae06224e3c9bd5b7e35abc8dcf3",
+    "build-native-m7-upgrade/qualification/cleanup.log": "59c004bd9d5b603606a00592437d613b98caf1b53cf26d2d9a67910fa32f9f5e",
+    "build-native-m7-upgrade/qualification/commits.json": "c3d0f18c4cbadc775ad36639fd0f062dcc90a23b17eafa45fa8e91b3210917ed",
+    "build-native-m7-upgrade/qualification/installed-schema-before-outer.json": "bc2cd1f1935460253d6913f78d1f73da440284690c7c08e13aed2224eb0053cf",
+    "build-native-m7-upgrade/qualification/installed-schema-before-scope.json": "cfee442a518010e119b407357b14f8d2bbfebb9f86b32aed525626c0f49856d8",
+    "build-native-m7-upgrade/qualification/installed-schema-before-source.json": "139458de228311aacd4f33642b85e3d48dfe8ed6f296a1dee44300315d84eb0d",
+    "build-native-m7-upgrade/qualification/installed-schema-before.log": "989057a3868f5191d5dfca5f19a5e26178a051b208d4110d024f0b3139852dcb",
+    "build-native-m7-upgrade/qualification/installed-schema-before.xml": "ec866161299c02b2b0e4e33ad1ac862183795fa14054d00fd3814c96f13ad76a",
+    "build-native-m7-upgrade/qualification/installed-upgrade-outer.json": "5d1fbee9047dff34c93de6eac2531040f0f111a41274b66e584b2a617783d09e",
+    "build-native-m7-upgrade/qualification/installed-upgrade-scope.json": "716a4866a25825db1e4a6fe18f763f5aab9254a0351f45c10fd2cb7b1d6947b3",
+    "build-native-m7-upgrade/qualification/installed-upgrade-source.json": "139458de228311aacd4f33642b85e3d48dfe8ed6f296a1dee44300315d84eb0d",
+    "build-native-m7-upgrade/qualification/installed-upgrade.log": "c74947f893a0b33e4c78e007246599bdf4dc1a4c8377c5bf96ddec15312560c8",
+    "build-native-m7-upgrade/qualification/installed-upgrade.xml": "916735975c57cd139b5d689cf5c1ae2061dda587ade4c2b08a65678a316a5bc9",
+    "build-native-m7-upgrade/qualification/manage.py": "c91fa4ff7b5141c9a676ce162b9445918eb7363593be0877afe284c8f8a904e5",
+    "build-native-m7-upgrade/qualification/outer-hardware.py": "557854abbcea8b437be786c8f175da0daa41d675cbdb3d986976242be9d53630",
+    "build-native-m7-upgrade/qualification/prepare-command.json": "cd1cfd6b41624e660460510cba71550fbf2c22a022f81fdc7606cfc975bf51c0",
+    "build-native-m7-upgrade/qualification/prepare-outer.json": "1ba358b5f173e0f7ba6119dd8c1ff439f3968e833f331c0732f85a236c90bdef",
+    "build-native-m7-upgrade/qualification/prepare-resume-outer.json": "b8c9975bba6cda28c24d7d47b988e34bb1210394939c4fecdd49ef80ab713f1d",
+    "build-native-m7-upgrade/qualification/prepare-resume-scope.json": "77ed6edbf2828d1786d701b41ff16ef1aa5157e59ed98d3012f4bfaee31ea778",
+    "build-native-m7-upgrade/qualification/prepare-resume.log": "3f474a09c4f944bb97f3dde79878bd399d479653e219269aa9d1703164eca122",
+    "build-native-m7-upgrade/qualification/prepare-scope.json": "58cbf19336b7071f4f6dc7878f2510a2ad546709f769b3d78933934551ce20e9",
+    "build-native-m7-upgrade/qualification/prepare.log": "01ed61c0ca8c759431b7fdd1bb592271ea42f1de7c6cf79dc6a7a2c4073ce13b",
+    "build-native-m7-upgrade/qualification/rollback-outer.json": "63bfd2417e766f9c9b3ebf501c5dc4ac64ee1d26c842888b786495d9059e53cb",
+    "build-native-m7-upgrade/qualification/rollback-scope.json": "07e4ee66f9c6541cf09b780f066dc0809d6af1222a575ea5f31155135d2df2de",
+    "build-native-m7-upgrade/qualification/rollback.json": "97fd76cca7acb09e2a9879a01c17a7bcaad34a4117e0663a021d64e59d9badd0",
+    "build-native-m7-upgrade/qualification/rollback.log": "2545892ab6765fa5504a8bafd609f43fccc10fad18e984d98b9825fe5dd08947",
+    "build-native-m7-upgrade/qualification/run-phase.py": "3517765fe22a73149a65b8e55335c798931109f24a3bf29e6d45cf8e9212846e",
+    "build-native-m7-upgrade/qualification/run-schema-before.py": "e2623d5976e60b7c240917dfdcd6206eac4228871c071cc66f915a7446a8b748",
+    "build-native-m7-upgrade/qualification/run-tests.py": "2aff6ceef8f941104bfddbbf0ab049f1107497833ad2c199f2eef6d751786cdb",
+    "build-native-m7-upgrade/qualification/schema-fix.json": "7745615fa6bf06912001f9420a8c9f343a67047aa929a2ba4de1920cd168fd4f",
+    "build-native-m7-upgrade/qualification/scope-hardware.py": "2b6ebbb4d805808085e79819191536dfcd43ea95188b9bafd966584a705e2922",
+    "build-native-m7-upgrade/qualification/seed.py": "6dc5cff7f77b270b21beb513600eece5ab8d36fce7d7fc3e0390769a09f3a3a3",
+    "build-native-m7-upgrade/qualification/state-before.json": "5d0d8080f8eb4f72bdaa068de6ebbed197c2b3874cafb20d9289a399374b928d",
+    "build-native-m7-upgrade/qualification/updated.json": "271677c1a68dac00b1985b226ed12c83c9d0b6f40bf14c18595903987dc29fe0"
+  }
+}

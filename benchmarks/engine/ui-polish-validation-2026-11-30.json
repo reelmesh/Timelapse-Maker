@@ -1,0 +1,50 @@
+{
+  "date": "2026-11-30",
+  "scope": "GTK presentation only; source overlay in installed runtime, not a new installed build",
+  "checks": {
+    "before_capture": 1,
+    "after_capture_and_targeted_gui": 6
+  },
+  "sizes": [
+    [
+      1440,
+      960
+    ],
+    [
+      1180,
+      760
+    ],
+    [
+      1920,
+      1048
+    ]
+  ],
+  "source_sha256": {
+    "app.py": "7103cdfb1aa38103c604a255144be662ce1e6611ff06415749220fdadf6a5764",
+    "workspace.css": "accd8729dc1329102beb5f7811ee4423e6cca1f956962af1c243a1ebd3e6a349",
+    "pan_zoom_ui.py": "5f6ed5de98a5b3fa5ac74d426b0dd6567350c970206e295ded3fa1713c14257f",
+    "straighten_ui.py": "cdbec716541f25e5b1a359630506ec9606e3909dbeda435ef2136447f29cec02",
+    "warp_ui.py": "1531448e1dfcdfd0d4c3de0134ee2e9450e66715daf46f465457ee81dd2c1c84",
+    "lens_ui.py": "490f75b0c8ae7e91abdcc54044e82fc6f8eb784984f998275084bb83fcebfdb1"
+  },
+  "installed_state_after": {
+    "foundation": "95857d612ff7f82aa1dcfcaea7c90034a68b81e1037dc47b453a09e8b7750c62",
+    "m6-qualification": "f801d69f06386c408ead7d0d468cd8e658c15a56214b772dfb9dbc8b96966ccc",
+    "m7-clean": "86e08f60a355777ba5cabf689cbec8606430d7b8f21dccb2157bf68a52c84913",
+    "master": "412e964ff380e7ca6b3afdf5daa2120e9a9002cb5294861101c2ad7b3c363753",
+    "current": "x86_64/foundation",
+    "user_config": {
+      "glib-2.0/settings/keyfile": "f6ed12bdd9c6c118ca2f71134de4973e81f5822e3497646102f5d6352330840e",
+      "user-dirs.dirs": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "m7-preferences": "ea17256827f7247677e91eb7730d7a8459220292143b7ba1c4b15b60e03687c1"
+  },
+  "artifacts": "build-native-ui-polish/qualification",
+  "limits": [
+    "Synthetic images for layout",
+    "No human acceptance",
+    "No full-suite, hardware, export or CLI/MCP rerun",
+    "Installed candidates unchanged"
+  ],
+  "installed_commits_match_previous_qualification": true
+}

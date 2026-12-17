@@ -1,0 +1,1014 @@
+{
+  "date": "2026-11-26",
+  "scope": "Longer real-photo speed-node playback, bounded retention, loops and uncached/cached comparison",
+  "installed_commit": "d3416c27bf2d7378ca108c4e486e41fb8f3049a143d9e0c9991c0b71c0825034",
+  "installed_verified_sha256": {
+    "lib/python3.14/site-packages/timelapse_maker/__init__.py": "dd60d4013018b4ae6a569a445b13e013b1ccb97354999a40b0222453b19ccaf3",
+    "lib/python3.14/site-packages/timelapse_maker/_storage.py": "47b06b08cd3f19f5dfe98963ed2cd2cd4fee0d64e35423b465ae6051ffd5be84",
+    "lib/python3.14/site-packages/timelapse_maker/app.py": "b79c193b85b187ad0e19a44971b0eb584bf33a75d75ec8771edfd1898cc6af18",
+    "lib/python3.14/site-packages/timelapse_maker/engine.py": "5e02c165db234e277f9bebc43897e73c91ecc4b239a75713637995ddf781c903",
+    "lib/python3.14/site-packages/timelapse_maker/framing.py": "a1e0fed95f6fdbce00ed011776fd9c600029f6ea8bcb6ceb7d30adcbf7991211",
+    "lib/python3.14/site-packages/timelapse_maker/monitoring.py": "8e29ebd2cb8b97bc19a539b5cd06b7ed1c4613329bc580005915b0e6927d4c19",
+    "lib/python3.14/site-packages/timelapse_maker/native.py": "68a642a3a07ee9b1ce148c8469e9bf6a3e6cb8c82678514d8a94bc672812e8f6",
+    "lib/python3.14/site-packages/timelapse_maker/presets.py": "ba5d15ad91a506231e8f3e145bc163ab54221208be8b2a37320daa0071723f13",
+    "lib/python3.14/site-packages/timelapse_maker/project.py": "e23f5ac22ef8e719f31570330c839d9239dbb1ef7102425b637ecedf43c2faf3",
+    "lib/python3.14/site-packages/timelapse_maker/proxy.py": "e83277e9651130e224e824637e4818bc4957dcbd20b67fb5b1f80330bbbd10ee",
+    "lib/python3.14/site-packages/timelapse_maker/runner.py": "bc3fd3a6f487d63066635207517c31a3a8ca1a076019e5fa6ca319e916217b2f",
+    "lib/python3.14/site-packages/timelapse_maker/workspace.css": "cc61d6bc444ddb27023bd8ad7b3205ca5ac190b13f5a6236f26a99dedefe2843",
+    "lib/python3.14/site-packages/timelapse_maker/timelapse-maker-mark.svg": "b60bd8c8be99bc83faeb3e776efe8048b7e64efc014be49ccae457f53acccc82",
+    "lib/python3.14/site-packages/timelapse_maker/icons/project.svg": "407151d8f59fe3261a25946e9343f60774ad7e26548444e45b6c0919b5db6d99",
+    "lib/python3.14/site-packages/timelapse_maker/icons/save.svg": "58556cf60baf64edb6135db19a5a19818e38f99543e6841cd7708a50a0bf7142",
+    "lib/python3.14/site-packages/timelapse_maker/icons/preferences.svg": "4970a2cc43708b99b0024503a232873c2c543a41f321bb770bf9caa460764d89",
+    "bin/timelapse-render": "f230051e257ef654ce40afdbf61fb4469e04d6778d10065690263af763e0b4ea",
+    "lib/libgtk-4.so.1.2400.2": "18d572a553d824413468f70a1fb3c578060d2d332c6a2aef2341b81049f0f227",
+    "lib/timelapse-maker/ffmpeg/libavcodec.so.62.28.103": "90841475660856029ddf42cc276505b8cf26420a191e89d9e25b5d2d6c62681f",
+    "lib/timelapse-maker/ffmpeg/libavdevice.so.62.3.103": "21b63602951674a8879d56c3f091bb9112bebf52c1f01b87f2db106799e82f7d",
+    "lib/timelapse-maker/ffmpeg/libavfilter.so.11.14.103": "305644b7687a939807d67422779e453e8251dda58f9ea21995ba0268ac0cc4b7",
+    "lib/timelapse-maker/ffmpeg/libavformat.so.62.12.103": "df7c5553d031ba3b7be2c5eceb3a21009449ca12379a58328e18facb43b7eef6",
+    "lib/timelapse-maker/ffmpeg/libavutil.so.60.26.103": "0cc3dc13f03de19e9632f845f1bc793da9861f018f0c8126571eee553321ae32",
+    "lib/timelapse-maker/ffmpeg/libswresample.so.6.3.103": "a50834563aeb2a1ee7092b927ae87b2eff75323665b8364588bb8f0830054ecb",
+    "lib/timelapse-maker/ffmpeg/libswscale.so.9.5.103": "8283717b818e5081ab4ea6651e9f32ff17c48d8e63ccfd675ccff975a2aca8e2",
+    "lib/python3.14/site-packages/timelapse_maker/playback.py": "24c76a0d1f897961883b4d69dad7a10c8f87ae84d110590679aa04a67328d692",
+    "lib/python3.14/site-packages/timelapse_maker/timing_ui.py": "a31a9c58bdddd1756243cfa8c080e5ee151397ed77caf5b8ce55b788123873e6",
+    "lib/python3.14/site-packages/timelapse_maker/retime.py": "4368a9257960ed6389b5fac7fdbbea71b13d9a591d6d69b3034ad94dc6232ca4",
+    "lib/python3.14/site-packages/timelapse_maker/retime_ui.py": "6cca244f40cf2dc11ac240733959a18f336f7ea4bdd3090c5dfc8453f59c319f"
+  },
+  "production_changes": false,
+  "verdict": {
+    "memory": "No sustained GUI RSS growth observed after warm-up during this ten-minute run.",
+    "correctness": "Frame order, source-map agreement, hold, seek, pause/resume, reset and cache cleanup passed in both runs.",
+    "throughput": "Not qualified for sustained cold 24 fps with fast retiming. Normal-cache repeats reach about 24 fps after preparation; the first pass and repeated two-window eviction still stall."
+  },
+  "diagnostic_128_mib": {
+    "last_minute_request_latency": {
+      "count": 1329,
+      "median_ms": 6.19,
+      "p95_ms": 20.59,
+      "p99_ms": 210.91,
+      "max_ms": 359.26
+    },
+    "post_60s_interval_fps": [
+      22.764323940008627,
+      22.196915165587477,
+      21.981223087925894,
+      22.714490383387858,
+      19.847576783553464,
+      22.848573651889406,
+      15.91285647560329,
+      22.248169273058636,
+      22.14703803114048
+    ],
+    "report": {
+      "source": "/home/carlosm/Documents/Dev/Py-Timelapse-Maker/timelapse_test_images",
+      "inventory_before": {
+        "files": 11023,
+        "bytes": 43962287616,
+        "suffixes": {
+          ".jpg": 11023
+        },
+        "metadata_sha256": "d97614605aba799232fb24f01909c428f4cbc0c74c577fd05af0a1018bbb41a4"
+      },
+      "app_module": "/app/lib/python3.14/site-packages/timelapse_maker/app.py",
+      "cache_root": "/home/carlosm/.codex/worktrees/9ea7/Py-Timelapse-Maker/build-native-foundation/retime-soak-10min/cache/timelapse-maker/previews",
+      "gtk_renderer": "VulkanRenderer",
+      "cache_limit_bytes": 134217728,
+      "long_sequence_fixture": false,
+      "retime_nodes": true,
+      "sequence_frame_count": 1073,
+      "first_source_path": "/home/carlosm/Documents/Dev/Py-Timelapse-Maker/timelapse_test_images/P1280001.JPG",
+      "timing_settings": {
+        "input_fps": 24.0,
+        "output_fps": 24.0,
+        "codec_id": "h264_mp4",
+        "crf": 23,
+        "scale": "original",
+        "custom_width": null,
+        "custom_height": null,
+        "output_basename": "",
+        "crop_enabled": true,
+        "crop_x": 1576,
+        "crop_y": 12,
+        "crop_width": 1440,
+        "crop_height": 2560,
+        "retime_enabled": true,
+        "retime_speed": 1.0,
+        "retime_preset": "linear",
+        "retime_nodes": [
+          {
+            "position": 0,
+            "speed": 1.0,
+            "mode": "auto",
+            "in_reach": 0.3333333333333333,
+            "in_slope": 0.0,
+            "out_reach": 0.3333333333333333,
+            "out_slope": 0.0
+          },
+          {
+            "position": 0.34974358974358977,
+            "speed": 0.5,
+            "mode": "split",
+            "in_reach": 0.3333333333333333,
+            "in_slope": 0.0,
+            "out_reach": 0.3333333333333333,
+            "out_slope": 6.75
+          },
+          {
+            "position": 0.6697435897435897,
+            "speed": 2,
+            "mode": "auto",
+            "in_reach": 0.3333333333333333,
+            "in_slope": 0.0,
+            "out_reach": 0.3333333333333333,
+            "out_slope": 0.0
+          },
+          {
+            "position": 1,
+            "speed": 1.0,
+            "mode": "auto",
+            "in_reach": 0.3333333333333333,
+            "in_slope": 0.0,
+            "out_reach": 0.3333333333333333,
+            "out_slope": 0.0
+          }
+        ],
+        "trim_start": 11,
+        "trim_end": 986,
+        "hold_seconds": 1
+      },
+      "map_points": 260,
+      "source_frame_count": 999,
+      "timing_speed": null,
+      "output_duration": 44.708333333333336,
+      "prepare_seconds": 0.8256868209864479,
+      "cache_bytes": 66355232,
+      "source_size": [
+        4592,
+        2584
+      ],
+      "display_size": [
+        1280,
+        720
+      ],
+      "seek_indices": [
+        0,
+        536,
+        1071,
+        1072,
+        0
+      ],
+      "playback_seconds": 600.0710043530271,
+      "completed": true,
+      "checkpoints": [
+        {
+          "label": "baseline",
+          "gui_mib": 239.44140625,
+          "total_mib": 239.44140625,
+          "swap_mib": 0.0,
+          "fd_count": 66,
+          "threads": 15
+        },
+        {
+          "label": "before_prepare",
+          "gui_mib": 252.64453125,
+          "total_mib": 258.59765625,
+          "swap_mib": 0.0,
+          "fd_count": 73,
+          "threads": 29
+        },
+        {
+          "label": "seek_0",
+          "gui_mib": 252.62109375,
+          "total_mib": 258.57421875,
+          "swap_mib": 0.0,
+          "fd_count": 75,
+          "threads": 27
+        },
+        {
+          "label": "seek_536",
+          "gui_mib": 258.36328125,
+          "total_mib": 319.625,
+          "swap_mib": 0.0,
+          "fd_count": 77,
+          "threads": 30
+        },
+        {
+          "label": "seek_1071",
+          "gui_mib": 261.0234375,
+          "total_mib": 309.6640625,
+          "swap_mib": 0.0,
+          "fd_count": 77,
+          "threads": 30
+        },
+        {
+          "label": "seek_1072",
+          "gui_mib": 261.0234375,
+          "total_mib": 340.7734375,
+          "swap_mib": 0.0,
+          "fd_count": 77,
+          "threads": 30
+        },
+        {
+          "label": "seek_0",
+          "gui_mib": 261.02734375,
+          "total_mib": 313.3515625,
+          "swap_mib": 0.0,
+          "fd_count": 77,
+          "threads": 30
+        },
+        {
+          "label": "playback_60s",
+          "gui_mib": 265.984375,
+          "total_mib": 390.07421875,
+          "swap_mib": 0.0,
+          "fd_count": 74,
+          "threads": 29,
+          "painted_frames": 1367,
+          "loops": 1,
+          "interval_fps": 22.781311400436156,
+          "presented_frames": 1367,
+          "held_frames": 24,
+          "unfocused_paints": 0,
+          "active": true,
+          "gui_last_minute_median_mib": 265.32421875,
+          "aggregate_last_minute_peak_mib": 407.22265625
+        },
+        {
+          "label": "playback_120s",
+          "gui_mib": 266.6875,
+          "total_mib": 266.6875,
+          "swap_mib": 0.0,
+          "fd_count": 73,
+          "threads": 28,
+          "painted_frames": 2733,
+          "loops": 2,
+          "interval_fps": 22.764323940008627,
+          "presented_frames": 2733,
+          "held_frames": 48,
+          "unfocused_paints": 0,
+          "active": true,
+          "gui_last_minute_median_mib": 266.578125,
+          "aggregate_last_minute_peak_mib": 404.1171875
+        },
+        {
+          "label": "playback_180s",
+          "gui_mib": 266.703125,
+          "total_mib": 395.6796875,
+          "swap_mib": 0.0,
+          "fd_count": 74,
+          "threads": 29,
+          "painted_frames": 4065,
+          "loops": 3,
+          "interval_fps": 22.196915165587477,
+          "presented_frames": 4065,
+          "held_frames": 72,
+          "unfocused_paints": 0,
+          "active": true,
+          "gui_last_minute_median_mib": 266.69921875,
+          "aggregate_last_minute_peak_mib": 404.41796875
+        },
+        {
+          "label": "playback_240s",
+          "gui_mib": 266.69921875,
+          "total_mib": 266.69921875,
+          "swap_mib": 0.0,
+          "fd_count": 73,
+          "threads": 28,
+          "painted_frames": 5384,
+          "loops": 5,
+          "interval_fps": 21.981223087925894,
+          "presented_frames": 5384,
+          "held_frames": 120,
+          "unfocused_paints": 0,
+          "active": true,
+          "gui_last_minute_median_mib": 266.703125,
+          "aggregate_last_minute_peak_mib": 404.40234375
+        },
+        {
+          "label": "playback_300s",
+          "gui_mib": 266.7109375,
+          "total_mib": 266.7109375,
+          "swap_mib": 0.0,
+          "fd_count": 73,
+          "threads": 28,
+          "painted_frames": 6747,
+          "loops": 6,
+          "interval_fps": 22.714490383387858,
+          "presented_frames": 6747,
+          "held_frames": 144,
+          "unfocused_paints": 0,
+          "active": true,
+          "gui_last_minute_median_mib": 266.70703125,
+          "aggregate_last_minute_peak_mib": 404.3125
+        },
+        {
+          "label": "playback_360s",
+          "gui_mib": 266.71484375,
+          "total_mib": 394.71484375,
+          "swap_mib": 0.0,
+          "fd_count": 74,
+          "threads": 29,
+          "painted_frames": 7938,
+          "loops": 7,
+          "interval_fps": 19.847576783553464,
+          "presented_frames": 7938,
+          "held_frames": 168,
+          "unfocused_paints": 3,
+          "active": true,
+          "gui_last_minute_median_mib": 266.71484375,
+          "aggregate_last_minute_peak_mib": 404.1015625
+        },
+        {
+          "label": "playback_420s",
+          "gui_mib": 266.72265625,
+          "total_mib": 393.95703125,
+          "swap_mib": 0.0,
+          "fd_count": 74,
+          "threads": 29,
+          "painted_frames": 9309,
+          "loops": 8,
+          "interval_fps": 22.848573651889406,
+          "presented_frames": 9309,
+          "held_frames": 192,
+          "unfocused_paints": 3,
+          "active": true,
+          "gui_last_minute_median_mib": 266.71875,
+          "aggregate_last_minute_peak_mib": 404.1171875
+        },
+        {
+          "label": "playback_480s",
+          "gui_mib": 266.73828125,
+          "total_mib": 396.53515625,
+          "swap_mib": 0.0,
+          "fd_count": 74,
+          "threads": 29,
+          "painted_frames": 10264,
+          "loops": 9,
+          "interval_fps": 15.91285647560329,
+          "presented_frames": 10264,
+          "held_frames": 216,
+          "unfocused_paints": 5,
+          "active": true,
+          "gui_last_minute_median_mib": 266.72265625,
+          "aggregate_last_minute_peak_mib": 404.140625
+        },
+        {
+          "label": "playback_540s",
+          "gui_mib": 266.73828125,
+          "total_mib": 391.09765625,
+          "swap_mib": 0.0,
+          "fd_count": 74,
+          "threads": 29,
+          "painted_frames": 11599,
+          "loops": 10,
+          "interval_fps": 22.248169273058636,
+          "presented_frames": 11599,
+          "held_frames": 240,
+          "unfocused_paints": 5,
+          "active": true,
+          "gui_last_minute_median_mib": 266.73828125,
+          "aggregate_last_minute_peak_mib": 404.19140625
+        },
+        {
+          "label": "playback_600s",
+          "gui_mib": 266.7421875,
+          "total_mib": 367.62890625,
+          "swap_mib": 0.0,
+          "fd_count": 74,
+          "threads": 29,
+          "painted_frames": 12928,
+          "loops": 12,
+          "interval_fps": 22.14703803114048,
+          "presented_frames": 12928,
+          "held_frames": 288,
+          "unfocused_paints": 5,
+          "active": true,
+          "gui_last_minute_median_mib": 266.73828125,
+          "aggregate_last_minute_peak_mib": 404.4453125
+        },
+        {
+          "label": "reset",
+          "gui_mib": 271.96875,
+          "total_mib": 271.96875,
+          "swap_mib": 0.0,
+          "fd_count": 75,
+          "threads": 32
+        }
+      ],
+      "disk_peak_bytes": 132710464,
+      "gui_peak_mib": 272.078125,
+      "aggregate_peak_mib": 407.22265625,
+      "minimum_host_available_mib": 11483.19140625,
+      "max_gui_swap_mib": 0.0,
+      "ready_frames": 12929,
+      "painted_frames": 12928,
+      "painted_fps": 21.544117123170217,
+      "frame_order_correct": true,
+      "presented_frames": 12928,
+      "presented_order_correct": true,
+      "held_presentations": 288,
+      "unfocused_paints": 5,
+      "focus_seconds": {
+        "focused": 575.7541456539766,
+        "unfocused": 24.30873277800856
+      },
+      "focus_note": "Focus is recorded as context; it does not prove the window is unobscured.",
+      "ready_latency": {
+        "count": 1928,
+        "median_ms": 6.09,
+        "p95_ms": 20.67,
+        "p99_ms": 210.91,
+        "max_ms": 359.26
+      },
+      "paint_intervals": {
+        "count": 1926,
+        "median_ms": 43.16,
+        "p95_ms": 56.52,
+        "p99_ms": 215.72,
+        "max_ms": 363.69
+      },
+      "heartbeat": {
+        "count": 1566,
+        "median_ms": 16.07,
+        "p95_ms": 19.71,
+        "p99_ms": 32.57,
+        "max_ms": 38.19
+      },
+      "loop_count": 12,
+      "loop_paint_gaps_ms": [
+        50.75199398561381,
+        29.575955006293952,
+        50.47043299418874,
+        24.411540012806654,
+        25.09309200104326,
+        31.786732986802235,
+        31.056873995112255,
+        18.787445005727932,
+        18.482824001694098,
+        36.91145699121989,
+        48.8592290203087,
+        32.297471014317125
+      ],
+      "lifetime_max_paint_gap_ms": 13775.873011007207,
+      "lifetime_max_loop_gap_ms": 50.75199398561381,
+      "telemetry": {
+        "limit_per_ring": 2048,
+        "retained_frames": 2048,
+        "retained_memory_samples": 2048,
+        "total_memory_samples": 11640,
+        "retained_heartbeats": 2048,
+        "request_map_size": 4,
+        "generation_map_size": 4,
+        "note": "Counts, peaks, frame order and maxima cover the whole run. Distributions and raw samples cover retained tails only; checkpoints cover every minute in long runs."
+      },
+      "target_met": false,
+      "inventory_after": {
+        "files": 11023,
+        "bytes": 43962287616,
+        "suffixes": {
+          ".jpg": 11023
+        },
+        "metadata_sha256": "d97614605aba799232fb24f01909c428f4cbc0c74c577fd05af0a1018bbb41a4"
+      }
+    },
+    "gpu": {
+      "maximum_global_used_mib": 1199,
+      "minimum_global_free_mib": 4945,
+      "stop_reason": null
+    },
+    "steady_gui_median_range_mib": [
+      266.69921875,
+      266.73828125
+    ],
+    "tail_latency_by_window": {
+      "window_entry": {
+        "count": 76,
+        "median_ms": 25.34,
+        "p95_ms": 303.84,
+        "p99_ms": 359.26,
+        "max_ms": 359.26
+      },
+      "within_window": {
+        "count": 1852,
+        "median_ms": 6.0,
+        "p95_ms": 20.07,
+        "p99_ms": 21.97,
+        "max_ms": 27.7
+      }
+    },
+    "cache_cleanup_verified": true
+  },
+  "production_5_gib": {
+    "last_minute_request_latency": {
+      "count": 1438,
+      "median_ms": 6.08,
+      "p95_ms": 22.61,
+      "p99_ms": 26.18,
+      "max_ms": 31.9
+    },
+    "post_60s_interval_fps": [
+      24.072456817306012,
+      23.925859183978595,
+      23.977303844286265,
+      23.86941538764505,
+      23.975490747662967,
+      23.960326314418293
+    ],
+    "report": {
+      "source": "/home/carlosm/Documents/Dev/Py-Timelapse-Maker/timelapse_test_images",
+      "inventory_before": {
+        "files": 11023,
+        "bytes": 43962287616,
+        "suffixes": {
+          ".jpg": 11023
+        },
+        "metadata_sha256": "d97614605aba799232fb24f01909c428f4cbc0c74c577fd05af0a1018bbb41a4"
+      },
+      "app_module": "/app/lib/python3.14/site-packages/timelapse_maker/app.py",
+      "cache_root": "/home/carlosm/.codex/worktrees/9ea7/Py-Timelapse-Maker/build-native-foundation/retime-production-cache/cache/timelapse-maker/previews",
+      "gtk_renderer": "VulkanRenderer",
+      "cache_limit_bytes": 5368709120,
+      "long_sequence_fixture": false,
+      "retime_nodes": true,
+      "sequence_frame_count": 1073,
+      "first_source_path": "/home/carlosm/Documents/Dev/Py-Timelapse-Maker/timelapse_test_images/P1280001.JPG",
+      "timing_settings": {
+        "input_fps": 24.0,
+        "output_fps": 24.0,
+        "codec_id": "h264_mp4",
+        "crf": 23,
+        "scale": "original",
+        "custom_width": null,
+        "custom_height": null,
+        "output_basename": "",
+        "crop_enabled": true,
+        "crop_x": 1576,
+        "crop_y": 12,
+        "crop_width": 1440,
+        "crop_height": 2560,
+        "retime_enabled": true,
+        "retime_speed": 1.0,
+        "retime_preset": "linear",
+        "retime_nodes": [
+          {
+            "position": 0,
+            "speed": 1.0,
+            "mode": "auto",
+            "in_reach": 0.3333333333333333,
+            "in_slope": 0.0,
+            "out_reach": 0.3333333333333333,
+            "out_slope": 0.0
+          },
+          {
+            "position": 0.34974358974358977,
+            "speed": 0.5,
+            "mode": "split",
+            "in_reach": 0.3333333333333333,
+            "in_slope": 0.0,
+            "out_reach": 0.3333333333333333,
+            "out_slope": 6.75
+          },
+          {
+            "position": 0.6697435897435897,
+            "speed": 2,
+            "mode": "auto",
+            "in_reach": 0.3333333333333333,
+            "in_slope": 0.0,
+            "out_reach": 0.3333333333333333,
+            "out_slope": 0.0
+          },
+          {
+            "position": 1,
+            "speed": 1.0,
+            "mode": "auto",
+            "in_reach": 0.3333333333333333,
+            "in_slope": 0.0,
+            "out_reach": 0.3333333333333333,
+            "out_slope": 0.0
+          }
+        ],
+        "trim_start": 11,
+        "trim_end": 986,
+        "hold_seconds": 1
+      },
+      "map_points": 260,
+      "source_frame_count": 999,
+      "timing_speed": null,
+      "output_duration": 44.708333333333336,
+      "prepare_seconds": 0.8119553700089455,
+      "cache_bytes": 66355232,
+      "source_size": [
+        4592,
+        2584
+      ],
+      "display_size": [
+        1280,
+        720
+      ],
+      "seek_indices": [
+        0,
+        536,
+        1071,
+        1072,
+        0
+      ],
+      "playback_seconds": 120.13055833199178,
+      "completed": true,
+      "checkpoints": [
+        {
+          "label": "baseline",
+          "gui_mib": 239.38671875,
+          "total_mib": 239.38671875,
+          "swap_mib": 0.0,
+          "fd_count": 67,
+          "threads": 15
+        },
+        {
+          "label": "before_prepare",
+          "gui_mib": 253.33203125,
+          "total_mib": 259.3203125,
+          "swap_mib": 0.0,
+          "fd_count": 73,
+          "threads": 33
+        },
+        {
+          "label": "seek_0",
+          "gui_mib": 258.3359375,
+          "total_mib": 278.80078125,
+          "swap_mib": 0.0,
+          "fd_count": 77,
+          "threads": 29
+        },
+        {
+          "label": "seek_536",
+          "gui_mib": 258.71875,
+          "total_mib": 314.39453125,
+          "swap_mib": 0.0,
+          "fd_count": 78,
+          "threads": 30
+        },
+        {
+          "label": "seek_1071",
+          "gui_mib": 261.3671875,
+          "total_mib": 267.35546875,
+          "swap_mib": 0.0,
+          "fd_count": 77,
+          "threads": 28
+        },
+        {
+          "label": "seek_1072",
+          "gui_mib": 261.3671875,
+          "total_mib": 267.35546875,
+          "swap_mib": 0.0,
+          "fd_count": 77,
+          "threads": 29
+        },
+        {
+          "label": "seek_0",
+          "gui_mib": 261.37109375,
+          "total_mib": 278.078125,
+          "swap_mib": 0.0,
+          "fd_count": 79,
+          "threads": 30
+        },
+        {
+          "label": "playback_10s",
+          "gui_mib": 264.19921875,
+          "total_mib": 270.1875,
+          "swap_mib": 0.0,
+          "fd_count": 85,
+          "threads": 29,
+          "painted_frames": 239,
+          "loops": 0,
+          "interval_fps": 23.88419586581206,
+          "presented_frames": 239,
+          "held_frames": 0,
+          "unfocused_paints": 0,
+          "active": true,
+          "gui_last_minute_median_mib": 264.078125,
+          "aggregate_last_minute_peak_mib": 407.50390625
+        },
+        {
+          "label": "playback_20s",
+          "gui_mib": 264.37890625,
+          "total_mib": 270.3671875,
+          "swap_mib": 0.0,
+          "fd_count": 90,
+          "threads": 29,
+          "painted_frames": 477,
+          "loops": 0,
+          "interval_fps": 23.774329451412157,
+          "presented_frames": 477,
+          "held_frames": 0,
+          "unfocused_paints": 0,
+          "active": true,
+          "gui_last_minute_median_mib": 264.1953125,
+          "aggregate_last_minute_peak_mib": 407.50390625
+        },
+        {
+          "label": "playback_30s",
+          "gui_mib": 264.6171875,
+          "total_mib": 391.6484375,
+          "swap_mib": 0.0,
+          "fd_count": 95,
+          "threads": 29,
+          "painted_frames": 717,
+          "loops": 0,
+          "interval_fps": 23.98700794564329,
+          "presented_frames": 717,
+          "held_frames": 0,
+          "unfocused_paints": 0,
+          "active": true,
+          "gui_last_minute_median_mib": 264.28515625,
+          "aggregate_last_minute_peak_mib": 407.50390625
+        },
+        {
+          "label": "playback_40s",
+          "gui_mib": 264.94921875,
+          "total_mib": 391.30859375,
+          "swap_mib": 0.0,
+          "fd_count": 108,
+          "threads": 29,
+          "painted_frames": 905,
+          "loops": 0,
+          "interval_fps": 18.790249091510237,
+          "presented_frames": 905,
+          "held_frames": 0,
+          "unfocused_paints": 0,
+          "active": true,
+          "gui_last_minute_median_mib": 264.3828125,
+          "aggregate_last_minute_peak_mib": 407.50390625
+        },
+        {
+          "label": "playback_50s",
+          "gui_mib": 265.20703125,
+          "total_mib": 265.20703125,
+          "swap_mib": 0.0,
+          "fd_count": 112,
+          "threads": 28,
+          "painted_frames": 1134,
+          "loops": 1,
+          "interval_fps": 22.891716655199193,
+          "presented_frames": 1134,
+          "held_frames": 24,
+          "unfocused_paints": 0,
+          "active": true,
+          "gui_last_minute_median_mib": 264.486328125,
+          "aggregate_last_minute_peak_mib": 407.50390625
+        },
+        {
+          "label": "playback_60s",
+          "gui_mib": 265.40234375,
+          "total_mib": 265.40234375,
+          "swap_mib": 0.0,
+          "fd_count": 112,
+          "threads": 28,
+          "painted_frames": 1374,
+          "loops": 1,
+          "interval_fps": 23.985101620542917,
+          "presented_frames": 1374,
+          "held_frames": 24,
+          "unfocused_paints": 0,
+          "active": true,
+          "gui_last_minute_median_mib": 264.591796875,
+          "aggregate_last_minute_peak_mib": 407.50390625
+        },
+        {
+          "label": "playback_70s",
+          "gui_mib": 265.60546875,
+          "total_mib": 265.60546875,
+          "swap_mib": 0.0,
+          "fd_count": 112,
+          "threads": 28,
+          "painted_frames": 1615,
+          "loops": 1,
+          "interval_fps": 24.072456817306012,
+          "presented_frames": 1615,
+          "held_frames": 24,
+          "unfocused_paints": 0,
+          "active": true,
+          "gui_last_minute_median_mib": 264.91796875,
+          "aggregate_last_minute_peak_mib": 406.0625
+        },
+        {
+          "label": "playback_80s",
+          "gui_mib": 265.80078125,
+          "total_mib": 265.80078125,
+          "swap_mib": 0.0,
+          "fd_count": 112,
+          "threads": 28,
+          "painted_frames": 1855,
+          "loops": 1,
+          "interval_fps": 23.925859183978595,
+          "presented_frames": 1855,
+          "held_frames": 24,
+          "unfocused_paints": 0,
+          "active": true,
+          "gui_last_minute_median_mib": 265.1875,
+          "aggregate_last_minute_peak_mib": 404.8203125
+        },
+        {
+          "label": "playback_90s",
+          "gui_mib": 265.98046875,
+          "total_mib": 265.98046875,
+          "swap_mib": 0.0,
+          "fd_count": 112,
+          "threads": 28,
+          "painted_frames": 2095,
+          "loops": 1,
+          "interval_fps": 23.977303844286265,
+          "presented_frames": 2095,
+          "held_frames": 24,
+          "unfocused_paints": 0,
+          "active": true,
+          "gui_last_minute_median_mib": 265.390625,
+          "aggregate_last_minute_peak_mib": 398.68359375
+        },
+        {
+          "label": "playback_100s",
+          "gui_mib": 266.0625,
+          "total_mib": 266.0625,
+          "swap_mib": 0.0,
+          "fd_count": 112,
+          "threads": 28,
+          "painted_frames": 2334,
+          "loops": 2,
+          "interval_fps": 23.86941538764505,
+          "presented_frames": 2334,
+          "held_frames": 48,
+          "unfocused_paints": 0,
+          "active": true,
+          "gui_last_minute_median_mib": 265.60546875,
+          "aggregate_last_minute_peak_mib": 396.31640625
+        },
+        {
+          "label": "playback_110s",
+          "gui_mib": 266.1328125,
+          "total_mib": 266.1328125,
+          "swap_mib": 0.0,
+          "fd_count": 112,
+          "threads": 28,
+          "painted_frames": 2574,
+          "loops": 2,
+          "interval_fps": 23.975490747662967,
+          "presented_frames": 2574,
+          "held_frames": 48,
+          "unfocused_paints": 0,
+          "active": true,
+          "gui_last_minute_median_mib": 265.82421875,
+          "aggregate_last_minute_peak_mib": 266.1328125
+        },
+        {
+          "label": "playback_120s",
+          "gui_mib": 266.1484375,
+          "total_mib": 266.1484375,
+          "swap_mib": 0.0,
+          "fd_count": 112,
+          "threads": 28,
+          "painted_frames": 2814,
+          "loops": 2,
+          "interval_fps": 23.960326314418293,
+          "presented_frames": 2814,
+          "held_frames": 48,
+          "unfocused_paints": 0,
+          "active": true,
+          "gui_last_minute_median_mib": 266.00390625,
+          "aggregate_last_minute_peak_mib": 266.1484375
+        },
+        {
+          "label": "reset",
+          "gui_mib": 271.5546875,
+          "total_mib": 271.5546875,
+          "swap_mib": 0.0,
+          "fd_count": 75,
+          "threads": 32
+        }
+      ],
+      "disk_peak_bytes": 2698446112,
+      "gui_peak_mib": 271.5546875,
+      "aggregate_peak_mib": 407.50390625,
+      "minimum_host_available_mib": 11921.94921875,
+      "max_gui_swap_mib": 0.0,
+      "ready_frames": 2814,
+      "painted_frames": 2814,
+      "painted_fps": 23.424514453876537,
+      "frame_order_correct": true,
+      "presented_frames": 2814,
+      "presented_order_correct": true,
+      "held_presentations": 48,
+      "unfocused_paints": 0,
+      "focus_seconds": {
+        "focused": 120.13232081898605,
+        "unfocused": 0.0
+      },
+      "focus_note": "Focus is recorded as context; it does not prove the window is unobscured.",
+      "ready_latency": {
+        "count": 1928,
+        "median_ms": 6.1,
+        "p95_ms": 22.54,
+        "p99_ms": 26.43,
+        "max_ms": 185.72
+      },
+      "paint_intervals": {
+        "count": 1927,
+        "median_ms": 40.27,
+        "p95_ms": 65.07,
+        "p99_ms": 70.44,
+        "max_ms": 200.51
+      },
+      "heartbeat": {
+        "count": 1575,
+        "median_ms": 16.11,
+        "p95_ms": 31.62,
+        "p99_ms": 36.41,
+        "max_ms": 41.04
+      },
+      "loop_count": 2,
+      "loop_paint_gaps_ms": [
+        35.545706981793046,
+        29.955664998851717
+      ],
+      "lifetime_max_paint_gap_ms": 299.2799899948295,
+      "lifetime_max_loop_gap_ms": 35.545706981793046,
+      "telemetry": {
+        "limit_per_ring": 2048,
+        "retained_frames": 2048,
+        "retained_memory_samples": 2048,
+        "total_memory_samples": 2429,
+        "retained_heartbeats": 2048,
+        "request_map_size": 4,
+        "generation_map_size": 4,
+        "note": "Counts, peaks, frame order and maxima cover the whole run. Distributions and raw samples cover retained tails only; checkpoints cover every minute in long runs."
+      },
+      "target_met": false,
+      "inventory_after": {
+        "files": 11023,
+        "bytes": 43962287616,
+        "suffixes": {
+          ".jpg": 11023
+        },
+        "metadata_sha256": "d97614605aba799232fb24f01909c428f4cbc0c74c577fd05af0a1018bbb41a4"
+      }
+    },
+    "gpu": {
+      "maximum_global_used_mib": 1199,
+      "minimum_global_free_mib": 4945,
+      "stop_reason": null
+    },
+    "steady_gui_median_range_mib": null,
+    "tail_latency_by_window": {
+      "window_entry": {
+        "count": 68,
+        "median_ms": 6.06,
+        "p95_ms": 137.48,
+        "p99_ms": 185.72,
+        "max_ms": 185.72
+      },
+      "within_window": {
+        "count": 1860,
+        "median_ms": 6.1,
+        "p95_ms": 22.52,
+        "p99_ms": 25.44,
+        "max_ms": 31.9
+      }
+    },
+    "cache_cleanup_verified": true,
+    "final_minute_fps": 23.96346003368068
+  },
+  "safeguards": {
+    "aggregate_rss_stop_mib": 2048,
+    "minimum_host_available_mib": 3072,
+    "worker_budget_mib": 2048,
+    "minimum_global_vram_available_mib": 512,
+    "gpu_monitor_consecutive_failure_limit": 3,
+    "memory_monitor_failure_aborts": true,
+    "long_internal_timeout_seconds": 780,
+    "long_external_timeout_seconds": 900,
+    "comparison_internal_timeout_seconds": 300,
+    "comparison_external_timeout_seconds": 420
+  },
+  "validation": [
+    "Guard/process-sampler self-check passed.",
+    "20-second installed-app precheck passed before the ten-minute run.",
+    "All 29 installed hashes still match the prior qualified Retime build, before and after testing.",
+    "Production/native code unchanged: full suites/sanitizers were not repeated.",
+    "Both runs mount originals read-only and retain the same 11,023-file metadata inventory.",
+    "Compilation and diff checks passed; no intentional memory-stop tests run."
+  ],
+  "limitations": [
+    "Ten minutes does not establish multi-hour or indefinite leak freedom.",
+    "The long run recorded 24.31 unfocused seconds; its 21.54 fps wall average includes background delays. Focus is context, not proof of visibility.",
+    "The 128 MiB diagnostic cache intentionally forces repeated preparation. The production comparison uses the existing 5 GiB ceiling and reaches 2.51 GiB on disk; app defaults were not increased.",
+    "Both whole-run throughput targets remain false in raw reports; the final-minute result is a separate warmed-cache measurement.",
+    "Source metadata equality is not a pixel hash of the 40.94 GiB collection. The measured clip has 999 distinct source JPEGs, 976 included by trim, not the full catalog.",
+    "Timing distributions are retained-tail samples; full-run counts/peaks and checkpoint summaries cover the whole run.",
+    "AMD/GPU processing, HDR, other input formats and other operating systems were not qualified."
+  ],
+  "next_step": "Profile and reduce uncached fast-retime window preparation before Deflicker, retaining bounded resources and image quality.",
+  "artifacts": {
+    "analysis": "/home/carlosm/.codex/worktrees/9ea7/Py-Timelapse-Maker/build-native-foundation/retime-soak-analysis.json",
+    "chart": "/home/carlosm/.codex/worktrees/9ea7/Py-Timelapse-Maker/benchmarks/engine/retime-soak-2026-11-26.png",
+    "harness": "/home/carlosm/.codex/worktrees/9ea7/Py-Timelapse-Maker/benchmarks/engine/prepared_playback_benchmark.py",
+    "diagnostic_results": "/home/carlosm/.codex/worktrees/9ea7/Py-Timelapse-Maker/build-native-foundation/retime-soak-10min/results.json",
+    "comparison_results": "/home/carlosm/.codex/worktrees/9ea7/Py-Timelapse-Maker/build-native-foundation/retime-production-cache/results.json"
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "date": "2026-11-29",
+  "scope": "Pinned runtime archive sources only; no extraction/build/install",
+  "verified_url_hash_records": 1532,
+  "unique_verified_files": 1532,
+  "stored_bytes": 1223578965,
+  "offline_verification_with_network_forbidden": true,
+  "normal_collector_max_file_bytes": 134217728,
+  "oversized_guarded_stream_sources": [
+    "4d6ed3b18b2069c55bab12d8ba95da6013ac0b036d8a031df8b9f39a25d05c33"
+  ],
+  "other_unique_source_kinds": {
+    "dir": 20,
+    "git": 348,
+    "patch": 83
+  },
+  "batch_reports": [
+    "batch-1.json",
+    "batch-2.json",
+    "batch-4a.json",
+    "batch-4b.json"
+  ],
+  "batch3_report_failure": "Task-local relative path reporting typo after verified downloads; cache preserved and independently reverified. Frozen failing helper retained.",
+  "gnu_mirror_recovery": "Original URL/pins unchanged; some GNU archives recovered through mirrors.kernel.org/gnu or ftpmirror.gnu.org. Root recovery.json records first six; frozen continuation helper routes others to kernel mirror.",
+  "targeted_tests": {
+    "passed": 14,
+    "failed": 0
+  },
+  "source_manifest_sha256": "5c7ce847cca1df45bfebb02b226b9d31c4fe8701128d6aff93a6acabf75d814d",
+  "collector_sha256": "0cb2be7ae6056b8a69958acb89d79ecf0d18d08360902012cfa298158a17c6f4",
+  "archive_record_coverage": {
+    "all": 1532,
+    "verified": 1532,
+    "unresolved": 0
+  },
+  "manifests": [
+    {
+      "filename": "org.gnome.Platform-manifest.json",
+      "sha256": "9d3f414770d869243658398d03d5f9feec9c5bcb259d1fb64cb7dc7882ced27f",
+      "modules": 389,
+      "source_occurrences": {
+        "dir": 23,
+        "git": 299,
+        "patch": 87,
+        "archive": 2676
+      },
+      "upstream_note": "This is a generated manifest from buildstream files and not usable by flatpak-builder"
+    },
+    {
+      "filename": "org.gnome.Sdk-manifest.json",
+      "sha256": "b11632cc9997e036b0a93f87b660d29990c08ecaa1377ef0eec9089cd2fcb18c",
+      "modules": 537,
+      "source_occurrences": {
+        "git": 430,
+        "dir": 30,
+        "patch": 129,
+        "archive": 2726
+      },
+      "upstream_note": "This is a generated manifest from buildstream files and not usable by flatpak-builder"
+    }
+  ],
+  "raw_evidence_sha256": {
+    "build-native-m7-sources/runtime-archive-reports/batch-1.json": "630b0e4412b87c153235d05f5e68099c297389267ff2628135a96d8fed178751",
+    "build-native-m7-sources/runtime-archive-reports/batch-2.json": "25e77aa3369f6ccfee0719805fb6651e0a209398edbb5da0840d4c5212eb638d",
+    "build-native-m7-sources/runtime-archive-reports/continue-collection.py": "626458600b27e5aff24c72bfeb4f066ddb1089a150c5b99eb32c011e403e03e7",
+    "build-native-m7-sources/runtime-archive-reports/continue-collection-attempt1.py": "e411011585b091ce72407738c4a9b2f100784362939fbaef1a112ad1b5c30ee8",
+    "build-native-m7-sources/runtime-archive-reports/batch-4a.json": "f54606d6f4d087fadc4e0d7d2c250244f707284f0016dec94c7b392c5a707da9",
+    "build-native-m7-sources/runtime-archive-reports/batch-4b.json": "234e27536cdff462a2ad5d64b7794786a6d3ebe6ed6cc421163cd3bd467777e9",
+    "build-native-m7-sources/runtime-archive-reports/firefox-size.json": "177be8296c27397cc86d3daf6809fb0d48dc88c230e97663efb397bcb3509405",
+    "build-native-m7-sources/runtime-archive-reports/verify-final.py": "c6cfef5ee7508431523c64b48210fca50c42fe2acc03bd85fe59048006366f04",
+    "build-native-m7-sources/runtime-archive-reports/OFFLINE_SHA256SUMS": "af7069b378807833308dfda355eb58ab8aae4d1d0e030bce979c17f963fe7dc5"
+  },
+  "oversized_source_acquisition": {
+    "build-native-m7-source-gaps/qualification/firefox-source.json": "9d75f27becd71725eea04eedfa86bf1a692bb21702159edd69be25e4727c06d7",
+    "build-native-m7-source-gaps/qualification/firefox-scope.json": "5546e75b858590dae0216166e358c4f5d408ff714837f7eec70b79952cf2c222",
+    "build-native-m7-source-gaps/qualification/firefox-outer.json": "56d7d35879894923303a17fdecda2295049cb1eaad79153b9aa81d1a665cbdf0"
+  }
+}

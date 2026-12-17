@@ -1,0 +1,43 @@
+{
+  "date": "2026-12-01",
+  "phase": "UI review candidate; deeper functional qualification deferred by user",
+  "source_sha256": {
+    "app.py": "3d96af0b352d0c176998896d4fe59e835aa925e96ffb6322e8720ea24e57bff3",
+    "deflicker_ui.py": "6f8335306955cfbf68f11c94570ee65643352febe25626ed0373bbb64f8b392a",
+    "export_ui.py": "896cf7325652b593c5c0a5b846d6ad057db3eae222c88ea83ea36894e536823d",
+    "retime_ui.py": "ce2b2c3d39efadf4fbb6d7ff962fb2e2aa23f29bd58dae7d1028a683fdb6c776",
+    "timing_ui.py": "f3245824bb9fc13dfd072eca6cb5b2567e5e5a843d8f01569eae3e4f4fc7270c",
+    "operations.py": "fdee70b4620f83167bc49c061de0fea0d4dc57128ba05dc9e0bbe6745224f5d2",
+    "straighten_ui.py": "1c9ce164d2eff7e965c8aecd255d101aaef3353d2c6fb77d988460d58119723a",
+    "warp_ui.py": "1cb6c97a8aeaf6878d63d350a2663aa71b53a13e700fc0f897b2dcb7570a25f8",
+    "lens_ui.py": "c6238b96d70fd5ff99e38b1574ac4d617c80994dd9b119195dbe1ec14af4ff03",
+    "lens.py": "89c6db721561456243f15984bee62c78ee74471907130d996d45834014b99a8f",
+    "timeline_ui.py": "20572a1acf5e9de19875c1af77467a407279502bcef4a06768e2acafde6842f7",
+    "framing_transfer.py": "5dd08f009bfb648bbf93110056ccadadf0918c510dddf0c936ef9fc7a964412e",
+    "framing_transfer_ui.py": "45f85594ea756110d0030c382b5c850cdd193c23b0f311ef39ab8963b5e3db01",
+    "workspace.css": "9e689187fb06b0053c9b1dfb4214bfdff76dc0839a10e0d63058cb5213c103a0",
+    "icons/play-all.svg": "6dbfd0824b172bfbd2b23799a8a57898b349a27905a9ffa1c425d99552570da3"
+  },
+  "targeted_checks_passed": 43,
+  "layout_sizes": [
+    [
+      1440,
+      960
+    ],
+    [
+      1180,
+      760
+    ]
+  ],
+  "evidence": "build-native-workflow-ui/qualification/layout-final.xml",
+  "main_plan_sha256": "00617f3d352abe3e2a0b6c037e9fe7b10e9953daf9defb3d9dac80267ca2b271",
+  "remaining": [
+    "Manual camera/lens override and aspect qualification",
+    "Trim endpoint full-framing previews and all-tool continuity qualification",
+    "Actual playback/Play all media qualification",
+    "Reported export failure diagnosis, output-file metadata and playable media verification",
+    "Disabled hold persistence across restart",
+    "CLI/MCP exposure of framing transfer",
+    "Human UI approval and broad review by user separate model"
+  ]
+}

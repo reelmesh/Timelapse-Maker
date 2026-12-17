@@ -1,0 +1,917 @@
+{
+  "date": "2026-11-26",
+  "scope": "Installed headless playback-cache qualification of every distinct file in the supplied full-resolution catalog; no production changes",
+  "installed_commit": "fb53a2dd1f446ef6626d1378bb8c2c920d7497eabb4752460f575eee9725e9b6",
+  "installed_verified_sha256": {
+    "lib/python3.14/site-packages/timelapse_maker/__init__.py": "dd60d4013018b4ae6a569a445b13e013b1ccb97354999a40b0222453b19ccaf3",
+    "lib/python3.14/site-packages/timelapse_maker/_storage.py": "47b06b08cd3f19f5dfe98963ed2cd2cd4fee0d64e35423b465ae6051ffd5be84",
+    "lib/python3.14/site-packages/timelapse_maker/app.py": "3100a98700d409e7dc8b50ffa868ebe8e9a4578fbdfa890201390a92f71b7afa",
+    "lib/python3.14/site-packages/timelapse_maker/engine.py": "8f188dca8541beba8f2a1e9ecd777a31092fb459aa7b1ac6bd800afb1cc23063",
+    "lib/python3.14/site-packages/timelapse_maker/framing.py": "a1e0fed95f6fdbce00ed011776fd9c600029f6ea8bcb6ceb7d30adcbf7991211",
+    "lib/python3.14/site-packages/timelapse_maker/monitoring.py": "8e29ebd2cb8b97bc19a539b5cd06b7ed1c4613329bc580005915b0e6927d4c19",
+    "lib/python3.14/site-packages/timelapse_maker/native.py": "77eb0e4ae4fb53c00a8fad423a1dff0738ccd5f15ad97207e9ca30951e86ce0a",
+    "lib/python3.14/site-packages/timelapse_maker/presets.py": "877b525ed764aa4432fa9d158dc1f91763c38fc3dd035fe3c1cee628bdcbe161",
+    "lib/python3.14/site-packages/timelapse_maker/project.py": "c96d8a5226965b9e01d4bd1e37993955e481d756643e22e1db95a4c90aaede6e",
+    "lib/python3.14/site-packages/timelapse_maker/proxy.py": "76fc15d9ac21d779a0d56d0df3e594f48993b1b39ab94058faf5da6f80c505ef",
+    "lib/python3.14/site-packages/timelapse_maker/runner.py": "6d922cf6847f05368b73d062e8855ffeba040b54877c67d9515f92ab5b7ec359",
+    "lib/python3.14/site-packages/timelapse_maker/workspace.css": "59a4468e4209742993b0a53f85da82f0084cc9fed344a6ab65f21dff48585cb0",
+    "lib/python3.14/site-packages/timelapse_maker/timelapse-maker-mark.svg": "b60bd8c8be99bc83faeb3e776efe8048b7e64efc014be49ccae457f53acccc82",
+    "lib/python3.14/site-packages/timelapse_maker/icons/project.svg": "407151d8f59fe3261a25946e9343f60774ad7e26548444e45b6c0919b5db6d99",
+    "lib/python3.14/site-packages/timelapse_maker/icons/save.svg": "58556cf60baf64edb6135db19a5a19818e38f99543e6841cd7708a50a0bf7142",
+    "lib/python3.14/site-packages/timelapse_maker/icons/preferences.svg": "4970a2cc43708b99b0024503a232873c2c543a41f321bb770bf9caa460764d89",
+    "bin/timelapse-render": "ee6835a59e067f1e192273afb9475a7253950b9a18643975dbfae382816b2ac2",
+    "lib/libgtk-4.so.1.2400.2": "18d572a553d824413468f70a1fb3c578060d2d332c6a2aef2341b81049f0f227",
+    "lib/timelapse-maker/ffmpeg/libavcodec.so.62.28.103": "90841475660856029ddf42cc276505b8cf26420a191e89d9e25b5d2d6c62681f",
+    "lib/timelapse-maker/ffmpeg/libavdevice.so.62.3.103": "21b63602951674a8879d56c3f091bb9112bebf52c1f01b87f2db106799e82f7d",
+    "lib/timelapse-maker/ffmpeg/libavfilter.so.11.14.103": "305644b7687a939807d67422779e453e8251dda58f9ea21995ba0268ac0cc4b7",
+    "lib/timelapse-maker/ffmpeg/libavformat.so.62.12.103": "df7c5553d031ba3b7be2c5eceb3a21009449ca12379a58328e18facb43b7eef6",
+    "lib/timelapse-maker/ffmpeg/libavutil.so.60.26.103": "0cc3dc13f03de19e9632f845f1bc793da9861f018f0c8126571eee553321ae32",
+    "lib/timelapse-maker/ffmpeg/libswresample.so.6.3.103": "a50834563aeb2a1ee7092b927ae87b2eff75323665b8364588bb8f0830054ecb",
+    "lib/timelapse-maker/ffmpeg/libswscale.so.9.5.103": "8283717b818e5081ab4ea6651e9f32ff17c48d8e63ccfd675ccff975a2aca8e2",
+    "lib/python3.14/site-packages/timelapse_maker/playback.py": "24c76a0d1f897961883b4d69dad7a10c8f87ae84d110590679aa04a67328d692"
+  },
+  "source_sha256": {
+    "timelapse_maker/playback.py": "24c76a0d1f897961883b4d69dad7a10c8f87ae84d110590679aa04a67328d692",
+    "timelapse_maker/native.py": "77eb0e4ae4fb53c00a8fad423a1dff0738ccd5f15ad97207e9ca30951e86ce0a",
+    "native/renderer.cpp": "0d607a87f766868c75ecb72f829082b5107f3a1dfec83b2e91c9e32b6d69f1d9",
+    "benchmarks/engine/catalog_playback_benchmark.py": "5cf143214b34da754d4cb92097808c98f8a85c1bbb5d72ee12d7186d4724c670"
+  },
+  "supervisor": {
+    "path": "build-native-foundation/run-catalog-playback.py",
+    "sha256": "eebd7a88e38659b8764d4c10377da6de66d85533069a87f6544862d9d09b5ed9"
+  },
+  "catalog": {
+    "source": "/home/carlosm/Documents/Dev/Py-Timelapse-Maker/timelapse_test_images",
+    "playback_module": "/app/lib/python3.14/site-packages/timelapse_maker/playback.py",
+    "sequences": [
+      {
+        "sequence": 0,
+        "frames": 939,
+        "source_size": [
+          4592,
+          2584
+        ],
+        "display_size": [
+          1280,
+          720
+        ],
+        "slots": 2,
+        "preparation_seconds": 0.7910261449869722,
+        "serial_reference_indices": [
+          0,
+          469,
+          938
+        ],
+        "read_seconds": 39.24327133697807,
+        "rgb8_sha256": "6fd58642547f5122a085a91f00d6bf9c6ec6873b7a0235b118ba2cf795424996",
+        "read_latency_tail": {
+          "count": 939,
+          "median_ms": 0.44,
+          "p95_ms": 1.31,
+          "p99_ms": 19.87,
+          "max_ms": 24.06
+        },
+        "maximum_read_ms": 24.060511990683153,
+        "read_fps": 23.927668820901815,
+        "loop_read_ms": 40.172050008550286,
+        "after_close_parent_mib": 40.0625,
+        "after_close_total_mib": 40.0625,
+        "after_close_swap_mib": 0.0,
+        "fd_count": 8,
+        "threads": 3
+      },
+      {
+        "sequence": 1,
+        "frames": 410,
+        "source_size": [
+          4592,
+          2584
+        ],
+        "display_size": [
+          1280,
+          720
+        ],
+        "slots": 2,
+        "preparation_seconds": 0.7351115090132225,
+        "serial_reference_indices": [
+          0,
+          205,
+          409
+        ],
+        "read_seconds": 17.134742565016495,
+        "rgb8_sha256": "9e73d1a50d1b693473b1008d195b464e9454dbd05bfb3b38edf434904a7b9871",
+        "read_latency_tail": {
+          "count": 410,
+          "median_ms": 0.45,
+          "p95_ms": 1.28,
+          "p99_ms": 19.76,
+          "max_ms": 21.55
+        },
+        "maximum_read_ms": 21.55215200036764,
+        "read_fps": 23.92799299109898,
+        "loop_read_ms": 11.791227996582165,
+        "after_close_parent_mib": 40.1484375,
+        "after_close_total_mib": 40.1484375,
+        "after_close_swap_mib": 0.0,
+        "fd_count": 8,
+        "threads": 3
+      },
+      {
+        "sequence": 2,
+        "frames": 588,
+        "source_size": [
+          4592,
+          2584
+        ],
+        "display_size": [
+          1280,
+          720
+        ],
+        "slots": 2,
+        "preparation_seconds": 0.8162166440160945,
+        "serial_reference_indices": [
+          0,
+          294,
+          587
+        ],
+        "read_seconds": 24.570817868981976,
+        "rgb8_sha256": "eae5a5845d34682fb8a379022667a1af217e13a28e5294fb2da4a1393796982d",
+        "read_latency_tail": {
+          "count": 588,
+          "median_ms": 0.43,
+          "p95_ms": 1.19,
+          "p99_ms": 19.54,
+          "max_ms": 22.3
+        },
+        "maximum_read_ms": 22.301240009255707,
+        "read_fps": 23.93082733897462,
+        "loop_read_ms": 15.67592000355944,
+        "after_close_parent_mib": 40.25390625,
+        "after_close_total_mib": 40.25390625,
+        "after_close_swap_mib": 0.0,
+        "fd_count": 8,
+        "threads": 3
+      },
+      {
+        "sequence": 3,
+        "frames": 758,
+        "source_size": [
+          4592,
+          2584
+        ],
+        "display_size": [
+          1280,
+          720
+        ],
+        "slots": 2,
+        "preparation_seconds": 0.8417917570041027,
+        "serial_reference_indices": [
+          0,
+          379,
+          757
+        ],
+        "read_seconds": 31.68017291498836,
+        "rgb8_sha256": "771734e60c67689e5f32b673b3503dd4c75b331b7a0cad7e69011fc148a56f51",
+        "read_latency_tail": {
+          "count": 758,
+          "median_ms": 0.47,
+          "p95_ms": 1.25,
+          "p99_ms": 19.72,
+          "max_ms": 23.77
+        },
+        "maximum_read_ms": 23.77020299900323,
+        "read_fps": 23.926637080992034,
+        "loop_read_ms": 12.347077019512653,
+        "after_close_parent_mib": 40.33203125,
+        "after_close_total_mib": 40.33203125,
+        "after_close_swap_mib": 0.0,
+        "fd_count": 6,
+        "threads": 2
+      },
+      {
+        "sequence": 4,
+        "frames": 236,
+        "source_size": [
+          4592,
+          2584
+        ],
+        "display_size": [
+          1280,
+          720
+        ],
+        "slots": 2,
+        "preparation_seconds": 0.8439753220009152,
+        "serial_reference_indices": [
+          0,
+          118,
+          235
+        ],
+        "read_seconds": 9.861137694999343,
+        "rgb8_sha256": "bebcbc1c8f249c9cc6f536d6d7e5204adba4a0ac8416efa4668a43a3909e925e",
+        "read_latency_tail": {
+          "count": 236,
+          "median_ms": 0.44,
+          "p95_ms": 1.14,
+          "p99_ms": 17.65,
+          "max_ms": 23.62
+        },
+        "maximum_read_ms": 23.619181010872126,
+        "read_fps": 23.932329848682407,
+        "loop_read_ms": 10.796208982355893,
+        "after_close_parent_mib": 40.36328125,
+        "after_close_total_mib": 40.36328125,
+        "after_close_swap_mib": 0.0,
+        "fd_count": 8,
+        "threads": 3
+      },
+      {
+        "sequence": 5,
+        "frames": 999,
+        "source_size": [
+          4592,
+          2584
+        ],
+        "display_size": [
+          1280,
+          720
+        ],
+        "slots": 2,
+        "preparation_seconds": 0.857510784000624,
+        "serial_reference_indices": [
+          0,
+          499,
+          998
+        ],
+        "read_seconds": 41.75006580000627,
+        "rgb8_sha256": "20888cbae9603c3c01aac48141baf50e48f5c1d148e124be14525e9106b2d5aa",
+        "read_latency_tail": {
+          "count": 999,
+          "median_ms": 0.45,
+          "p95_ms": 1.26,
+          "p99_ms": 21.12,
+          "max_ms": 23.59
+        },
+        "maximum_read_ms": 23.585513001307845,
+        "read_fps": 23.928106000729944,
+        "loop_read_ms": 10.101444000611082,
+        "after_close_parent_mib": 40.375,
+        "after_close_total_mib": 40.375,
+        "after_close_swap_mib": 0.0,
+        "fd_count": 6,
+        "threads": 2
+      },
+      {
+        "sequence": 6,
+        "frames": 115,
+        "source_size": [
+          4592,
+          2584
+        ],
+        "display_size": [
+          1280,
+          720
+        ],
+        "slots": 2,
+        "preparation_seconds": 0.7841585160058457,
+        "serial_reference_indices": [
+          0,
+          57,
+          114
+        ],
+        "read_seconds": 4.806364437012235,
+        "rgb8_sha256": "97b8b2e1496796f1f2302834b2ab6ffaab05d562ada160bdfc3d8a891688f49c",
+        "read_latency_tail": {
+          "count": 115,
+          "median_ms": 0.48,
+          "p95_ms": 1.12,
+          "p99_ms": 19.87,
+          "max_ms": 20.3
+        },
+        "maximum_read_ms": 20.299243013141677,
+        "read_fps": 23.92660845990428,
+        "loop_read_ms": 15.770599013194442,
+        "after_close_parent_mib": 40.3828125,
+        "after_close_total_mib": 40.3828125,
+        "after_close_swap_mib": 0.0,
+        "fd_count": 8,
+        "threads": 3
+      },
+      {
+        "sequence": 7,
+        "frames": 883,
+        "source_size": [
+          4592,
+          2584
+        ],
+        "display_size": [
+          1280,
+          720
+        ],
+        "slots": 2,
+        "preparation_seconds": 0.8183075060078409,
+        "serial_reference_indices": [
+          0,
+          441,
+          882
+        ],
+        "read_seconds": 36.89953234800487,
+        "rgb8_sha256": "5b176d62401a717f8ca952d2e0cfd5333add086e7f71f277b7285467666f8cab",
+        "read_latency_tail": {
+          "count": 883,
+          "median_ms": 0.46,
+          "p95_ms": 1.26,
+          "p99_ms": 20.65,
+          "max_ms": 22.5
+        },
+        "maximum_read_ms": 22.503788000904024,
+        "read_fps": 23.929842570152335,
+        "loop_read_ms": 9.451674006413668,
+        "after_close_parent_mib": 40.38671875,
+        "after_close_total_mib": 40.38671875,
+        "after_close_swap_mib": 0.0,
+        "fd_count": 6,
+        "threads": 2
+      },
+      {
+        "sequence": 8,
+        "frames": 432,
+        "source_size": [
+          4592,
+          2584
+        ],
+        "display_size": [
+          1280,
+          720
+        ],
+        "slots": 2,
+        "preparation_seconds": 0.748776911990717,
+        "serial_reference_indices": [
+          0,
+          216,
+          431
+        ],
+        "read_seconds": 18.056451962009305,
+        "rgb8_sha256": "be13a79c53d88e59e10b775aad35518a05b126083b87d3400fa2b7ea34b42785",
+        "read_latency_tail": {
+          "count": 432,
+          "median_ms": 0.46,
+          "p95_ms": 1.28,
+          "p99_ms": 18.92,
+          "max_ms": 21.37
+        },
+        "maximum_read_ms": 21.37008198769763,
+        "read_fps": 23.924966040334287,
+        "loop_read_ms": 16.906486998777837,
+        "after_close_parent_mib": 40.39453125,
+        "after_close_total_mib": 40.39453125,
+        "after_close_swap_mib": 0.0,
+        "fd_count": 6,
+        "threads": 2
+      },
+      {
+        "sequence": 9,
+        "frames": 566,
+        "source_size": [
+          4592,
+          2584
+        ],
+        "display_size": [
+          1280,
+          720
+        ],
+        "slots": 2,
+        "preparation_seconds": 0.7880218779901043,
+        "serial_reference_indices": [
+          0,
+          283,
+          565
+        ],
+        "read_seconds": 23.65381969200098,
+        "rgb8_sha256": "50711f317fec0094cde3ec10c2696c316eb1e8293977d44fe1592e71b49692d2",
+        "read_latency_tail": {
+          "count": 566,
+          "median_ms": 0.45,
+          "p95_ms": 1.29,
+          "p99_ms": 21.33,
+          "max_ms": 23.54
+        },
+        "maximum_read_ms": 23.538606008514762,
+        "read_fps": 23.92848205363654,
+        "loop_read_ms": 12.499662989284843,
+        "after_close_parent_mib": 40.4296875,
+        "after_close_total_mib": 40.4296875,
+        "after_close_swap_mib": 0.0,
+        "fd_count": 8,
+        "threads": 3
+      },
+      {
+        "sequence": 10,
+        "frames": 610,
+        "source_size": [
+          4592,
+          2584
+        ],
+        "display_size": [
+          1280,
+          720
+        ],
+        "slots": 2,
+        "preparation_seconds": 0.8015216600033455,
+        "serial_reference_indices": [
+          0,
+          305,
+          609
+        ],
+        "read_seconds": 25.48744828198687,
+        "rgb8_sha256": "cde910a3a31d3e85a53b51a04e8469ecdc6ea4cc9a51f44e074f0f7a3a1e769a",
+        "read_latency_tail": {
+          "count": 610,
+          "median_ms": 0.46,
+          "p95_ms": 1.31,
+          "p99_ms": 19.66,
+          "max_ms": 23.86
+        },
+        "maximum_read_ms": 23.86355001362972,
+        "read_fps": 23.93334920197227,
+        "loop_read_ms": 9.356374997878447,
+        "after_close_parent_mib": 40.4296875,
+        "after_close_total_mib": 40.4296875,
+        "after_close_swap_mib": 0.0,
+        "fd_count": 6,
+        "threads": 2
+      },
+      {
+        "sequence": 11,
+        "frames": 388,
+        "source_size": [
+          4592,
+          2584
+        ],
+        "display_size": [
+          1280,
+          720
+        ],
+        "slots": 2,
+        "preparation_seconds": 0.7814397010079119,
+        "serial_reference_indices": [
+          0,
+          194,
+          387
+        ],
+        "read_seconds": 16.21431634700275,
+        "rgb8_sha256": "b38600a11f889f2130b9ef092e12c341e4b0f4cc79813301c632415e431833dd",
+        "read_latency_tail": {
+          "count": 388,
+          "median_ms": 0.48,
+          "p95_ms": 1.35,
+          "p99_ms": 19.22,
+          "max_ms": 20.14
+        },
+        "maximum_read_ms": 20.144085021456704,
+        "read_fps": 23.92947020993103,
+        "loop_read_ms": 14.221880002878606,
+        "after_close_parent_mib": 40.4296875,
+        "after_close_total_mib": 40.4296875,
+        "after_close_swap_mib": 0.0,
+        "fd_count": 6,
+        "threads": 2
+      },
+      {
+        "sequence": 12,
+        "frames": 962,
+        "source_size": [
+          4592,
+          2584
+        ],
+        "display_size": [
+          1280,
+          720
+        ],
+        "slots": 2,
+        "preparation_seconds": 0.8348972050007433,
+        "serial_reference_indices": [
+          0,
+          481,
+          961
+        ],
+        "read_seconds": 40.20028844298213,
+        "rgb8_sha256": "1c788bea086c8047613f2d77c4d41c8a75885f42e03ed4a09fca5d87904a8eb3",
+        "read_latency_tail": {
+          "count": 962,
+          "median_ms": 0.48,
+          "p95_ms": 1.3,
+          "p99_ms": 19.58,
+          "max_ms": 22.23
+        },
+        "maximum_read_ms": 22.23020902602002,
+        "read_fps": 23.9301765549381,
+        "loop_read_ms": 37.68449299968779,
+        "after_close_parent_mib": 40.4375,
+        "after_close_total_mib": 40.4375,
+        "after_close_swap_mib": 0.0,
+        "fd_count": 6,
+        "threads": 2
+      },
+      {
+        "sequence": 13,
+        "frames": 998,
+        "source_size": [
+          4592,
+          2584
+        ],
+        "display_size": [
+          1280,
+          720
+        ],
+        "slots": 2,
+        "preparation_seconds": 0.8490782789885998,
+        "serial_reference_indices": [
+          0,
+          499,
+          997
+        ],
+        "read_seconds": 41.709661455999594,
+        "rgb8_sha256": "294cc43d107bd69008a3f8af998e7af034f5555057aa9ab5d8561a967fda3532",
+        "read_latency_tail": {
+          "count": 998,
+          "median_ms": 0.45,
+          "p95_ms": 1.32,
+          "p99_ms": 21.12,
+          "max_ms": 23.94
+        },
+        "maximum_read_ms": 23.944896995089948,
+        "read_fps": 23.92731000832532,
+        "loop_read_ms": 14.240007003536448,
+        "after_close_parent_mib": 40.44140625,
+        "after_close_total_mib": 40.44140625,
+        "after_close_swap_mib": 0.0,
+        "fd_count": 6,
+        "threads": 2
+      },
+      {
+        "sequence": 14,
+        "frames": 352,
+        "source_size": [
+          4592,
+          2584
+        ],
+        "display_size": [
+          1280,
+          720
+        ],
+        "slots": 2,
+        "preparation_seconds": 0.885024429007899,
+        "serial_reference_indices": [
+          0,
+          176,
+          351
+        ],
+        "read_seconds": 14.709066770999925,
+        "rgb8_sha256": "fef4cb4913b160927daaec8c3857191f6dc3052cd3e7a16890affcb3e74db40a",
+        "read_latency_tail": {
+          "count": 352,
+          "median_ms": 0.48,
+          "p95_ms": 1.5,
+          "p99_ms": 21.63,
+          "max_ms": 23.1
+        },
+        "maximum_read_ms": 23.096429009456187,
+        "read_fps": 23.930818010425753,
+        "loop_read_ms": 10.53810300072655,
+        "after_close_parent_mib": 40.44921875,
+        "after_close_total_mib": 40.44921875,
+        "after_close_swap_mib": 0.0,
+        "fd_count": 8,
+        "threads": 3
+      },
+      {
+        "sequence": 15,
+        "frames": 437,
+        "source_size": [
+          4592,
+          2584
+        ],
+        "display_size": [
+          1280,
+          720
+        ],
+        "slots": 2,
+        "preparation_seconds": 0.833512298995629,
+        "serial_reference_indices": [
+          0,
+          218,
+          436
+        ],
+        "read_seconds": 18.25975644198479,
+        "rgb8_sha256": "4af89539cfa58bf314058cb46afe40327ea0ab64d541f9228664eb179a0b2989",
+        "read_latency_tail": {
+          "count": 437,
+          "median_ms": 0.48,
+          "p95_ms": 1.24,
+          "p99_ms": 20.96,
+          "max_ms": 24.42
+        },
+        "maximum_read_ms": 24.42117698956281,
+        "read_fps": 23.932411222923143,
+        "loop_read_ms": 12.85025299875997,
+        "after_close_parent_mib": 40.453125,
+        "after_close_total_mib": 40.453125,
+        "after_close_swap_mib": 0.0,
+        "fd_count": 6,
+        "threads": 2
+      },
+      {
+        "sequence": 16,
+        "frames": 208,
+        "source_size": [
+          4592,
+          2584
+        ],
+        "display_size": [
+          1280,
+          720
+        ],
+        "slots": 2,
+        "preparation_seconds": 0.8397537879936863,
+        "serial_reference_indices": [
+          0,
+          104,
+          207
+        ],
+        "read_seconds": 8.692382551002083,
+        "rgb8_sha256": "9b92626b4ed420d7cd1fc1913f2933cc17268b448a2e3cf686bca42a77063aca",
+        "read_latency_tail": {
+          "count": 208,
+          "median_ms": 0.49,
+          "p95_ms": 1.32,
+          "p99_ms": 17.15,
+          "max_ms": 21.95
+        },
+        "maximum_read_ms": 21.946063003269956,
+        "read_fps": 23.928997461808805,
+        "loop_read_ms": 10.5378269799985,
+        "after_close_parent_mib": 40.45703125,
+        "after_close_total_mib": 40.45703125,
+        "after_close_swap_mib": 0.0,
+        "fd_count": 6,
+        "threads": 2
+      },
+      {
+        "sequence": 17,
+        "frames": 999,
+        "source_size": [
+          4592,
+          2584
+        ],
+        "display_size": [
+          1280,
+          720
+        ],
+        "slots": 2,
+        "preparation_seconds": 0.8012862709874753,
+        "serial_reference_indices": [
+          0,
+          499,
+          998
+        ],
+        "read_seconds": 41.74597762999474,
+        "rgb8_sha256": "3dbf604c66c66b57270899a3ae839fd092fa8462f9c7c50bd6ba37ac18446f27",
+        "read_latency_tail": {
+          "count": 999,
+          "median_ms": 0.5,
+          "p95_ms": 1.98,
+          "p99_ms": 20.77,
+          "max_ms": 22.99
+        },
+        "maximum_read_ms": 22.991121979430318,
+        "read_fps": 23.930449272368037,
+        "loop_read_ms": 17.566906986758113,
+        "after_close_parent_mib": 40.48046875,
+        "after_close_total_mib": 40.48046875,
+        "after_close_swap_mib": 0.0,
+        "fd_count": 6,
+        "threads": 2
+      },
+      {
+        "sequence": 18,
+        "frames": 143,
+        "source_size": [
+          4592,
+          2584
+        ],
+        "display_size": [
+          1280,
+          720
+        ],
+        "slots": 2,
+        "preparation_seconds": 0.7730737490055617,
+        "serial_reference_indices": [
+          0,
+          71,
+          142
+        ],
+        "read_seconds": 5.976541200012434,
+        "rgb8_sha256": "5185f702056e4de3dfcb623446f44c5ecf29427076c0bf2697ae5c0bec3fef08",
+        "read_latency_tail": {
+          "count": 143,
+          "median_ms": 0.5,
+          "p95_ms": 2.48,
+          "p99_ms": 21.0,
+          "max_ms": 22.53
+        },
+        "maximum_read_ms": 22.52893499098718,
+        "read_fps": 23.926882659104315,
+        "loop_read_ms": 12.354784004855901,
+        "after_close_parent_mib": 40.484375,
+        "after_close_total_mib": 40.484375,
+        "after_close_swap_mib": 0.0,
+        "fd_count": 6,
+        "threads": 2
+      }
+    ],
+    "cache_limit_bytes": 134217728,
+    "target_read_fps": 24,
+    "completed": true,
+    "note": "Headless cache consumer; no GUI painting, GPU processing or visibility dependence.",
+    "inventory_before": {
+      "files": 11023,
+      "bytes": 43962287616,
+      "suffixes": {
+        ".jpg": 11023
+      },
+      "metadata_sha256": "d97614605aba799232fb24f01909c428f4cbc0c74c577fd05af0a1018bbb41a4"
+    },
+    "sequence_count": 19,
+    "catalog_frames": 11023,
+    "distinct_source_files": 11023,
+    "elapsed_seconds": 483.3190209820168,
+    "frames_read": 11023,
+    "parent_peak_mib": 40.49609375,
+    "aggregate_peak_mib": 182.71875,
+    "max_parent_swap_mib": 0.0,
+    "disk_peak_bytes": 132710464,
+    "minimum_host_available_mib": 10760.6796875,
+    "guard_failures": [],
+    "telemetry_limit": 2048,
+    "retained_memory_samples": 2048,
+    "inventory_after": {
+      "files": 11023,
+      "bytes": 43962287616,
+      "suffixes": {
+        ".jpg": 11023
+      },
+      "metadata_sha256": "d97614605aba799232fb24f01909c428f4cbc0c74c577fd05af0a1018bbb41a4"
+    },
+    "cache_cleanup": true
+  },
+  "analysis": {
+    "paced_fps": 23.92913611388997,
+    "paced_seconds": 460.6518157419632,
+    "per_sequence_fps_range": [
+      23.924966040334287,
+      23.93334920197227
+    ],
+    "maximum_read_ms": 24.42117698956281,
+    "loop_read_range_ms": [
+      9.356374997878447,
+      40.172050008550286
+    ],
+    "serial_pixel_checks": 57,
+    "after_close_parent_range_mib": [
+      40.0625,
+      40.484375
+    ],
+    "after_close_parent_first_to_last_mib": 0.421875,
+    "after_close_fd_range": [
+      6,
+      8
+    ],
+    "after_close_thread_range": [
+      2,
+      3
+    ]
+  },
+  "smoke": {
+    "source": "/home/carlosm/.codex/worktrees/9ea7/Py-Timelapse-Maker/build-native-foundation/catalog-smoke-input",
+    "playback_module": "/app/lib/python3.14/site-packages/timelapse_maker/playback.py",
+    "sequences": [
+      {
+        "sequence": 0,
+        "frames": 49,
+        "source_size": [
+          4592,
+          2584
+        ],
+        "display_size": [
+          1280,
+          720
+        ],
+        "slots": 2,
+        "preparation_seconds": 0.5112854070030153,
+        "serial_reference_indices": [
+          0,
+          24,
+          48
+        ],
+        "read_seconds": 2.0481562270142604,
+        "rgb8_sha256": "154068ebecda87e21f8f15c9fc0c4b107f26c8ef29a867414fd21d9d677af26f",
+        "read_latency_tail": {
+          "count": 49,
+          "median_ms": 0.51,
+          "p95_ms": 1.4,
+          "p99_ms": 17.95,
+          "max_ms": 17.95
+        },
+        "maximum_read_ms": 17.95373499044217,
+        "read_fps": 23.92395626549968,
+        "loop_read_ms": 21.679332974599674,
+        "after_close_parent_mib": 28.02734375,
+        "after_close_total_mib": 28.02734375,
+        "after_close_swap_mib": 0.0,
+        "fd_count": 8,
+        "threads": 3
+      }
+    ],
+    "cache_limit_bytes": 134217728,
+    "target_read_fps": 24,
+    "completed": true,
+    "note": "Headless cache consumer; no GUI painting, GPU processing or visibility dependence.",
+    "inventory_before": {
+      "files": 49,
+      "bytes": 162779136,
+      "suffixes": {
+        ".jpg": 49
+      },
+      "metadata_sha256": "67f5008e9d3baec05da0f185d0c9065607829adcdf420e3d24c6011a9ab5659f"
+    },
+    "sequence_count": 1,
+    "catalog_frames": 49,
+    "distinct_source_files": 49,
+    "elapsed_seconds": 2.9680602040025406,
+    "frames_read": 49,
+    "parent_peak_mib": 28.03515625,
+    "aggregate_peak_mib": 158.59765625,
+    "max_parent_swap_mib": 0.0,
+    "disk_peak_bytes": 91238464,
+    "minimum_host_available_mib": 11180.70703125,
+    "guard_failures": [],
+    "telemetry_limit": 2048,
+    "retained_memory_samples": 58,
+    "inventory_after": {
+      "files": 49,
+      "bytes": 162779136,
+      "suffixes": {
+        ".jpg": 49
+      },
+      "metadata_sha256": "67f5008e9d3baec05da0f185d0c9065607829adcdf420e3d24c6011a9ab5659f"
+    },
+    "cache_cleanup": true
+  },
+  "source_header_probe": {
+    "tool": "Pillow",
+    "version": "12.3.0",
+    "scope": "Metadata-only scan of all 11023 files after the timed run. Primary image rendition tested; secondary MPO images not exercised.",
+    "counts": [
+      {
+        "format": "MPO",
+        "mode": "RGB",
+        "width": 4592,
+        "height": 2584,
+        "bits": 8,
+        "declared_images": 2,
+        "files": 11023
+      }
+    ]
+  },
+  "gpu_context": {
+    "maximum_global_used_mib": 1196,
+    "minimum_global_available_mib": 4948,
+    "stop_reason": null,
+    "note": "GPU-wide usage includes other desktop applications; not attributable exclusively to Timelapse Maker."
+  },
+  "safeguards": {
+    "worker_budget_mib": 2048,
+    "aggregate_rss_stop_mib": 2048,
+    "minimum_host_available_mib": 3072,
+    "diagnostic_cache_mib": 128,
+    "minimum_global_vram_available_mib": 512,
+    "internal_timeout_seconds": 1200,
+    "external_timeout_seconds": 1260,
+    "telemetry_limit": 2048
+  },
+  "checks": "49-file smoke, full 11023-file installed run, 57 serial pixel comparisons, 19 loop reads and cleanup checks, guard/process sampler self-check, Python compile and diff checks. All 26 installed hashes unchanged. App/native suites and sanitizers not repeated; no production changes.",
+  "artifacts": {
+    "results": "build-native-foundation/catalog-playback/results.json",
+    "analysis": "build-native-foundation/catalog-playback/analysis.json",
+    "memory_tail": "build-native-foundation/catalog-playback/samples.json",
+    "gpu": "build-native-foundation/catalog-playback-gpu.json",
+    "headers": "build-native-foundation/catalog-playback/source-headers.json"
+  },
+  "limitations": [
+    "Paced cache reads, not GTK painting or maximum decoder throughput. Headless RSS excludes GTK/driver rendering allocations and must not be compared directly to GUI soak RSS.",
+    "Reference/prepare/cleanup time is outside paced read rate; overall run elapsed includes it. OS file-cache warmth and other desktop activity uncontrolled.",
+    "All files are 8-bit 4592x2584 JPEG/MPO with two declared images; only the primary rendition is qualified. No other real input formats or sizes tested.",
+    "57 selected pixel comparisons, not an independent pixel comparison for every frame; streaming hashes cover all output frames for reproducibility.",
+    "No multi-hour/continuous-visible GUI, GPU image processing, AMD, HDR/calibrated display, non-Linux or intentional OOM qualification. No rebuild, push or release."
+  ]
+}

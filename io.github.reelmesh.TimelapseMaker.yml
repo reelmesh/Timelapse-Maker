@@ -1,0 +1,37 @@
+app-id: io.github.reelmesh.TimelapseMaker
+runtime: org.gnome.Platform
+runtime-version: '51'
+sdk: org.gnome.Sdk
+command: timelapse-maker
+finish-args:
+  - --socket=wayland
+  - --filesystem=home
+  - --device=dri
+  - --filesystem=/sys/fs/cgroup:ro
+modules:
+  - packaging/native-dependencies.json
+  - packaging/gtk.json
+  - packaging/mcp-dependencies.json
+  - name: timelapse-maker
+    buildsystem: meson
+    run-tests: true
+    config-opts:
+      - -Dnative_renderer=enabled
+      - -Dcuda=disabled
+      - -Dhip=disabled
+      - -Dpkg_config_path=/app/lib/timelapse-maker/ffmpeg/pkgconfig
+      # The worker's rpath is libdir/timelapse-maker/ffmpeg; meson's lib64 default would miss the bundled FFmpeg.
+      - -Dlibdir=lib
+    sources:
+      - type: dir
+        path: .
+        skip:
+          - .git
+          - .flatpak-builder
+          - build-dir
+          - build-native*
+          - repo
+          - '*.flatpak'
+          - __pycache__
+          - .pytest_cache
+          - timelapse_test_images

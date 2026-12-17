@@ -1,0 +1,175 @@
+{
+  "date": "2026-11-26",
+  "scope": "Per-sequence integrated speed nodes, Bezier handles and approved Retime workspace",
+  "installed_commit": "d3416c27bf2d7378ca108c4e486e41fb8f3049a143d9e0c9991c0b71c0825034",
+  "installed_verified_sha256": {
+    "lib/python3.14/site-packages/timelapse_maker/__init__.py": "dd60d4013018b4ae6a569a445b13e013b1ccb97354999a40b0222453b19ccaf3",
+    "lib/python3.14/site-packages/timelapse_maker/_storage.py": "47b06b08cd3f19f5dfe98963ed2cd2cd4fee0d64e35423b465ae6051ffd5be84",
+    "lib/python3.14/site-packages/timelapse_maker/app.py": "b79c193b85b187ad0e19a44971b0eb584bf33a75d75ec8771edfd1898cc6af18",
+    "lib/python3.14/site-packages/timelapse_maker/engine.py": "5e02c165db234e277f9bebc43897e73c91ecc4b239a75713637995ddf781c903",
+    "lib/python3.14/site-packages/timelapse_maker/framing.py": "a1e0fed95f6fdbce00ed011776fd9c600029f6ea8bcb6ceb7d30adcbf7991211",
+    "lib/python3.14/site-packages/timelapse_maker/monitoring.py": "8e29ebd2cb8b97bc19a539b5cd06b7ed1c4613329bc580005915b0e6927d4c19",
+    "lib/python3.14/site-packages/timelapse_maker/native.py": "68a642a3a07ee9b1ce148c8469e9bf6a3e6cb8c82678514d8a94bc672812e8f6",
+    "lib/python3.14/site-packages/timelapse_maker/presets.py": "ba5d15ad91a506231e8f3e145bc163ab54221208be8b2a37320daa0071723f13",
+    "lib/python3.14/site-packages/timelapse_maker/project.py": "e23f5ac22ef8e719f31570330c839d9239dbb1ef7102425b637ecedf43c2faf3",
+    "lib/python3.14/site-packages/timelapse_maker/proxy.py": "e83277e9651130e224e824637e4818bc4957dcbd20b67fb5b1f80330bbbd10ee",
+    "lib/python3.14/site-packages/timelapse_maker/runner.py": "bc3fd3a6f487d63066635207517c31a3a8ca1a076019e5fa6ca319e916217b2f",
+    "lib/python3.14/site-packages/timelapse_maker/workspace.css": "cc61d6bc444ddb27023bd8ad7b3205ca5ac190b13f5a6236f26a99dedefe2843",
+    "lib/python3.14/site-packages/timelapse_maker/timelapse-maker-mark.svg": "b60bd8c8be99bc83faeb3e776efe8048b7e64efc014be49ccae457f53acccc82",
+    "lib/python3.14/site-packages/timelapse_maker/icons/project.svg": "407151d8f59fe3261a25946e9343f60774ad7e26548444e45b6c0919b5db6d99",
+    "lib/python3.14/site-packages/timelapse_maker/icons/save.svg": "58556cf60baf64edb6135db19a5a19818e38f99543e6841cd7708a50a0bf7142",
+    "lib/python3.14/site-packages/timelapse_maker/icons/preferences.svg": "4970a2cc43708b99b0024503a232873c2c543a41f321bb770bf9caa460764d89",
+    "bin/timelapse-render": "f230051e257ef654ce40afdbf61fb4469e04d6778d10065690263af763e0b4ea",
+    "lib/libgtk-4.so.1.2400.2": "18d572a553d824413468f70a1fb3c578060d2d332c6a2aef2341b81049f0f227",
+    "lib/timelapse-maker/ffmpeg/libavcodec.so.62.28.103": "90841475660856029ddf42cc276505b8cf26420a191e89d9e25b5d2d6c62681f",
+    "lib/timelapse-maker/ffmpeg/libavdevice.so.62.3.103": "21b63602951674a8879d56c3f091bb9112bebf52c1f01b87f2db106799e82f7d",
+    "lib/timelapse-maker/ffmpeg/libavfilter.so.11.14.103": "305644b7687a939807d67422779e453e8251dda58f9ea21995ba0268ac0cc4b7",
+    "lib/timelapse-maker/ffmpeg/libavformat.so.62.12.103": "df7c5553d031ba3b7be2c5eceb3a21009449ca12379a58328e18facb43b7eef6",
+    "lib/timelapse-maker/ffmpeg/libavutil.so.60.26.103": "0cc3dc13f03de19e9632f845f1bc793da9861f018f0c8126571eee553321ae32",
+    "lib/timelapse-maker/ffmpeg/libswresample.so.6.3.103": "a50834563aeb2a1ee7092b927ae87b2eff75323665b8364588bb8f0830054ecb",
+    "lib/timelapse-maker/ffmpeg/libswscale.so.9.5.103": "8283717b818e5081ab4ea6651e9f32ff17c48d8e63ccfd675ccff975a2aca8e2",
+    "lib/python3.14/site-packages/timelapse_maker/playback.py": "24c76a0d1f897961883b4d69dad7a10c8f87ae84d110590679aa04a67328d692",
+    "lib/python3.14/site-packages/timelapse_maker/timing_ui.py": "a31a9c58bdddd1756243cfa8c080e5ee151397ed77caf5b8ce55b788123873e6",
+    "lib/python3.14/site-packages/timelapse_maker/retime.py": "4368a9257960ed6389b5fac7fdbbea71b13d9a591d6d69b3034ad94dc6232ca4",
+    "lib/python3.14/site-packages/timelapse_maker/retime_ui.py": "6cca244f40cf2dc11ac240733959a18f336f7ea4bdd3090c5dfc8453f59c319f"
+  },
+  "changed_installed_files": [
+    "lib/python3.14/site-packages/timelapse_maker/app.py",
+    "lib/python3.14/site-packages/timelapse_maker/engine.py",
+    "lib/python3.14/site-packages/timelapse_maker/presets.py",
+    "lib/python3.14/site-packages/timelapse_maker/project.py",
+    "lib/python3.14/site-packages/timelapse_maker/proxy.py",
+    "lib/python3.14/site-packages/timelapse_maker/runner.py",
+    "lib/python3.14/site-packages/timelapse_maker/workspace.css",
+    "bin/timelapse-render",
+    "lib/python3.14/site-packages/timelapse_maker/retime.py",
+    "lib/python3.14/site-packages/timelapse_maker/retime_ui.py"
+  ],
+  "source_sha256": {
+    "timelapse_maker/app.py": "b79c193b85b187ad0e19a44971b0eb584bf33a75d75ec8771edfd1898cc6af18",
+    "timelapse_maker/engine.py": "5e02c165db234e277f9bebc43897e73c91ecc4b239a75713637995ddf781c903",
+    "timelapse_maker/project.py": "e23f5ac22ef8e719f31570330c839d9239dbb1ef7102425b637ecedf43c2faf3",
+    "timelapse_maker/presets.py": "ba5d15ad91a506231e8f3e145bc163ab54221208be8b2a37320daa0071723f13",
+    "timelapse_maker/proxy.py": "e83277e9651130e224e824637e4818bc4957dcbd20b67fb5b1f80330bbbd10ee",
+    "timelapse_maker/runner.py": "bc3fd3a6f487d63066635207517c31a3a8ca1a076019e5fa6ca319e916217b2f",
+    "timelapse_maker/retime.py": "4368a9257960ed6389b5fac7fdbbea71b13d9a591d6d69b3034ad94dc6232ca4",
+    "timelapse_maker/retime_ui.py": "6cca244f40cf2dc11ac240733959a18f336f7ea4bdd3090c5dfc8453f59c319f",
+    "timelapse_maker/workspace.css": "cc61d6bc444ddb27023bd8ad7b3205ca5ac190b13f5a6236f26a99dedefe2843",
+    "native/renderer.cpp": "d2fd12689a002e570912c21b280e506289bb66971166c5cca34a546fb30c0c1f",
+    "meson.build": "ac996e4338196d2d6b698e41b8d128395ae6b590d39951c31543c473a911e612",
+    "tests/test_retime.py": "5b49476053860778d8a4d4a261599d1f9728bd5b4819f37d41a6a916f0110351",
+    "tests/test_native.py": "aa904ad9e995c7819a683d296a8c1c16d8265a346b8f9ecb1336bd0ebedf2fe3",
+    "tests/test_workspace.py": "6a82b663cad487b77e53c99693d80b48401776459a1d8cd747e09492ca079fa2",
+    "tests/test_project.py": "940f146ad6d76984703a9a29b9d4f67919f7738156e45bddcede976350584d06",
+    "tests/test_proxy.py": "c2dc5d73541aa1f52dad656009707133f844cded394ec190897e3ea8751f3312"
+  },
+  "tests": {
+    "installed": {
+      "passed": 373,
+      "skipped": 23,
+      "deselected": 4
+    },
+    "focused_sanitizers": {
+      "passed": 9,
+      "deselected": 172
+    },
+    "checks": [
+      "Analytical log-linear integral and independent dense Bezier quadrature",
+      "Native and FFmpeg CLI exact 16-bit pixel parity, including single-frame/fractional rates/trim/hold and a 2,600-frame file-backed graph",
+      "Invalid filter files preserve existing output and clean temporary jobs",
+      "GTK handle editing, draft drag/commit, undo/redo, bypass, per-clip selection, preset compatibility and save/reopen/relink",
+      "Legacy project versions 1-4 preserved; new saves use version 5; malformed nodes rejected"
+    ]
+  },
+  "limits": {
+    "nodes": 64,
+    "map_points": 4097,
+    "cached_maps": 4,
+    "filter_file_bytes": 1048576,
+    "graph_file_threshold_characters": 16000,
+    "target_interpolation_error_output_frames": 0.01,
+    "test_playback_disk_mib": 128,
+    "production_playback_disk_gib": 5,
+    "guard_aggregate_rss_mib": 2048,
+    "guard_min_available_memory_mib": 3072,
+    "guard_min_global_gpu_free_mib": 512
+  },
+  "real_photo_check": {
+    "source_inventory": {
+      "files": 11023,
+      "bytes": 43962287616,
+      "suffixes": {
+        ".jpg": 11023
+      },
+      "metadata_sha256": "d97614605aba799232fb24f01909c428f4cbc0c74c577fd05af0a1018bbb41a4"
+    },
+    "summary": "81 moving + 24 held = 105 frames \u00b7 4.38 s",
+    "curve_points": 70,
+    "output_frames": 105,
+    "compact_size": [
+      1180,
+      760
+    ],
+    "maximized_size": [
+      1920,
+      1048
+    ],
+    "playback_seconds": 10.004767973005073,
+    "presented_fps": 23.188943574302158,
+    "loop_gaps_ms": [
+      33.03874601260759,
+      50.31340700224973
+    ],
+    "presented_frames": 232,
+    "hold_presentations": 48,
+    "frame_order_correct": true,
+    "completed": true,
+    "peak_aggregate_mib": 412.85546875,
+    "disk_peak_mib": 100.19537353515625,
+    "seconds": 21.56137916399166,
+    "abort": [],
+    "source_inventory_after": {
+      "files": 11023,
+      "bytes": 43962287616,
+      "suffixes": {
+        ".jpg": 11023
+      },
+      "metadata_sha256": "d97614605aba799232fb24f01909c428f4cbc0c74c577fd05af0a1018bbb41a4"
+    }
+  },
+  "limitations": [
+    "Ten-second retimed playback check is not a sustained 24 fps or long-session qualification.",
+    "The 2,600-frame export test uses tiny synthetic 16-bit images; real-photo UI playback uses a 76-frame trim from the 115-frame sequence.",
+    "Source inventory equality uses paths/sizes/mtimes, not full 40.94 GiB pixel hashing; originals are mounted read-only.",
+    "Timing-map quarter-checkpoint tolerance is a bounded approximation, not a formal all-points error proof; precision-cap failures reject edits.",
+    "New version-5 project saves require this app build or newer.",
+    "Deflicker, combined timelines, stable clip IDs and CLI/MCP command surfaces remain pending.",
+    "Intentional memory-stop tests, unavailable AMD-device qualification and a long retimed soak were not run."
+  ],
+  "artifacts": {
+    "results": "/home/carlosm/.codex/worktrees/9ea7/Py-Timelapse-Maker/build-native-foundation/retime-qualification-final/results.json",
+    "normal": "/home/carlosm/.codex/worktrees/9ea7/Py-Timelapse-Maker/build-native-foundation/retime-qualification-final/retime.png",
+    "compact": "/home/carlosm/.codex/worktrees/9ea7/Py-Timelapse-Maker/build-native-foundation/retime-qualification-final/retime-compact.png",
+    "maximized": "/home/carlosm/.codex/worktrees/9ea7/Py-Timelapse-Maker/build-native-foundation/retime-qualification-final/retime-maximized.png",
+    "expanded_handles": "/home/carlosm/.codex/worktrees/9ea7/Py-Timelapse-Maker/build-native-foundation/retime-layout-check/retime-handles.png",
+    "harness": "/home/carlosm/.codex/worktrees/9ea7/Py-Timelapse-Maker/build-native-foundation/retime-qualification-final.py",
+    "supervisor": "/home/carlosm/.codex/worktrees/9ea7/Py-Timelapse-Maker/build-native-foundation/run-retime-qualification-final.py",
+    "gpu_context": "/home/carlosm/.codex/worktrees/9ea7/Py-Timelapse-Maker/build-native-foundation/retime-qualification-final-gpu.json",
+    "installed-tests": "/home/carlosm/.codex/worktrees/9ea7/Py-Timelapse-Maker/build-native-foundation/retime-qualification-final/installed-tests.log",
+    "sanitizers": "/home/carlosm/.codex/worktrees/9ea7/Py-Timelapse-Maker/build-native-foundation/retime-qualification-final/sanitizers.log",
+    "source-gui-tests": "/home/carlosm/.codex/worktrees/9ea7/Py-Timelapse-Maker/build-native-foundation/retime-qualification-final/source-gui-tests.log",
+    "layout_results": "/home/carlosm/.codex/worktrees/9ea7/Py-Timelapse-Maker/build-native-foundation/retime-layout-check/results.json"
+  },
+  "layout_check": {
+    "compact_size": [
+      1180,
+      760
+    ],
+    "maximized_size": [
+      1920,
+      1048
+    ],
+    "handle_panel_scrolled": true,
+    "completed": true
+  }
+}

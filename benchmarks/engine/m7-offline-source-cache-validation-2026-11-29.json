@@ -1,0 +1,220 @@
+{
+  "schema": 1,
+  "date": "2026-11-29",
+  "scope": "M7 bounded offline source-cache staging",
+  "status": "selected-offline-staging-and-cache-readback-passed",
+  "runtime_rebuild_qualified": false,
+  "complete_corresponding_source": false,
+  "historical_builder_provenance_verified": false,
+  "mapping": {
+    "element_count": 718,
+    "source_count": 894,
+    "counts": {
+      "local-context-verified": 101,
+      "unmapped": 322,
+      "archive-record-matched": 123,
+      "git-record-matched": 348
+    },
+    "kind_counts": {
+      "local": 35,
+      "docker": 1,
+      "git_repo": 499,
+      "tar": 128,
+      "patch": 97,
+      "patch_queue": 20,
+      "git_module": 34,
+      "zip": 12,
+      "cpan": 13,
+      "pypi": 3,
+      "remote": 3,
+      "cargo2": 8,
+      "anitya": 3,
+      "go_module": 38
+    },
+    "graph_sha256": "d54f42d179193863a222dca50dc88f77f99a673047b8b7911303bf2ad8ea3794"
+  },
+  "staging": {
+    "archives": 8,
+    "bytes": 1434879,
+    "destination": "/home/carlosm/.codex/worktrees/6638/Py-Timelapse-Maker/build-native-m7-offline/sources-v2",
+    "selected_elements": [
+      "freedesktop-sdk.bst:bootstrap/gzip.bst",
+      "freedesktop-sdk.bst:components/docbook-xml.bst",
+      "freedesktop-sdk.bst:components/lzip.bst"
+    ]
+  },
+  "verification": {
+    "checkouts": {
+      "lzip": {
+        "entries": 42,
+        "tree_sha256": "f4a63adc82c328035efe696dd02efcc4952c7a3b86704bb493f061b2765e1ffd"
+      },
+      "gzip": {
+        "entries": 434,
+        "tree_sha256": "b9bf7390d025416252c160ee0248f6c63aa080ff00aabe5f5ffe822a5ecb4c45"
+      },
+      "docbook": {
+        "entries": 204,
+        "tree_sha256": "1260ffdba33155c6dffee499b62185bd22bad35c517acbc306975bf2676df1b1"
+      },
+      "symlinks": {
+        "entries": 9,
+        "tree_sha256": "534476b4f64af4492a809edd7fab162d6856e352793a1e0f8c00082c834afcad"
+      }
+    },
+    "identical_cached_only_readback": true,
+    "empty_download_mirrors": true,
+    "archive_bytes_and_patch_result_verified": true,
+    "local_wrapper_and_symlinks_verified": true,
+    "cas_objects_verified": 3518,
+    "cas_bytes": 13491255,
+    "git_tag_gap_example": {
+      "source_ref": "bzip2-1.0.8-0-g6a8690fc8d26c815e798c588f796eabe9d684cf0",
+      "commit_retained": "6a8690fc8d26c815e798c588f796eabe9d684cf0",
+      "required_tag": "bzip2-1.0.8",
+      "tag_present": false,
+      "repository": "/home/carlosm/.codex/worktrees/6638/Py-Timelapse-Maker/build-native-m7-sources/runtime-git-capture/beb498d73f2d20dd202f88da2378b2871af28ac25bc9ca9bce922e1d01b06e65.git"
+    },
+    "installed_preserved": true
+  },
+  "targeted_tests": 30,
+  "offline_checkouts": 4,
+  "cache_only_readbacks": 4,
+  "guarded_jobs": {
+    "export-v2": {
+      "kernel_peak_mib": 157.42578125,
+      "seconds": 2.26707988299313,
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      }
+    },
+    "map-v2": {
+      "kernel_peak_mib": 33.73046875,
+      "seconds": 0.15179035000619479,
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      }
+    },
+    "stage-v2": {
+      "kernel_peak_mib": 35.09375,
+      "seconds": 0.10127634601667523,
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      }
+    },
+    "checkout-v2": {
+      "kernel_peak_mib": 135.44140625,
+      "seconds": 4.177813281014096,
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      }
+    },
+    "checkout-v3": {
+      "kernel_peak_mib": 131.01171875,
+      "seconds": 3.875309399998514,
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      }
+    },
+    "verify-v2": {
+      "kernel_peak_mib": 34.0546875,
+      "seconds": 0.5543081610230729,
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      }
+    }
+  },
+  "toolchain": {
+    "buildstream": "2.8.1",
+    "bundled_buildbox": "1.4.25",
+    "casd_staging": "HardLinkStager fallback with FUSE absent from child PATH",
+    "runner_staging": "copy-or-link"
+  },
+  "materials": {
+    "index": "build-native-m7-offline/materials/INDEX.json",
+    "sha256": "d29de63d5fcdb983fe1a84de99410941477003835a72d06c19ceea58ce3aa1d7",
+    "files": 105,
+    "bytes": 6045104,
+    "hash_readback_verified": true
+  },
+  "remaining": [
+    "322 unmapped graph source entries (not a claim all bytes are absent)",
+    "Git described-ref tags/history, submodules and segmented-store staging",
+    "plugin-specific CPAN/PyPI/Cargo/Go/patch-queue mappings",
+    "bootstrap OCI rehash before use",
+    "resource feasibility and full runtime rebuild",
+    "historical/native-wheel provenance, M3/platform/human/release gates"
+  ]
+}

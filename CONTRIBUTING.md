@@ -21,7 +21,7 @@ pytest
 
 ## Code Guidelines
 
-- Prefer changes in `timelapse_maker/`; legacy PyQt files are kept only as migration reference.
+- Keep application changes in `timelapse_maker/`.
 - Keep engine behavior testable without launching GTK.
 - Keep FFmpeg command construction in `timelapse_maker.engine`.
 - Keep subprocess progress and cancellation in `timelapse_maker.runner`.
@@ -29,7 +29,7 @@ pytest
 
 ## Docs Guidelines
 
-Update README and docs when user-visible behavior changes. Packaging changes should update `docs/PACKAGING.md`.
+Update the [user guide](docs/USER_GUIDE.md) when user-visible behavior changes and the [packaging guide](docs/PACKAGING.md) when build or release steps change. Track proposed features in the [workflow roadmap](docs/WORKFLOW_ROADMAP.md).
 
 ## Pull Request Checklist
 
@@ -37,4 +37,3 @@ Update README and docs when user-visible behavior changes. Packaging changes sho
 - The app still launches from source.
 - New sequence detection or FFmpeg behavior has a small test.
 - README or docs are updated for user-visible changes.
-

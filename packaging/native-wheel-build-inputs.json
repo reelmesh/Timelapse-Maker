@@ -1,0 +1,540 @@
+{
+  "scope": "Pinned native-wheel source and build-input declarations; no binary rebuild or independent signature verification in this slice",
+  "materials_directory": "build-native-m7-sources/native-wheel-build",
+  "sdist_source_matches": [
+    {
+      "name": "cffi",
+      "path": "setup.py",
+      "sha256": "f4205f108b2fc7798e854724918a2790951137200980b65b6a5e652d612b07f7"
+    },
+    {
+      "name": "cffi",
+      "path": "src/c/_cffi_backend.c",
+      "sha256": "335899c93f88c53939fa8121502fb7129f34b9b8bdd97563d33346e0e91f9964"
+    },
+    {
+      "name": "rpds-py",
+      "path": "Cargo.lock",
+      "sha256": "b192e1f95bae7419b4b83186d168e9ee1fc4d9622db236311318be6d6f52b5ee"
+    },
+    {
+      "name": "rpds-py",
+      "path": "pyproject.toml",
+      "sha256": "95747f0afc25c14052a11de22dacc5b837fea0a285d6a0f5a4d61f7cbe382b9a"
+    },
+    {
+      "name": "pydantic-core",
+      "path": "Cargo.lock",
+      "sha256": "f286c07f698156f8d3e2b3a367e9416f1f54be736e5db9ef79cc7153df91c0df"
+    },
+    {
+      "name": "pydantic-core",
+      "path": "Cargo.toml",
+      "sha256": "13f97c7deed74ab64091f37f5f9adc2caa00de8afeebc28815686a49fad81d19"
+    },
+    {
+      "name": "pydantic-core",
+      "path": "pyproject.toml",
+      "sha256": "3749a702fd40c628cebc9bf9962a96edfb27089b7e0ab782919cc7d10ac94fc7"
+    },
+    {
+      "name": "cryptography",
+      "path": "Cargo.lock",
+      "sha256": "98778208027ce05bfff0db88c290f28355eb20e685f0c728775359fb91a1a4c4"
+    },
+    {
+      "name": "cryptography",
+      "path": "pyproject.toml",
+      "sha256": "c2a9d817e811d622f086ef4af0b90168392231f2b972ce5dd8ca4b19e9e11701"
+    }
+  ],
+  "embedded_sboms": [
+    {
+      "package": "cryptography",
+      "wheel_sha256": "9dab55f57c74c3cad24c323bacbbd04be4705ba6eb0d92e920b1fc4837ed5079",
+      "member": "cryptography-50.0.2.dist-info/sboms/cryptography-rust.cyclonedx.json",
+      "filename": "cryptography-cryptography-rust.cyclonedx.json",
+      "sha256": "8fa299053f3da6ff2c5b85ce2b34bfc2870e2ea17c5a8629dea5b8285cd1d654"
+    },
+    {
+      "package": "cryptography",
+      "wheel_sha256": "9dab55f57c74c3cad24c323bacbbd04be4705ba6eb0d92e920b1fc4837ed5079",
+      "member": "cryptography-50.0.2.dist-info/sboms/sbom.json",
+      "filename": "cryptography-sbom.json",
+      "sha256": "90a9c8d03d95672422f4e7c611fb6d35d1a7c5fed98d032d9dc57d8965e239e6"
+    },
+    {
+      "package": "pydantic-core",
+      "wheel_sha256": "f1d62fb172db35c6478c9323da34ff37d1f3d37d7d44337a9d94ba8c583e5730",
+      "member": "pydantic_core-2.50.4.dist-info/sboms/pydantic-core.cyclonedx.json",
+      "filename": "pydantic_core-pydantic-core.cyclonedx.json",
+      "sha256": "3ae85d492a654f2a4b1d4d27a419324f35308a83e823686cd3008ba4dc23f36d"
+    },
+    {
+      "package": "rpds-py",
+      "wheel_sha256": "eac2f5dbafd585dfe31f86a23ebf0d3ba480a9d49ebc87947267b5608d4ea0cd",
+      "member": "rpds_py-2026.9.1.dist-info/sboms/rpds-py.cyclonedx.json",
+      "filename": "rpds_py-rpds-py.cyclonedx.json",
+      "sha256": "0c8885a9d45f3c9280aeb1e06701077036748b22bd6e3a4201fe09e6b73f99b5"
+    }
+  ],
+  "cryptography": {
+    "release_commit": "4dda5c7fe4ae71b8925f2551910a0ef959df9c7a",
+    "release_source_match": [
+      "Cargo.lock",
+      "pyproject.toml"
+    ],
+    "openssl_declared_in_wheel_sbom": {
+      "type": "library",
+      "name": "openssl",
+      "version": "4.0.3",
+      "purl": "pkg:generic/openssl@4.0.3?download_url=https://github.com/openssl/openssl/releases/download/openssl-4.0.3/openssl-4.0.3.tar.gz",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "325b5c806167c13b40b1ffeadfe0248197c00eccc4cf123ec1e28d2d2fd216d9"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://github.com/openssl/openssl/releases/download/openssl-4.0.3/openssl-4.0.3.tar.gz"
+        }
+      ],
+      "properties": [
+        {
+          "name": "build:operating-system",
+          "value": "linux"
+        },
+        {
+          "name": "build:architecture",
+          "value": "x86_64"
+        },
+        {
+          "name": "build:flags",
+          "value": "no-zlib no-shared no-module no-comp no-apps no-docs no-sm2-precomp no-atexit enable-ec_nistp_64_gcc_128"
+        }
+      ]
+    },
+    "openssl_archive_sha256_verified": true,
+    "wheel_recipe": "cryptography-.github__workflows__wheel-builder.yml",
+    "build_constraints": "cryptography-.github__requirements__build-requirements.txt",
+    "additional_build_tool_sources": [
+      {
+        "name": "cffi",
+        "version": "2.1.0",
+        "filename": "cffi-2.1.0.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/57/5f/ff100cae70ebe9d8df1c01a00e510e45d9adb5c1fdda84791b199141de97/cffi-2.1.0.tar.gz",
+        "sha256": "efc1cdd798b1aaf39b4610bba7aad28c9bea9b910f25c784ccf9ec1fa719d1f9",
+        "bytes": 531036,
+        "hash_in_release_constraints": true
+      },
+      {
+        "name": "pycparser",
+        "version": "3.0",
+        "filename": "pycparser-3.0.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/1b/7d/92392ff7815c21062bea51aa7b87d45576f649f16458d78b7cf94b9ab2e6/pycparser-3.0.tar.gz",
+        "sha256": "600f49d217304a5902ac3c37e1281c9fe94e4d0489de643a9504c5cdfdfc6b29",
+        "bytes": 103492,
+        "hash_in_release_constraints": true
+      },
+      {
+        "name": "setuptools",
+        "version": "82.0.1",
+        "filename": "setuptools-82.0.1.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/4f/db/cfac1baf10650ab4d1c111714410d2fbb77ac5a616db26775db562c8fab2/setuptools-82.0.1.tar.gz",
+        "sha256": "7d872682c5d01cfde07da7bccc7b65469d3dca203318515ada1de5eda35efbf9",
+        "bytes": 1152316,
+        "hash_in_release_constraints": true
+      },
+      {
+        "name": "uv-build",
+        "version": "0.12.0",
+        "filename": "uv_build-0.12.0.tar.gz",
+        "url": "https://files.pythonhosted.org/packages/29/4d/7e246dc8dfc85aa302d0326a9dd2ede2be45ca0411cae3c87c5efaa51e96/uv_build-0.12.0.tar.gz",
+        "sha256": "9868324a685beea647f3a428a004be15c48cd1292d9dee7f81639af0000c2930",
+        "bytes": 411983,
+        "hash_in_release_constraints": true
+      }
+    ],
+    "manylinux_container": "ghcr.io/pyca/cryptography-manylinux_2_34:x86_64",
+    "remaining": "Exact build-time image digest/layers, Rust/compiler and environment; SBOM is an artifact declaration, not reproduction proof."
+  },
+  "cffi": {
+    "release_commit": "fd33e7700f0ebafe6f30bd5053f13327221b77a2",
+    "linux_recipe_libffi_version": "3.4.6",
+    "libffi_revision": "3d0ce1e6fcf19f853894862abcbac0ae78a7be60",
+    "libffi_archive": "libffi-3d0ce1e6fcf19f853894862abcbac0ae78a7be60.tar.gz",
+    "libffi_archive_sha256": "148ebda16fc2dde2f0538541e7078ecf24628bbbf716fb5367e047192ebb806f",
+    "configure_flags": "--without-gcc-arch --disable-docs --with-pic --enable-shared=no",
+    "cflags": "-Dffi_call=cffistatic_ffi_call",
+    "remaining": "No wheel attestation/SBOM; release recipe does not prove original binary source. manylinux2014 and upgraded cibuildwheel are not exact original toolchain/image pins."
+  },
+  "pydantic_core": {
+    "repository": "pydantic/pydantic",
+    "python_release": "v2.14.3",
+    "commit": "ea492e04654ab7f7a1f9287ea912419452ead4dd",
+    "source_match": [
+      "pydantic-core/Cargo.lock",
+      "pydantic-core/Cargo.toml",
+      "pydantic-core/pyproject.toml"
+    ],
+    "maturin_version": "1.16.0",
+    "rust_toolchain": "stable",
+    "manylinux": "auto",
+    "remaining": "No wheel attestation; matching sdist files and embedded monorepo SBOM support release-source association, not exact build-time image/compiler."
+  },
+  "rpds_py": {
+    "release_commit": "fc7a1853152f23ee056c07fc97bb2a63557553ed",
+    "maturin_action": "e83996d129638aa358a18fbd1dfb82f0b0fb5d3b",
+    "manylinux": "auto",
+    "runner": "ubuntu-latest",
+    "remaining": "Release workflow omits exact Rust and maturin version inputs; WHEEL records maturin1.15.0 but original toolchain/container remain unproven."
+  },
+  "acquisition_limits": [
+    "Full cryptography source archive exceeded32MiB acquisition bound; exact release source/workflow files collected instead, existing sdist retained.",
+    "Standalone pydantic-core v2.50.4 ref unavailable; embedded wheel SBOM identifies monorepo, where v2.14.3 core files match the sdist."
+  ],
+  "files": {
+    "cffi-2.1.0.tar.gz": {
+      "sha256": "efc1cdd798b1aaf39b4610bba7aad28c9bea9b910f25c784ccf9ec1fa719d1f9",
+      "bytes": 531036
+    },
+    "cffi-build-files.json": {
+      "sha256": "0f9f6f3ce9c285ed376bd371b1f950c3b591ae6f7c2ad004afe17226522bc621",
+      "bytes": 28674
+    },
+    "cffi-commit.json": {
+      "sha256": "a136643854d8dc992fbac75581c58f4211f79feb5a7deb276d1d97d06613685c",
+      "bytes": 10105
+    },
+    "cffi-fd33e7700f0ebafe6f30bd5053f13327221b77a2.tar.gz": {
+      "sha256": "3c63006cdf332696a1e16b76e0c6aed38c17208e5de26737459ae6125c091482",
+      "bytes": 540132
+    },
+    "collect-followup.py": {
+      "sha256": "2607c7fb220516cb733c205fe0a31f4e33a80dd4b293e3d6911cd6a01106b580",
+      "bytes": 2348
+    },
+    "collect.py": {
+      "sha256": "d54a8e16df0504702a53b2150c6343d00f491e1e7d42f715281e781372a59b14",
+      "bytes": 2467
+    },
+    "complete.py": {
+      "sha256": "3ce7eb3a989523cb514cd6fc1d078afd545bf80c57e9b6c34a173ae13da40f37",
+      "bytes": 2822
+    },
+    "cryptography-.github__actions__cache__action.yml": {
+      "sha256": "d299f24e9ab093ec8e3beb49ad0614eb6531a3cdcd07a868a84b3e250dddafca",
+      "bytes": 1801
+    },
+    "cryptography-.github__actions__fetch-openssl__action.yml": {
+      "sha256": "f86fd645a4b45c5fdfd192396d4468e80c31803fd7091ab084d87e21b66b3239",
+      "bytes": 1344
+    },
+    "cryptography-.github__actions__fetch-vectors__action.yml": {
+      "sha256": "f9f013c919810364e240cbc131673e1f629324ccee6c6e6d513672053808e09d",
+      "bytes": 1320
+    },
+    "cryptography-.github__actions__upload-coverage__action.yml": {
+      "sha256": "2c22902717aabe4468129e1c2ac378a378d15dca90c34fdabbe3382646b4fc67",
+      "bytes": 679
+    },
+    "cryptography-.github__actions__wheel-smoketest__action.yml": {
+      "sha256": "4b030487bc6ac78eaa34bd6e9ade5716920880eba2bceb1b9911279d7ee499ee",
+      "bytes": 2977
+    },
+    "cryptography-.github__actions__windows-tests__action.yml": {
+      "sha256": "de33c795499ee7d203338f7c42f22f0a5961cd24be73a660785dfab1cbc0df77",
+      "bytes": 2334
+    },
+    "cryptography-.github__actions__windows-wheel__action.yml": {
+      "sha256": "028b55370e5a76709c44a401be421a310a02552a10d59d5bf49d46b591be6315",
+      "bytes": 3569
+    },
+    "cryptography-.github__bin__build_openssl.sh": {
+      "sha256": "7b03b6abf7a57c3cd3c329cf81f107d6f1657f82701e9fb657df5cf8cb14a503",
+      "bytes": 2777
+    },
+    "cryptography-.github__bin__bump_downstreams.sh": {
+      "sha256": "0d646fdd903088f9806ddd17e2c447d1f269410f50e36283e8015685cb02cba2",
+      "bytes": 2970
+    },
+    "cryptography-.github__dependabot.yml": {
+      "sha256": "98a012a0c9b6394f6931cdb8198bcce5fd2f4a9db4302476013012cd9c807caf",
+      "bytes": 1364
+    },
+    "cryptography-.github__downstream.d__aws-encryption-sdk-python.sh": {
+      "sha256": "20b27bc0046b04bc0b4d0aca4c3bc3956db5a68c28a58f24bf5e4b07cfa850a6",
+      "bytes": 328
+    },
+    "cryptography-.github__downstream.d__certbot-josepy.sh": {
+      "sha256": "078dde8e65b345127b84a84e66c74b0e0afed951989efccb57d971eaabdb799c",
+      "bytes": 459
+    },
+    "cryptography-.github__downstream.d__certbot.sh": {
+      "sha256": "750f418757985b1221a4760cbf8476a0673473f086d0af2e53383582f21ad33e",
+      "bytes": 538
+    },
+    "cryptography-.github__downstream.d__mitmproxy.sh": {
+      "sha256": "59ed82328480b10141508c99a4a26e8414d96458198d845c5069a879fe4b03c5",
+      "bytes": 229
+    },
+    "cryptography-.github__downstream.d__paramiko.sh": {
+      "sha256": "9f71a1bb0c3db06a80baa0b8d9a74762669207eb2a8f29a77ed18b21d9946e87",
+      "bytes": 298
+    },
+    "cryptography-.github__downstream.d__pyopenssl-release.sh": {
+      "sha256": "831432a88fcbafa679b13750e1152628c6de72a04cdb0ae1bed97c372e849e3e",
+      "bytes": 213
+    },
+    "cryptography-.github__downstream.d__pyopenssl.sh": {
+      "sha256": "831432a88fcbafa679b13750e1152628c6de72a04cdb0ae1bed97c372e849e3e",
+      "bytes": 213
+    },
+    "cryptography-.github__downstream.d__scapy.sh": {
+      "sha256": "6b00941ec3d1d586e582cb2568a46714fbf3f4e7ed139837ac0b9a4f44732efc",
+      "bytes": 266
+    },
+    "cryptography-.github__downstream.d__sigstore-python.sh": {
+      "sha256": "20a073e47032375da982295cad545b5748b300c3b387dcfd009b14e82123904b",
+      "bytes": 558
+    },
+    "cryptography-.github__downstream.d__twisted.sh": {
+      "sha256": "9c994e42855fc21832d3b49d818f12de81b06b714de883761958758ffc35cf9c",
+      "bytes": 245
+    },
+    "cryptography-.github__requirements__build-requirements.in": {
+      "sha256": "3fa8575810567cda0e4893063238b19f7906425e99f224267bd7790311b1396a",
+      "bytes": 813
+    },
+    "cryptography-.github__requirements__build-requirements.txt": {
+      "sha256": "e59c49ab7da61df7460f5e1fd5386b4e7a767e1f52d95d5a35b08e16c98664c2",
+      "bytes": 24167
+    },
+    "cryptography-.github__requirements__uv-requirements.in": {
+      "sha256": "2c38c529b6ea8ab8a55971a26bfd14a3796c15cd7328fe35e9e8a665a87b8cdc",
+      "bytes": 3
+    },
+    "cryptography-.github__requirements__uv-requirements.txt": {
+      "sha256": "a999d972bd879f9d1ef5b6797b2a590d99d2bebd3634770dbf4631a28805ac05",
+      "bytes": 1844
+    },
+    "cryptography-.github__workflows__auto-close-stale.yml": {
+      "sha256": "baf390cf90f90a0dff1d772db1e9543d10356bf4dcc47f3140ca825c268bcef9",
+      "bytes": 844
+    },
+    "cryptography-.github__workflows__benchmark.yml": {
+      "sha256": "f73d04ea896ce5000a3f48f5146db017896d90345a373d1678730e8e8e7804ef",
+      "bytes": 2682
+    },
+    "cryptography-.github__workflows__boring-open-awslc-bump.yml": {
+      "sha256": "623ceee609d44fdca4bafbeecb9ccb210f3d047adc2dcb607297be290cc60ce9",
+      "bytes": 3554
+    },
+    "cryptography-.github__workflows__ci.yml": {
+      "sha256": "11469ffd1af833937f08f2182741d1345fe7e6a7bce96fedfcbad7bcef7c30a3",
+      "bytes": 25950
+    },
+    "cryptography-.github__workflows__downstream-version-bump.yml": {
+      "sha256": "8c0f8509b1750398db1411512b204d1dd64cfc7b73df406df70db6636260be80",
+      "bytes": 1564
+    },
+    "cryptography-.github__workflows__linkcheck.yml": {
+      "sha256": "fd3061f0260dda2b1d3559e6d642fcd3b4f535161147cc8d5b8f9dc89f4c6a3f",
+      "bytes": 1323
+    },
+    "cryptography-.github__workflows__lock.yml": {
+      "sha256": "48fa88b29d82218466ea4f0f1c4cfefccc336f040b5916595c199f425631ef57",
+      "bytes": 430
+    },
+    "cryptography-.github__workflows__pypi-publish.yml": {
+      "sha256": "1a2b86a35ff1ee033e3f44e8a5df32be9c3cb698e0fec5a414899147e2297222",
+      "bytes": 3028
+    },
+    "cryptography-.github__workflows__wheel-builder.yml": {
+      "sha256": "d5a13b5c376e9944488bf45ad9657ba10c98cee4f60af8f42c276d3ee6df7b01",
+      "bytes": 18734
+    },
+    "cryptography-.github__workflows__x509-limbo-version-bump.yml": {
+      "sha256": "78db54c6841c83fbed9df1024259c224692aab89acc99fa5aab0d16f51f76f70",
+      "bytes": 2770
+    },
+    "cryptography-Cargo.lock": {
+      "sha256": "98778208027ce05bfff0db88c290f28355eb20e685f0c728775359fb91a1a4c4",
+      "bytes": 8528
+    },
+    "cryptography-build-tool-sources.json": {
+      "sha256": "9f1c21255387dfda03d10275fe279bec9aa64aac3dc1d7df2feaefdab8f3cab5",
+      "bytes": 1537
+    },
+    "cryptography-ci-constraints-requirements.txt": {
+      "sha256": "7c7fa777d04b01462ef24f45cd80837db852c9e875b19e569283f14d4bf28d34",
+      "bytes": 7838
+    },
+    "cryptography-commit.json": {
+      "sha256": "3adc97e6df32cecdf9fd889648d02eacfdc1ad1303de5494a91d90e1913c3874",
+      "bytes": 14146
+    },
+    "cryptography-cryptography-rust.cyclonedx.json": {
+      "sha256": "8fa299053f3da6ff2c5b85ce2b34bfc2870e2ea17c5a8629dea5b8285cd1d654",
+      "bytes": 45685
+    },
+    "cryptography-pyproject.toml": {
+      "sha256": "c2a9d817e811d622f086ef4af0b90168392231f2b972ce5dd8ca4b19e9e11701",
+      "bytes": 6372
+    },
+    "cryptography-sbom.json": {
+      "sha256": "90a9c8d03d95672422f4e7c611fb6d35d1a7c5fed98d032d9dc57d8965e239e6",
+      "bytes": 1206
+    },
+    "cryptography-source-match-files.json": {
+      "sha256": "f8cdacb01aab6d7dc819c156bb05891051e7c9662959cfa19901551b5fbc3874",
+      "bytes": 513
+    },
+    "cryptography-tree.json": {
+      "sha256": "ce1f2fe52c7e363816c8e9eaa79e0859caeabe842f2d3dedb1aeca67bae970db",
+      "bytes": 904989
+    },
+    "followup-sources.json": {
+      "sha256": "af52be5edd5414cda984318e9d16400d1d4dcc94a16db56f40a684a9bccad9aa",
+      "bytes": 13911
+    },
+    "libffi-3d0ce1e6fcf19f853894862abcbac0ae78a7be60.tar.gz": {
+      "sha256": "148ebda16fc2dde2f0538541e7078ecf24628bbbf716fb5367e047192ebb806f",
+      "bytes": 598576
+    },
+    "libffi-tag.json": {
+      "sha256": "857635d11520db064e3c326e343ab6622bfa40fd2d54cef9b4681f0a38fd1aa6",
+      "bytes": 4540
+    },
+    "maturin-action.yml": {
+      "sha256": "b7e905b00c01d81d109427507d05d4f846c8c8070cb2fb7504854759114faf0d",
+      "bytes": 1901
+    },
+    "pycparser-3.0.tar.gz": {
+      "sha256": "600f49d217304a5902ac3c37e1281c9fe94e4d0489de643a9504c5cdfdfc6b29",
+      "bytes": 103492
+    },
+    "pydantic-.github__actions__core-build-pgo-wheel__action.yml": {
+      "sha256": "d6e1aea19f9893d1b26e01eb5349070e6d9df92de639e0171217f81d5a5e8956",
+      "bytes": 1998
+    },
+    "pydantic-.github__actions__people__action.yml": {
+      "sha256": "31058e4ad4fd4314b565bf23ff303ae7af9ad7667d16da731fe98e7a3863b4ab",
+      "bytes": 849
+    },
+    "pydantic-.github__actions__people__people.py": {
+      "sha256": "5d592d0da444f847059a03159e55e02515feb9d6551f8e44a60a307535c6a112",
+      "bytes": 22023
+    },
+    "pydantic-.github__actions__people__pylock.toml": {
+      "sha256": "a9cb9d249f3fd55637d3c3f9eca6215de31d93b0df068530af883beb351b57d9",
+      "bytes": 82764
+    },
+    "pydantic-.github__actions__people__requirements.in": {
+      "sha256": "e13a3d4b7d7f09cd51718bd96a2aa28d1cae504ef90458f225fd584a552d4123",
+      "bytes": 43
+    },
+    "pydantic-.github__workflows__ci.yml": {
+      "sha256": "eeabb9ca97dd96d3400d284a9a2ef1303c3dfcbd83470ecea8ce515fb13d102c",
+      "bytes": 50911
+    },
+    "pydantic-.github__workflows__codspeed.yml": {
+      "sha256": "627de9e6ab83fbda6c80f7f1f2a56a5ce269373f6cc81cfb1d1a14da1c7d27e0",
+      "bytes": 3419
+    },
+    "pydantic-.github__workflows__coverage.yml": {
+      "sha256": "39dd2f62abe402c0450790364ee0eba3a0d6bb05e25ae88b9de7952ee421c805",
+      "bytes": 934
+    },
+    "pydantic-.github__workflows__docs-navigation.yml": {
+      "sha256": "181f8044470a977ee69e4601d78dda62aa7a383cda4439f8b7c6fda420eb5835",
+      "bytes": 6624
+    },
+    "pydantic-.github__workflows__enforce-issue-assignment.yml": {
+      "sha256": "b667e6f49b5576a474438264376b77336249a9e5ef59d2a22b4b22da8abe731c",
+      "bytes": 2776
+    },
+    "pydantic-.github__workflows__integration.yml": {
+      "sha256": "8bcc8cf9c520dea48e0e7fc60b3879ae2d65c7fde92534cb5b298957f668767a",
+      "bytes": 1262
+    },
+    "pydantic-.github__workflows__third-party.yml": {
+      "sha256": "f13277edecbf569531bba767e808c3fd2613045f2f7738f2a97a03e53e31c972",
+      "bytes": 32816
+    },
+    "pydantic-.github__workflows__update-pydantic-people.yml": {
+      "sha256": "b86bc645fc652b1bbde162a4f322b37db7fed1d8871c4c96c447b397002d19a8",
+      "bytes": 445
+    },
+    "pydantic-.github__workflows__upload-previews.yml": {
+      "sha256": "645492cbb49613cd6fe308fb5db057418196c54ccfd00e79f68eddfbd80becdb",
+      "bytes": 1409
+    },
+    "pydantic-build-files-index.json": {
+      "sha256": "0148cc8647a2a56e115b154446d8f2b9bfec2c67ba32d5ce61fd84f92ab3e803",
+      "bytes": 6147
+    },
+    "pydantic-pydantic-core__Cargo.lock": {
+      "sha256": "f286c07f698156f8d3e2b3a367e9416f1f54be736e5db9ef79cc7153df91c0df",
+      "bytes": 24350
+    },
+    "pydantic-pydantic-core__Cargo.toml": {
+      "sha256": "13f97c7deed74ab64091f37f5f9adc2caa00de8afeebc28815686a49fad81d19",
+      "bytes": 2878
+    },
+    "pydantic-pydantic-core__pyproject.toml": {
+      "sha256": "3749a702fd40c628cebc9bf9962a96edfb27089b7e0ab782919cc7d10ac94fc7",
+      "bytes": 6169
+    },
+    "pydantic-release-commit.json": {
+      "sha256": "28845e6aca8b3936e5167df4f7be4bbfeb6b64d714f9244086d2fd1802f64a54",
+      "bytes": 6388
+    },
+    "pydantic-tags.json": {
+      "sha256": "3396c105485b5e0ac1c71a552a7e051f3f14421d65e9cb9a9ae56cdaf04862cb",
+      "bytes": 42606
+    },
+    "pydantic-tree.json": {
+      "sha256": "030ddb3cec63e56a4beae88bb56379a67802508976cfb1c82b330bf71cb2bc40",
+      "bytes": 227973
+    },
+    "pydantic_core-pydantic-core.cyclonedx.json": {
+      "sha256": "3ae85d492a654f2a4b1d4d27a419324f35308a83e823686cd3008ba4dc23f36d",
+      "bytes": 122778
+    },
+    "record.py": {
+      "sha256": "cbc259937bd715f17791da715df4a2a65233a0eef9b55e391705f97f5f630291",
+      "bytes": 7154
+    },
+    "release-sources.json": {
+      "sha256": "a7f99562f2ce2f40ef8e4c1e980b1858436f9fe8c818ae387cbe742e3ba8a8fe",
+      "bytes": 1715
+    },
+    "rpds-py-build-files.json": {
+      "sha256": "a35040603a67d2427f8aa5d0cfd495fef14f81058423bbc23a75be177e75d172",
+      "bytes": 24872
+    },
+    "rpds-py-commit.json": {
+      "sha256": "ac0e8b7bfbb4e76b0742a14769563180b558d62b81bfc05f908c95e7767d967a",
+      "bytes": 5047
+    },
+    "rpds-py-fc7a1853152f23ee056c07fc97bb2a63557553ed.tar.gz": {
+      "sha256": "4611593e8c259a9c5dbe70d8afe22bde33a0f43e1c68b087421a6009b85ddf90",
+      "bytes": 64547
+    },
+    "rpds_py-rpds-py.cyclonedx.json": {
+      "sha256": "0c8885a9d45f3c9280aeb1e06701077036748b22bd6e3a4201fe09e6b73f99b5",
+      "bytes": 20594
+    },
+    "setuptools-82.0.1.tar.gz": {
+      "sha256": "7d872682c5d01cfde07da7bccc7b65469d3dca203318515ada1de5eda35efbf9",
+      "bytes": 1152316
+    },
+    "uv_build-0.12.0.tar.gz": {
+      "sha256": "9868324a685beea647f3a428a004be15c48cd1292d9dee7f81639af0000c2930",
+      "bytes": 411983
+    }
+  }
+}

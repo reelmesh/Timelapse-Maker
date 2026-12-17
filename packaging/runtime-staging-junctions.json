@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "scope": "Additional exact project junction required by offline graph loading",
+  "local_directory": "build-native-m7-sources/runtime-staging-junctions",
+  "junctions": [
+    {
+      "element": "freedesktop-sdk-extra.bst",
+      "archive": {
+        "name": "freedesktop-sdk-extra",
+        "filename": "freedesktop-sdk-extra-1c3778a286f87e2202d9af7b92542e5d49d50929.tar.gz",
+        "archive_root": "freedesktop-sdk-extra-1c3778a286f87e2202d9af7b92542e5d49d50929",
+        "size": 227041,
+        "sha256": "bd7728f91c16bd78db5d36fb605e0c1dd16b35474965ffc5e165f7615cdd9962",
+        "revision": "1c3778a286f87e2202d9af7b92542e5d49d50929",
+        "url": "https://gitlab.com/freedesktop-sdk/freedesktop-sdk-extra/-/archive/1c3778a286f87e2202d9af7b92542e5d49d50929/freedesktop-sdk-extra-1c3778a286f87e2202d9af7b92542e5d49d50929.tar.gz",
+        "source_url": "https://gitlab.com/freedesktop-sdk/freedesktop-sdk-extra.git",
+        "members": 434
+      }
+    }
+  ]
+}

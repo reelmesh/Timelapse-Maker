@@ -1,0 +1,201 @@
+{
+  "date": "2026-11-28",
+  "milestone": "M6 running-GUI session/viewer automation",
+  "git_base": "e0c82960776c4b6c39e55660634342a1cfa7e13b",
+  "distinct_passing_checks": 27,
+  "test_scope": "Local guarded Wayland/CPU; generated photo fixtures; real CLI and stdio MCP share a live GTK window",
+  "source_sha256": {
+    "timelapse_maker/gui_bridge.py": "a4c9e0332df94a0bf3447c914f0a61b46eda400fa93c102e4ee9a211cdd73691",
+    "timelapse_maker/gui_control.py": "8ab9e839f1dd7a8d69c488b9ca6547fe0ba5f3072c420f8c2ca6fa2b210845e3",
+    "timelapse_maker/app.py": "9e56da9093c4778ca39a52620595d7aea3cd8aeceb129579d97306cd244062bb",
+    "timelapse_maker/cli.py": "b4efda2f1b03a6902e4823635d0d5a8c848dbfa8290b0171b32451a0b81b2c1c",
+    "timelapse_maker/automation.py": "cbde3748262ecf76b8fc1e6c0b5eadd7e5b94312b80f0f889cda439ca8c41299",
+    "timelapse_maker/mcp_server.py": "9946258e1701586da563e1495738e570e55739d3f3cdc23f10ac029dfdd3ffd4",
+    "tests/test_gui_bridge.py": "8f5e5fc43a641dd4d24d8a6788162c75dd4b3d57d2c61222840c85f1014da22c",
+    "tests/test_gui_session_integration.py": "2024e0d6c52fc7235d80feef4c2f4f6ebed9a852e03b644d7c358a88fbe385df"
+  },
+  "meson_sha256": "30cbdfd5d83c27b4bab4a7baf647d538593ec1860531f1aa7801ca57f2b0999c",
+  "runs": [
+    {
+      "name": "targeted",
+      "tests": {
+        "passed": 25,
+        "failed": 0,
+        "skipped": 0
+      },
+      "returncode": 0,
+      "seconds": 13.802506244988763,
+      "kernel_peak_mib": 287.875,
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "stop_reason": null,
+      "outer_stop_reason": null,
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      }
+    },
+    {
+      "name": "followup",
+      "tests": {
+        "passed": 20,
+        "failed": 5,
+        "skipped": 0
+      },
+      "returncode": 1,
+      "seconds": 31.827375132997986,
+      "kernel_peak_mib": 236.7578125,
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "stop_reason": null,
+      "outer_stop_reason": null,
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      }
+    },
+    {
+      "name": "final",
+      "tests": {
+        "passed": 24,
+        "failed": 1,
+        "skipped": 0
+      },
+      "returncode": 1,
+      "seconds": 15.634743777991389,
+      "kernel_peak_mib": 287.171875,
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "stop_reason": null,
+      "outer_stop_reason": null,
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      }
+    },
+    {
+      "name": "viewer-final",
+      "tests": {
+        "passed": 2,
+        "failed": 1,
+        "skipped": 0
+      },
+      "returncode": 1,
+      "seconds": 15.375072126989835,
+      "kernel_peak_mib": 285.39453125,
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "stop_reason": null,
+      "outer_stop_reason": null,
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      }
+    },
+    {
+      "name": "navigation",
+      "tests": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "returncode": 0,
+      "seconds": 7.319309436992626,
+      "kernel_peak_mib": 202.18359375,
+      "events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 0,
+        "oom": 0,
+        "oom_kill": 0,
+        "oom_group_kill": 0,
+        "sock_throttled": 0
+      },
+      "stop_reason": null,
+      "outer_stop_reason": null,
+      "limits": {
+        "memory.high": "1342177280",
+        "memory.max": "2147483648",
+        "memory.swap.max": "0",
+        "memory.oom.group": "1"
+      }
+    }
+  ],
+  "artifacts_sha256": {
+    "build-native-m6-gui/qualification/targeted.xml": "44eab63241a707e275330d6f25ae468c8edad6f2034479b7347a402a32bba2e1",
+    "build-native-m6-gui/qualification/targeted.log": "34b18ec8ba998ea91e8c7a3932484e5a32f75a83d531652ba44cebeff165ba1c",
+    "build-native-m6-gui/qualification/targeted-source.json": "1a2b7cab3c41a53ddeca223a30fd3f553a6557a171d8f4ea02d7c2d34257e735",
+    "build-native-m6-gui/qualification/targeted-scope.json": "b8a841a143fc22eb3852322bf3b071c8898cfd4ee70f2c2db8e8f23c09019747",
+    "build-native-m6-gui/qualification/targeted-outer.json": "fc7a5e046e5480f1d71d1c73da90d133bfe98ab26e0270308a725c7031bd3c51",
+    "build-native-m6-gui/qualification/followup.xml": "35ba5d4ad3326efd0052e4c79a0b09803cd18bf68ebbc0813346f1356385d997",
+    "build-native-m6-gui/qualification/followup.log": "29befa4a53ffd3cd1a16c13aa5a14f73028026b4fb1a1ec93a961bb78e209c3d",
+    "build-native-m6-gui/qualification/followup-source.json": "92007f647c67e0391371a168ba6e3b7cdf88df043e89e8e6b665f4da4b400279",
+    "build-native-m6-gui/qualification/followup-scope.json": "2148a0bda42d7eb7c20df668bb224c5dfd72511b3205fee341f5486ef6b169ac",
+    "build-native-m6-gui/qualification/followup-outer.json": "e2ae7e4d77136e64ad70e91278bab887021b61b558c225d2d909f8433963d953",
+    "build-native-m6-gui/qualification/final.xml": "7f74c552cd22b7e9ef6fa161b74550ed85b3a175c2a17864cf02cb180accb486",
+    "build-native-m6-gui/qualification/final.log": "3e186de07b983a0f518237800dddf1bac7dcb1c68d5b92f5ee5b014affe44bcc",
+    "build-native-m6-gui/qualification/final-source.json": "8af9645566627c084f5457ad24106f103a85fcff6f0fba7188e393028642a96e",
+    "build-native-m6-gui/qualification/final-scope.json": "1e8e2fc46ec3c628a8d718cb887050a377ee6d77c9c79305ad6e7b61f85002f6",
+    "build-native-m6-gui/qualification/final-outer.json": "e4d356193ad19b76b98cf304a813f104f9d333b1a57ea0f7765b6edd352ecec9",
+    "build-native-m6-gui/qualification/viewer-final.xml": "6c1114739745c8112effdf444fd4620c0045b3edf9f0e3526fee52297cdea124",
+    "build-native-m6-gui/qualification/viewer-final.log": "e12e7c6039cfd8122f4973773d62d0f27a3f1f872eb60778630b6e9ed2d64e25",
+    "build-native-m6-gui/qualification/viewer-final-source.json": "393ab72827f1770d53467e3011e47b84bcfc4e4b8c2304472a430afc0309144c",
+    "build-native-m6-gui/qualification/viewer-final-scope.json": "23fbb36582e6b7ecdc5dd45ce1df3c07c1b196b7176575e9f2a058ebfa7276c3",
+    "build-native-m6-gui/qualification/viewer-final-outer.json": "26489df400acc0191d68e3a5f096efb1a54050bb3978d4947f601f61408c77db",
+    "build-native-m6-gui/qualification/navigation.xml": "62f92ea8b8c27b783dddd8471904f81ae65c8970e750b0d59983934bc9310d2b",
+    "build-native-m6-gui/qualification/navigation.log": "7c50bbd20c32454c2c1c98c9b70ac533f2a7d4184d853f57b9e3d67fe41b6313",
+    "build-native-m6-gui/qualification/navigation-source.json": "4cf3965a3140262341bfcf4dbdb84e5bdb8b94d133cf052905ff47c1e3e1bed9",
+    "build-native-m6-gui/qualification/navigation-scope.json": "9b573ce139d2f287dab939b56beb559e99058c0c01cfba800e0165977b638184",
+    "build-native-m6-gui/qualification/navigation-outer.json": "44047b37dbe7779a70889bda0658c0a317b154a325eb8e01ea76848cebb432b3",
+    "build-native-m6-gui/qualification/pytest-viewer-final/test_real_cli_and_stdio_mcp_sh0/viewer.png": "3761eaaf667c052fd22b4a2e2c8dfd6d7a21f3c2fc7e7aea3a6884a9ad525fa3"
+  },
+  "resolved_failures": [
+    "Timeout-mode MSG_PEEK blocked valid requests after disconnect hardening; fixed with temporary nonblocking mode and timeout restoration.",
+    "Viewer readiness removed from revision token; clip-navigation test waits for GTK allocation before using its geometry token."
+  ],
+  "remaining": [
+    "GUI file-dialog/new/open/save/import/relink and playback/export action coverage",
+    "Host-to-installed-Flatpak endpoint access and packaging qualification",
+    "Same-user local bridge; explicit opt-in and client roots required",
+    "Started operations may complete after a connection timeout; inspect before retry",
+    "Capture is display PNG, not native precision",
+    "M3 limitations unchanged",
+    "No broad review, full suite, soak, native rebuild, installation or release"
+  ]
+}

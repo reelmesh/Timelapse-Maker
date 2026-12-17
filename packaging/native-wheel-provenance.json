@@ -1,0 +1,164 @@
+{
+  "scope": "Exact pinned native-wheel publisher metadata, not verified build attestations or full source closure",
+  "api_documentation": "https://docs.pypi.org/api/integrity/",
+  "wheels": [
+    {
+      "name": "cffi",
+      "version": "2.1.1",
+      "wheel_sha256": "b0431303acaea1089ad4b3e9ce4e6518193def1118d4073ca848635ee4ea2e96",
+      "url": "https://pypi.org/integrity/cffi/2.1.1/cffi-2.1.1-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl/provenance",
+      "signature_verified": false,
+      "wheel_metadata": "Wheel-Version: 1.0\nGenerator: setuptools (83.0.0)\nRoot-Is-Purelib: false\nTag: cp314-cp314-manylinux_2_17_x86_64\nTag: cp314-cp314-manylinux2014_x86_64\n\n",
+      "status": "unresolved",
+      "error": "HTTP Error 404: Not Found"
+    },
+    {
+      "name": "cryptography",
+      "version": "50.0.2",
+      "wheel_sha256": "9dab55f57c74c3cad24c323bacbbd04be4705ba6eb0d92e920b1fc4837ed5079",
+      "url": "https://pypi.org/integrity/cryptography/50.0.2/cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl/provenance",
+      "signature_verified": false,
+      "wheel_metadata": "Wheel-Version: 1.0\nGenerator: maturin (1.14.1)\nRoot-Is-Purelib: false\nTag: cp311-abi3-manylinux_2_34_x86_64\n\n",
+      "status": "collected-subject-matched-not-signature-verified",
+      "sha256": "37a220722a9af4b46bbfd400d2c59bc3ac575855b768e871144140cf76be0d47",
+      "path": "build-native-m7-sources/wheel-provenance/cryptography.json",
+      "statements": [
+        {
+          "publisher": {
+            "environment": null,
+            "kind": "GitHub",
+            "repository": "pyca/cryptography",
+            "workflow": "pypi-publish.yml"
+          },
+          "statement": {
+            "_type": "https://in-toto.io/Statement/v1",
+            "subject": [
+              {
+                "name": "cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl",
+                "digest": {
+                  "sha256": "9dab55f57c74c3cad24c323bacbbd04be4705ba6eb0d92e920b1fc4837ed5079"
+                }
+              }
+            ],
+            "predicateType": "https://docs.pypi.org/attestations/publish/v1",
+            "predicate": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "pydantic-core",
+      "version": "2.50.4",
+      "wheel_sha256": "f1d62fb172db35c6478c9323da34ff37d1f3d37d7d44337a9d94ba8c583e5730",
+      "url": "https://pypi.org/integrity/pydantic-core/2.50.4/pydantic_core-2.50.4-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl/provenance",
+      "signature_verified": false,
+      "wheel_metadata": "Wheel-Version: 1.0\nGenerator: maturin (1.16.0)\nRoot-Is-Purelib: false\nTag: cp314-cp314-manylinux2014_x86_64\nTag: cp314-cp314-manylinux_2_17_x86_64\n",
+      "status": "unresolved",
+      "error": "HTTP Error 404: Not Found"
+    },
+    {
+      "name": "rpds-py",
+      "version": "2026.9.1",
+      "wheel_sha256": "eac2f5dbafd585dfe31f86a23ebf0d3ba480a9d49ebc87947267b5608d4ea0cd",
+      "url": "https://pypi.org/integrity/rpds-py/2026.9.1/rpds_py-2026.9.1-cp314-cp314-manylinux_2_17_x86_64.manylinux2014_x86_64.whl/provenance",
+      "signature_verified": false,
+      "wheel_metadata": "Wheel-Version: 1.0\nGenerator: maturin (1.15.0)\nRoot-Is-Purelib: false\nTag: cp314-cp314-manylinux_2_17_x86_64\nTag: cp314-cp314-manylinux2014_x86_64\n",
+      "status": "collected-subject-matched-not-signature-verified",
+      "sha256": "b58d10edb025dd2fbc71a741f9021e897e8e0b5d39780ee168b4c29da4e362bf",
+      "path": "build-native-m7-sources/wheel-provenance/rpds-py.json",
+      "statements": [
+        {
+          "publisher": {
+            "environment": "pypi",
+            "kind": "GitHub",
+            "repository": "crate-py/rpds",
+            "workflow": "CI.yml"
+          },
+          "statement": {
+            "_type": "https://in-toto.io/Statement/v1",
+            "subject": [
+              {
+                "name": "rpds_py-2026.9.1-cp314-cp314-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+                "digest": {
+                  "sha256": "eac2f5dbafd585dfe31f86a23ebf0d3ba480a9d49ebc87947267b5608d4ea0cd"
+                }
+              }
+            ],
+            "predicateType": "https://docs.pypi.org/attestations/publish/v1",
+            "predicate": null
+          }
+        }
+      ]
+    }
+  ],
+  "generator_sources": [
+    {
+      "name": "maturin",
+      "version": "1.14.1",
+      "wheel_generators_for": [
+        "cryptography"
+      ],
+      "metadata_url": "https://pypi.org/pypi/maturin/1.14.1/json",
+      "rebuild_verified": false,
+      "status": "collected",
+      "source": {
+        "url": "https://files.pythonhosted.org/packages/e7/b3/addd877f871fb1860d46d3a4f206ecb10b946c85846805e6367631926fd3/maturin-1.14.1.tar.gz",
+        "sha256": "9d6577a62cd08e0ceba7a0db06fb098e0c9b1b3429bad747a4f3a18215a1b3df",
+        "bytes": 369637,
+        "path": "build-native-m7-sources/wheel-generators/maturin-1.14.1.tar.gz"
+      },
+      "metadata_sha256": "f61a5a19f69fbd8b4fabe9efc6f338d5c0519819cb236ec12695a3825b5ff2a2"
+    },
+    {
+      "name": "maturin",
+      "version": "1.15.0",
+      "wheel_generators_for": [
+        "rpds-py"
+      ],
+      "metadata_url": "https://pypi.org/pypi/maturin/1.15.0/json",
+      "rebuild_verified": false,
+      "status": "collected",
+      "source": {
+        "url": "https://files.pythonhosted.org/packages/b9/c8/22e5e21b2679c9bce6415ca578034ca2cc9316be0642ae21e051a2d5198c/maturin-1.15.0.tar.gz",
+        "sha256": "94b26cc8e8aba61a5f2099715fe640e18c5f678e9a500408b38761263954228a",
+        "bytes": 385504,
+        "path": "build-native-m7-sources/wheel-generators/maturin-1.15.0.tar.gz"
+      },
+      "metadata_sha256": "6d6e764440ff8e3806e88d97db211ab16560d03a0f044d6c9c420384fa566617"
+    },
+    {
+      "name": "maturin",
+      "version": "1.16.0",
+      "wheel_generators_for": [
+        "pydantic-core"
+      ],
+      "metadata_url": "https://pypi.org/pypi/maturin/1.16.0/json",
+      "rebuild_verified": false,
+      "status": "collected",
+      "source": {
+        "url": "https://files.pythonhosted.org/packages/bd/71/eb078174335ff30bde1be2ad54fb6256db4b160eb3efa81163fa30f8c814/maturin-1.16.0.tar.gz",
+        "sha256": "13e69ca12542999d8c5467131de72a49bb76e4c284b9a45c5783df7c0fcb3a8a",
+        "bytes": 396641,
+        "path": "build-native-m7-sources/wheel-generators/maturin-1.16.0.tar.gz"
+      },
+      "metadata_sha256": "1fd616aae10522eb66cdd0f79cc391a0ec460ab8347ba2123b2fcb925b393275"
+    },
+    {
+      "name": "setuptools",
+      "version": "83.0.0",
+      "wheel_generators_for": [
+        "cffi"
+      ],
+      "metadata_url": "https://pypi.org/pypi/setuptools/83.0.0/json",
+      "rebuild_verified": false,
+      "status": "collected",
+      "source": {
+        "url": "https://files.pythonhosted.org/packages/34/26/f5d29e25ffdb535afef2d35cdb55b325298f96debd670da4c325e08d70f4/setuptools-83.0.0.tar.gz",
+        "sha256": "025bccbbf0fa05b6192bc64ae1e7b16e001fd6d6d4d5de03c97b1c1ade523bef",
+        "bytes": 1154254,
+        "path": "build-native-m7-sources/wheel-generators/setuptools-83.0.0.tar.gz"
+      },
+      "metadata_sha256": "1c509b89f744e798fb7c60d3c5236e293a397cc582cd8e2aed1a443ad1dc2e5c"
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "renderer_sha256": "606e80820e8a84b70f3987c47d0fe8ecfdb1d74183a9bd25ac5efc30c4665887",
+  "notes": "Real-photo enforcement runs; later opacity fixes do not alter the unprofiled path or memory limiter. Timing is single-run evidence, not a performance guarantee.",
+  "runs": [
+    {
+      "backend": "cpu",
+      "frames": 115,
+      "seconds": 12.929,
+      "peak_rss_mib": 145.6,
+      "middle_rss_mib": 145.2,
+      "final_rss_mib": 145.6,
+      "output_bytes": 103022321,
+      "width": 1920,
+      "height": 1080,
+      "pixel_format": "yuv422p10le",
+      "log": [
+        "memory_enforcement=address-space+rss-watchdog budget=4294967296\nworking_memory_estimate=959225856 budget=4294967296 source_depth=8 managed_srgb=0\nprocessing_backend=cpu output=1920x1080\nencoded_frames=115"
+      ]
+    },
+    {
+      "backend": "cuda",
+      "frames": 115,
+      "seconds": 13.18,
+      "peak_rss_mib": 404.5,
+      "middle_rss_mib": 404.1,
+      "final_rss_mib": 364.0,
+      "output_bytes": 102994219,
+      "width": 1920,
+      "height": 1080,
+      "pixel_format": "yuv422p10le",
+      "log": [
+        "memory_enforcement=data-segment+rss-watchdog budget=4294967296\nworking_memory_estimate=959225856 budget=4294967296 source_depth=8 managed_srgb=0\nprocessing_backend=cuda output=1920x1080\nencoded_frames=115"
+      ]
+    },
+    {
+      "backend": "cpu",
+      "frames": 1150,
+      "seconds": 129.757,
+      "peak_rss_mib": 145.5,
+      "middle_rss_mib": 145.4,
+      "final_rss_mib": 145.5,
+      "output_bytes": 1030216658,
+      "width": 1920,
+      "height": 1080,
+      "pixel_format": "yuv422p10le",
+      "log": [
+        "memory_enforcement=address-space+rss-watchdog budget=4294967296\nworking_memory_estimate=959225856 budget=4294967296 source_depth=8 managed_srgb=0\nprocessing_backend=cpu output=1920x1080\nencoded_frames=1150"
+      ]
+    },
+    {
+      "backend": "cuda",
+      "frames": 1150,
+      "seconds": 134.205,
+      "peak_rss_mib": 404.3,
+      "middle_rss_mib": 404.1,
+      "final_rss_mib": 232.3,
+      "output_bytes": 1029935638,
+      "width": 1920,
+      "height": 1080,
+      "pixel_format": "yuv422p10le",
+      "log": [
+        "memory_enforcement=data-segment+rss-watchdog budget=4294967296\nworking_memory_estimate=959225856 budget=4294967296 source_depth=8 managed_srgb=0\nprocessing_backend=cuda output=1920x1080\nencoded_frames=1150"
+      ]
+    }
+  ]
+}

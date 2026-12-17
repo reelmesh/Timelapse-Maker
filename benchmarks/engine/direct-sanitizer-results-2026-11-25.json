@@ -1,0 +1,10 @@
+{
+  "binary": "ptm-direct-sanitized",
+  "checks_passed": [
+    "exact two-frame boundary repeated three times",
+    "existing output preserved",
+    "corrupt input clean failure",
+    "unwritable destination clean failure",
+    "cooperative cancellation releases ownership and partial output"
+  ]
+}

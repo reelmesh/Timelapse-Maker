@@ -1,0 +1,179 @@
+{
+  "date": "2026-11-29",
+  "scope": "M7 exact-project local runtime source material reconciliation",
+  "status": "all 103 local source records retained; three owner ambiguities explicitly preserved",
+  "inventory": "packaging/runtime-local-sources.json",
+  "inventory_sha256": "e30c8171af895788656008b3b36059372de671f7873f785a1c17053c2fd2f8ac",
+  "collector_sha256": "9ed441ca462df0cbaf6b552aa0ddf19a8da66881f8dea511c7488e173a671ea4",
+  "verification": {
+    "source_types": {
+      "dir": 20,
+      "patch": 83
+    },
+    "sources": 103,
+    "statuses": {
+      "multiple-contexts-retained": 3,
+      "verified": 100
+    },
+    "contexts": 106,
+    "contexts_with_manifest_only_git": 7,
+    "member_occurrences": {
+      "directory": 14,
+      "symlink": 10,
+      "file": 145
+    },
+    "file_bytes_across_contexts": 301557,
+    "distinct_retained_blobs": 255,
+    "distinct_retained_bytes": 614966,
+    "project_archives_reverified": 8,
+    "rejected_context_occurrences": 6,
+    "previous_collection_blobs_preserved": 3
+  },
+  "checks": [
+    {
+      "command": "python -m pytest -q tests/test_runtime_local_sources.py",
+      "result": "20 passed in 0.10s"
+    },
+    {
+      "check": "Every selected file, directory mode and symlink target equals its pinned project archive member",
+      "result": "passed"
+    },
+    {
+      "check": "Every retained content/recipe blob SHA256 and context tree SHA256 rechecked from disk",
+      "result": "passed"
+    },
+    {
+      "check": "Every original project archive size/SHA256 reverified without mutation",
+      "result": "passed"
+    },
+    {
+      "check": "No source code, patch, BuildStream plugin or archive symlink executed/followed",
+      "result": "collector design; inert blobs only"
+    },
+    {
+      "check": "Exact recipe Git URL/ref identities match generated manifest; absent refs, unknown aliases, wrong URLs and partially unresolved declared Git definitions reject context",
+      "result": "passed; seven contexts separately retain manifest-only Git identities not validated by this local collector"
+    }
+  ],
+  "multiple_contexts": [
+    {
+      "source": {
+        "type": "dir",
+        "path": "elements/bootstrap/symlinks"
+      },
+      "projects": [
+        "freedesktop-sdk",
+        "freedesktop-sdk-binary-seed"
+      ]
+    },
+    {
+      "source": {
+        "type": "patch",
+        "path": "patches/bzip2/soname.patch"
+      },
+      "projects": [
+        "freedesktop-sdk",
+        "freedesktop-sdk-binary-seed"
+      ]
+    },
+    {
+      "source": {
+        "type": "patch",
+        "path": "patches/coreutils/coreutils-no-man-deps.patch"
+      },
+      "projects": [
+        "freedesktop-sdk",
+        "freedesktop-sdk-binary-seed"
+      ]
+    }
+  ],
+  "preserved_symlinks": [
+    {
+      "project": "freedesktop-sdk",
+      "path": "elements/bootstrap/symlinks/bin",
+      "mode": 511,
+      "type": "symlink",
+      "target": "usr/bin",
+      "target_sha256": "51eb85985e2f36e92fb2e18d663412b7bb94839f546901884eda4936683d9481"
+    },
+    {
+      "project": "freedesktop-sdk",
+      "path": "elements/bootstrap/symlinks/lib",
+      "mode": 511,
+      "type": "symlink",
+      "target": "usr/lib",
+      "target_sha256": "bb40df61b3e0947109adb2e4d4ec41261d2c50580463391f34d67b5f30712176"
+    },
+    {
+      "project": "freedesktop-sdk",
+      "path": "elements/bootstrap/symlinks/sbin",
+      "mode": 511,
+      "type": "symlink",
+      "target": "usr/bin",
+      "target_sha256": "51eb85985e2f36e92fb2e18d663412b7bb94839f546901884eda4936683d9481"
+    },
+    {
+      "project": "freedesktop-sdk",
+      "path": "elements/bootstrap/symlinks/usr/sbin",
+      "mode": 511,
+      "type": "symlink",
+      "target": "bin",
+      "target_sha256": "51a1f05af85e342e3c849b47d387086476282d5f50dc240c19216d6edfb1eb5a"
+    },
+    {
+      "project": "freedesktop-sdk",
+      "path": "elements/bootstrap/symlinks/var/run",
+      "mode": 511,
+      "type": "symlink",
+      "target": "../run",
+      "target_sha256": "5dc648769241816064b84cb4435542be83eda94eb02035e77f2c9e8df4a980bf"
+    },
+    {
+      "project": "freedesktop-sdk-binary-seed",
+      "path": "elements/bootstrap/symlinks/bin",
+      "mode": 511,
+      "type": "symlink",
+      "target": "usr/bin",
+      "target_sha256": "51eb85985e2f36e92fb2e18d663412b7bb94839f546901884eda4936683d9481"
+    },
+    {
+      "project": "freedesktop-sdk-binary-seed",
+      "path": "elements/bootstrap/symlinks/lib",
+      "mode": 511,
+      "type": "symlink",
+      "target": "usr/lib",
+      "target_sha256": "bb40df61b3e0947109adb2e4d4ec41261d2c50580463391f34d67b5f30712176"
+    },
+    {
+      "project": "freedesktop-sdk-binary-seed",
+      "path": "elements/bootstrap/symlinks/sbin",
+      "mode": 511,
+      "type": "symlink",
+      "target": "usr/bin",
+      "target_sha256": "51eb85985e2f36e92fb2e18d663412b7bb94839f546901884eda4936683d9481"
+    },
+    {
+      "project": "freedesktop-sdk-binary-seed",
+      "path": "elements/bootstrap/symlinks/usr/sbin",
+      "mode": 511,
+      "type": "symlink",
+      "target": "bin",
+      "target_sha256": "51a1f05af85e342e3c849b47d387086476282d5f50dc240c19216d6edfb1eb5a"
+    },
+    {
+      "project": "freedesktop-sdk-binary-seed",
+      "path": "elements/bootstrap/symlinks/var/run",
+      "mode": 511,
+      "type": "symlink",
+      "target": "../run",
+      "target_sha256": "5dc648769241816064b84cb4435542be83eda94eb02035e77f2c9e8df4a980bf"
+    }
+  ],
+  "limits": [
+    "Manifest owner names omit junction identity; three contexts remain nonunique.",
+    "Seven contexts have extra generated Git identities absent from owner recipes, retained explicitly without claiming submodule validation.",
+    "Recipe traversal preserves conditionals as evidence; it does not evaluate or reconstruct the BuildStream graph.",
+    "Git sources, remaining archive sources, complete bootstrap closure and runtime rebuild remain separate work.",
+    "No build, media, installed-app mutation or release validation performed."
+  ]
+}

@@ -1,0 +1,133 @@
+{
+  "schema": 1,
+  "scope": "Exact deployed GNOME51 BuildStream project and selected build/bootstrap recipe sources; not complete runtime source closure.",
+  "local_directory": "build-native-m7-sources/runtime-project",
+  "runtimes": [
+    {
+      "ref": "org.gnome.Platform//51",
+      "commit": "8aba85f0de529e165481ae5e7162643aae8b85ef3522e09680b7fb7fa277dcac",
+      "source_subject": "51.1-66-gdb69d872b",
+      "commit_record": "org.gnome.Platform-commit.txt",
+      "commit_record_sha256": "4f910dbb1769b8f9c8192945322c38b2d7560fedb1dac723685540efd78aeae1"
+    },
+    {
+      "ref": "org.gnome.Sdk//51",
+      "commit": "17ad4fe17f65974cd25cbe07a55c06e836a4370bd339727bf871bf71f8ab9d58",
+      "source_subject": "51.1-66-gdb69d872b",
+      "commit_record": "org.gnome.Sdk-commit.txt",
+      "commit_record_sha256": "dc5210b13729990d31c1f94f604d31c0d31d6a5fbe58725c094b2cac203d0612"
+    }
+  ],
+  "gnome_commit_api": {
+    "url": "https://gitlab.gnome.org/api/v4/projects/GNOME%2Fgnome-build-meta/repository/commits/db69d872b",
+    "filename": "gnome-commit.json",
+    "sha256": "0b2dcaedab09f4c82115178fedefd2d80c80707ffb7c6582f7ab24183018d1e6"
+  },
+  "archives": [
+    {
+      "name": "gnome-build-meta",
+      "revision": "db69d872ba90a7bb96b53bbcc8a88ea8e9c6c9f0",
+      "url": "https://gitlab.gnome.org/GNOME/gnome-build-meta/-/archive/db69d872ba90a7bb96b53bbcc8a88ea8e9c6c9f0/gnome-build-meta-db69d872ba90a7bb96b53bbcc8a88ea8e9c6c9f0.tar.gz",
+      "filename": "gnome-build-meta-db69d872ba90a7bb96b53bbcc8a88ea8e9c6c9f0.tar.gz",
+      "sha256": "279adb6613f5c4c3e3cdd5ebdb0dae93ff40eb71ae9501caca62f0af44ff529a",
+      "size": 1477297,
+      "pin_evidence": "Installed signed OSTree commit subject; full revision resolved through official GNOME API.",
+      "upstream_archive_checksum": null,
+      "archive_root": "gnome-build-meta-db69d872ba90a7bb96b53bbcc8a88ea8e9c6c9f0",
+      "members": 1028
+    },
+    {
+      "name": "freedesktop-sdk",
+      "revision": "114ae909ec9881958bd507c8b4414aa33f758d2b",
+      "url": "https://gitlab.com/freedesktop-sdk/freedesktop-sdk/-/archive/114ae909ec9881958bd507c8b4414aa33f758d2b/freedesktop-sdk-114ae909ec9881958bd507c8b4414aa33f758d2b.tar.gz",
+      "filename": "freedesktop-sdk-114ae909ec9881958bd507c8b4414aa33f758d2b.tar.gz",
+      "sha256": "9891c277bd329ba0ef7bc9ce117c83ba7690e26095ceecaa5d7ac857224c0f81",
+      "size": 834631,
+      "pin_evidence": "GNOME elements/freedesktop-sdk.bst exact git ref; GNOME patch queue included in its archive.",
+      "upstream_archive_checksum": null,
+      "archive_root": "freedesktop-sdk-114ae909ec9881958bd507c8b4414aa33f758d2b",
+      "members": 1889
+    },
+    {
+      "name": "freedesktop-sdk-docker-images",
+      "revision": "0fadcdcabdb66c7b6cd3721072fd41abe38f5c10",
+      "url": "https://gitlab.com/freedesktop-sdk/infrastructure/freedesktop-sdk-docker-images/-/archive/0fadcdcabdb66c7b6cd3721072fd41abe38f5c10/freedesktop-sdk-docker-images-0fadcdcabdb66c7b6cd3721072fd41abe38f5c10.tar.gz",
+      "filename": "freedesktop-sdk-docker-images-0fadcdcabdb66c7b6cd3721072fd41abe38f5c10.tar.gz",
+      "sha256": "61de0af6eb3c6e53905be8d96a0a18c53d9e5e6396b0b182ea8f72a21e93ad7e",
+      "size": 142247,
+      "pin_evidence": "GNOME .gitlab-ci.yml DOCKER_IMAGE_ID; recipe source only, no OCI image digest verification.",
+      "upstream_archive_checksum": null,
+      "archive_root": "freedesktop-sdk-docker-images-0fadcdcabdb66c7b6cd3721072fd41abe38f5c10",
+      "members": 263
+    },
+    {
+      "name": "freedesktop-sdk-binary-seed",
+      "revision": "8ed60c4787dfae5972514f87b7f0d4f6e8e643fc",
+      "url": "https://gitlab.com/freedesktop-sdk/freedesktop-sdk-binary-seed/-/archive/8ed60c4787dfae5972514f87b7f0d4f6e8e643fc/freedesktop-sdk-binary-seed-8ed60c4787dfae5972514f87b7f0d4f6e8e643fc.tar.gz",
+      "filename": "freedesktop-sdk-binary-seed-8ed60c4787dfae5972514f87b7f0d4f6e8e643fc.tar.gz",
+      "sha256": "ddee16706e60a8a63089034790e4eb88f8bcd61daac49daf84e861a1ae0327ff",
+      "size": 52147,
+      "pin_evidence": "FDSDK elements/bootstrap/base-sdk/binary-seed-source.yml track value; recipe source only, no seed-image source-to-binary verification.",
+      "upstream_archive_checksum": null,
+      "archive_root": "freedesktop-sdk-binary-seed-8ed60c4787dfae5972514f87b7f0d4f6e8e643fc",
+      "members": 138
+    },
+    {
+      "name": "buildstream-plugins",
+      "revision": "2681232038711d5c3d4ef1ecc962321c33ec72c1",
+      "url": "https://codeload.github.com/apache/buildstream-plugins/tar.gz/2681232038711d5c3d4ef1ecc962321c33ec72c1",
+      "filename": "buildstream-plugins-2681232038711d5c3d4ef1ecc962321c33ec72c1.tar.gz",
+      "sha256": "8390be8a7a99705859e6544db359a7f70db880ed12dce0d4782a3486c9c89051",
+      "size": 125996,
+      "pin_evidence": "FDSDK and CI image recipe plugins/buildstream-plugins.bst git ref.",
+      "upstream_archive_checksum": null,
+      "archive_root": "buildstream-plugins-2681232038711d5c3d4ef1ecc962321c33ec72c1",
+      "members": 300
+    },
+    {
+      "name": "buildstream",
+      "revision": "94f476e9fbb9a89094b6af59497fc5fcf73f6775",
+      "url": "https://codeload.github.com/apache/buildstream/tar.gz/94f476e9fbb9a89094b6af59497fc5fcf73f6775",
+      "filename": "buildstream-94f476e9fbb9a89094b6af59497fc5fcf73f6775.tar.gz",
+      "sha256": "0c386e358ea6091568dccf731ba7e8240eeb92b1a80cf0ec1a9997634f6a2ff4",
+      "size": 1700857,
+      "pin_evidence": "FDSDK elements/components/buildstream2.bst git ref (2.8.1).",
+      "upstream_archive_checksum": null,
+      "archive_root": "buildstream-94f476e9fbb9a89094b6af59497fc5fcf73f6775",
+      "members": 3371
+    },
+    {
+      "name": "buildstream_plugins-2.7.0",
+      "url": "https://files.pythonhosted.org/packages/a9/93/339aec1602d559d922f3dbdceb745562a33f6abb9a3037881ddabe905418/buildstream_plugins-2.7.0.tar.gz",
+      "filename": "buildstream_plugins-2.7.0.tar.gz",
+      "sha256": "489e7915f93d3e6b233463552b6b33e47919a7e1be2afdf9efebece7d336c201",
+      "size": 46126,
+      "pin_evidence": "GNOME elements/plugins/*.bst source URL and SHA256; community pin also shared with FDSDK and CI image recipe.",
+      "upstream_archive_checksum": "489e7915f93d3e6b233463552b6b33e47919a7e1be2afdf9efebece7d336c201",
+      "archive_root": "buildstream_plugins-2.7.0",
+      "members": 55
+    },
+    {
+      "name": "buildstream_plugins_community-2.4.0",
+      "url": "https://files.pythonhosted.org/packages/96/44/8eda8dfdbe79124c5e67371a74d74e877b901bccedd647a4e24ad76d6bcd/buildstream_plugins_community-2.4.0.tar.gz",
+      "filename": "buildstream_plugins_community-2.4.0.tar.gz",
+      "sha256": "6101ba093ed9a3c27f9faeefbcf08742b4c1e248e08c401df938bbeacbea0744",
+      "size": 186431,
+      "pin_evidence": "GNOME elements/plugins/*.bst source URL and SHA256; community pin also shared with FDSDK and CI image recipe.",
+      "upstream_archive_checksum": "6101ba093ed9a3c27f9faeefbcf08742b4c1e248e08c401df938bbeacbea0744",
+      "archive_root": "buildstream_plugins_community-2.4.0",
+      "members": 351
+    }
+  ],
+  "bootstrap_x86_64": {
+    "recipe": "elements/bootstrap/base-sdk/binary-seed-x86_64.bst",
+    "oci_ref_sha256": "cc3395813209a6a6da63989a99c0463ec1eb67e5c90b68063a508b6d6b2640cc",
+    "image_collected": false
+  },
+  "remaining": [
+    "Runtime module source archives and their transitive sources are not all collected.",
+    "Bootstrap OCI layers/digest verification and recursive bootstrap source closure remain open.",
+    "CI builder image is referenced by tag/recipe commit, not a verified immutable image digest or fully mirrored transitive dependency set.",
+    "No BuildStream build, offline source checkout, runtime reproduction or legal distribution conclusion performed."
+  ]
+}

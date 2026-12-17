@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "scope": "Supplemental exact tag/history captures; not full graph closure",
+  "complete_corresponding_source": false,
+  "sources": [
+    {
+      "url": "https://sourceware.org/git/bzip2.git",
+      "source_ref": "bzip2-1.0.8-0-g6a8690fc8d26c815e798c588f796eabe9d684cf0",
+      "commit": "6a8690fc8d26c815e798c588f796eabe9d684cf0",
+      "tag": "bzip2-1.0.8",
+      "tag_object": "75a94bea3918e612b879d6a11ca64b8689526147",
+      "tag_type": "tag",
+      "peeled_commit": "6a8690fc8d26c815e798c588f796eabe9d684cf0",
+      "tree": "5c486de7f86667d0f58f2a945c5c13d71235e98e",
+      "repository": "/home/carlosm/.codex/worktrees/6638/Py-Timelapse-Maker/build-native-m7-history/tag-capture/bzip2.git",
+      "repository_bytes": 399230,
+      "files": {
+        "FETCH_HEAD": "391d84c021b8478a5955436deeac9f4f4a469d3a3a4b5b2558c7a6d057521c42",
+        "HEAD": "f6f2b945f6c411b02ba3da9c7ace88dcf71b6af65ba2e0d89aa82900042b5a10",
+        "config": "dd548269913b6adbdfa7049170ea86850050cb762ea3b9c510a0b2986d2113e3",
+        "objects/pack/pack-428e5e92155aae9a70346a8b0bf930a325c1dd76.idx": "b3a0f11f8bb51382166c9a74cf958ee5150ccb903f1136bb97b7895be4bf0634",
+        "objects/pack/pack-428e5e92155aae9a70346a8b0bf930a325c1dd76.pack": "160df85c36b20df902a081a5b8a8862158f11082f097761c35fc5a6017a3a2e9",
+        "objects/pack/pack-428e5e92155aae9a70346a8b0bf930a325c1dd76.rev": "8faa631db9d7bab6cba40f59176768ee26f35d515b79fb5d76abeb4c17e86109",
+        "refs/tags/bzip2-1.0.8": "c505d91a26cde38ae36ef2d4163ae3acd0e0eec1ea63df8023537affbccc0efd",
+        "shallow": "ed3dd6e6eaddd9334f1471e2c1cae11ded627b16cbb4e9582e7af2ee2198a8b3"
+      },
+      "git_fsck_verified": true,
+      "zero_offset_history_sufficient": true,
+      "full_repository_history": false,
+      "original_capture_modified": false
+    },
+    {
+      "url": "https://git.savannah.gnu.org/git/readline.git",
+      "fetch_url": "https://https.git.savannah.gnu.org/git/readline.git",
+      "redirect_evidence": "HTTP 302 from original official endpoint to https.git.savannah.gnu.org (2026-11-29)",
+      "source_ref": "readline-8.3-6-gf95e81428a77b37d83e56c0c7099956e8a7adfc8",
+      "commit": "f95e81428a77b37d83e56c0c7099956e8a7adfc8",
+      "tag": "readline-8.3",
+      "tag_object": "447b8290b3e2e2d117dc8e9cdb83b0dc6448a638",
+      "tag_type": "commit",
+      "peeled_commit": "447b8290b3e2e2d117dc8e9cdb83b0dc6448a638",
+      "tree": "54073fde32b02b1d1963a984f5f1fc8abf6f3f03",
+      "repository": "/home/carlosm/.codex/worktrees/6638/Py-Timelapse-Maker/build-native-m7-history/readline-capture-v2/readline.git",
+      "repository_bytes": 4472207,
+      "files": {
+        "FETCH_HEAD": "7cd11fe7e7710daa6083a667c7c891d3d1bbc459efdf48ddd744298516d8653a",
+        "HEAD": "f6f2b945f6c411b02ba3da9c7ace88dcf71b6af65ba2e0d89aa82900042b5a10",
+        "config": "dd548269913b6adbdfa7049170ea86850050cb762ea3b9c510a0b2986d2113e3",
+        "objects/pack/pack-285196d3f8a242f1fd4385c8f7619fb398ff8115.idx": "185623dca490815148022493f3253b7d9da71a341db281da413812eebbc66c53",
+        "objects/pack/pack-285196d3f8a242f1fd4385c8f7619fb398ff8115.pack": "2684a286c05806c2d9ffa9f11662029e3a4bad360c8278187b8a045d3c1fb240",
+        "objects/pack/pack-285196d3f8a242f1fd4385c8f7619fb398ff8115.rev": "8a865f6f27b835c51594f6fbb0f45961335cb5e6cd86b3ddab349b5e1d4ab789",
+        "refs/tags/readline-8.3": "69ec43f944ecdb5dbebeb248e5069bdedc5df5b9ec7e238a921a98b269096fb6",
+        "shallow": "4cf9fbb7ab3cf18302b585f491b72c1c37304b6a9c80abbb2be78cb1a36e0654"
+      },
+      "git_fsck_verified": true,
+      "tag_to_tip_linear_commits": 6,
+      "bounded_history_segment_verified": true,
+      "full_repository_history": false,
+      "original_capture_modified": false
+    }
+  ],
+  "qualified_occurrences": [
+    {
+      "element": "freedesktop-sdk.bst:bootstrap/readline.bst",
+      "source_index": 0
+    },
+    {
+      "element": "freedesktop-sdk.bst:bootstrap/bzip2.bst",
+      "source_index": 0
+    }
+  ]
+}

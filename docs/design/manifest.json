@@ -1,0 +1,87 @@
+{
+  "import-empty": {
+    "reference": "import-empty.png",
+    "original": "import-review/Import - first open.png",
+    "sha256": "6926e2272a8c3c872417a7b7503d43c92c3343aa6e985469e021285ddad3701e"
+  },
+  "import-scanned": {
+    "reference": "import-scanned.png",
+    "original": "import-review/Import - scanned.png",
+    "sha256": "5319d8614e709fd39d59a7ae2f5a1de9e9223fcd05f1ce55bf73c9942e9e284c"
+  },
+  "import-maximized": {
+    "reference": "import-maximized.png",
+    "original": "import-review/Import - maximized.png",
+    "sha256": "4ba2b51e414ca2782dd763960d5022d6ca92685cca3261d92af424544ab8138f"
+  },
+  "sequences": {
+    "reference": "sequences.png",
+    "original": "file-inspector-review/Sequences - File details.png",
+    "sha256": "df547406e92d170365243e07f93e9d6c686b8033b458029c9d70f82dcdb8c7de"
+  },
+  "frame-inspector": {
+    "reference": "frame-inspector.png",
+    "original": "file-inspector-review/Frame inspector.png",
+    "sha256": "104e6f2a3db2e6b6d79202e9d233590370e7f63ca6b1f49f90f9ca694f873656"
+  },
+  "crop": {
+    "reference": "crop.png",
+    "original": "framing-review/Crop.png",
+    "sha256": "7551967259f0ad1c830ea71122bd5aadea217ae4f0a358c4cfb1685c254959b5"
+  },
+  "pan-zoom": {
+    "reference": "pan-zoom.png",
+    "original": "framing-review/Pan and Zoom.png",
+    "sha256": "f4981c6a2247732badebdf239841cb32c2819419b38d28e42d1158b54b7221e6"
+  },
+  "straighten": {
+    "reference": "straighten.png",
+    "original": "framing-review/Two-line perspective.png",
+    "sha256": "48fb06aeb80ce30ef08cd910179e677a94f611de5561182b1f456c34493724d0"
+  },
+  "warp": {
+    "reference": "warp.png",
+    "original": "framing-review/Warp.png",
+    "sha256": "4a31dbb2a7a8450b55636515a8bed68fc677e24d859f2fe4ec5e0a3723eb24d3"
+  },
+  "lens": {
+    "reference": "lens.png",
+    "original": "timing-and-timeline/Lens correction.png",
+    "sha256": "c1d10b01e58def8eeb4c3ba08e6f2478c62a8da1bf3abd5d136fdaec4970bbb6"
+  },
+  "trim": {
+    "reference": "trim.png",
+    "original": "timing-and-timeline/Trim numeric fields.png",
+    "sha256": "b49fc7fe52a038343da756e45d33a96c8d7087646536c46a274d47865e7ce668"
+  },
+  "retime": {
+    "reference": "retime.png",
+    "original": "retime-handles/Retime widescreen.png",
+    "sha256": "b97674612637725673a5104c08294daa8218cce73ae10f402a8c8be43ece797b"
+  },
+  "deflicker": {
+    "reference": "deflicker.png",
+    "original": "motion-geometry/Deflicker.png",
+    "sha256": "1285be83bbe7b33c565a44e48dcacb30bd473318341d02d3e05652f220e11444"
+  },
+  "export": {
+    "reference": "export.png",
+    "original": "export-review/delivery.png",
+    "sha256": "2ce99e2f264e701ce45129f1e212cca7a133a056ae5a7c123922d6859b539b80"
+  },
+  "preferences": {
+    "reference": "preferences.png",
+    "original": "preferences-review/preferences.png",
+    "sha256": "39bd319776e8d3fcd1c6d591e69240c0a42cf0be03b12af9128dd55cab0d4042"
+  },
+  "project": {
+    "reference": "project.png",
+    "original": "project-review/project.png",
+    "sha256": "bca443d2e7d99a45bb98ce10fb51fa7890d2b716016216e8a93a0dc5c0ed0812"
+  },
+  "relink": {
+    "reference": "relink.png",
+    "original": "project-review/relink.png",
+    "sha256": "491acad5a3f3f54cc36c2b5ea4fd7b64dee94fc1873fd831f909d8f544e21191"
+  }
+}

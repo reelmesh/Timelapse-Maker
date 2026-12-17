@@ -1,0 +1,15 @@
+# M6 delivery-preset automation
+
+GUI, CLI and MCP now share the delivery preset library and application logic. Built-ins remain **ProRes master** and **MP4 for sharing**. Saved snapshots contain codec, CRF, scale/custom dimensions and output FPS. Applying preserves destinations, basenames, sequence order, selection and creative edits; saved projects retain values, not library dependencies. Existing full-settings/legacy presets remain readable, but only delivery fields apply.
+
+CLI provides `delivery-preset-list`, `delivery-preset-save`, `delivery-preset-apply`, `delivery-preset-remove` and `delivery-preset-restore`. All accept `--preset-dir`; the default is `$XDG_CONFIG_HOME/timelapse-maker/presets` (or `~/.config`). Save/apply take a project path and `--name`; save requires `--overwrite` to update. Apply saves the project with the existing disk-conflict guard. Neither operation scans media, so offline projects remain usable. Remove always prints a JSON receipt; restore takes `--record FILE` and refuses replacement.
+
+MCP exposes the matching `delivery_preset_*` tools. Save/apply require a session and current revision. Apply is one undo step; `project_save` remains explicit. Saving a preset does not change project history. Saved libraries require configured read/write scope, including the default library; built-in application requires no library access. This is independent of a running GUI.
+
+Library reads do not create folders. Library operations reject linked paths, nonregular files, case-conflicting names and malformed settings. Files are bounded to 64 KiB, libraries to 256 JSON entries and names to 64 characters. Mutations use atomic publication and cooperating Linux directory locks. Restore validates the receipt before writing and retains newer files on conflict. Old full-settings receipts retain their original contents; new presets contain delivery fields only.
+
+**53 targeted checks passed in 4.67 seconds**; peak charged memory was 207.38 MiB, with no limit/OOM events or guard stop. Targeted validation and raw guarded reports are recorded in `benchmarks/engine/m6-delivery-presets-validation-2026-11-28.json`. Coverage includes shared-library failures, CLI persistence, scoped MCP revisions/history, real stdio SDK interoperability and existing GTK callbacks. The GUI layout and native renderer are unchanged.
+
+Remaining M6 work: delivery/profile and preflight coverage, separately qualified hardware encoding, explicit running-GUI session/viewer access and the remaining semantic automation coverage. Broad review is deferred to the user's other model. [M3 limitations](M3_FORMAT_STORAGE_SESSION.md) remain open. No installation or release occurred.
+
+Limits: Linux cooperating-writer locks do not prevent arbitrary external file replacement; legacy import/save helpers retain their older unlocked behavior. The GUI continues to accept 1–120 output FPS; headless adapters use the engine's validated range. No new hardware/platform or long-session qualification is implied.
