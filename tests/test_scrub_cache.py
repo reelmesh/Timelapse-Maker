@@ -64,6 +64,23 @@ def _sequence(tmp_path, name, frames):
     return SimpleNamespace(frame_count=frames, directory=folder, suffix='.jpg', prefix=name, first_number=0, frames=paths)
 
 
+def _raw_decode(data, width, height):
+    if len(data) != width * height * 3:
+        raise ValueError('Damaged proxy frame')
+    return data
+
+
+def test_proxy_frames_round_trip_through_jpeg():
+    from gi.repository import GLib
+    data = bytes([100]) * (16 * 12 * 3)
+    try:
+        jpeg = scrub._encode(data, 16, 12, 88)
+    except GLib.Error as error:
+        pytest.skip(f'GdkPixbuf cannot encode JPEG here: {error.message}')
+    decoded = scrub._decode(jpeg, 16, 12)
+    assert len(decoded) == len(data) and abs(decoded[0] - 100) <= 3 and abs(decoded[-1] - 100) <= 3
+
+
 def _manager(tmp_path, monkeypatch, budget=lambda: 10**9, prepare=None, quality='medium', source=(4592, 2584)):
     built = []
     def default(sequence, start, root, runner, progress, indices, exposure, **sizing):
@@ -71,6 +88,9 @@ def _manager(tmp_path, monkeypatch, budget=lambda: 10**9, prepare=None, quality=
         return _Chunk(start)
     monkeypatch.setattr(scrub, '_prepare_chunk', prepare or default)
     monkeypatch.setattr(scrub, '_source_size', lambda path: source)  # the header size guides the first estimate
+    # Raw frames instead of JPEG: GdkPixbuf's glycin loaders cannot run in every sandbox (the CI `flatpak build`).
+    monkeypatch.setattr(scrub, '_encode', lambda data, width, height, quality: bytes(data))
+    monkeypatch.setattr(scrub, '_decode', _raw_decode)
     manager = ScrubManager(tmp_path / 'proxies', quality=quality, runner_factory=_Runner,
                            on_ready=lambda _m: None, disk_budget=budget)
     return manager, built

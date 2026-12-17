@@ -10,7 +10,7 @@ from timelapse_maker.project import SequenceRef
 from test_frame_preview import Runner, snapshot
 
 
-def test_trim_worker_uses_exact_endpoints_and_correct_motion_clock(snapshot, tmp_path, monkeypatch):
+def test_trim_worker_uses_exact_endpoints_and_correct_motion_clock(snapshot, tmp_path, monkeypatch, image_loader):
     project, sequence = snapshot
     settings = replace(project.settings_for(SequenceRef.of(sequence)), retime_speed=2, trim_end=4,
                        crop_width=4, crop_height=4, straighten_enabled=True, straighten_angle=2,

@@ -12,8 +12,11 @@ flatpak run --share=network --filesystem="$root" --command=sh org.gnome.Sdk//51 
     "$1/test-env/bin/pip" install --ignore-installed -r "$2/packaging/test-requirements.txt"
 ' sh "$build" "$root"
 # An absent native worker is a build failure, never a reason to skip the integration suite.
-# `flatpak build` puts the runtime's codecs-extra FFmpeg on LD_LIBRARY_PATH; test the FFmpeg the app ships.
-flatpak build --readonly --env=LD_LIBRARY_PATH=/app/lib "$build/app" /app/bin/timelapse-render --capabilities
+# The worker must load the FFmpeg the app bundles (pinned, GPL source collected), never the runtime's codecs-extra.
+flatpak build --readonly "$build/app" sh -c '
+    readelf -d /app/bin/timelapse-render | grep -iE "rpath|runpath"; ls /app/lib/timelapse-maker/ffmpeg | head -3
+    /app/bin/timelapse-render --capabilities | tee /dev/stderr | grep -q "\"configuration\":\"--prefix=/app "
+'
 flatpak build --readonly --nosocket=wayland "$build/app" python3 -c '
 import gi
 gi.require_version("Gtk", "4.0")
@@ -25,10 +28,7 @@ assert gtk >= (4, 24, 2), gtk
 assert adw >= (1, 10, 0), adw
 print("Loaded GTK", gtk, "and libadwaita", adw)
 '
-# glycin image loaders sandbox through flatpak-spawn, which cannot start inside `flatpak build`.
 flatpak build --readonly --filesystem="$root" --env=PTM_TEST_RENDERER=/app/bin/timelapse-render \
     --env=TIMELAPSE_RENDERER=/app/bin/timelapse-render --env=GDK_BACKEND=wayland --nosocket=wayland \
-    --env=GLYCIN_DISABLE_SANDBOX=1 \
-    --env=LD_LIBRARY_PATH=/app/lib \
     --env=GSETTINGS_SCHEMA_DIR=/app/share/glib-2.0/schemas \
     "$build/app" "$build/test-env/bin/python" -m pytest -q

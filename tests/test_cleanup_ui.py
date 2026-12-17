@@ -12,7 +12,7 @@ NEW = ('ramp', 'color_drift', 'spots', 'stabilize', 'denoise')
 ICONS = Path(__file__).parents[1] / 'timelapse_maker' / 'icons' / 'symbolic'
 
 
-def test_registrations_and_icons():
+def test_registrations_and_icons(image_loader):
     from gi.repository import GdkPixbuf
     from timelapse_maker.timeline_ui import BADGES, TIME_KINDS, _ICON_FILES
     assert set(NEW) <= set(EDIT_KINDS) and set(NEW) <= set(BADGES) and set(NEW) <= set(_ICON_FILES)

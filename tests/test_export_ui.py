@@ -12,7 +12,7 @@ class Widget:
     def set_text(self, text): self.text=text
 
 
-def test_delivery_details_include_crop_scale_timing_and_hold(tmp_path):
+def test_delivery_details_include_crop_scale_timing_and_hold(tmp_path, image_loader):
     path = tmp_path/'A000.png'
     image = GdkPixbuf.Pixbuf.new(GdkPixbuf.Colorspace.RGB, False, 8, 320, 200)
     image.fill(0x998877ff); image.savev(str(path), 'png', [], [])
