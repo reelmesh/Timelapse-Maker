@@ -8,7 +8,7 @@ import pytest
 
 from timelapse_maker.engine import RenderSettings, Sequence, ffmpeg_command, find_sequences, render_settings_from_dict
 from timelapse_maker.operations import ConflictError, ProjectSession, apply_edit, import_folder, project_from_editor
-from timelapse_maker.project import Crop, PanZoom, Project, SequenceRef, Straighten, Timing, Warp, load_project, save_project
+from timelapse_maker.project import Crop, PanZoom, Project, SequenceRef, Straighten, Timing, Transform, Warp, load_project, save_project
 from timelapse_maker.relink import apply_relink, capture_sources, review_relink
 from timelapse_maker.rendering import validate_project_sources
 from timelapse_maker.warp import (INVERSE_TOLERANCE, KERNEL_GRADIENT_MAX, MAX_CONTRACTION,
@@ -179,7 +179,9 @@ def test_schema13_migration_and_roundtrip(tmp_path,version):
     if version>=8:assert old.clips[0].id==editor.current.clips[0].id
     if version>=10:assert old.settings_for(ref).crop_ratio==(4,3)
     if version>=11:assert old.pan_zooms==editor.current.pan_zooms
-    if version>=12:assert old.straightens==editor.current.straightens
+    if version>=12:  # Level's manual angle moves to Transform when loading version 19 and older
+        assert old.straightens==((ref,Straighten()),)
+        assert old.transforms==((ref,Transform(True,transform_rotation=5,transform_fill=True)),)
 
 
 def test_relink_registry_import_and_source_preflight(tmp_path):

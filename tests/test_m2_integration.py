@@ -43,7 +43,8 @@ def test_gui_cli_mcp_state_and_separate_combined_pixels_agree(clips, tmp_path, m
             'crop_ratio': ratio}
     motion = {'pan_zoom_enabled': True, 'pan_zoom_start': (3, 4, 80, 48),
               'pan_zoom_end': (23, 16, 40, 24), 'pan_zoom_motion': 'ease_in_out'} if moving else {}
-    straighten = {'straighten_enabled': True, 'straighten_angle': 4.0, 'transform_enabled': True, 'transform_flip_horizontal': True} if geometry else {}
+    straighten = {'straighten_enabled': True, 'straighten_angle': 4.0} if geometry else {}
+    transform = {'transform_enabled': True, 'transform_flip_horizontal': True} if geometry else {}
     warp = {'warp_enabled': True, 'warp_columns': 2, 'warp_rows': 2, 'warp_points': ((.5,.5,.04,-.02),)} if warping else {}
     lens = {'lens_manual_enabled': True, 'lens_manual_amount': .11} if lensing else {}
     timing = {'input_fps': 12, 'trim_start': 1, 'trim_end': 6, 'retime_enabled': True,
@@ -86,7 +87,7 @@ def test_gui_cli_mcp_state_and_separate_combined_pixels_agree(clips, tmp_path, m
                     patch = {'clip': identifier, 'view': identifier, 'crop': crop, 'timing': timing,
                              'combine_sequences': combined}
                     if moving: patch['pan_zoom'] = motion
-                    if geometry: patch['straighten'] = straighten
+                    if geometry: patch['straighten'], patch['transform'] = straighten, transform
                     if warping: patch['warp'] = warp
                     if lensing: patch['lens'] = lens
                     label = 'combined' if combined else 'separate'
@@ -119,7 +120,7 @@ def test_gui_cli_mcp_state_and_separate_combined_pixels_agree(clips, tmp_path, m
         patch = {'clip': identifier, 'view': identifier, 'crop': crop, 'timing': timing,
                  'combine_sequences': combined}
         if moving: patch['pan_zoom'] = motion
-        if geometry: patch['straighten'] = straighten
+        if geometry: patch['straighten'], patch['transform'] = straighten, transform
         if warping: patch['warp'] = warp
         if lensing: patch['lens'] = lens
         path = tmp_path / f'cli-{label}.tlmaker'
@@ -134,7 +135,7 @@ def test_gui_cli_mcp_state_and_separate_combined_pixels_agree(clips, tmp_path, m
         assert rendered['success'] and not rendered['cancelled']
         outputs['cli', combined] = [Path(path) for path in rendered['completed']]
 
-        effective = replace(base.settings_for(a), **crop, **timing, **motion, **straighten, **warp, **lens)
+        effective = replace(base.settings_for(a), **crop, **timing, **motion, **straighten, **transform, **warp, **lens)
         refs = (a, b)
         editor = SimpleNamespace(
             history=SimpleNamespace(current=base), _settings=lambda: effective,
@@ -154,7 +155,7 @@ def test_gui_cli_mcp_state_and_separate_combined_pixels_agree(clips, tmp_path, m
         window = SimpleNamespace(runner=FFmpegRunner(), _cancel_requested=False,
                                  _preview_cache_root=lambda: tmp_path / 'gui-cache',
                                  _export_status=lambda *args: None, _append_log=logs.append,
-                                 _render_finished=messages.append)
+                                 _render_finished=lambda message, result=None: messages.append(message))
         output = tmp_path / f'gui-{label}'
         app.MainWindow._render_worker(window, list(clips), output, gui_project)
         assert messages == ['Render queue finished.'], (messages, logs)

@@ -11,6 +11,11 @@ from timelapse_maker.engine import CODECS, RenderSettings, Sequence, ffmpeg_comm
 from timelapse_maker.native import native_command, native_executable, still_preview_command
 from timelapse_maker.runner import FFmpegRunner, _with_progress
 
+# NVENC needs the GPU and its memory containment: only the guarded NVIDIA qualification sets PTM_TEST_HW_ENCODER.
+CODEC_IDS = [pytest.param(codec_id, marks=pytest.mark.skipif(
+    codec.codec.endswith('_nvenc') and os.environ.get('PTM_TEST_HW_ENCODER') != 'nvenc', reason='guarded NVIDIA qualification only'))
+    for codec_id, codec in CODECS.items()]
+
 
 def test_native_plan_retains_timing_and_codec_options(tmp_path, monkeypatch):
     binary = tmp_path / 'renderer'
@@ -432,7 +437,7 @@ def test_native_capabilities_describe_formats(native_binary):
     assert all(codec.codec in capabilities['encoders'] for codec in CODECS.values())
 
 
-@pytest.mark.parametrize('codec_id', list(CODECS))
+@pytest.mark.parametrize('codec_id', CODEC_IDS)
 def test_native_preflight_checks_encoder_without_touching_files(rgb16_sequence, tmp_path, codec_id):
     seq, _ = rgb16_sequence
     settings = RenderSettings(codec_id=codec_id, scale='custom', custom_width=256, custom_height=144)
@@ -788,7 +793,7 @@ def test_memory_watchdog_failure_cleans_partial_output(native_binary, tmp_path):
     assert not temporary.parent.exists()
 
 
-@pytest.mark.parametrize('codec_id', list(CODECS))
+@pytest.mark.parametrize('codec_id', CODEC_IDS)
 def test_managed_color_delivery_metadata(native_binary, tmp_path, codec_id):
     np = pytest.importorskip('numpy')
     source = np.full((144, 256, 3), 16000, dtype='uint16')

@@ -16,6 +16,7 @@ import threading
 
 import pytest
 
+from timelapse_maker import hardware
 from timelapse_maker.combined import combined_path, render_combined
 from timelapse_maker.engine import RenderSettings, Sequence, TimingMap
 from timelapse_maker.lens import LensProfile, compile_lens
@@ -45,6 +46,7 @@ def profile(model, coefficients, size=(96,64)):
 def test_lens_planning_neutral_cpu_and_source_bypass(tmp_path, monkeypatch):
     worker=tmp_path/'worker'; worker.touch(); worker.chmod(0o700)
     monkeypatch.setenv('TIMELAPSE_RENDERER',str(worker)); monkeypatch.setenv('TIMELAPSE_BACKEND','auto')
+    monkeypatch.setattr(hardware,'gpu_allowed',lambda preference='auto':True)  # host-independent probe
     path=tmp_path/'A000.png'; path.write_bytes(png())
     sequence=Sequence(tmp_path,'A','.png',0,3,(path,))
     assert straighten_arguments(settings(lens_manual_amount=0),path)==[]

@@ -8,10 +8,10 @@ import subprocess
 import pytest
 
 from timelapse_maker.combined import combined_path, render_combined
-from timelapse_maker.engine import CODECS, RenderSettings, ffmpeg_command, find_sequences
+from timelapse_maker.engine import RenderSettings, ffmpeg_command, find_sequences
 from timelapse_maker.project import Project, SequenceRef, Timing
 from timelapse_maker.runner import FFmpegRunner
-from test_native import _matrix_icc, native_binary, pixels, render
+from test_native import CODEC_IDS, _matrix_icc, native_binary, pixels, render
 
 
 def jpeg(level=80, profile=None):
@@ -52,7 +52,7 @@ def assert_srgb(path):
     assert metadata['color_transfer'] == 'iec61966-2-1'
 
 
-@pytest.mark.parametrize('codec_id', list(CODECS))
+@pytest.mark.parametrize('codec_id', CODEC_IDS)
 def test_explicit_exif_srgb_delivery_metadata(native_binary, tmp_path, codec_id):
     (tmp_path / 'A001.jpg').write_bytes(with_exif(jpeg(), 1))
     code, output, logs, _ = render(find_sequences(tmp_path)[0], tmp_path, RenderSettings(codec_id=codec_id))

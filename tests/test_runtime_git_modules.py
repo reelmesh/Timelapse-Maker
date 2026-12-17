@@ -90,6 +90,8 @@ def test_duplicate_capture_rejected():
 
 
 def test_pinned_plugin_evidence():
+    if not (module.ROOT / 'build-native-m7-sources').is_dir():
+        pytest.skip('needs the locally collected M7 source archives')
     assert len(module.plugin_evidence()['members']) == 4
 
 

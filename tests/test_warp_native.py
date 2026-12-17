@@ -11,6 +11,7 @@ import threading
 
 import pytest
 
+from timelapse_maker import hardware
 from timelapse_maker.combined import combined_path, render_combined
 from timelapse_maker.engine import RenderSettings, Sequence, TimingMap
 from timelapse_maker.native import native_command, straighten_arguments
@@ -32,6 +33,7 @@ def settings(**changes):
 def test_warp_planning_neutral_cpu_limits_and_source_bypass(tmp_path,monkeypatch):
     worker=tmp_path/'worker'; worker.touch(); worker.chmod(0o700)
     monkeypatch.setenv('TIMELAPSE_RENDERER',str(worker)); monkeypatch.setenv('TIMELAPSE_BACKEND','auto')
+    monkeypatch.setattr(hardware,'gpu_allowed',lambda preference='auto':True)  # host-independent probe
     path=tmp_path/'A000.png'; path.write_bytes(png())
     sequence=Sequence(tmp_path,'A','.png',0,3,(path,))
     neutral=settings(warp_influence=0)

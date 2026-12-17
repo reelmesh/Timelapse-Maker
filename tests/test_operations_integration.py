@@ -62,7 +62,7 @@ def test_saved_edits_and_native_pixels_match_cli_and_gui(rgb16_sequence, tmp_pat
         runner=FFmpegRunner(), _cancel_requested=False,
         _preview_cache_root=lambda: tmp_path / "gui-cache",
         _export_status=lambda *args: progress.append(args), _append_log=logs.append,
-        _render_finished=messages.append,
+        _render_finished=lambda message, result=None: messages.append(message),
     )
     monkeypatch.setattr(app.GLib, "idle_add", lambda callback, *args: callback(*args))
     app.MainWindow._render_worker(window, [sequence], gui_output, saved)

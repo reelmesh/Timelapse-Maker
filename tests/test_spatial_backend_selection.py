@@ -3,6 +3,7 @@ from dataclasses import replace
 
 import pytest
 
+from timelapse_maker import hardware
 from timelapse_maker.engine import RenderSettings, Sequence
 from timelapse_maker.native import native_command
 from test_frame_preview import png
@@ -24,8 +25,9 @@ def plan(tmp_path, monkeypatch):
     frame = tmp_path / 'A000.png'; frame.write_bytes(png())
     sequence = Sequence(tmp_path, 'A', '.png', 0, 1, (frame,))
 
-    def command(backend, **changes):
+    def command(backend, gpu=True, **changes):
         monkeypatch.setenv('TIMELAPSE_BACKEND', backend)
+        monkeypatch.setattr(hardware, 'gpu_allowed', lambda preference='auto': gpu)  # host-independent probe
         result = native_command(sequence, replace(RenderSettings(codec_id='ffv1_mkv'), **changes), tmp_path / 'out.mkv', [])
         return result[result.index('--backend') + 1], result
     return command
@@ -36,6 +38,12 @@ def plan(tmp_path, monkeypatch):
 def test_geometry_passes_cpu_auto_and_cuda_through(plan, feature, backend):
     selected, command = plan(backend, **GEOMETRY[feature])
     assert selected == backend and '--geometry-inverse' in command
+
+
+@pytest.mark.parametrize('feature', GEOMETRY)
+def test_automatic_geometry_uses_cpu_without_an_allowed_gpu(plan, feature):
+    selected, command = plan('auto', gpu=False, **GEOMETRY[feature])
+    assert selected == 'cpu' and '--geometry-inverse' in command
 
 
 @pytest.mark.parametrize('feature', GEOMETRY)

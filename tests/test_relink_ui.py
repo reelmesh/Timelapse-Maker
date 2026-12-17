@@ -67,6 +67,8 @@ def require_drawn(window, seconds=.5, minimum=5):
 
 
 def window_for_test(full=False):
+    if Gdk.Display.get_default() is None:
+        pytest.skip('requires a GTK display')
     application = Adw.Application(application_id='org.example.RelinkReview.t' + uuid4().hex, flags=Gio.ApplicationFlags.NON_UNIQUE)
     application.register(None)
     if full:
