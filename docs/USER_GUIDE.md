@@ -8,6 +8,47 @@ Timelapse Maker turns numbered still images into video files while preserving th
 
 The app exists because high-resolution photographs give you more room than a standard video frame. Keeping that resolution lets you crop, pan, zoom, or reframe later instead of committing too early to 1080p, 4K, or another delivery size.
 
+## The workspace
+
+The window has three pages, chosen from the bar at the bottom (Alt+1, Alt+2, Alt+3). The status line beside them shows background work, and "Originals unchanged" is a promise: the app never writes to your photographs.
+
+**Media** finds and reviews sequences. Add a folder in the tree on the left; each detected sequence gets a card with sample frames, frame count, size, interval and capture time. Check the ones you want and click **Review sequences**. The Sequences view then shows the frame inspector (file, camera, lens and exposure metadata) and the export table, where you reorder clips and choose **One file per sequence** or **Combined file**.
+
+![Media page: Import, with a scanned folder and one detected sequence](images/media-import.jpg)
+
+![Media page: Sequences, with the frame inspector and the export table](images/media-sequences.jpg)
+
+**Edit** is where the sequence is cleaned, framed and retimed. The tool rail on the left selects a tool; the Inspector on the right lists every correction for the current clip, in the fixed order they are applied, each with its own on/off switch. The viewer modes are Source, Side by side, Wipe, Result and Reference; the timeline below shows the clips, correction badges, markers and the snapping toggle.
+
+The Output viewer shows the finished picture. Frames with every correction applied are rendered in the background at viewer size and kept in a bounded cache ("Rendering effects · 23 of 115 frames" in the status line); until a frame is ready the viewer shows the framing-only preview.
+
+![Edit page: a crop drawn on the Source, with the finished Output beside it](images/edit-framing.jpg)
+
+The clean-up tools sit in the same Inspector:
+
+- **Deflicker** evens out frame-to-frame brightness flicker; see [Deflicker](DEFLICKER.md).
+- **Exposure ramp** smooths the steps a day-to-night ("holy grail") sequence gets when shutter, ISO or aperture change, using the photos' metadata.
+- **Colour drift** evens out white-balance drift between frames.
+- **Spots** heals dust and hot pixels: click a spot on the Source image, drag to move it, scroll to resize, right-click or Delete to remove.
+- **Stabilize** removes camera shake, either locking the frame or keeping slow intended motion.
+- **Denoise** averages 3, 5 or 7 neighbouring frames to reduce noise.
+
+Details and limits are in [clean-up tools](CLEANUP_TOOLS.md). Grading and editing stay in your video editor.
+
+![Edit page: two dust spots marked on the Source with the Spots tool](images/edit-spots.jpg)
+
+Retime and Trim work on the output timeline; see [Editing a speed curve](#editing-a-speed-curve).
+
+![Edit page: Retime, with the output preview above the speed curve](images/edit-timing.jpg)
+
+**Deliver** sets the output format and destination, lists the planned files in the render queue and runs the **Editor-ready check**, which flags settings that make a file awkward to grade or edit (for example 8-bit or limited-range output). See [Export workspace](#export-workspace).
+
+![Deliver page: render settings, output preview, render queue and Editor-ready check](images/deliver.jpg)
+
+### Hardware
+
+The CPU always works on its own. An Intel iGPU, when present, decodes previews with its hardware JPEG decoder (VA-API); an NVIDIA GPU runs effects and exports with CUDA. Disk and memory budgets are computed for each machine. Background rendering pauses on battery and when memory is short. **Preferences → Performance** shows the detected hardware and the budgets, and **Copy diagnostic report** copies a sanitized report for bug reports. AMD, Windows and macOS are untested.
+
 ## Preparing Images
 
 Use filenames with a stable prefix, a numeric counter, and a supported image suffix.
@@ -62,7 +103,7 @@ Different sequences get distinct output names. Replacing an existing output requ
 
 Project files use the `.tlmaker` extension. They store folder references, render settings, selected sequence references, the active sequence, individual crops, and per-sequence trim/hold, retime toggle, overall speed, legacy preset and speed nodes/handles. They do not store image or video files.
 
-Use the Project menu for New, Open, Save, Save As, Undo and Redo. The window subtitle adds `*` when the project has unsaved changes. If sources move, review verified replacement candidates before applying relinks; incomplete or ambiguous candidates remain unresolved. See [verified relinking](VERIFIED_RELINK.md). Current saves use schema 14 and cannot be opened by older builds.
+Use the Project menu for New, Open, Save, Save As, Undo and Redo. The window subtitle adds `*` when the project has unsaved changes. If sources move, review verified replacement candidates before applying relinks; incomplete or ambiguous candidates remain unresolved. See [verified relinking](VERIFIED_RELINK.md). Current saves use project format 21 and cannot be opened by older builds.
 
 ## Preview, Crop, And Retime
 

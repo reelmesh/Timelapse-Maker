@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased (branch `claude/workspace-redesign`)
+
+- Reorganised the window into Media · Edit · Deliver pages with a tool rail, a stacked Inspector, viewer modes and a restyled timeline with markers and snapping.
+- Added the clean-up tools: Exposure ramp, Colour drift, Spots, Stabilize and Denoise, next to Deflicker.
+- Added Transform (position, zoom, rotation, flip) with per-piece overrides.
+- Added the Editor-ready check on the Deliver page.
+- The Output viewer shows the finished picture from frames rendered in the background into a bounded cache.
+- Hardware roles: CPU always; Intel iGPU decodes previews through VA-API; NVIDIA runs effects and exports. Budgets are computed per machine; `--diagnose` prints a sanitized hardware report.
+- Faster editing: a long-lived preview worker, display-ready 8-bit stills, and interactive decoding that pre-empts background builds.
+- Projects now save as format 21; older builds cannot read them.
+
 ## 0.5.1
 
 - Prevented selected sequences from overwriting each other's output files.

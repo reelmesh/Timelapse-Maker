@@ -330,6 +330,8 @@ and not scoped_forced_stop
 
 Read the selected suite before scheduling it. Preserve compilation settings such as `-ffp-contract=off`, assertions, 64-bit file offsets and the private library paths. Refer to [NATIVE_RENDERER.md](NATIVE_RENDERER.md), [PORTABILITY.md](PORTABILITY.md), [PACKAGING.md](PACKAGING.md) and the actual recent launcher instead of guessing commands from old notes.
 
+**Documentation screenshots.** `docs/images/*.jpg` (README and user guide) come from `build-native-workspace-redesign/qualification/test_docs_screenshots.py`, run through the guarded harness (about 40 s). It drives the real app on the 115-frame test sequence through symlinks, so the originals are never opened for writing. The output folder is left empty so that no local path or user name is published. Recapture after visible UI changes.
+
 ## 9. Remaining development and a useful next sprint
 
 The milestone plan is [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md), M0–M8. Foundation, project semantics, workspace, Timing and delivery have substantial implementations but are not wholly complete. Successful benchmarks do not complete missing product features.

@@ -189,6 +189,10 @@ python -m timelapse_maker frame-preview job.tlmaker --timeline --output-frame 24
 
 `frame-preview` requires exactly one `--clip` or `--timeline`. Timeline preview reuses the existing native per-clip output operation. The result retains its existing local frame fields and adds `timeline_position` with global frame/count, clip ID, local frame, source index and hold state. Source/region inspection and explicit overwrite rules are unchanged. The timeline describes temporal boundaries; use `validate` to qualify the common combined output canvas and export inputs.
 
+## Hardware report
+
+`python -m timelapse_maker --diagnose` prints a sanitized hardware report (GPUs, the renderer's device probe, the hardware policy and the relevant preferences) for bug reports. It is the same report as **Preferences → Performance → Copy diagnostic report**.
+
 ## Application preferences
 
 See [M6 Preferences](M6_PREFERENCES.md) for the shared settings, persistence, revision checks, runtime effects and remaining limits. Use `preferences-get --json` and `preferences-set --patch changes.json --expected-revision REV --json`.

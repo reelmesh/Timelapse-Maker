@@ -1,6 +1,6 @@
 # Clean-up tools: shared interface (first version)
 
-Status: user asked on 2026-12-16 to add the clean-up tools now and refine later. First version implemented on 2026-12-16 (uncommitted, pending user review); this is the contract between the model, native, pipeline and UI work. Deviations found while implementing are recorded under each section and in [NATIVE_RENDERER.md](NATIVE_RENDERER.md) "Clean-up flags". Scope follows the product rule: clean the photo sequence, leave grading and editing to the video editor.
+Status: user asked on 2026-12-16 to add the clean-up tools now and refine later. First version implemented on 2026-12-16 and committed in the 17 December checkpoint (`5029a7f`), pending user review; this is the contract between the model, native, pipeline and UI work. Deviations found while implementing are recorded under each section and in [NATIVE_RENDERER.md](NATIVE_RENDERER.md) "Clean-up flags". Scope follows the product rule: clean the photo sequence, leave grading and editing to the video editor.
 
 Tools: **Exposure ramp** (holy-grail), **Colour drift** (white-balance drift), **Spots** (dust and hot pixels), **Stabilize**, **Denoise** (temporal). The **editor-ready output check** is a Deliver-page panel, not a tool.
 

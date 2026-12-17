@@ -2,17 +2,7 @@
 
 **Continuing development in a new chat?** Start with the [development handoff](docs/DEVELOPMENT_HANDOFF.md) and [required agent workflow](AGENTS.md). They identify the committed source checkpoint, installed build, completed features, remaining work and safe validation process.
 
-Current milestone: [UI consistency polish](docs/UI_POLISH_2026-11-30.md) and human testing take priority. M7 dependency-source collection is paused at [batch 7](docs/M7_GIT_HISTORY_BATCH_7.md); retain its evidence and unresolved gaps, and establish distribution requirements before resuming. The first focused GTK spacing/alignment pass is installed as `ui-polish`; six source checks and four installed GUI/CLI/MCP/save-protection checks pass. Previous builds and user settings are preserved; foundation remains default. Next: the user’s hands-on walkthrough of the polished candidate. Shared GUI/CLI/MCP operations, atomic/stale saves and [M3 limitations](docs/M3_FORMAT_STORAGE_SESSION.md) remain preserved; human and release acceptance are still open.
-
-Latest audit follow-up: [Audit fixes installed in the development build](docs/AUDIT_INSTALLED_BUILD.md). Ten targeted GUI/CLI/MCP/native smoke checks pass. Foundation remains unchanged and default; launch `m6-qualification` explicitly to use the updated build.
-
-Latest update: [M6 NVIDIA hardware encoding](docs/M6_HARDWARE_ENCODING.md) passes 48 distinct guarded checks on the local Quadro RTX 3000. Shared GUI/CLI/MCP profiles support NVIDIA H.264, HEVC Main and Main 10; measured tradeoffs and limitations are documented. The `m6-qualification` branch is updated; foundation remains unchanged/default. Broader hardware, human/release and [M3 limitations](docs/M3_FORMAT_STORAGE_SESSION.md) remain open.
-
-The [local MCP automation](docs/MCP.md) adds scoped project sessions, atomic edits, cancellable renders and RGB48 frame inspection through the [shared operations](docs/SHARED_OPERATIONS.md). Try `python -m timelapse_maker mcp --help`. CLI `validate` and MCP `render_validate` now run shared native preflight and return planned outputs without rendering. The [schema-8 identity update](docs/SHARED_OPERATIONS.md#schema-8-identity-continuation--28-november-2026) preserves clip IDs across save/reopen and relinking, including offline/deselected clips. These operations are included in the installed `m6-qualification` development build. Current saves use schema 14; older builds cannot read them.
-
-The [verified relink workflow](docs/VERIFIED_RELINK.md) now reviews complete, partial and ambiguous replacement candidates before applying them in GUI/CLI/MCP. New schema-9 saves retain source metadata and sampled hashes; older projects remain readable, but already-offline projects without a baseline cannot be verified. Schema-9 saves are not readable by older builds.
-
-Export workflow: [Export is the final workflow step](docs/EXPORT_WORKFLOW.md). Export automatically pauses playback, releases preview resources and renders under the existing memory limits. Simultaneous playback/export is not planned.
+Current state (17 December 2026, branch `claude/workspace-redesign`, unreleased): the window is reorganised into **Media · Edit · Deliver** pages; Edit gains the clean-up tools (Exposure ramp, Colour drift, Spots, Stabilize, Denoise), Transform and timeline markers; Deliver gains an Editor-ready check. The Output viewer shows the finished picture from background-rendered frames, and previews use the Intel iGPU's hardware JPEG decoder where available. Projects saved now use format 21; older builds cannot read them. Hardware beyond the developer's NVIDIA laptop (AMD, Windows, macOS) remains untested. See the [development handoff](docs/DEVELOPMENT_HANDOFF.md) for what is covered, measured and still open.
 
 <p align="center">
   <img src="icon.png" alt="Timelapse Maker’s lime camera with a clock in the lens" width="180" height="180">
@@ -21,6 +11,12 @@ Export workflow: [Export is the final workflow step](docs/EXPORT_WORKFLOW.md). E
 Timelapse Maker is a Python GTK 4/libadwaita desktop app for turning full-resolution photo sequences into timelapse video files with FFmpeg.
 
 It is built for artists, photographers, animators, and anyone who wants to keep the creative freedom of the original photographs. Instead of immediately shrinking a sequence to a standard video size, you can render from high-resolution stills, choose the timelapse speed, and preserve room for later crops, pans, zooms, and reframing in an editor.
+
+It is a pipeline tool, not an editor: it cleans the photo sequence (flicker, exposure steps, colour drift, dust, shake and noise), frames and retimes it, and delivers a master file for your video editor. Grading and editing stay in the editor.
+
+<p align="center">
+  <img src="docs/images/edit-framing.jpg" alt="The Edit page: Source and Output side by side with a crop drawn on the source, the tool rail on the left, the Inspector on the right and the timeline below" width="900">
+</p>
 
 Version marker: `0.5.1` (retained historical marker; development changes are unreleased)
 Flatpak ID: `io.github.reelmesh.PyTimelapseMaker`
@@ -35,23 +31,37 @@ The [native renderer guide](docs/NATIVE_RENDERER.md) describes the C++ worker, m
 
 ## Features
 
-- Scan a folder and its direct child folders for numeric image sequences.
-- Detect common image suffixes: JPG, JPEG, PNG, TIFF, and WebP.
-- Split gaps into separate sequences.
-- Select or deselect sequences before rendering.
+**Media**
+
+- Scan a folder and its direct child folders for numeric image sequences (JPG, JPEG, PNG, TIFF, WebP); gaps split a folder into separate sequences.
+- Review, include and order sequences; render separate files or one combined file.
+- Recover missing sources through verified relinking.
+
+**Edit**
+
 - Use the full resolution of the source photographs when desired.
-- Frame clips with ratio-locked crops and saved crop presets; animate Start/End Pan & Zoom using the native CPU renderer.
-- Correct horizon/perspective and flip the corrected canvas with Straighten controls.
-- Apply Warp, calibrated/manual Lens Correction, Deflicker and editable Retime curves; inspect per-clip and combined timelines.
-- Render through FFmpeg with H.264, H.265, VP9, ProRes, DNxHR, and lossless 16-bit FFV1 presets.
-- Control input FPS, output FPS, CRF quality, scale, and output base name.
-- Scale to original, 6K, 4K, 1080p, 720p, or custom dimensions.
-- Show render progress, log output, and cancellation.
-- Show basic CPU, memory, and NVIDIA GPU monitoring when platform tools are available.
-- Save JSON presets under the user config directory.
-- Import old repo-local JSON presets from `timelapse_presets/` when found.
-- Browse with bounded native preview/playback caches and recover missing sources through verified relinking.
-- Automate shared project, delivery and GUI operations through CLI and scoped local MCP.
+- Framing: ratio-locked crops and crop presets, Start/End Pan & Zoom, Straighten (horizon, perspective, flip), Transform (position, zoom, rotation, flip, with per-piece overrides), Warp and calibrated or manual Lens Correction.
+- Clean-up: Deflicker, Exposure ramp for day-to-night ("holy grail") sequences, Colour drift, Spots (dust and hot pixels), Stabilize and temporal Denoise. See [clean-up tools](docs/CLEANUP_TOOLS.md).
+- Timing: trims, holds, cuts and editable Retime curves on per-clip and combined timelines, with markers and snapping.
+- The Output viewer shows the finished picture: frames are rendered in the background at viewer size, and the timeline shows which are ready.
+
+**Deliver**
+
+- Render through FFmpeg with H.264, H.265, VP9, ProRes, DNxHR and lossless 16-bit FFV1 presets, or NVIDIA hardware encoding.
+- Control input FPS, output FPS, quality, scale (original, 6K, 4K, 1080p, 720p or custom) and file names.
+- An Editor-ready check reviews the output settings for handing the file to a video editor.
+- Progress, logs and cancellation; existing outputs are replaced only when you confirm.
+
+**Preview and hardware**
+
+- Bounded preview caches: scrub proxies, rendered-effect windows and playback windows, each with an automatic disk budget computed for the machine.
+- Hardware roles: the CPU always works; an Intel iGPU decodes previews (VA-API); an NVIDIA GPU runs effects and exports (CUDA). Background rendering waits on battery and when memory is short.
+- Preferences → Performance shows the detected hardware and budgets; `python -m timelapse_maker --diagnose` prints a sanitized hardware report for bug reports.
+
+**Automation**
+
+- The same project, delivery and preview operations through the [CLI](docs/CLI.md) and a scoped local [MCP server](docs/MCP.md).
+- Delivery presets saved as JSON under the user config directory.
 - Package as a Flatpak bundle.
 
 ## Why Full Resolution Matters
@@ -94,7 +104,7 @@ Gaps split a directory into multiple sequences. For example, `P0001.JPG`, `P0002
 flatpak run --user io.github.reelmesh.PyTimelapseMaker//m6-qualification
 ```
 
-This local branch uses GNOME Platform 51 and includes the native worker and MCP SDK. Foundation stays the default. The checked-in 0.5.1 bundle predates this workflow; do not install it expecting current features. No new public release is available from this preparation.
+This local branch uses GNOME Platform 51 and includes the native worker and MCP SDK. It predates the Media · Edit · Deliver workspace; the redesign branch currently runs from source inside the same Flatpak runtime with a locally built renderer (see the handoff). Foundation stays the default. The checked-in 0.5.1 bundle predates this workflow; do not install it expecting current features. No new public release is available from this preparation.
 
 ## Run From Source
 
@@ -107,6 +117,7 @@ Install system dependencies from your distro:
 - FFmpeg with the `-display_rotation` input option and `sidedata` filter for fallback rendering (checked with 8.1.3). Photos retain stored-raster orientation; see the [orientation policy](docs/SHARED_OPERATIONS.md#stored-raster-orientation-parity--28-november-2026).
 - `psutil`, optional, for CPU and memory monitoring
 - `nvidia-smi`, optional, for NVIDIA GPU monitoring
+- Optional hardware: an Intel iGPU with VA-API speeds up previews; an NVIDIA GPU with CUDA runs effects and exports
 
 Then run:
 
@@ -118,11 +129,14 @@ On Fedora-like systems the dependencies are usually packages such as `python3-go
 
 ## Basic Workflow
 
-1. Import a photo folder, then review and check clips in **Sequences**.
-2. Choose separate outputs or one combined file and arrange checked clips.
-3. Adjust **Framing** and **Timing**, preview the result, and save a `.tlmaker` project.
-4. In **Export**, select a delivery preset/profile and destination, review planned files, then export.
-5. Follow progress/logs or cancel. Existing outputs require explicit replacement; failed/cancelled jobs preserve them.
+1. **Media** (Alt+1): import a photo folder, then review and check clips in **Sequences**. Choose separate outputs or one combined file and arrange checked clips.
+2. **Edit** (Alt+2): adjust **Framing** and **Timing**, apply clean-up tools, compare Source and Output, and save a `.tlmaker` project.
+3. **Deliver** (Alt+3): select a delivery preset/profile and destination, run the Editor-ready check, review planned files, then export.
+4. Follow progress/logs or cancel. Existing outputs require explicit replacement; failed/cancelled jobs preserve them.
+
+| Media | Deliver |
+|---|---|
+| ![Media page: the folder tree, the frame inspector with camera metadata and the export sequence table](docs/images/media-sequences.jpg) | ![Deliver page: render settings, output preview, render queue and the Editor-ready check](docs/images/deliver.jpg) |
 
 Export pauses playback and releases preview resources. CPU processing/software delivery are the defaults; explicit NVIDIA profiles fail rather than silently fall back when unavailable. The [user guide](docs/USER_GUIDE.md), [CLI reference](docs/CLI.md) and [MCP setup](docs/MCP.md) cover the same project operations.
 
