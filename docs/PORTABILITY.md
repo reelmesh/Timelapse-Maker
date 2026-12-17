@@ -4,7 +4,7 @@ The release target remains Linux/Wayland. This check keeps the headless editing 
 
 ## What is covered
 
-`.github/workflows/portable-core.yml` configures Ubuntu 24.04, Windows 2025 and macOS 15 jobs with Python 3.14. Windows requests the MSVC environment through Meson's `vsenv` option; other systems use their default C++ compiler. Actions and test-tool versions are pinned. This workflow has been prepared locally; hosted execution has not happened yet.
+`.github/workflows/portable-core.yml` runs on Ubuntu 24.04 with Python 3.14. The Windows 2025 and macOS 15 jobs were removed on 17 December 2026: Windows and macOS versions are planned much later. Their first hosted run failed because seven modules import `fcntl` (Windows) and because a preset-name capitalization check does not raise on a case-insensitive filesystem (macOS). Fix both and restore the jobs when porting. Windows requests the MSVC environment through Meson's `vsenv` option; other systems use their default C++ compiler. Actions and test-tool versions are pinned. The Ubuntu job passes on GitHub (first hosted run: 17 December 2026).
 
 The standalone Meson project in `tests/native/portable` compiles the actual `native/resample.hpp` without GTK, FFmpeg, LittleCMS, CUDA, HIP or Linux headers. It checks plugin data-layout assumptions, exact identity/crop indices, bounded finite resampling weights, constant-image preservation during enlargement/reduction, and invalid/overflowing coordinates. Its checks remain active in release builds. The same three checks are registered in the normal native build.
 
