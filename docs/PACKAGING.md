@@ -41,9 +41,9 @@ GNOME 51's Glycin image loader needs a real application portal session. `flatpak
 
 ```sh
 flatpak build-export build-native-foundation/repo build-native-foundation/app foundation
-flatpak build-bundle build-native-foundation/repo build-native-foundation/TimelapseMaker-foundation.flatpak io.github.reelmesh.PyTimelapseMaker foundation
+flatpak build-bundle build-native-foundation/repo build-native-foundation/TimelapseMaker-foundation.flatpak io.github.reelmesh.TimelapseMaker foundation
 flatpak install --user -y build-native-foundation/TimelapseMaker-foundation.flatpak
-flatpak run --user io.github.reelmesh.PyTimelapseMaker//foundation
+flatpak run --user io.github.reelmesh.TimelapseMaker//foundation
 ```
 
 The branch coexists with the older `master` build; it does not overwrite the tracked release bundle. To run the suite in the installed runtime from the repository:
@@ -53,7 +53,7 @@ flatpak run --user --env=GSETTINGS_BACKEND=memory \
   --env=PTM_TEST_RENDERER=/app/bin/timelapse-render \
   --env=TIMELAPSE_RENDERER=/app/bin/timelapse-render \
   --filesystem="$PWD" --command="$PWD/build-native-foundation/test-env/bin/python" \
-  io.github.reelmesh.PyTimelapseMaker//foundation -m pytest -q \
+  io.github.reelmesh.TimelapseMaker//foundation -m pytest -q \
   -k 'not worker_kernel_limits_and_rss_watchdog and not memory_watchdog_failure_cleans_partial_output and not kernel_oom and not scoped_forced_stop'
 ```
 

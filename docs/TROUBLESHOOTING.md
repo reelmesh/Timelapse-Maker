@@ -15,13 +15,13 @@ python -m timelapse_maker.app
 Flatpak:
 
 ```bash
-flatpak run io.github.reelmesh.PyTimelapseMaker
+flatpak run io.github.reelmesh.TimelapseMaker
 ```
 
 For a non-GUI import smoke test:
 
 ```bash
-flatpak run --cwd=/tmp --command=python3 io.github.reelmesh.PyTimelapseMaker -c 'import timelapse_maker; print(timelapse_maker.VERSION, timelapse_maker.__file__)'
+flatpak run --cwd=/tmp --command=python3 io.github.reelmesh.TimelapseMaker -c 'import timelapse_maker; print(timelapse_maker.VERSION, timelapse_maker.__file__)'
 ```
 
 ## No Sequences Found
@@ -75,7 +75,7 @@ ffmpeg -version
 Inside Flatpak:
 
 ```bash
-flatpak run --command=sh io.github.reelmesh.PyTimelapseMaker -c 'command -v ffmpeg && ffmpeg -version | head -n 1'
+flatpak run --command=sh io.github.reelmesh.TimelapseMaker -c 'command -v ffmpeg && ffmpeg -version | head -n 1'
 ```
 
 ## Flatpak Build Fails With `/dev/fuse`
@@ -83,7 +83,7 @@ flatpak run --command=sh io.github.reelmesh.PyTimelapseMaker -c 'command -v ffmp
 Use:
 
 ```bash
-flatpak-builder --disable-rofiles-fuse --force-clean build-dir io.github.reelmesh.PyTimelapseMaker.yml
+flatpak-builder --disable-rofiles-fuse --force-clean build-dir io.github.reelmesh.TimelapseMaker.yml
 ```
 
 ## Flatpak Export Fails Because Of Free Space
@@ -104,6 +104,6 @@ If `appstreamcli compose --version` reports a missing helper, install AppStream 
 The install icon must match its hicolor directory size. Export `data/branding/timelapse-maker-icon.svg` at 256 × 256 pixels for the desktop launcher.
 
 ```text
-data/icons/hicolor/256x256/apps/io.github.reelmesh.PyTimelapseMaker.png
+data/icons/hicolor/256x256/apps/io.github.reelmesh.TimelapseMaker.png
 ```
 

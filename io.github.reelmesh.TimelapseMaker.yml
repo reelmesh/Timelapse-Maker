@@ -1,4 +1,4 @@
-app-id: io.github.reelmesh.PyTimelapseMaker
+app-id: io.github.reelmesh.TimelapseMaker
 runtime: org.gnome.Platform
 runtime-version: '51'
 sdk: org.gnome.Sdk

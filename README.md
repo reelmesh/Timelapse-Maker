@@ -19,7 +19,7 @@ It is a pipeline tool, not an editor: it cleans the photo sequence (flicker, exp
 </p>
 
 Version marker: `0.5.1` (retained historical marker; development changes are unreleased)
-Flatpak ID: `io.github.reelmesh.PyTimelapseMaker`
+Flatpak ID: `io.github.reelmesh.TimelapseMaker` (renamed from `io.github.reelmesh.PyTimelapseMaker` on 17 December 2026; builds installed earlier keep the old ID)
 
 ## Status
 

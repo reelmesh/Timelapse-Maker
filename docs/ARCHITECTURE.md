@@ -108,10 +108,10 @@ The initial [headless CLI](CLI.md) and [local MCP server](MCP.md) use the [share
 
 Flatpak and desktop integration files live under `data/`:
 
-- desktop launcher: `data/io.github.reelmesh.PyTimelapseMaker.desktop`
-- AppStream metadata: `data/metainfo/io.github.reelmesh.PyTimelapseMaker.metainfo.xml`
-- GSettings schema: `data/schemas/io.github.reelmesh.PyTimelapseMaker.gschema.xml`
-- install icon: `data/icons/hicolor/256x256/apps/io.github.reelmesh.PyTimelapseMaker.png`
+- desktop launcher: `data/io.github.reelmesh.TimelapseMaker.desktop`
+- AppStream metadata: `data/metainfo/io.github.reelmesh.TimelapseMaker.metainfo.xml`
+- GSettings schema: `data/schemas/io.github.reelmesh.TimelapseMaker.gschema.xml`
+- install icon: `data/icons/hicolor/256x256/apps/io.github.reelmesh.TimelapseMaker.png`
 
 The camera mark and launcher artwork are kept as SVGs in `data/branding/`. The README uses the 512 px `icon.png` export. Meson installs the 256 px launcher export.
 

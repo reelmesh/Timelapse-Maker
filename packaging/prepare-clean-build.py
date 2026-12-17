@@ -153,7 +153,7 @@ def prepare(snapshot, artifact_roots, destination, *, resolve=None):
         source = unpack_snapshot(snapshot, application)
         if resolve is None:
             resolved = json.loads(subprocess.check_output(['flatpak-builder', '--show-manifest',
-                                  'io.github.reelmesh.PyTimelapseMaker.yml'], cwd=application))
+                                  'io.github.reelmesh.TimelapseMaker.yml'], cwd=application))
         else:
             resolved = resolve(application)
         manifest, provenance = localize(resolved, application, artifact_roots, destination)

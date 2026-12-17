@@ -6,7 +6,7 @@ import json
 import threading
 
 
-SCHEMA_ID = "io.github.reelmesh.PyTimelapseMaker"
+SCHEMA_ID = "io.github.reelmesh.TimelapseMaker"
 DEFAULTS = {
     "last-input-folder": "",
     "last-output-folder": "",

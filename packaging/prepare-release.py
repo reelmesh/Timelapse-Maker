@@ -12,7 +12,7 @@ import subprocess
 import tarfile
 
 ROOT_FILES = {'.gitignore', 'AGENTS.md', 'CHANGELOG.md', 'CONTRIBUTING.md', 'LICENSE',
-              'README.md', 'icon.png', 'io.github.reelmesh.PyTimelapseMaker.yml',
+              'README.md', 'icon.png', 'io.github.reelmesh.TimelapseMaker.yml',
               'meson.build', 'meson_options.txt', 'pyproject.toml'}
 SOURCE_DIRS = {'.github', 'benchmarks', 'data', 'docs', 'native', 'packaging', 'tests', 'timelapse_maker'}
 EXCLUDED_DIRS = {'.git', '.flatpak-builder', '__pycache__', '.pytest_cache', 'node_modules',

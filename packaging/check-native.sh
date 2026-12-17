@@ -3,7 +3,7 @@ set -eu
 root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 cd "$root"
 build="$root/build-native-foundation"
-manifest=io.github.reelmesh.PyTimelapseMaker.yml
+manifest=io.github.reelmesh.TimelapseMaker.yml
 
 flatpak-builder --user --disable-rofiles-fuse --force-clean --jobs=4 \
     --state-dir="$build/flatpak-state" "$build/app" "$manifest"

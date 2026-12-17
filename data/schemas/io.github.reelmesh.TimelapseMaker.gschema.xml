@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <schemalist>
-  <schema id="io.github.reelmesh.PyTimelapseMaker" path="/io/github/reelmesh/PyTimelapseMaker/">
+  <schema id="io.github.reelmesh.TimelapseMaker" path="/io/github/reelmesh/TimelapseMaker/">
     <key name="last-input-folder" type="s">
       <default>''</default>
       <summary>Last input folder</summary>

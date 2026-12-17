@@ -117,7 +117,7 @@ def test_schema_defaults_and_cache_bounds_match_shared_operations():
     from pathlib import Path
     import ast
     import xml.etree.ElementTree as ET
-    schema = ET.parse(Path(__file__).parents[1] / 'data/schemas/io.github.reelmesh.PyTimelapseMaker.gschema.xml')
+    schema = ET.parse(Path(__file__).parents[1] / 'data/schemas/io.github.reelmesh.TimelapseMaker.gschema.xml')
     keys = {key.attrib['name']: key for key in schema.findall('./schema/key')}
     assert keys.keys() == preferences.DEFAULTS.keys() | set(preferences.WINDOW_KEYS)  # window state shares the schema
     for name, default in preferences.DEFAULTS.items():

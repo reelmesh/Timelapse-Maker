@@ -2,7 +2,7 @@
 Name=Timelapse Maker
 Comment=Render image sequences into timelapse videos
 Exec=timelapse-maker
-Icon=io.github.reelmesh.PyTimelapseMaker
+Icon=io.github.reelmesh.TimelapseMaker
 Terminal=false
 Type=Application
 Categories=AudioVideo;Video;

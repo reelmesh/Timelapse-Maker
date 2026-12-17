@@ -50,6 +50,8 @@ The [M3 format/storage/session continuation](M3_FORMAT_STORAGE_SESSION.md) adds 
 
 ## 1. Start with the correct revision and environment
 
+**App ID change (17 December 2026).** The application, GSettings schema, desktop file, AppStream metadata, icon and manifest are now `io.github.reelmesh.TimelapseMaker`, matching the repository rename to `reelmesh/Timelapse-Maker`. The user approved cutting existing installs. The locally installed Flatpak branches, the systemd memory drop-in and the qualification harness's runtime still carry the old ID, and so do dated records. The harness and `run-dev.sh` load schemas from `build-native-workspace-redesign/qualification/schemas`; recompile them with `glib-compile-schemas` after schema changes. Settings saved under the old schema path are not migrated.
+
 | Item | Current handoff baseline |
 | --- | --- |
 | Current working directory | `/home/carlosm/.codex/worktrees/6638/Py-Timelapse-Maker` |
@@ -59,7 +61,7 @@ The [M3 format/storage/session continuation](M3_FORMAT_STORAGE_SESSION.md) adds 
 | Older source base | `8381d6b89a783b3d9f68f5d2aa4f8471e89fc58d`; this predates most modern development |
 | Remote | `git@github.com:reelmesh/Timelapse-Maker.git` |
 | Main working tree | `/home/carlosm/Documents/Dev/Py-Timelapse-Maker`, last inspected on `main` at `61c5e92`; it is not the current development checkout |
-| Installed development app | Flatpak `io.github.reelmesh.PyTimelapseMaker//foundation` |
+| Installed development app | Flatpak `io.github.reelmesh.PyTimelapseMaker//foundation` (old ID; source renamed to `io.github.reelmesh.TimelapseMaker` on 17 December, see below) |
 | Installed Flatpak commit | `95857d612ff7f82aa1dcfcaea7c90034a68b81e1037dc47b453a09e8b7750c62` |
 | Advertised version string | Still `0.5.1`; this does not mean the development workspace is the old 0.5.1 release |
 | Desktop/hardware used for qualification | Nobara Linux, Wayland, NVIDIA Quadro RTX 3000; driver recorded as `620.70.06` |

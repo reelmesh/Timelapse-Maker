@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <component type="desktop-application">
-  <id>io.github.reelmesh.PyTimelapseMaker</id>
+  <id>io.github.reelmesh.TimelapseMaker</id>
   <name>Timelapse Maker</name>
   <summary>Frame, retime and render photo sequences into timelapse videos</summary>
   <developer id="io.github.reelmesh">
@@ -15,7 +15,7 @@
     <p>The native renderer supports conventional SDR photographs, including supported JPEG, PNG, TIFF and still WebP inputs and 16-bit PNG/TIFF workflows. RAW development, HDR/float processing and BigTIFF pixel decoding are not supported.</p>
     <p>Save projects, undo edits during the session, review missing-source replacements before relinking, and use the same editing and rendering operations through the desktop interface, command line and scoped local MCP automation. Export includes software delivery profiles and explicitly selected NVIDIA encoding on qualified systems.</p>
   </description>
-  <launchable type="desktop-id">io.github.reelmesh.PyTimelapseMaker.desktop</launchable>
+  <launchable type="desktop-id">io.github.reelmesh.TimelapseMaker.desktop</launchable>
   <releases>
     <release version="0.5.1" date="2026-11-10">
       <description>

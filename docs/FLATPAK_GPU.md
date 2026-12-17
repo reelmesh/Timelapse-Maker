@@ -17,7 +17,7 @@ The host's app-specific systemd configuration caps the **whole application scope
 [Flatpak documents app-specific scope drop-ins](https://docs.flatpak.org/en/latest/tips-and-tricks.html#configuring-resource-limits-for-apps). For this candidate, close existing instances and install the supplied configuration without overwriting a different existing file:
 
 ```sh
-scope_dir="$HOME/.config/systemd/user/app-flatpak-io.github.reelmesh.PyTimelapseMaker-.scope.d"
+scope_dir="$HOME/.config/systemd/user/app-flatpak-io.github.reelmesh.TimelapseMaker-.scope.d"
 mkdir -p "$scope_dir"
 (set -C; cat packaging/flatpak-memory.conf > "$scope_dir/50-memory.conf")
 systemctl --user daemon-reload
@@ -32,7 +32,7 @@ First build the ordinary manifest with `--disable-tests`; do not run intentional
 ```sh
 flatpak-builder --user --disable-tests --disable-rofiles-fuse --force-clean --jobs=2 \
   --state-dir=build-native-foundation/flatpak-state \
-  build-native-foundation/app io.github.reelmesh.PyTimelapseMaker.yml
+  build-native-foundation/app io.github.reelmesh.TimelapseMaker.yml
 NVCC_CCBIN=/usr/lib64/rocm/llvm/bin/clang++ packaging/build-flatpak-cuda.sh
 ```
 
@@ -42,7 +42,7 @@ Export/install the `foundation` candidate using the commands in [Packaging](PACK
 
 ```sh
 flatpak run --user --env=TIMELAPSE_PREVIEW_BACKEND=cuda \
-  --env=TIMELAPSE_MEMORY_MIB=2048 io.github.reelmesh.PyTimelapseMaker//foundation
+  --env=TIMELAPSE_MEMORY_MIB=2048 io.github.reelmesh.TimelapseMaker//foundation
 ```
 
 Unset the backend or select `cpu` for ordinary CPU preview. Explicit CUDA failure reports an error; automatic GPU fallback is not implemented. Export backend selection is separate.
