@@ -50,7 +50,15 @@ The [M3 format/storage/session continuation](M3_FORMAT_STORAGE_SESSION.md) adds 
 
 ## 1. Start with the correct revision and environment
 
-**App ID change (17 December 2026).** The application, GSettings schema, desktop file, AppStream metadata, icon and manifest are now `io.github.reelmesh.TimelapseMaker`, matching the repository rename to `reelmesh/Timelapse-Maker`. The user approved cutting existing installs. The locally installed Flatpak branches, the systemd memory drop-in and the qualification harness's runtime still carry the old ID, and so do dated records. The harness and `run-dev.sh` load schemas from `build-native-workspace-redesign/qualification/schemas`; recompile them with `glib-compile-schemas` after schema changes. Settings saved under the old schema path are not migrated.
+**App ID change (17 December 2026).** The application, GSettings schema, desktop file, AppStream metadata, icon and manifest are now `io.github.reelmesh.TimelapseMaker`, matching the repository rename to `reelmesh/Timelapse-Maker`. The user approved cutting existing installs. This branch is installed as `io.github.reelmesh.TimelapseMaker//workspace-redesign`. Commit `bcd92716…`, from git `394e710`, built by `build-native-app-id/qualification/package.py`:
+- It takes `build-native-workspace-redesign/candidate` with its current renderer, replaces the Python package with git HEAD, renames every app-ID file and recompiles the schemas.
+- It installs from `build-native-app-id/repo`.
+- The deployed payload matches hash for hash.
+- Checked: CLI, `--diagnose` (CUDA ok, VA-API preview decode, 2 GiB cgroup) and a 12 s GUI launch with no errors.
+
+Run it with `flatpak run --user io.github.reelmesh.TimelapseMaker//workspace-redesign`. The memory drop-in was copied to `~/.config/systemd/user/app-flatpak-io.github.reelmesh.TimelapseMaker-.scope.d/50-memory.conf`.
+
+The 11 older branches remain installed under the old ID, unchanged. The qualification harness still runs inside the old `m7-preferences` runtime, and dated records keep the old ID. The harness and `run-dev.sh` load schemas from `build-native-workspace-redesign/qualification/schemas`; recompile them with `glib-compile-schemas` after schema changes. Settings saved under the old schema path are not migrated.
 
 | Item | Current handoff baseline |
 | --- | --- |
