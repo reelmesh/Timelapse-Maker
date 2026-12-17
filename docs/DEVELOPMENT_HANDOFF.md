@@ -1,5 +1,53 @@
 # Timelapse Maker — development handoff
 
+## Start here (17 December 2026)
+
+The dated sections below this one are history. Where they disagree with this block, this block wins.
+
+**Where the code is**
+- **Repository:** `reelmesh/Timelapse-Maker` (renamed from `Py-Timelapse-Maker`; the old URL redirects). `origin` is already `git@github.com:reelmesh/Timelapse-Maker.git` in every local worktree.
+- **Branch:** `claude/workspace-redesign` holds all current work. It is pushed and open as [PR #1](https://github.com/reelmesh/Timelapse-Maker/pull/1).
+  - The PR is queued to auto-merge into `main` with a merge commit once the `native` and `core (ubuntu-24.04)` checks pass. `main` is protected by those two checks.
+  - When it merges, `.github/workflows/release.yml` publishes the source-only pre-release `v0.6.0`.
+  - First check: did PR #1 merge, and does `v0.6.0` exist (`gh release view v0.6.0 -R reelmesh/Timelapse-Maker`)? Then start new work on a new branch from `main`.
+- **Worktree:** work in `/home/carlosm/.codex/worktrees/6638/Py-Timelapse-Maker`. The git-ignored tools and artifacts live only there and are needed for testing:
+  - `build-native-workspace-redesign/`: the renderer candidate, the guarded test harness, harness schemas, `run-dev.sh`, `hang-catch.sh`.
+  - `build-native-app-id/`: packaging for the installed build.
+  - The harness tests the source of the worktree it sits in. The main checkout `/home/carlosm/Documents/Dev/Py-Timelapse-Maker` is on the old `main` and has none of these tools.
+- **Version:** `0.6.0`. The app ID is `io.github.reelmesh.TimelapseMaker`. Projects save as format 21.
+
+**Running and testing**
+- **Installed build:** `flatpak run --user io.github.reelmesh.TimelapseMaker//workspace-redesign`. It holds this branch at `394e710`; rebuild with `python3 build-native-app-id/qualification/package.py` after removing `build-native-app-id/candidate` and `repo`, and uninstalling the branch.
+- **From source:** `build-native-workspace-redesign/run-dev.sh` runs the source inside that installed runtime, with the candidate renderer.
+- **Tests:** only through the guarded harness.
+
+  ```sh
+  python build-native-workspace-redesign/qualification/run-tests.py <new-unique-task-name> tests/<file>.py -q -k "not worker_kernel_limits_and_rss_watchdog and not memory_watchdog_failure_cleans_partial_output and not kernel_oom and not scoped_forced_stop"
+  ```
+
+  - Task names must be new.
+  - A `session-long-` prefix allows 780 s and runs the 600 s soak; otherwise the limit is 240 s.
+  - A `-cuda` name selects the GPU.
+  - `compile*` rebuilds native code and needs the target renderer moved aside first.
+  - Paths outside `tests/` must be absolute. The harness clears `PYTHONPATH`.
+- **Harness runtime:** the harness and `run-dev.sh` now run inside `io.github.reelmesh.TimelapseMaker//workspace-redesign`, because the old-ID runtime refuses the new D-Bus name. 125 representative tests pass there. The old-ID versions are kept as `*.old-id`.
+- **Safety:** never run `packaging/check-native.sh` or a full suite blindly, never weaken a memory, swap or GPU guard, and run one heavy job at a time (see [AGENTS.md](../AGENTS.md)). The 2 GiB memory scope for the new ID is `~/.config/systemd/user/app-flatpak-io.github.reelmesh.TimelapseMaker-.scope.d/50-memory.conf`.
+
+**Open items**
+- **User walkthrough** of the redesign: the Media · Edit · Deliver pages, the clean-up tools ("first version, refine later") and Transform. Compare the actual screens with [design/workspace](design/workspace/DESIGN.md).
+- **Old-ID installs:** 11 branches remain installed under `io.github.reelmesh.PyTimelapseMaker`, with their `pytimelapsemaker*-origin` remotes. The user approved cutting installs but has not yet answered whether to uninstall them.
+- **Known test failures:**
+  - `test_m3_formats` real-photo detail tiles (since 4 December).
+  - `test_m5_gui` combined playback, which fails about one run in three.
+- **Soak headroom:** the heartbeat maximum is 455 ms against a 500 ms limit, and about 0.25 MiB per cycle of residual heap growth is unexplained.
+- **Main-loop stalls:** three stalls of 3–4 s on 16 December (13:29 and 13:38) were captured but not analysed here.
+  - Python stacks: `~/.var/app/io.github.reelmesh.PyTimelapseMaker/cache/timelapse-maker/hang-dump.txt`.
+  - Native stacks: `build-native-workspace-redesign/hang-native.txt`.
+  - Check whether the later decode-lock pre-emption covers them. `hang-catch.sh [app-id]` watches for new stalls.
+- **Edit performance:** the remaining items are in [EDIT_PERFORMANCE_PLAN.md](EDIT_PERFORMANCE_PLAN.md) §8. Examples: animated Pan & Zoom and per-piece Transform in finished frames, and prefetching finished JPEGs.
+- **Release gates** ([M7](M7_RELEASE_PREPARATION.md)): clean reproducible build, complete GPL dependency source (needed before any binary is published), human acceptance.
+- **Platforms:** CI is Linux only. Windows and macOS are far off; the failures to fix when porting are in [PORTABILITY.md](PORTABILITY.md). AMD is untested.
+
 Active user-directed work (4 December): the approved [Media · Edit · Deliver workspace redesign](WORKSPACE_REDESIGN.md) on branch `claude/workspace-redesign`, from `codex/ui-polish` at 2da11db. Slice 1 adds the window shell, design-system stylesheet, two-tone icons, and the Interface scale and Icons preferences. Page contents are unchanged until slices 2–4. Since then (15–17 December, committed together as one checkpoint on 17 December at the user's request): timeline markers and snapping, Retime/Deflicker graph playheads (project format 19), and the Transform tool with per-piece overrides (project format 20, [TRANSFORM.md](TRANSFORM.md)). The renderer and `timelapse-cuda.so` were rebuilt for `--geometry-pieces`; HIP is not covered. `test_m5_gui.py::test_combined_playback_crosses_holds_cuts_and_wraps…` fails about one run in three with both the old and the new renderer. The `codex/ui-polish` walkthrough below is still pending. 16 December: first version of the clean-up tools (Exposure ramp, Colour drift, Spots, Stabilize, Denoise) and the Deliver page's Editor-ready check, project format 21, new renderer flags. See [CLEANUP_TOOLS.md](CLEANUP_TOOLS.md). The user's previous renderer is kept as `build-native-workspace-redesign/candidate/files/bin/timelapse-render.pre-cleanup`. Later on 16 December: the Edit performance plan ([EDIT_PERFORMANCE_PLAN.md](EDIT_PERFORMANCE_PLAN.md)) phases 0–1 and the first phase 2 slice. Finished viewer frames come from native render-cache windows (reduced decode with the per-frame stack, CPU or CUDA); see §8 there for what is covered, measured and still open. Phases 3 and 4 (first slice) followed the same day: render cues, computed budgets (`resources.py`), the hardware policy (`hardware.py`, `--diagnose`), `processing-backend` defaulting to Automatic, and the one-click GPU safety limit. The harness schema in `qualification/schemas` was recompiled for the new keys. Renderer and CUDA module rebuilt; the previous ones are kept as `timelapse-render.pre-phase2` and `*.pre-phase2` under `candidate/files/lib/timelapse-maker`. Phase 4 was finished the same day (GPU→CPU retry, low-priority background rendering that pauses on battery and memory pressure), and VA-API preview decoding was added: the bundled FFmpeg is rebuilt with `--enable-vaapi --enable-hwaccel=mjpeg_vaapi` and `hwdownload` (`packaging/native-dependencies.json`; the previous libraries are kept as `candidate/files/lib/timelapse-maker/ffmpeg.pre-vaapi`, the previous renderer as `timelapse-render.pre-vaapi`). Stills and thumbnails now go through one long-lived CPU preview worker (`runner.StillRunner`, [GPU_PREVIEW_WORKER.md](GPU_PREVIEW_WORKER.md)). Viewer stills arrive as one 8-bit display frame instead of a 16-bit PNG (about half the time per still; the previous renderer is kept as `timelapse-render.pre-display`); background cache builds yield the decode lock to stills. The 600 s `test_long_lived_gui_mcp_workspace_cycles` soak passes again (61 cycles, settled RSS growth 41.7 MiB of 64, heartbeat max 455 ms of 500). It had failed because each Import-card teardown leaked the card: its `notify::active` closure held the card in a cycle through GTK; teardown now disconnects it. The remaining early growth is `TimelineEditor._tiles` filling to its 96-tile cap (~15 MB). The fd bound now compares checkpoint floors, since a checkpoint taken mid-render holds ~14 extra pipes. `qualification/test_soak_probe.py` reruns the soak with per-checkpoint heap, mapping, fd and surviving-object diagnostics (it slows the GTK thread, so its heartbeat check fails). `test_m3_formats` real-photo detail tiles have failed since 4 December.
 
 Active user-directed checkpoint (2 December): [UI polish and workflow features](UI_POLISH_2026-12-02.md) on branch `codex/ui-polish` (from tag `pre-ui-polish-2026-12-02`): token stylesheet, rebuilt Preferences, readable export names shared by GUI/CLI/MCP, Before view, overlay guides, edit markers, deflicker auto-analysis, keyboard shortcuts. Not yet installed or walked through by the user. GUI tests updated to the current workflow (152 guarded GUI + 347 fast checks pass, in three memory-guarded batches); four app bugs they exposed are fixed. Installed separately as `ui-features` (default unchanged). Lens correction now matches darktable/Lensfun (interpolation, vignetting, colour fringing, strengths, auto scale, auto-detection): [lens parity notes](M4_LENS_DARKTABLE_PARITY_2026-12-02.md). Exports can run Lens/Straighten/Warp geometry on CUDA with *Automatic* or *NVIDIA CUDA* as the processing backend; this is about 5× faster end to end with all lens corrections, with ±1-code parity against the CPU: [CUDA geometry](CUDA_GEOMETRY_2026-12-03.md). Next: user walkthrough. A read-only [code audit of this branch](CODE_AUDIT_2026-12-02.md) listed 5 must-fix items, now fixed and installed in `ui-features`; should-fix items 6–20 remain. The former `test_lens_native.py::test_lens_reference_motion_preview_and_hold[0.12-True]` failure was a stale reference (Warp before Pan & Zoom); it now follows the approved Lens → Crop → Straighten → Pan & Zoom → Warp chain and passes.
@@ -60,20 +108,20 @@ The [M3 format/storage/session continuation](M3_FORMAT_STORAGE_SESSION.md) adds 
 
 Run it with `flatpak run --user io.github.reelmesh.TimelapseMaker//workspace-redesign`. The memory drop-in was copied to `~/.config/systemd/user/app-flatpak-io.github.reelmesh.TimelapseMaker-.scope.d/50-memory.conf`.
 
-The 11 older branches remain installed under the old ID, unchanged. The qualification harness still runs inside the old `m7-preferences` runtime, and dated records keep the old ID. The harness and `run-dev.sh` load schemas from `build-native-workspace-redesign/qualification/schemas`; recompile them with `glib-compile-schemas` after schema changes. Settings saved under the old schema path are not migrated.
+The 11 older branches remain installed under the old ID, unchanged. Dated records keep the old ID. The harness and `run-dev.sh` moved to the new runtime; see "Start here". The harness and `run-dev.sh` load schemas from `build-native-workspace-redesign/qualification/schemas`; recompile them with `glib-compile-schemas` after schema changes. Settings saved under the old schema path are not migrated.
 
 | Item | Current handoff baseline |
 | --- | --- |
 | Current working directory | `/home/carlosm/.codex/worktrees/6638/Py-Timelapse-Maker` |
 | Inherited qualification workspace | `/home/carlosm/.codex/worktrees/9ea7/Py-Timelapse-Maker` (runtime/test artifacts; not the continuation source) |
-| Current branch | `codex/shared-operations` (inherited checkpoint from `codex/release-0.5.1`) |
+| Current branch | `claude/workspace-redesign` (PR #1 into `main`); historically `codex/shared-operations` |
 | Complete development checkpoint | `100bdb1ce110b2b2ffedd44bf26a6e716eddd049` — `Checkpoint native engine and approved workflow development` |
 | Older source base | `8381d6b89a783b3d9f68f5d2aa4f8471e89fc58d`; this predates most modern development |
 | Remote | `git@github.com:reelmesh/Timelapse-Maker.git` |
 | Main working tree | `/home/carlosm/Documents/Dev/Py-Timelapse-Maker`, last inspected on `main` at `61c5e92`; it is not the current development checkout |
-| Installed development app | Flatpak `io.github.reelmesh.PyTimelapseMaker//foundation` (old ID; source renamed to `io.github.reelmesh.TimelapseMaker` on 17 December, see below) |
-| Installed Flatpak commit | `95857d612ff7f82aa1dcfcaea7c90034a68b81e1037dc47b453a09e8b7750c62` |
-| Advertised version string | Still `0.5.1`; this does not mean the development workspace is the old 0.5.1 release |
+| Installed development app | Flatpak `io.github.reelmesh.TimelapseMaker//workspace-redesign` (older builds remain under the old ID `io.github.reelmesh.PyTimelapseMaker`) |
+| Installed Flatpak commit | `bcd927169b9ffc122dfe2d9c51719272db47d98a6530743c1971e3cca289ce11` (the old `foundation` was `95857d61…`) |
+| Advertised version string | `0.6.0` (source-only pre-release) |
 | Desktop/hardware used for qualification | Nobara Linux, Wayland, NVIDIA Quadro RTX 3000; driver recorded as `620.70.06` |
 
 The development checkpoint commits **257 changed/new files**, including native source, the modern GUI, tests, design references, packaging, benchmark tools and validation records. Before it, 25 tracked files were modified and 232 files were untracked. The user's request to commit the work has now resolved that source-preservation risk. The following documentation commit adds this handoff, explicit agent instructions and entry-point links; find it with `git log -1 -- docs/DEVELOPMENT_HANDOFF.md`.
@@ -88,14 +136,14 @@ Useful initial read-only commands:
 cd /home/carlosm/.codex/worktrees/6638/Py-Timelapse-Maker
 git status --short
 git log -3 --oneline
-git show --stat 100bdb1
-flatpak info --user --show-commit io.github.reelmesh.PyTimelapseMaker//foundation
+gh pr view 1 -R reelmesh/Timelapse-Maker
+flatpak info --user --show-commit io.github.reelmesh.TimelapseMaker//workspace-redesign
 ```
 
 To open the qualified development application in an appropriate Wayland session:
 
 ```sh
-flatpak run --user io.github.reelmesh.PyTimelapseMaker//foundation
+flatpak run --user io.github.reelmesh.TimelapseMaker//workspace-redesign
 ```
 
 Do not open a second instance during a resource qualification unless the scenario explicitly calls for it.
