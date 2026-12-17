@@ -35,7 +35,7 @@ The dated sections below this one are history. Where they disagree with this blo
 
 **Open items**
 - **User walkthrough** of the redesign: the Media · Edit · Deliver pages, the clean-up tools ("first version, refine later") and Transform. Compare the actual screens with [design/workspace](design/workspace/DESIGN.md).
-- **Old-ID installs:** 11 branches remain installed under `io.github.reelmesh.PyTimelapseMaker`, with their `pytimelapsemaker*-origin` remotes. The user approved cutting installs but has not yet answered whether to uninstall them.
+- **Old-ID installs:** removed on 17 December at the user's request (11 branches, their Locale extension and remotes). Their local repos under `build-native-*/repo` and the old app data in `~/.var/app/io.github.reelmesh.PyTimelapseMaker` (885 MB, including the stall dump below) remain.
 - **Known test failures:**
   - `test_m3_formats` real-photo detail tiles (since 4 December).
   - `test_m5_gui` combined playback, which fails about one run in three.
@@ -108,7 +108,7 @@ The [M3 format/storage/session continuation](M3_FORMAT_STORAGE_SESSION.md) adds 
 
 Run it with `flatpak run --user io.github.reelmesh.TimelapseMaker//workspace-redesign`. The memory drop-in was copied to `~/.config/systemd/user/app-flatpak-io.github.reelmesh.TimelapseMaker-.scope.d/50-memory.conf`.
 
-The 11 older branches remain installed under the old ID, unchanged. Dated records keep the old ID. The harness and `run-dev.sh` moved to the new runtime; see "Start here". The harness and `run-dev.sh` load schemas from `build-native-workspace-redesign/qualification/schemas`; recompile them with `glib-compile-schemas` after schema changes. Settings saved under the old schema path are not migrated.
+The 11 older branches under the old ID were uninstalled later the same day. Dated records keep the old ID. The harness and `run-dev.sh` moved to the new runtime; see "Start here". The harness and `run-dev.sh` load schemas from `build-native-workspace-redesign/qualification/schemas`; recompile them with `glib-compile-schemas` after schema changes. Settings saved under the old schema path are not migrated.
 
 | Item | Current handoff baseline |
 | --- | --- |
@@ -119,7 +119,7 @@ The 11 older branches remain installed under the old ID, unchanged. Dated record
 | Older source base | `8381d6b89a783b3d9f68f5d2aa4f8471e89fc58d`; this predates most modern development |
 | Remote | `git@github.com:reelmesh/Timelapse-Maker.git` |
 | Main working tree | `/home/carlosm/Documents/Dev/Py-Timelapse-Maker`, last inspected on `main` at `61c5e92`; it is not the current development checkout |
-| Installed development app | Flatpak `io.github.reelmesh.TimelapseMaker//workspace-redesign` (older builds remain under the old ID `io.github.reelmesh.PyTimelapseMaker`) |
+| Installed development app | Flatpak `io.github.reelmesh.TimelapseMaker//workspace-redesign` (the old-ID branches were uninstalled on 17 December) |
 | Installed Flatpak commit | `bcd927169b9ffc122dfe2d9c51719272db47d98a6530743c1971e3cca289ce11` (the old `foundation` was `95857d61…`) |
 | Advertised version string | `0.6.0` (source-only pre-release) |
 | Desktop/hardware used for qualification | Nobara Linux, Wayland, NVIDIA Quadro RTX 3000; driver recorded as `620.70.06` |
