@@ -35,13 +35,13 @@ The dated sections below this one are history. Where they disagree with this blo
 
 **Open items**
 - **User walkthrough** of the redesign: the Media · Edit · Deliver pages, the clean-up tools ("first version, refine later") and Transform. Compare the actual screens with [design/workspace](design/workspace/DESIGN.md).
-- **Old-ID installs:** removed on 17 December at the user's request (11 branches, their Locale extension and remotes). Their local repos under `build-native-*/repo` and the old app data in `~/.var/app/io.github.reelmesh.PyTimelapseMaker` (885 MB, including the stall dump below) remain.
+- **Old-ID installs:** removed on 17 December at the user's request (11 branches, their Locale extension and remotes). Their local repos under `build-native-*/repo` remain. The old app data (`~/.var/app/io.github.reelmesh.PyTimelapseMaker`: 885 MB of caches and old-schema settings) was moved to the Trash.
 - **Known test failures:**
   - `test_m3_formats` real-photo detail tiles (since 4 December).
   - `test_m5_gui` combined playback, which fails about one run in three.
 - **Soak headroom:** the heartbeat maximum is 455 ms against a 500 ms limit, and about 0.25 MiB per cycle of residual heap growth is unexplained.
 - **Main-loop stalls:** three stalls of 3–4 s on 16 December (13:29 and 13:38) were captured but not analysed here.
-  - Python stacks: `~/.var/app/io.github.reelmesh.PyTimelapseMaker/cache/timelapse-maker/hang-dump.txt`.
+  - Python stacks: `build-native-workspace-redesign/hang-dump-2026-12-16.txt` (copied from the old app's cache before it was deleted).
   - Native stacks: `build-native-workspace-redesign/hang-native.txt`.
   - Check whether the later decode-lock pre-emption covers them. `hang-catch.sh [app-id]` watches for new stalls.
 - **Edit performance:** the remaining items are in [EDIT_PERFORMANCE_PLAN.md](EDIT_PERFORMANCE_PLAN.md) §8. Examples: animated Pan & Zoom and per-piece Transform in finished frames, and prefetching finished JPEGs.
