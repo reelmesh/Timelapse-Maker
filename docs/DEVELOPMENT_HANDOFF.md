@@ -11,7 +11,7 @@ The dated sections below this one are history. Where they disagree with this blo
   - `build-native-workspace-redesign/`: the renderer candidate, the guarded test harness, harness schemas, `run-dev.sh`, `hang-catch.sh`.
   - `build-native-app-id/`: packaging for the installed build.
   - The harness tests the source of the worktree it sits in. The main checkout `/home/carlosm/Documents/Dev/Py-Timelapse-Maker` is on the old `main` and has none of these tools.
-- **Version:** `0.6.0`. The app ID is `io.github.reelmesh.TimelapseMaker`. Projects save as format 21.
+- **Version:** `0.6.0`. The app ID is `io.github.reelmesh.TimelapseMaker`. Projects save as format 22 (22 adds Stabilize nodes).
 
 **Running and testing**
 - **Installed build:** `flatpak run --user io.github.reelmesh.TimelapseMaker//workspace-redesign`. It holds the redesign branch at `394e710`; rebuild with `python3 build-native-app-id/qualification/package.py` after removing `build-native-app-id/candidate` and `repo`, and uninstalling the branch. Its worker is the separately linked candidate, which always loaded the bundled FFmpeg.
@@ -43,7 +43,7 @@ The dated sections below this one are history. Where they disagree with this blo
   - Python stacks: `build-native-workspace-redesign/hang-dump-2026-12-16.txt` (copied from the old app's cache before it was deleted).
   - Native stacks: `build-native-workspace-redesign/hang-native.txt`.
   - Check whether the later decode-lock pre-emption covers them. `hang-catch.sh [app-id]` watches for new stalls.
-- **Stabilize sub-timeline** (18 December, `claude/stabilize-graph`): the curve panel shows the analysed camera motion while Stabilize is the tool ([CLEANUP_TOOLS.md](CLEANUP_TOOLS.md)). Zoom/Rotation curves wait for the Stabilize v2 tracker.
+- **Stabilize sub-timeline** (18 December, `claude/stabilize-graph`): the curve panel shows the analysed camera motion while Stabilize is the tool, with X/Y isolation and motion nodes on the kept path (`stabilize_nodes`, project format 22) ([CLEANUP_TOOLS.md](CLEANUP_TOOLS.md)). Zoom/Rotation curves wait for the Stabilize v2 tracker.
 - **Edit performance:** the remaining items are in [EDIT_PERFORMANCE_PLAN.md](EDIT_PERFORMANCE_PLAN.md) §8. Examples: animated Pan & Zoom and per-piece Transform in finished frames, and prefetching finished JPEGs.
 - **Release gates** ([M7](M7_RELEASE_PREPARATION.md)): clean reproducible build, complete GPL dependency source (needed before any binary is published), human acceptance.
 - **Platforms:** CI is Linux only. Windows and macOS are far off; the failures to fix when porting are in [PORTABILITY.md](PORTABILITY.md). AMD is untested.

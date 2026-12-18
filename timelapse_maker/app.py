@@ -1809,7 +1809,7 @@ class MainWindow(Adw.ApplicationWindow):
             self.curve_stack.add_named(graph, name)
         from .stabilize_graph import StabilizeGraph
         self.stabilize_graph = StabilizeGraph(self)
-        self.curve_stack.add_named(self.stabilize_graph, 'stabilize')
+        self.curve_stack.add_named(self.stabilize_graph.panel, 'stabilize')
         self.curve_panel.append(self.curve_stack)
         # Transport sits under the viewers, spanning Source and Result (prototype .transport).
         stage_column = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, vexpand=True)
@@ -2054,17 +2054,21 @@ class MainWindow(Adw.ApplicationWindow):
         sequence = self._preview_sequence()
         want = sequence is not None and settings.stabilize_enabled
         key = (StabilizeSession.analysis_key(sequence, settings), offsets_key(settings)) if want else None
+        graph = self.stabilize_graph
+        graph.set_nodes(settings.stabilize_nodes if sequence is not None else ())
         if key == getattr(self, '_stabilize_key', None): return
+        previous = getattr(self, '_stabilize_key', None)
         self._stabilize_key, self._stabilize_ready = key, None
         if getattr(self, '_stabilize_runner', None): self._stabilize_runner.cancel()
         if not hasattr(self, '_stabilize_session'): self._stabilize_session = StabilizeSession()
-        graph = self.stabilize_graph; graph.set_data(())
+        # A node or smoothing edit only rewrites the offsets: keep the curves on screen meanwhile.
+        if key is None or previous is None or key[0] != previous[0]: graph.set_data(())
         if key is None:
             self.stabilize_editor.set_status('Stabilize is off.' if sequence else 'Choose a clip.')
             graph.set_message('Turn on Apply stabilize to analyze the camera motion' if sequence else 'Choose a clip')
             return
         self.stabilize_editor.set_status('Analyzing camera motion…', busy=True)
-        graph.set_message('Analyzing camera motion…')
+        if not graph.points: graph.set_message('Analyzing camera motion…')
         runner = self._stabilize_runner = FFmpegRunner()
         session, root = self._stabilize_session, self._preview_cache_root() / 'stabilize'
         def progress(n, total):
@@ -2079,11 +2083,11 @@ class MainWindow(Adw.ApplicationWindow):
             self._stabilize_runner = None
             if error:
                 self.stabilize_editor.set_status(f'Analysis unavailable: {error}')
-                graph.set_message(f'Analysis unavailable: {error}')
+                graph.set_data(()); graph.set_message(f'Analysis unavailable: {error}')
             else:
                 self._stabilize_ready = key
                 summary = session.summary
-                graph.set_data(summary.get('graph', ()), settings.trim_start, session.zoom)
+                graph.set_data(summary.get('graph', ()), settings.trim_start, session.zoom, summary.get('frames'))
                 shift_x, shift_y = summary.get('max_shift', (0., 0.))   # largest horizontal and vertical correction
                 self.stabilize_editor.set_status(f"Ready · largest shift {shift_x:.0f} × {shift_y:.0f} px"
                                                  f" · {summary.get('unreliable_frames', 0):,} unsure frames"
@@ -2245,8 +2249,9 @@ class MainWindow(Adw.ApplicationWindow):
             self.curve_subtitle.set_label({'retime': 'Output speed over clip source time',
                                            'deflicker': 'Measured and corrected brightness per frame',
                                            'ramp': 'Camera exposure settings (steps) and the smoothed ramp',
-                                           'stabilize': 'Camera path per axis (grey), the motion kept (cyan) and the '
-                                                        'shake removed (shaded); amber frames are unsure'}[tool])
+                                           'stabilize': 'Camera path (grey), motion kept (cyan), shake removed (shaded),'
+                                                        ' unsure frames (amber). Double-click to add a node, drag it to '
+                                                        'reshape what is kept'}[tool])
         for widget in (self.view_mode_box, self.compare_button, self.guides_button, self.framing_transfer):
             widget.set_visible(not timing)
         # Crop, Pan/Zoom and Level handles are on Source; the Warp mesh is on Result.

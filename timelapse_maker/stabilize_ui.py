@@ -15,7 +15,7 @@ SMOOTH_DEFAULT = 31
 
 class StabilizeEditor(CleanupEditor):
     ENABLE, LABEL = 'stabilize_enabled', 'Apply stabilize'
-    DEFAULTS = {'stabilize_smoothing': 0, 'stabilize_fill': True, 'stabilize_region': None}
+    DEFAULTS = {'stabilize_smoothing': 0, 'stabilize_fill': True, 'stabilize_region': None, 'stabilize_nodes': ()}
 
     def __init__(self, on_change):
         super().__init__(on_change, 'Lock removes all camera motion; Smooth keeps slow, intended motion. '

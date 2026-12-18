@@ -226,8 +226,9 @@ fully covered.
    and smoothed), unsure frames shaded, the playhead linked to the main timeline, click to jump, and per-curve
    show/hide. Later: hand-mark frames to exclude.
    *First slice done (18 December):* X and Y (the translation tracker has no zoom or rotation yet), raw and kept
-   paths, unsure frames, the needed fill zoom, playhead, click/drag to seek; see CLEANUP_TOOLS.md. Still open:
-   Zoom and Rotation curves (need the v2 tracker), per-curve show/hide, hand-marked exclusions.
+   paths, unsure frames, the needed fill zoom, playhead, click/drag to seek, X/Y isolation, and motion nodes that
+   reshape the kept path per axis (`stabilize_nodes`, format 22); see CLEANUP_TOOLS.md. Still open: Zoom and
+   Rotation curves (need the v2 tracker), hand-marked exclusions.
 6. **Renderer**: the per-frame correction becomes a similarity/perspective matrix composed with the existing
    geometry, so it runs on CUDA with Lens, Level and Warp (today Stabilize forces CPU) and is real-time in §3.1.
 

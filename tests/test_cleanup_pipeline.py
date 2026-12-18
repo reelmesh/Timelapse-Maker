@@ -12,7 +12,8 @@ from timelapse_maker.deflicker import (CHANNELS, GAIN, GAIN3, HEADER, SAMPLE, Ex
 from timelapse_maker.engine import RenderSettings, Sequence
 from timelapse_maker.native import (cleanup_arguments, denoise_breaks, denoise_window, native_command,
                                     straighten_arguments)
-from timelapse_maker.stabilize import MOTION, OFFSET, StabilizePlan, graph_points, offsets_key, read_offset, write_offsets
+from timelapse_maker.stabilize import (MOTION, OFFSET, StabilizePlan, axis_nodes, graph_points, node_delta, offsets_key,
+                                       read_offset, trimmed_nodes, write_offsets)
 from timelapse_maker import stabilize as stabilize_module
 
 
@@ -171,6 +172,53 @@ def test_stabilize_offsets_lock_smooth_and_fill_zoom(tmp_path):
     assert write_offsets(huge, tmp_path / 'h', (100, 80))['zoom'] == math.inf
     with pytest.raises(ValueError):
         write_offsets(motion, tmp_path / 'bad', (100, 80), smoothing=4)
+
+
+def test_stabilize_node_delta_interpolates_between_implicit_end_anchors():
+    bump = ((5, 0, 10.),)
+    assert [node_delta(bump, 0, i, 11) for i in range(11)] == [0, 2, 4, 6, 8, 10, 8, 6, 4, 2, 0]
+    assert all(node_delta(bump, 1, i, 11) == 0 for i in range(11))  # the other axis is untouched
+    hold = ((3, 0, 4.), (7, 0, 4.))
+    assert [node_delta(hold, 0, i, 11) for i in range(3, 8)] == [4] * 5
+    assert node_delta(hold, 0, 1, 11) == pytest.approx(4 / 3) and node_delta(hold, 0, 10, 11) == 0
+    on_in = ((0, 1, 6.),)  # a node on In replaces its zero anchor
+    assert [node_delta(on_in, 1, i, 4) for i in range(4)] == [6, 4, 2, 0]
+    anchors = axis_nodes(on_in, 1, 4)
+    assert anchors == [(0, 6.), (3, 0.)] and node_delta(anchors, 1, 1, 4) == 4
+    assert node_delta(bump, 0, -1, 11) == 0 and node_delta(bump, 0, 11, 11) == 0
+
+
+def test_stabilize_trimmed_nodes_offset_and_drop_outside_the_trim():
+    settings = RenderSettings(trim_start=2, stabilize_nodes=((1, 0, 1.), (4, 0, 2.), (6, 0, 3.), (3, 1, 4.)))
+    assert trimmed_nodes(settings, 4) == ((2, 0, 2.), (1, 1, 4.))
+    assert offsets_key(settings) != offsets_key(RenderSettings(trim_start=2))
+
+
+def test_stabilize_offsets_apply_nodes_to_the_kept_path(tmp_path):
+    still = write_file(tmp_path / 'still', b'PTMMOTN1', MOTION, [(0, 0, 1)] * 5)
+    # Lock: a still camera with an X node of 4 px at frame 2 keeps 0, 2, 4, 2, 0 → d = −kept, recentred by −2.
+    summary = write_offsets(still, tmp_path / 'lock', (100, 80), nodes=((2, 0, 4.),))
+    _, rows = records(tmp_path / 'lock', OFFSET)
+    assert rows == [(2, 0), (0, 0), (-2, 0), (0, 0), (2, 0)]
+    assert summary['max_shift'] == (2, 0) and summary['zoom'] == pytest.approx(100 / 96)
+    assert all(point[3:5] == (0, 0) for point in summary['graph'])  # the graph keeps the automatic kept path
+    # Smooth: the moving average of a still path is still, so the same node gives the same offsets.
+    smooth = write_offsets(still, tmp_path / 'smooth', (100, 80), smoothing=3, nodes=((2, 0, 4.),))
+    assert records(tmp_path / 'smooth', OFFSET)[1] == rows and all(p[3:5] == (0, 0) for p in smooth['graph'])
+    # A node that follows a one-way drift removes it: Lock keeps the pinned path exactly.
+    drift = write_file(tmp_path / 'drift', b'PTMMOTN1', MOTION, [(0, 0, 1)] + [(0, 3, 1)] * 4)
+    pinned = write_offsets(drift, tmp_path / 'pinned', (100, 80), nodes=((4, 1, 12.),))
+    assert records(tmp_path / 'pinned', OFFSET)[1] == [(0, 0)] * 5 and pinned['zoom'] == 1
+    assert [p[4] for p in pinned['graph']] == [0] * 5 and [p[2] for p in pinned['graph']] == [0, 3, 6, 9, 12]
+    # Smooth on a drift: the node subtracts its delta from each offset (up to the recentring constant).
+    plain = write_offsets(drift, tmp_path / 'sp', (100, 80), smoothing=3)
+    nodal = write_offsets(drift, tmp_path / 'sn', (100, 80), smoothing=3, nodes=((2, 1, 2.),))
+    before, after = records(tmp_path / 'sp', OFFSET)[1], records(tmp_path / 'sn', OFFSET)[1]
+    change = [a[1] - b[1] for a, b in zip(after, before)]
+    assert [c - change[0] for c in change] == pytest.approx([0, -1, -2, -1, 0])
+    assert [a[0] for a in after] == [b[0] for b in before] and nodal['graph'] == plain['graph']
+    with pytest.raises(ValueError):
+        write_offsets(still, tmp_path / 'bad', (100, 80), nodes=((5, 0, 1.),))
 
 
 def test_stabilize_graph_points_keep_spikes_and_unsure_runs_when_downsampled():
