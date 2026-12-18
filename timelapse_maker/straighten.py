@@ -208,11 +208,14 @@ def _cropped_matrix(settings, size):
     from .pan_zoom import pan_zoom_domain
     x, y, width, height = pan_zoom_domain(settings, size)
     local = dict(vars(settings))
+    # Rotation uses only the angle, so where its horizon line sits (or a perspective edge kept from before) cannot
+    # matter; only the edges perspective actually uses must lie inside the crop.
+    used = ('straighten_edge_a', 'straighten_edge_b') if settings.straighten_mode == 'perspective' else ()
     for name in ('straighten_horizon', 'straighten_edge_a', 'straighten_edge_b'):
         line = getattr(settings, name)
         if line is not None:
-            if any(not (x, y)[i % 2] <= value <= (x+width, y+height)[i % 2]
-                   for i, value in enumerate(line)):
+            if name in used and any(not (x, y)[i % 2] <= value <= (x+width, y+height)[i % 2]
+                                    for i, value in enumerate(line)):
                 raise ValueError('Straighten guide extends beyond the cropped source frame.')
             local[name] = tuple(value - (x, y)[i % 2] for i, value in enumerate(line))
     matrix = _matrix(SimpleNamespace(**local), (width, height))

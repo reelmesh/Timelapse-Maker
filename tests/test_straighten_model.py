@@ -207,3 +207,23 @@ def test_relink_registry_import_and_source_preflight(tmp_path):
         validate_project_sources(out_of_bounds,[sequence],lambda _:(640,480))
     with pytest.raises(ValueError,match='native'):
         ffmpeg_command(sequence,tmp_path,base.settings_for(ref))
+
+
+def test_level_guide_outside_a_later_crop_does_not_fail_the_render():
+    """Rotation uses only the angle: a horizon drawn before a tighter crop still renders, the same as one inside it."""
+    from timelapse_maker.straighten import horizon_angle, straighten_matrix
+    outside = (10., 100., 990., 120.)                      # across the full 1000 × 600 frame
+    inside = (300., 200., 700., 200. + 20. * 400 / 980)   # same slope, within the crop
+    base = dict(crop_enabled=True, crop_x=250, crop_y=150, crop_width=500, crop_height=300,
+                straighten_enabled=True, straighten_mode='rotation', straighten_angle=horizon_angle(outside))
+    moved = straighten_matrix(RenderSettings(**base, straighten_horizon=outside), (1000, 600))
+    assert moved == pytest.approx(straighten_matrix(RenderSettings(**base, straighten_horizon=inside), (1000, 600)))
+    # Perspective edges left over from before switching to rotation do not count either.
+    stale = straighten_matrix(RenderSettings(**base, straighten_horizon=outside, straighten_edge_a=(0., 0., 0., 600.),
+                                             straighten_edge_b=(1000., 0., 1000., 600.)), (1000, 600))
+    assert stale == pytest.approx(moved)
+    # Perspective really uses its edges, so ones outside the crop still need redrawing.
+    with pytest.raises(ValueError, match='cropped source frame'):
+        straighten_matrix(RenderSettings(**{**base, 'straighten_mode': 'perspective', 'straighten_angle': 0.},
+                                         straighten_edge_a=(0., 0., 0., 600.), straighten_edge_b=(1000., 0., 1000., 600.)),
+                          (1000, 600))

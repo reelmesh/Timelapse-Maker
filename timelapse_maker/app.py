@@ -2074,12 +2074,12 @@ class MainWindow(Adw.ApplicationWindow):
         if not hasattr(self, '_stabilize_session'): self._stabilize_session = StabilizeSession()
         if key is None:
             self.stabilize_editor.set_status('Stabilize is off.' if sequence else 'Choose a clip.'); return
-        self.stabilize_editor.set_status('Analyzing camera motion…', busy=True)
+        self.stabilize_editor.set_status('Analyzing camera motion…', 0, 0)
         runner = self._stabilize_runner = FFmpegRunner()
         session, root = self._stabilize_session, self._preview_cache_root() / 'stabilize'
         def progress(n, total):
             GLib.idle_add(lambda: key == self._stabilize_key and self.stabilize_editor.set_status(
-                f'Analyzing camera motion… {n:,} / {total:,} frames', busy=True) and False)
+                'Analyzing camera motion…', n, total) and False)
         def work():
             try: session.prepare(sequence, settings, root, runner, progress); error = None
             except Exception as failure: error = str(failure) or 'Analysis cancelled'
@@ -4602,6 +4602,14 @@ class MainWindow(Adw.ApplicationWindow):
                 self.cache_label.set_label('Proxies built when viewed')
                 self.cache_status.set_tooltip_text('Only the sequence on screen gets a proxy. Build all builds the rest '
                                                    'one at a time while you keep working.')
+            # Tools whose look appears only once frames are built say so in their own row too (the status bar is
+            # easy to miss on a large screen).
+            busy = self.cache_status.get_visible() and self.cache_bar.get_visible()
+            for kind in ('ramp', 'color_drift', 'denoise'):
+                editor = self.cleanup_editors.get(kind) if hasattr(self, 'cleanup_editors') else None
+                if editor is not None:
+                    on = busy and editor.settings is not None and getattr(editor.settings, editor.ENABLE)
+                    editor.set_progress(self.cache_bar.get_fraction() if on else None, self.cache_label.get_label())
         finished = getattr(self, '_finished_cache', None)
         version = (id(manager), manager.version if manager is not None else 0,
                    id(finished), finished.version if finished is not None else 0,

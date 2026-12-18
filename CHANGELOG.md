@@ -3,6 +3,8 @@
 ## Unreleased
 
 - Each Inspector row ends with a smaller on/off switch and a Reset button that returns that correction to its defaults on the current clip, as one undo step.
+- Stabilize shows its camera-motion analysis as a progress bar, like Deflicker. Exposure ramp, Colour drift and Denoise show proxy and effect-frame building in their own rows.
+- Level no longer fails the render when its horizon line lies outside a crop drawn later: rotation uses only the angle. Perspective edges outside the crop still need redrawing.
 
 ## 0.6.0 (pre-release, 17 December 2026)
 

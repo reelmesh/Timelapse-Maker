@@ -42,12 +42,21 @@ class CleanupEditor(Gtk.Box):
         self.reset = Gtk.Button(label='Reset', halign=Gtk.Align.START, tooltip_text='Restore the default values')
         self.reset.connect('clicked', lambda *_: self.emit_patch(**self.DEFAULTS))
         self.hint = Gtk.Label(label=hint, xalign=0, wrap=True, max_width_chars=34, css_classes=['dim-label'])
+        # Background work this tool waits on (analysis, proxies, effect frames), shown like Deflicker's analysis.
+        self.progress = Gtk.ProgressBar(show_text=True, visible=False, css_classes=['tool-progress'])
 
     def finish(self):
         """Call at the end of a subclass __init__: Reset and the hint go below the form."""
         self.add_row('', self.reset)
+        self.append(self.progress)
         self.append(self.hint)
         self.sync(None)
+
+    def set_progress(self, fraction: float | None, text: str = '') -> None:
+        """Show the progress bar at ``fraction`` (0–1) with ``text``; None hides it."""
+        self.progress.set_visible(fraction is not None)
+        if fraction is not None:
+            self.progress.set_fraction(max(0., min(1., fraction))); self.progress.set_text(text)
 
     def add_row(self, label: str, widget: Gtk.Widget, mnemonic: Gtk.Widget | None = None) -> None:
         self.form.attach(form_label(label, mnemonic), 0, self._rows, 1, 1)

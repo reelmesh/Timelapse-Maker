@@ -94,10 +94,13 @@ def test_stabilize_editor(gtk):
     assert editor.area.get_label() == '300 × 200 at 10, 20' and not editor.fill.get_active()
     editor.reset_area.emit('clicked'); editor.mode.set_active_id('lock'); editor.fill.set_active(True)
     assert patches[1:] == [{'stabilize_region': None}, {'stabilize_smoothing': 0}, {'stabilize_fill': True}]
-    editor.set_status('Analyzing…', True)
-    assert editor.status.get_label() == 'Analyzing…' and editor.spinner.get_visible()
+    editor.set_status('Analyzing camera motion…', 40, 115)   # a progress bar, as Deflicker's analysis
+    assert editor.status.get_label() == 'Analyzing camera motion…' and editor.progress.get_visible()
+    assert editor.progress.get_fraction() == pytest.approx(40 / 115) and editor.progress.get_text() == '40 / 115 frames'
     editor.set_status('Ready')
-    assert not editor.spinner.get_visible()
+    assert not editor.progress.get_visible()
+    editor.set_progress(.5, 'Rendering effects · 5 of 10 frames')   # every clean-up tool has one
+    assert editor.progress.get_visible() and editor.progress.get_text() == 'Rendering effects · 5 of 10 frames'
 
 
 def test_ramp_graph_readout(gtk):
