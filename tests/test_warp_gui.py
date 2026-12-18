@@ -115,9 +115,15 @@ def test_output_handles_grid_retention_history_save_and_reopen(tmp_path,monkeypa
 
 
 def capture_area(window,area,path):
-    settle(); shot=Gtk.Snapshot()
-    Gtk.WidgetPaintable.new(area).snapshot(shot,area.get_width(),area.get_height())
-    node=shot.to_node(); assert node is not None
+    import time
+    # The paintable is the widget's last painted frame: empty from a queued redraw until GTK paints it again.
+    node=None;deadline=time.monotonic()+5
+    while node is None and time.monotonic()<deadline:
+        settle(); shot=Gtk.Snapshot()
+        Gtk.WidgetPaintable.new(area).snapshot(shot,area.get_width(),area.get_height())
+        node=shot.to_node()
+        if node is None: time.sleep(.02)
+    assert node is not None
     assert window.get_renderer().render_texture(node,None).save_to_png(str(path))
     return GdkPixbuf.Pixbuf.new_from_file(str(path))
 

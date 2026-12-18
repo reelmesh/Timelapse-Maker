@@ -39,10 +39,7 @@ The dated sections below this one are history. Where they disagree with this blo
   - `test_m3_formats` real-photo detail tiles (since 4 December).
   - `test_m5_gui` combined playback, which fails about one run in three.
 - **Soak headroom:** the heartbeat maximum is 455 ms against a 500 ms limit, and about 0.25 MiB per cycle of residual heap growth is unexplained.
-- **Main-loop stalls:** three stalls of 3–4 s on 16 December (13:29 and 13:38) were captured but not analysed here.
-  - Python stacks: `build-native-workspace-redesign/hang-dump-2026-12-16.txt` (copied from the old app's cache before it was deleted).
-  - Native stacks: `build-native-workspace-redesign/hang-native.txt`.
-  - Check whether the later decode-lock pre-emption covers them. `hang-catch.sh [app-id]` watches for new stalls.
+- **Main-loop stalls:** the scrub stalls with Stabilize and several tools (18 December, 3 s in GTK's paint) were the GTK mesh stand-in and retained finished-frame textures. Both are fixed; see [EDIT_PERFORMANCE_PLAN.md](EDIT_PERFORMANCE_PLAN.md) §8 "Scrub stalls". `qualification/test_probe_scrub_stall.py` measures them, and `hang-catch.sh [app-id]` still watches for new stalls. In the 16 December Python dump (`hang-dump-2026-12-16.txt`) the GTK thread is also in C under `Gio.Application.run`, which fits the same cause. The native stacks (`hang-native.txt`) were taken after the stalls had ended.
 - **Stabilize sub-timeline** (18 December, `claude/stabilize-graph`): the curve panel shows the analysed camera motion while Stabilize is the tool, with X/Y isolation and motion nodes on the kept path (`stabilize_nodes`, project format 22) ([CLEANUP_TOOLS.md](CLEANUP_TOOLS.md)). Zoom/Rotation curves wait for the Stabilize v2 tracker.
 - **Edit performance:** the remaining items are in [EDIT_PERFORMANCE_PLAN.md](EDIT_PERFORMANCE_PLAN.md) §8. Examples: animated Pan & Zoom and per-piece Transform in finished frames, and prefetching finished JPEGs.
 - **Release gates** ([M7](M7_RELEASE_PREPARATION.md)): clean reproducible build, complete GPL dependency source (needed before any binary is published), human acceptance.

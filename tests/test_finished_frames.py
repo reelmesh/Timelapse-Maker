@@ -115,6 +115,9 @@ def test_output_viewer_draws_finished_frames_and_follows_edits(clip, tmp_path, m
         window._change_cleanup({'spots_enabled': True, 'spots': ((1400., 1000., 60.),)}); settle()
         window._select_edit_tool('warp'); settle()
         first = finished()
+        from timelapse_maker.app import _FINISHED_RAM, GdkPixbuf
+        # Pixels only: a retained texture keeps its GPU copy, and hundreds of them stalled GTK's renderer for seconds.
+        assert _FINISHED_RAM.frames and all(isinstance(p, GdkPixbuf.Pixbuf) for p in _FINISHED_RAM.frames.values())
         ref = window.active_ref
         states = window._render_states(ref)
         assert states.state(window._source_preview_index(window._preview_index)) == 2   # the shown frame is ready
