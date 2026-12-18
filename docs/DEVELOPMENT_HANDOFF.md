@@ -43,6 +43,7 @@ The dated sections below this one are history. Where they disagree with this blo
   - Python stacks: `build-native-workspace-redesign/hang-dump-2026-12-16.txt` (copied from the old app's cache before it was deleted).
   - Native stacks: `build-native-workspace-redesign/hang-native.txt`.
   - Check whether the later decode-lock pre-emption covers them. `hang-catch.sh [app-id]` watches for new stalls.
+- **Stabilize sub-timeline** (18 December, `claude/stabilize-graph`): the curve panel shows the analysed camera motion while Stabilize is the tool ([CLEANUP_TOOLS.md](CLEANUP_TOOLS.md)). Zoom/Rotation curves wait for the Stabilize v2 tracker.
 - **Edit performance:** the remaining items are in [EDIT_PERFORMANCE_PLAN.md](EDIT_PERFORMANCE_PLAN.md) §8. Examples: animated Pan & Zoom and per-piece Transform in finished frames, and prefetching finished JPEGs.
 - **Release gates** ([M7](M7_RELEASE_PREPARATION.md)): clean reproducible build, complete GPL dependency source (needed before any binary is published), human acceptance.
 - **Platforms:** CI is Linux only. Windows and macOS are far off; the failures to fix when porting are in [PORTABILITY.md](PORTABILITY.md). AMD is untested.

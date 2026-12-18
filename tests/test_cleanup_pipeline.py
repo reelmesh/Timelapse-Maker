@@ -12,7 +12,7 @@ from timelapse_maker.deflicker import (CHANNELS, GAIN, GAIN3, HEADER, SAMPLE, Ex
 from timelapse_maker.engine import RenderSettings, Sequence
 from timelapse_maker.native import (cleanup_arguments, denoise_breaks, denoise_window, native_command,
                                     straighten_arguments)
-from timelapse_maker.stabilize import MOTION, OFFSET, StabilizePlan, offsets_key, read_offset, write_offsets
+from timelapse_maker.stabilize import MOTION, OFFSET, StabilizePlan, graph_points, offsets_key, read_offset, write_offsets
 from timelapse_maker import stabilize as stabilize_module
 
 
@@ -158,6 +158,9 @@ def test_stabilize_offsets_lock_smooth_and_fill_zoom(tmp_path):
     assert rows == [(-2, 1), (0, 0), (2, -1), (2, -1), (-2, 1)]
     assert summary['max_shift'] == (2, 1)
     assert summary['unreliable_frames'] == 1 and summary['zoom'] == pytest.approx(max(100 / 96, 80 / 78))
+    # Sub-timeline: the raw camera path, what Lock keeps (frame 0's position) and the unsure frame.
+    assert summary['graph'] == ((0, 0, 0, 0, 0, True), (1, 2, -1, 0, 0, True), (2, 4, -2, 0, 0, True),
+                                (3, 4, -2, 0, 0, False), (4, 0, 0, 0, 0, True))
     write_offsets(motion, tmp_path / 'smooth', (100, 80), smoothing=3)
     _, smooth = records(tmp_path / 'smooth', OFFSET)
     for axis in (0, 1):  # smoothed residuals are recentred too
@@ -168,6 +171,13 @@ def test_stabilize_offsets_lock_smooth_and_fill_zoom(tmp_path):
     assert write_offsets(huge, tmp_path / 'h', (100, 80))['zoom'] == math.inf
     with pytest.raises(ValueError):
         write_offsets(motion, tmp_path / 'bad', (100, 80), smoothing=4)
+
+
+def test_stabilize_graph_points_keep_spikes_and_unsure_runs_when_downsampled():
+    xs = [0.] * 10; xs[7] = 9.   # one shake spike
+    points = graph_points(xs, [0.] * 10, ([0.] * 10, [0.] * 10), bytearray([0, 0, 1] + [0] * 7), limit=2)
+    assert points == ((0, 0, 0, 0, 0, False), (7, 9, 0, 0, 0, True))
+    assert graph_points([], [], None, bytearray()) == ()
 
 
 def test_denoise_breaks_windows_and_spot_arguments():

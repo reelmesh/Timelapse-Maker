@@ -17,6 +17,7 @@ from .native import still_preview_command
 MOTION = struct.Struct('<ddd')
 OFFSET = struct.Struct('<dd')
 MAX_ZOOM = 2.
+GRAPH_POINTS = 2048   # sub-timeline samples: about one per pixel of a wide panel
 
 
 def analysis_key(sequence, settings):
@@ -75,7 +76,7 @@ def write_offsets(motion, destination, size, *, smoothing=0, cancelled=lambda: F
     if type(smoothing) is not int or not (smoothing == 0 or (3 <= smoothing <= 301 and smoothing % 2)):
         raise ValueError('Stabilize smoothing must be 0 (Lock) or an odd frame count from 3 to 301')
     destination = Path(destination)
-    xs, ys, unreliable = array('d'), array('d'), 0
+    xs, ys, unreliable, flags = array('d'), array('d'), 0, bytearray()
     with open(motion, 'rb') as handle:
         count = _header(handle, b'PTMMOTN1', MOTION.size)
         x = y = 0.
@@ -84,8 +85,9 @@ def write_offsets(motion, destination, size, *, smoothing=0, cancelled=lambda: F
             dx, dy, confidence = _motion(handle)
             if i:
                 x += dx; y += dy; unreliable += not confidence
-            xs.append(x); ys.append(y)
+            xs.append(x); ys.append(y); flags.append(bool(i) and not confidence)
     smooth = (moving_average(xs, smoothing), moving_average(ys, smoothing)) if smoothing else None
+    graph = graph_points(xs, ys, smooth, flags)
     if smooth is not None:
         for i in range(count):
             xs[i] -= smooth[0][i]; ys[i] -= smooth[1][i]
@@ -107,7 +109,23 @@ def write_offsets(motion, destination, size, *, smoothing=0, cancelled=lambda: F
     width, height = size
     room = min(width - 2 * limit_x, height - 2 * limit_y)
     zoom = max(width / (width - 2 * limit_x), height / (height - 2 * limit_y)) if room > 0 else math.inf
-    return {'frames': count, 'unreliable_frames': unreliable, 'max_shift': (limit_x, limit_y), 'zoom': zoom}
+    return {'frames': count, 'unreliable_frames': unreliable, 'max_shift': (limit_x, limit_y), 'zoom': zoom,
+            'graph': graph}
+
+
+def graph_points(xs, ys, smooth, flags, limit=GRAPH_POINTS):
+    """Sub-timeline samples ``(index, path_x, path_y, kept_x, kept_y, reliable)``: the cumulative camera path and
+    the part Smooth keeps (Lock keeps frame 0's position), at most ``limit`` of them. Each sample stands for a run of
+    frames: it is the frame with the largest correction (so a shake spike survives) and is unreliable if any is."""
+    count, step = len(xs), max(1, -(-len(xs) // limit))
+    kept = (lambda i: (smooth[0][i], smooth[1][i])) if smooth else (lambda i: (xs[0], ys[0]))
+    removed = lambda i: (xs[i] - kept(i)[0]) ** 2 + (ys[i] - kept(i)[1]) ** 2
+    points = []
+    for start in range(0, count, step):
+        end = min(count, start + step)
+        j = max(range(start, end), key=removed)
+        points.append((j, xs[j], ys[j], *kept(j), not any(flags[start:end])))
+    return tuple(points)
 
 
 def read_offset(path, index):

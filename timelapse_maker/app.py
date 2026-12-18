@@ -1807,6 +1807,9 @@ class MainWindow(Adw.ApplicationWindow):
             Gtk.Box.remove(graph.get_parent(), graph)
             graph.set_vexpand(True)
             self.curve_stack.add_named(graph, name)
+        from .stabilize_graph import StabilizeGraph
+        self.stabilize_graph = StabilizeGraph(self)
+        self.curve_stack.add_named(self.stabilize_graph, 'stabilize')
         self.curve_panel.append(self.curve_stack)
         # Transport sits under the viewers, spanning Source and Result (prototype .transport).
         stage_column = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, vexpand=True)
@@ -2047,7 +2050,7 @@ class MainWindow(Adw.ApplicationWindow):
     def _sync_stabilize(self, settings) -> None:
         """Run the camera-motion analysis off the GTK thread whenever Stabilize is on and its inputs change."""
         from .stabilize import StabilizeSession, offsets_key
-        if not hasattr(self, 'stabilize_editor'): return
+        if not hasattr(self, 'stabilize_graph'): return
         sequence = self._preview_sequence()
         want = sequence is not None and settings.stabilize_enabled
         key = (StabilizeSession.analysis_key(sequence, settings), offsets_key(settings)) if want else None
@@ -2055,9 +2058,13 @@ class MainWindow(Adw.ApplicationWindow):
         self._stabilize_key, self._stabilize_ready = key, None
         if getattr(self, '_stabilize_runner', None): self._stabilize_runner.cancel()
         if not hasattr(self, '_stabilize_session'): self._stabilize_session = StabilizeSession()
+        graph = self.stabilize_graph; graph.set_data(())
         if key is None:
-            self.stabilize_editor.set_status('Stabilize is off.' if sequence else 'Choose a clip.'); return
+            self.stabilize_editor.set_status('Stabilize is off.' if sequence else 'Choose a clip.')
+            graph.set_message('Turn on Apply stabilize to analyze the camera motion' if sequence else 'Choose a clip')
+            return
         self.stabilize_editor.set_status('Analyzing camera motion…', busy=True)
+        graph.set_message('Analyzing camera motion…')
         runner = self._stabilize_runner = FFmpegRunner()
         session, root = self._stabilize_session, self._preview_cache_root() / 'stabilize'
         def progress(n, total):
@@ -2072,9 +2079,11 @@ class MainWindow(Adw.ApplicationWindow):
             self._stabilize_runner = None
             if error:
                 self.stabilize_editor.set_status(f'Analysis unavailable: {error}')
+                graph.set_message(f'Analysis unavailable: {error}')
             else:
                 self._stabilize_ready = key
                 summary = session.summary
+                graph.set_data(summary.get('graph', ()), settings.trim_start, session.zoom)
                 shift_x, shift_y = summary.get('max_shift', (0., 0.))   # largest horizontal and vertical correction
                 self.stabilize_editor.set_status(f"Ready · largest shift {shift_x:.0f} × {shift_y:.0f} px"
                                                  f" · {summary.get('unreliable_frames', 0):,} unsure frames"
@@ -2224,17 +2233,20 @@ class MainWindow(Adw.ApplicationWindow):
         self.inspector.set_active(tool)
         self._update_viewer_cursor()
         if hasattr(self, 'timeline_editor'): self.timeline_editor.sync_tool()
-        curve = timing and tool in ('retime', 'deflicker', 'ramp')
+        curve = timing and tool in ('retime', 'deflicker', 'ramp') or tool == 'stabilize'
         self.curve_panel.set_visible(curve)
         if curve:
             self.curve_stack.set_visible_child_name(tool)
             if tool == 'ramp':
                 try: self._refresh_ramp_graph(self._settings())
                 except ValueError: pass
-            self.curve_title.set_label({'retime': 'Speed curve', 'deflicker': 'Brightness', 'ramp': 'Exposure ramp'}[tool])
+            self.curve_title.set_label({'retime': 'Speed curve', 'deflicker': 'Brightness', 'ramp': 'Exposure ramp',
+                                        'stabilize': 'Camera motion'}[tool])
             self.curve_subtitle.set_label({'retime': 'Output speed over clip source time',
                                            'deflicker': 'Measured and corrected brightness per frame',
-                                           'ramp': 'Camera exposure settings (steps) and the smoothed ramp'}[tool])
+                                           'ramp': 'Camera exposure settings (steps) and the smoothed ramp',
+                                           'stabilize': 'Camera path per axis (grey), the motion kept (cyan) and the '
+                                                        'shake removed (shaded); amber frames are unsure'}[tool])
         for widget in (self.view_mode_box, self.compare_button, self.guides_button, self.framing_transfer):
             widget.set_visible(not timing)
         # Crop, Pan/Zoom and Level handles are on Source; the Warp mesh is on Result.
@@ -5515,6 +5527,9 @@ class MainWindow(Adw.ApplicationWindow):
         if hasattr(self, 'ramp_editor') and self.ramp_editor.get_mapped():
             source = self._source_preview_index(self._preview_index)
             self.ramp_editor.set_playhead(None if source is None else source - self._trim_start)
+        if hasattr(self, 'stabilize_graph'):   # cheap: redraws only when the frame changes
+            source = self._source_preview_index(self._preview_index)
+            self.stabilize_graph.set_playhead(None if source is None else source - self._trim_start)
         if self.tabs['Framing'].get_active():
             self.source_heading.set_label('Source')
         self._update_view_labels()

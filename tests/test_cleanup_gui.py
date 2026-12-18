@@ -94,5 +94,24 @@ def test_time_cleanup_tools_and_stabilize_area_edit_the_clip(tmp_path, monkeypat
             settle(); time.sleep(.05)
         assert window.stabilize_editor.status.get_text().startswith('Ready · largest shift'), window.stabilize_editor.status.get_text()
         settle(); wait_preview(window)
+        # The Stabilize sub-timeline: camera motion in the curve panel, following and seeking the playhead.
+        graph = window.stabilize_graph
+        assert window.curve_panel.get_visible() and window.curve_stack.get_visible_child_name() == 'stabilize'
+        assert window.curve_title.get_text() == 'Camera motion'
+        assert graph.points and graph.points[0][0] == 0 and graph.zoom >= 1
+        assert graph.playhead == window._source_preview_index(window._preview_index) - window._trim_start
+        assert graph.readout().startswith(f'Frame {graph.first + graph.playhead + 1} · removes X ')
+        assert graph.zoom_text().startswith(('Needs zoom ×', 'Motion too large'))
+        last = graph.points[-1][0]
+        graph._begin(None, graph.get_width() - 1, 40); settle(); wait_preview(window)
+        assert graph.playhead == last and not window.play_button.get_active()
+        graph._move(None, -(graph.get_width() - 1), 0); settle(); wait_preview(window)
+        assert graph.playhead == 0
+        graph._scrub = None
+        # Turning it off clears the curves; another Framing tool hides the panel.
+        window.stabilize_editor.enabled.set_active(False); settle()
+        assert not graph.points and graph.message.startswith('Turn on Apply stabilize')
+        window.framing_tool.set_active_id('crop'); settle()
+        assert not window.curve_panel.get_visible()
     finally:
         window.destroy(); settle()
