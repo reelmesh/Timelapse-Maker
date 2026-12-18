@@ -4,7 +4,7 @@ Status: user asked on 2026-12-16 to add the clean-up tools now and refine later.
 
 Tools: **Exposure ramp** (holy-grail), **Colour drift** (white-balance drift), **Spots** (dust and hot pixels), **Stabilize**, **Denoise** (temporal). The **editor-ready output check** is a Deliver-page panel, not a tool.
 
-## Model (RenderSettings fields in engine.py; stored in project.py's per-clip `Timing` group next to Deflicker, format 21)
+## Model (RenderSettings fields in engine.py; stored in project.py's per-clip `Timing` group next to Deflicker, format 22)
 
 | Field | Type / default | Meaning |
 |---|---|---|
@@ -19,6 +19,7 @@ Tools: **Exposure ramp** (holy-grail), **Colour drift** (white-balance drift), *
 | `stabilize_smoothing` | int = 0 | 0 = Lock (remove all motion); otherwise an odd window 3–301 that keeps slow intended motion |
 | `stabilize_region` | tuple[int, int, int, int] \| None = None | Analysis area in source pixels; None = centre 80 % |
 | `stabilize_fill` | bool = True | Uniform zoom that hides the moving edges |
+| `stabilize_nodes` | tuple[tuple[int, int, float], ...] = () | Motion nodes pinning the kept path: `(source frame, axis 0 = X / 1 = Y, delta px)`, sorted by (axis, frame), unique, \|delta\| ≤ 32768, at most 1,000; added in format 22 |
 | `denoise_enabled` | bool = False | Temporal noise reduction |
 | `denoise_frames` | int = 3 | 3, 5 or 7 neighbouring frames (centred) |
 | `denoise_strength` | float = .5 | 0–1 |
@@ -44,7 +45,7 @@ decode → colour management → **Spots** (source raster) → exposure/**Colour
 - `ramp.py`: per-frame settings EV `S_i = log2(t_i · ISO_i / N_i²)` from `metadata.inspect_file`; missing metadata = previous frame's value (none at all → no correction, reported). Correction in stops `c_i = smooth(S)_i − S_i` (centred moving average over `ramp_window`, edges clamped). Metadata reads are cached by file signature.
 - `deflicker.py`: the curve writer composes ramp + deflicker + colour drift into one `PTMEXPO3` (or `PTMEXPO1` when colour drift is off). Deflicker fits measured brightness **after** adding the ramp correction. Pixel analysis runs only when Deflicker or Colour drift needs it; ramp alone needs none. `curve_key`/`analysis_key` include the new fields.
 - `color_drift.py`: from `PTMRGB01`, fit `log2(R/G)` and `log2(B/G)` over the window (as Deflicker), correct toward the fit scaled by strength, gains applied to R and B only (G unchanged; Deflicker owns brightness).
-- `stabilize.py`: session like `ExposureSession`; cumulative path from `PTMMOTN1`, smoothed (Lock = constant first-frame position), `d_i = path_i − smooth_i`, writes `PTMSTAB1`. Fill zoom = smallest uniform zoom so `max |d|` never shows an edge; it composes with the Transform fill.
+- `stabilize.py`: session like `ExposureSession`; cumulative path from `PTMMOTN1`, smoothed (Lock = constant first-frame position), `d_i = path_i − (smooth_i + delta_i)`, writes `PTMSTAB1`. `delta_i` comes from `stabilize_nodes` (`trimmed_nodes`, `node_delta`): linear between the nodes of one axis, with implicit zero anchors at In and Out unless a node sits there, so one node is a bump that fades to zero at both ends and two equal nodes hold that offset between them. `offsets_key` includes the nodes, so a node edit rewrites offsets without a new motion analysis; `summary['graph']` keeps the automatic kept path. Fill zoom = smallest uniform zoom so `max |d|` never shows an edge; it composes with the Transform fill.
 - `native.py`: emits `--spots`, `--denoise-*` (breaks from `TimingMap` pieces) and stabilize flags; Spots/Stabilize/Denoise require the native renderer.
 
 ## Operations, CLI, MCP
@@ -56,6 +57,7 @@ decode → colour management → **Spots** (source raster) → exposure/**Colour
 - Inspector rows: Exposure ramp (`E`), Colour drift (`G`), Denoise (`Q`) in the time family after Deflicker; Spots (`H`), Stabilize (`K`) in the frame family. Icons `tm-ramp-`, `tm-color-drift-`, `tm-denoise-`, `tm-spots-`, `tm-stabilize-symbolic`. Timeline badges like the others.
 - Spots: rail tool; click on the Source image adds a spot, drag moves it, scroll changes its radius, right-click or Delete removes it. Circles draw on Source; Result shows the healed frame. "Find hot pixels" is later.
 - Stabilize: rail tool to draw the analysis area on Source; Lock/Smooth choice, smoothing, Zoom to fill, an "Analyzing…" state.
+- Stabilize sub-timeline (`stabilize_graph.py`, in the curve panel while Stabilize is the tool, Resolve's stabilizer graph as the reference): X and Y lanes on one pixel scale with the cumulative camera path (grey), the motion Smooth keeps (Curve Cyan; Lock keeps frame 0's position) and the shake removed shaded between them; unsure frames as Amber bands; the fill zoom the result needs (Amber above ×1.1 or when it cannot fill); the Coral playhead with a "removes X/Y px" readout. Click or drag seeks, arrows step. The X and Y toggles isolate one axis at full height (one stays shown). Motion nodes pin the kept path: double-click a lane (or N / Add node for the shown axes at the playhead) adds one where the kept path already is; drag it up or down, Up/Down nudge 1 px (Shift 10), right-click / Delete removes it; each edit is one undo step and only rewrites the offsets (no new analysis), and the Inspector Reset clears them. Data: `write_offsets` returns `summary['graph']` from `graph_points`, at most 2,048 samples, each the frame with the largest correction in its run and unsure if any frame in it is.
 - Exposure ramp: graph of the settings EV steps and the smoothed ramp, with the playhead.
 - Deliver page: **Editor-ready check** lists frame rate, size, codec, bit depth, chroma, colour range and duration for each output, with plain warnings (8-bit with heavy grading planned, odd sizes, fps mismatch).
 
