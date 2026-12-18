@@ -500,7 +500,7 @@ class MainWindow(Adw.ApplicationWindow):
                 or settings.transform_enabled or settings.warp_enabled or settings.pan_zoom_enabled):
             if matrix is None: matrix = geometry_matrix(settings, size, self._playhead_piece()[0])
             cache.append(snapshot, area, texture, settings, size, matrix, scale, scale,
-                         bx - ox * scale, by - oy * scale, pan_rect=pan_rect)
+                         bx - ox * scale, by - oy * scale, pan_rect=pan_rect, coarse=self._playhead_moving())
         else:
             snapshot.append_texture(texture, Graphene.Rect().init(bx - ox * scale, by - oy * scale,
                                                                   size[0] * scale, size[1] * scale))
@@ -3918,6 +3918,11 @@ class MainWindow(Adw.ApplicationWindow):
         if int(self.preview_slider.get_value()) != self._preview_index:
             self.preview_slider.set_value(self._preview_index)
 
+    def _playhead_moving(self) -> bool:
+        """Playing, or scrubbed within the last 150 ms (the full update is still due): the mesh fallback is drawn
+        coarse until the playhead rests (EDIT_PERFORMANCE_PLAN.md §8)."""
+        return self._playing or getattr(self, '_full_preview_source', None) is not None
+
     def _schedule_full_preview(self):
         if getattr(self, '_full_preview_source', None):
             GLib.source_remove(self._full_preview_source)
@@ -4677,11 +4682,14 @@ class MainWindow(Adw.ApplicationWindow):
             self._render_note(None)
             return shown[1]
         ram = _FINISHED_RAM.frames
-        if (key, index) in ram:   # a recently visited frame: no decode at all
+        if (key, index) in ram:   # a recently visited frame: no decode, only a texture over its pixels
             ram.move_to_end((key, index))
-            self._finished_shown = ((key, index), *ram[(key, index)])
+            pixbuf = ram[(key, index)]
+            texture = Gdk.MemoryTexture.new(pixbuf.get_width(), pixbuf.get_height(), Gdk.MemoryFormat.R8G8B8,
+                                            pixbuf.read_pixel_bytes(), pixbuf.get_rowstride())
+            self._finished_shown = ((key, index), texture, pixbuf)
             self._render_note(None)
-            return self._finished_shown[1]
+            return texture
         try:
             hit = manager.frame(ref, index)
         except (OSError, ValueError):
@@ -4695,12 +4703,13 @@ class MainWindow(Adw.ApplicationWindow):
         self._render_note(None)
         pixbuf, texture = _frame_images(*hit[:3])
         self._finished_shown = ((key, index), texture, pixbuf)   # the texture shares the pixbuf's buffer
-        self._remember_finished((key, index), texture, pixbuf)
+        self._remember_finished((key, index), pixbuf)
         return texture
 
-    def _remember_finished(self, slot, texture, pixbuf):
+    def _remember_finished(self, slot, pixbuf):
         """Keep decoded finished frames the user visits, within the machine's frame-cache ceiling (plan §3.4);
-        the whole cache is released after three idle minutes."""
+        the whole cache is released after three idle minutes. Pixels only, never textures: GTK keeps a texture's
+        GPU copy for as long as the texture lives, and a few hundred of them stalled its renderer for seconds."""
         cache = _FINISHED_RAM   # one per process: windows share it, so a frame is never held twice
         if cache.cap is None:
             from .resources import budgets, read_memory
@@ -4708,10 +4717,10 @@ class MainWindow(Adw.ApplicationWindow):
             except OSError: cache.cap = 256 * 1024**2
         if slot in cache.frames:
             return
-        cache.frames[slot] = (texture, pixbuf)
+        cache.frames[slot] = pixbuf
         cache.bytes += pixbuf.get_byte_length()
         while cache.bytes > cache.cap and len(cache.frames) > 1:
-            cache.bytes -= cache.frames.popitem(last=False)[1][1].get_byte_length()
+            cache.bytes -= cache.frames.popitem(last=False)[1].get_byte_length()
         if getattr(self, '_finished_ram_timer', None): GLib.source_remove(self._finished_ram_timer)
         self._finished_ram_timer = GLib.timeout_add_seconds(180, self._release_finished_ram)
 
@@ -5990,7 +5999,8 @@ class MainWindow(Adw.ApplicationWindow):
             self._warp_preview.append(snapshot, area, self._preview_texture, display_settings, self._preview_size,
                                       h, sx,sy,x-ox*sx,y-oy*sy,
                                       pan_rect=self._output_rect() if display_settings.pan_zoom_enabled else None,
-                                      placement=self._stabilize_placement(display_settings) if stabilized else None)
+                                      placement=self._stabilize_placement(display_settings) if stabilized else None,
+                                      coarse=self._playhead_moving())
         else:
             snapshot.append_texture(self._preview_texture, Graphene.Rect().init(
                 x - ox * sx, y - oy * sy, image_width * sx, image_height * sy))
