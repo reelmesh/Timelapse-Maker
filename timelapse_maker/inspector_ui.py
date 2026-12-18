@@ -222,7 +222,7 @@ class ToolRail(Gtk.Box):
 
 
 class _Row(Gtk.Box):
-    def __init__(self, tool_id: str, on_header):
+    def __init__(self, tool_id: str, on_header, on_reset):
         super().__init__(orientation=Gtk.Orientation.VERTICAL)
         self.add_css_class('inspector-row')
         self.add_css_class('fam-' + _TOOL[tool_id][3])
@@ -251,7 +251,12 @@ class _Row(Gtk.Box):
         self.header.set_hexpand(True)
         self.top = Gtk.Box(css_classes=['inspector-row-top'])
         self.top.append(self.header)
-        self.switch = None
+        self.switch = None   # bind_switch puts it between the summary and Reset
+        self.reset = Gtk.Button(icon_name='tm-reset-symbolic', valign=Gtk.Align.CENTER, tooltip_text=f'Reset {title}',
+                                css_classes=['flat', 'inspector-reset'])
+        self.reset.update_property([Gtk.AccessibleProperty.LABEL], [f'Reset {title}'])
+        self.reset.connect('clicked', lambda _b: on_reset(tool_id))
+        self.top.append(self.reset)
         self.append(self.top)
         self.append(self.revealer)
         self.set_expanded(False)
@@ -276,6 +281,7 @@ class Inspector(Gtk.Box):
         self._on_select = on_select
         self._active = None
         self.on_toggle = None   # (tool_id, expanded) -> None: owners refresh a row's body when it opens
+        self.on_reset = None    # tool_id -> None: the row's Reset button
         header = Gtk.Label(label='Inspector', xalign=0)
         header.add_css_class('panel-header')
         self.append(header)
@@ -299,7 +305,7 @@ class Inspector(Gtk.Box):
         rows = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         self.rows: dict[str, _Row] = {}
         for kind, *_ in TOOLS:
-            self.rows[kind] = _Row(kind, self._header_clicked)
+            self.rows[kind] = _Row(kind, self._header_clicked, lambda tool: self.on_reset and self.on_reset(tool))
             rows.append(self.rows[kind])
         self._rows_box = rows
         self._scroller = Gtk.ScrolledWindow(child=rows, vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER)
@@ -404,7 +410,7 @@ class Inspector(Gtk.Box):
                             GObject.BindingFlags.BIDIRECTIONAL | GObject.BindingFlags.SYNC_CREATE)
         check.bind_property('sensitive', switch, 'sensitive', GObject.BindingFlags.SYNC_CREATE)
         check.set_visible(False)
-        row.top.append(switch)
+        row.top.insert_child_after(switch, row.header)
         row.switch = switch
         return switch
 

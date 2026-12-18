@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Each Inspector row ends with a smaller on/off switch and a Reset button that returns that correction to its defaults on the current clip, as one undo step.
+
 ## 0.6.0 (pre-release, 17 December 2026)
 
 - Reorganised the window into Media · Edit · Deliver pages with a tool rail, a stacked Inspector, viewer modes and a restyled timeline with markers and snapping.

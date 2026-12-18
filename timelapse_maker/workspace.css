@@ -344,7 +344,11 @@ paned.edit-split > separator, .edit-split > separator { min-height: 1px; backgro
 
 .inspector-row-top { padding-right: 8px; }
 .inspector-row.expanded .inspector-row-top { background: @selection_bg; }
-switch.inspector-switch { margin-left: 6px; }
+/* Row switch and Reset sit at the far right, both 20% under the standard switch and 30 x 28 icon button. */
+switch.inspector-switch { margin-left: 6px; padding: 2px; }
+switch.inspector-switch slider { min-width: 16px; min-height: 16px; }
+button.inspector-reset { min-width: 24px; min-height: 22px; padding: 0; margin-left: 4px; color: @muted; }
+button.inspector-reset image { -gtk-icon-size: 13px; }
 switch.inspector-switch:checked { background: @selection; }
 
 /* Background preview caching: shown only while it runs (status bar), thin and quiet. */

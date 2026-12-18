@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from collections import OrderedDict, deque
 from concurrent.futures import CancelledError, ThreadPoolExecutor
-from dataclasses import asdict, dataclass, replace
+from dataclasses import asdict, dataclass, fields, replace
 from pathlib import Path
 from types import SimpleNamespace
 import math
@@ -1820,6 +1820,7 @@ class MainWindow(Adw.ApplicationWindow):
         center = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, css_classes=["edit-center"], hexpand=True)
         center.append(bar); center.append(self.edit_vpaned)
         self.inspector = Inspector(self._inspector_tool)
+        self.inspector.on_reset = self._reset_tool
         scale = current_scale()
         self.inspector.set_size_request(round(320 * scale), -1)
         for tool, widget in (('lens', self.lens_editor), ('crop', self.crop_panel), ('straighten', self.straighten_editor),
@@ -1902,6 +1903,22 @@ class MainWindow(Adw.ApplicationWindow):
         self._select_edit_tool(tool)
         self._turn_on_tool(tool)
         return True
+
+    def _reset_tool(self, tool: str) -> None:
+        """A row's Reset returns that tool's settings on the active clip to their defaults, as one undo step.
+
+        A tool's settings are the RenderSettings fields named after it; Trim also owns the end hold."""
+        if self._rendering:
+            self._toast("Wait for the export to finish before resetting a correction."); return
+        if self._preview_sequence() is None: return
+        prefixes = ('trim_', 'hold_') if tool == 'trim' else (tool + '_',)
+        defaults = RenderSettings()
+        current = self._settings()
+        changes = {f.name: getattr(defaults, f.name) for f in fields(RenderSettings)
+                   if f.name == tool or f.name.startswith(prefixes)}
+        if all(getattr(current, name) == value for name, value in changes.items()): return
+        self._set_timing_settings(replace(current, **changes), preview=False)
+        self._apply_project(self.history.current)   # refresh every editor and the viewers, as Undo does
 
     def _turn_on_tool(self, tool: str) -> None:
         """Choosing a tool turns it on (its own neutral defaults, one undo step); the row switch turns it off.
