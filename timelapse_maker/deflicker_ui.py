@@ -9,7 +9,7 @@ from .deflicker import ExposureSession, curve_key
 from .engine import TimingMap
 from .framing import drag_rect, hit_test
 from .palette import CURVE, GUIDE, LINE_STRONG, MUTED
-from .retime_ui import GRAB, draw_playhead, draw_readout, focus_keys, kept_before, playhead_cursor
+from .retime_ui import GRAB, draw_cuts, draw_playhead, draw_readout, focus_keys, kept_before, playhead_cursor
 from .runner import FFmpegRunner
 
 
@@ -360,6 +360,7 @@ class DeflickerEditor(Gtk.Box):
                 x=left+p[0]/count*(right-left);y=bottom-(value-low)/(high-low)*(bottom-top)
                 (ctx.move_to if j==0 else ctx.line_to)(x,y)
             ctx.stroke()
+        draw_cuts(ctx,self._timing,self._source_x,top,bottom)
         ctx.set_source_rgb(*MUTED);ctx.set_font_size(11)
         first=self.settings.trim_start+1
         for fraction in (0,.5,1):

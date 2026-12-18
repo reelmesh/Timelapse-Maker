@@ -171,3 +171,23 @@ def test_deflicker_readout_and_marks(gtk):
     from dataclasses import replace
     editor.settings = replace(editor.settings, deflicker_enabled=False)
     assert editor.readout() == 'Frame 53 · 1.50 EV'
+
+
+def alpha_at(widget, draw, width, x, y):
+    import cairo
+    surface = cairo.ImageSurface(cairo.FORMAT_ARGB32, width, H)
+    draw(None, cairo.Context(surface), width, H); surface.flush()
+    return surface.get_data()[y * surface.get_stride() + x * 4 + 3]
+
+
+def test_trim_cuts_are_shaded_in_deflicker_and_stabilize_graphs(gtk):
+    # Cut source 40..59: dimmed between frame edges 39.5 and 59.5; kept frames stay clear.
+    editor, o = deflicker(gtk, trim_cuts=((40, 60),))
+    editor.graph_points = tuple((i, 1+i/100, 1+i/100, 1.0) for i in range(0, 101, 10))
+    assert alpha_at(editor, editor._draw_graph, 432, 216, 40) > 100      # source 50
+    assert alpha_at(editor, editor._draw_graph, 432, 100, 40) == 0       # source 21
+    from timelapse_maker.stabilize_graph import StabilizeGraph
+    graph = StabilizeGraph(o); graph.get_width = lambda: 428; graph.get_height = lambda: H
+    graph.set_data([(i, 0., 0., 0., 0., True) for i in range(0, 101, 10)], first=0, count=101)
+    assert alpha_at(graph, graph._draw, 428, 220, 30) > 100              # source 50: 28 + 384·0.5
+    assert alpha_at(graph, graph._draw, 428, 105, 30) == 0               # source 20

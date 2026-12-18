@@ -23,7 +23,7 @@ import math
 from gi.repository import Gdk, Gtk
 
 from .palette import AMBER, CURVE, LINE_STRONG, MUTED, SELECTION, STAGE
-from .retime_ui import GRAB, draw_playhead, draw_readout, focus_keys, kept_before, playhead_cursor
+from .retime_ui import GRAB, draw_cuts, draw_playhead, draw_readout, focus_keys, kept_before, playhead_cursor
 from .stabilize import axis_nodes, node_delta
 
 LEFT, RIGHT, TOP = 28, 16, 18
@@ -294,6 +294,8 @@ class StabilizeGraph(Gtk.DrawingArea):
                 ctx.move_to(x, y - NODE); ctx.line_to(x + NODE, y); ctx.line_to(x, y + NODE); ctx.line_to(x - NODE, y)
                 ctx.close_path(); ctx.set_source_rgb(*(SELECTION if (f, a) == self.selected else CURVE))
                 ctx.fill_preserve(); ctx.set_source_rgb(*STAGE); ctx.set_line_width(1); ctx.stroke()
+        if self.owner._preview_timing is not None:
+            draw_cuts(ctx, self.owner._preview_timing, lambda source: self._x(source - self.first), top, bottom)
         ctx.set_font_size(11); ctx.set_source_rgb(*MUTED)
         last = self.count - 1
         for fraction in (0, .5, 1):

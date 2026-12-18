@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The Brightness and Camera motion graphs dim the frames cut with the Trim tools, edged in Amber like the timeline's cut points.
+
 ## 0.6.0 (pre-release, 17 December 2026)
 
 - Reorganised the window into Media · Edit · Deliver pages with a tool rail, a stacked Inspector, viewer modes and a restyled timeline with markers and snapping.

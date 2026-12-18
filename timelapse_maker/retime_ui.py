@@ -5,7 +5,7 @@ import math
 from gi.repository import Gdk, Gtk
 
 from .engine import RETIME_PRESETS, TimingMap
-from .palette import CURVE, GUIDE, LINE_STRONG, MUTED, PLAYHEAD, SELECTION
+from .palette import AMBER, CURVE, GUIDE, LINE_STRONG, MUTED, PLAYHEAD, SELECTION, STAGE
 from .retime import (RetimeNode, MAX_NODES, MIN_SPEED, MAX_SPEED, MIN_LEVEL, MAX_LEVEL,
                      MODES, change_mode, handle, move_handle, replace_node, segments, cubic, speed_at)
 
@@ -58,6 +58,15 @@ def focus_keys(graph, owner):
 def kept_before(timing, source):
     """Kept frames before `source`: its kept index, or the next kept frame's for a cut frame."""
     return sum(max(0, min(end, source) - start) for start, end in timing.kept_ranges)
+
+
+def draw_cuts(ctx, timing, x_of, top, bottom):
+    """Dim the source frames Trim cut away, edged in the main timeline's Amber cut colour; x_of maps a source frame."""
+    for start, end in timing.settings.trim_cuts:
+        a, b = x_of(start - .5), x_of(end - .5)   # frame edges: a sample sits at its frame's centre
+        ctx.set_source_rgba(*STAGE, .65); ctx.rectangle(a, top, b - a, bottom - top); ctx.fill()
+        ctx.set_source_rgb(*AMBER); ctx.set_line_width(1)
+        for x in (a, b): ctx.move_to(x, top); ctx.line_to(x, bottom); ctx.stroke()
 
 
 def preset_nodes(key):
