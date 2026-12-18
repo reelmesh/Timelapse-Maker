@@ -127,6 +127,8 @@ class RenderSettings:
     stabilize_smoothing: int = 0  # 0 = Lock; otherwise an odd smoothing window
     stabilize_region: tuple[int, int, int, int] | None = None
     stabilize_fill: bool = True
+    # Kept-path pins: (source frame, axis 0 = X / 1 = Y, delta px), sorted by (axis, frame).
+    stabilize_nodes: tuple[tuple[int, int, float], ...] = ()
     denoise_enabled: bool = False
     denoise_frames: int = 3
     denoise_strength: float = .5
@@ -159,6 +161,8 @@ def render_settings_from_dict(data: dict) -> RenderSettings:
     if isinstance(values.get("spots"), list):
         values["spots"] = tuple(tuple(spot) if isinstance(spot, list) else spot for spot in values["spots"])
     if isinstance(values.get("stabilize_region"), list): values["stabilize_region"] = tuple(values["stabilize_region"])
+    if isinstance(values.get("stabilize_nodes"), list):
+        values["stabilize_nodes"] = tuple(tuple(node) if isinstance(node, list) else node for node in values["stabilize_nodes"])
     settings = RenderSettings(**values)
     if not _positive_number(settings.input_fps) or not _positive_number(settings.output_fps):
         raise ValueError("FPS values must be positive numbers.")
@@ -209,6 +213,7 @@ def validate_deflicker(settings: RenderSettings) -> None:
 
 
 MAX_SPOTS = 512
+MAX_STABILIZE_NODES = 1000
 
 
 def _window(value) -> bool:
@@ -243,6 +248,14 @@ def validate_cleanup(settings: RenderSettings) -> None:
             or any(type(v) is not int for v in region) or min(region[:2]) < 0 or min(region[2:]) < 16
             or region[0] + region[2] > 32768 or region[1] + region[3] > 32768):
         raise ValueError("Stabilize area must fit within supported source dimensions.")
+    nodes = settings.stabilize_nodes
+    if (not isinstance(nodes, tuple) or len(nodes) > MAX_STABILIZE_NODES or any(
+            not isinstance(node, tuple) or len(node) != 3 or type(node[0]) is not int or node[0] < 0
+            or type(node[1]) is not int or node[1] not in (0, 1) or type(node[2]) not in (int, float)
+            or not math.isfinite(node[2]) or abs(node[2]) > 32768 for node in nodes)
+            or any((a[1], a[0]) >= (b[1], b[0]) for a, b in zip(nodes, nodes[1:]))):
+        raise ValueError(f"Stabilize nodes must be at most {MAX_STABILIZE_NODES} unique (frame, axis, offset) values "
+                         "sorted by axis then frame, with an offset of at most 32768 pixels.")
     if type(settings.denoise_frames) is not int or settings.denoise_frames not in (3, 5, 7):
         raise ValueError("Denoise frames must be 3, 5 or 7.")
     if not _fraction(settings.denoise_strength):
