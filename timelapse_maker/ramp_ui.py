@@ -18,7 +18,7 @@ from gi.repository import Gtk
 
 from .cleanup_ui import CleanupEditor
 from .palette import CURVE, LINE_STRONG, MUTED
-from .retime_ui import draw_playhead, draw_readout
+from .retime_ui import draw_cuts, draw_playhead, draw_readout
 
 
 class RampEditor(CleanupEditor):
@@ -97,6 +97,8 @@ class RampEditor(CleanupEditor):
                 else: ctx.line_to(x, y)
                 previous = y
             ctx.stroke()
+        if self.settings is not None:   # frame 0 is In, as in the Deflicker graph
+            draw_cuts(ctx, self.settings.trim_cuts, lambda source: x_of(source - self.settings.trim_start), top, bottom)
         ctx.set_source_rgb(*MUTED); ctx.set_font_size(11)
         for fraction in (0, .5, 1):
             label = f'{first + 1 + round((last - first) * fraction):03}'

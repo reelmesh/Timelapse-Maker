@@ -191,3 +191,15 @@ def test_trim_cuts_are_shaded_in_deflicker_and_stabilize_graphs(gtk):
     graph.set_data([(i, 0., 0., 0., 0., True) for i in range(0, 101, 10)], first=0, count=101)
     assert alpha_at(graph, graph._draw, 428, 220, 30) > 100              # source 50: 28 + 384·0.5
     assert alpha_at(graph, graph._draw, 428, 105, 30) == 0               # source 20
+
+
+def test_trim_cuts_show_in_exposure_ramp_and_retime_graphs(gtk):
+    from timelapse_maker.engine import RenderSettings
+    from timelapse_maker.ramp_ui import RampEditor
+    ramp = RampEditor(lambda patch: None); ramp.sync(RenderSettings(trim_cuts=((40, 60),)))
+    ramp.set_points((i, 1+i/100, 1+i/100) for i in range(0, 101, 10))
+    assert alpha_at(ramp, ramp._draw, 432, 216, 40) > 100                # source 50, same axis as Deflicker
+    assert alpha_at(ramp, ramp._draw, 432, 100, 40) == 0
+    # Retime runs over kept frames (81, span 80): the cut is a line at kept position 40/80, x = 44 + 400·0.5.
+    editor, _ = retime(gtk, trim_cuts=((40, 60),))
+    assert alpha_at(editor, editor._draw, W, 244, 100) > alpha_at(editor, editor._draw, W, 144, 100)

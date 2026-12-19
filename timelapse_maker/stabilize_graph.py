@@ -295,7 +295,7 @@ class StabilizeGraph(Gtk.DrawingArea):
                 ctx.close_path(); ctx.set_source_rgb(*(SELECTION if (f, a) == self.selected else CURVE))
                 ctx.fill_preserve(); ctx.set_source_rgb(*STAGE); ctx.set_line_width(1); ctx.stroke()
         if self.owner._preview_timing is not None:
-            draw_cuts(ctx, self.owner._preview_timing, lambda source: self._x(source - self.first), top, bottom)
+            draw_cuts(ctx, self.owner._preview_timing.settings.trim_cuts, lambda source: self._x(source - self.first), top, bottom)
         ctx.set_font_size(11); ctx.set_source_rgb(*MUTED)
         last = self.count - 1
         for fraction in (0, .5, 1):

@@ -60,9 +60,10 @@ def kept_before(timing, source):
     return sum(max(0, min(end, source) - start) for start, end in timing.kept_ranges)
 
 
-def draw_cuts(ctx, timing, x_of, top, bottom):
-    """Dim the source frames Trim cut away, edged in the main timeline's Amber cut colour; x_of maps a source frame."""
-    for start, end in timing.settings.trim_cuts:
+def draw_cuts(ctx, cuts, x_of, top, bottom):
+    """Dim the source frames Trim cut away (settings.trim_cuts), edged in the main timeline's Amber cut colour;
+    x_of maps a source frame. A graph in kept-frame space maps both edges to one x: an Amber cut line."""
+    for start, end in cuts:
         a, b = x_of(start - .5), x_of(end - .5)   # frame edges: a sample sits at its frame's centre
         ctx.set_source_rgba(*STAGE, .65); ctx.rectangle(a, top, b - a, bottom - top); ctx.fill()
         ctx.set_source_rgb(*AMBER); ctx.set_line_width(1)
@@ -367,6 +368,10 @@ class RetimeEditor(Gtk.Box):
                 x,y = self._xy(cubic(*xs,j/40),cubic(*zs,j/40))
                 (ctx.move_to if j == 0 else ctx.line_to)(x,y)
             ctx.stroke()
+        # The curve runs over kept frames, so a cut has no width: both edges land on its kept position.
+        span = max(1, self._timing.trimmed_count - 1)
+        draw_cuts(ctx, self.settings.trim_cuts, lambda source: self._xy(kept_before(self._timing, math.ceil(source)) / span, 0)[0],
+                  12, height - 28)
         node = self.nodes[self.selected]
         if node.mode in ('linked','split'):
             nx,ny = self._xy(node.position,math.log2(node.speed))

@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- The Brightness and Camera motion graphs dim the frames cut with the Trim tools, edged in Amber like the timeline's cut points.
+- The Brightness, Camera motion and Exposure ramp graphs dim the frames cut with the Trim tools, edged in Amber like the timeline's cut points; the Speed curve marks each cut with an Amber line.
 
 ## 0.6.0 (pre-release, 17 December 2026)
 
