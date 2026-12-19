@@ -153,7 +153,7 @@ class DeflickerEditor(Gtk.Box):
             if self._runner: self._runner.cancel()
         force = force or bool(self._pending and self._pending[0] == self._generation and self._pending[3])
         self._pending = (self._generation, self.sequence, self.settings, force)
-        self.status.set_label('Analyzing source brightness…'); self.progress.set_visible(True); self.progress.set_fraction(0)
+        self.status.set_label('Analyzing source brightness…'); self.progress.set_visible(True); self.progress.set_fraction(0); self.progress.set_text(''); self._colour_progress()
         self.graph.queue_draw()
         self._start()
 
@@ -177,10 +177,13 @@ class DeflickerEditor(Gtk.Box):
         except Exception as failure: error = str(failure)
         GLib.idle_add(self._done, generation, error)
 
+    def _colour_progress(self):
+        getattr(self.owner, '_sync_colour_progress', lambda: None)()   # Colour drift's row shows this pass too
+
     def _progress(self, generation, value, total):
         if generation == self._generation and self._wanted is not None:
             self.progress.set_fraction(value/max(1,total)); self.progress.set_text(f'{value:,} / {total:,} source frames')
-            self.graph.queue_draw()
+            self.graph.queue_draw(); self._colour_progress()
         return False
 
     def _done(self, generation, error):
@@ -195,7 +198,7 @@ class DeflickerEditor(Gtk.Box):
                 self._result_key = self._wanted; self.graph_points = self.session.graph
                 self._ready_status()
             self.graph.queue_draw()
-            self.owner._cancel_still_preview(); self.owner._update_preview()
+            self.owner._cancel_still_preview(); self.owner._update_preview(); self._colour_progress()
         self._start()
         return False
 

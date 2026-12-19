@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- The Colour drift and Exposure ramp graphs take clicks and drags again: moved out of the Inspector, they kept its disabled state, so scrubbing and node editing did nothing.
+- The Colour drift graph scrubs and shows the playhead while its analysis runs, keeps its curve through node edits, and its row shows the colour analysis as a progress bar before proxy and effect building.
+- The Colour drift graph shows each frame's colour: Before and After strips of every frame's colour cast, a warm-above/cool-below backdrop, and the drift from the trend shaded orange (warmer) or blue (cooler).
 - The Brightness, Camera motion, Exposure ramp and Speed curve graphs run over kept frames, like the timeline: frames cut with the Trim tools are skipped and each cut shows as an Amber line.
 - The Exposure ramp graph shows the playhead as soon as the tool opens, not only after the frame changes.
 - Exposure ramp nodes: double-click the Exposure ramp graph to add a node, drag it to brighten or darken the ramp there. Projects now save as format 23; older builds cannot read them.

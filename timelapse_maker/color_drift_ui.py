@@ -5,9 +5,14 @@ axis and seeks ``owner.preview_slider``. Patches: ``color_drift_enabled``, ``col
 ``color_drift_window`` (odd 3–301), ``color_drift_nodes``. See cleanup_ui for the contract.
 The window passes in the analysed balance (``ExposureSession.color_graph``); the editor draws it and edits the nodes:
 
-- ``set_points(points)``: ``deflicker.read_color_graph`` rows ``(frame, measured, corrected, confidence)``, ``frame``
-  zero-based from In, ascending; balance is red minus blue in stops, ``corrected`` the trend Colour drift corrects
-  toward (at the chosen strength) without nodes. ``()`` clears the graph.
+- ``set_points(points)``: ``deflicker.read_color_graph`` rows ``(frame, measured, corrected, confidence, before,
+  after)``, ``frame`` zero-based from In, ascending; balance is red minus blue in stops, ``corrected`` the trend Colour
+  drift corrects toward (at the chosen strength) without nodes, ``before``/``after`` the frame's (R, G, B) in stops as
+  measured and as exported. ``()`` clears the graph.
+
+The graph draws each frame's colour cast in a Before and an After strip, a warm-above/cool-below backdrop, the gap
+between each frame and the trend shaded warm or cool, the measured balance coloured the same way, and the editable
+trend in Ink.
 - ``set_playhead(frame | None)``: the frame the viewer shows, zero-based from In (cheap; call on every preview frame).
 - ``set_status(text)``: e.g. why there is no graph yet.
 
@@ -23,16 +28,19 @@ curve panel.
 from bisect import bisect_left
 import math
 
+import cairo
+
 from gi.repository import Gdk, Gtk
 
 from .cleanup_ui import CleanupEditor
 from .deflicker import ev_anchors
 from .engine import MAX_COLOR_NODE_DELTA
-from .palette import CURVE, LINE_STRONG, MUTED, SELECTION, STAGE
+from .palette import INK, LINE, LINE_STRONG, MUTED, SELECTION, STAGE, _rgb
 from .retime_ui import GRAB, draw_cuts, draw_playhead, draw_readout, focus_keys, kept_at, kept_x, playhead_cursor
 from .stabilize import node_delta
 
-LEFT, RIGHT, TOP, NODE = 16, 16, 16, 5
+LEFT, RIGHT, TOP, NODE, STRIP = 16, 16, 16, 5, 10
+WARM, COOL = _rgb('#f0a35e'), _rgb('#6aa6f0')   # warmer (more red) and cooler (more blue) than the trend
 
 
 class ColorDriftEditor(CleanupEditor):
@@ -52,8 +60,10 @@ class ColorDriftEditor(CleanupEditor):
         self.add_row('Analysis window · frames', self.window, self.window)
         self.status = Gtk.Label(xalign=0, wrap=True, max_width_chars=34, css_classes=['dim-label'])
         self.append(self.status)
-        self.append(Gtk.Label(label='<span foreground="#a6aeb1">━ Measured red/blue balance</span>\n'
-                                    '<span foreground="#84c8d1">━ Corrected trend</span>', use_markup=True, xalign=0))
+        self.append(Gtk.Label(label='<span foreground="#f0a35e">━ Warmer</span> / <span foreground="#6aa6f0">━ cooler'
+                                    '</span> than the trend: measured red/blue balance\n'
+                                    '<span foreground="#e9ecea">━ Corrected trend</span> · strips: each frame\'s colour '
+                                    'before and after', use_markup=True, xalign=0, wrap=True, max_width_chars=34))
         self.graph = Gtk.DrawingArea(height_request=120, hexpand=True, vexpand=True)
         self.graph.update_property([Gtk.AccessibleProperty.LABEL], ['Colour drift graph'])
         self.graph.set_draw_func(self._draw)
@@ -179,12 +189,12 @@ class ColorDriftEditor(CleanupEditor):
         return None
 
     def _near_playhead(self, x):
-        return self.playhead is not None and bool(self.points) and abs(x - self._x(self.playhead)) <= GRAB
+        return self.playhead is not None and self._timing() is not None and abs(x - self._x(self.playhead)) <= GRAB
 
     # Pointer and keys.
     def _begin(self, _gesture, x, y):
         self.graph.grab_focus()
-        if not self.points or self._timing() is None: return
+        if self._timing() is None: return   # scrubbing needs only the clip's timing, not the analysis
         self.owner.play_button.set_active(False)
         hit = self._hit(x, y)
         if hit is not None:   # pick a node: select it, show its frame, and drag it up or down
@@ -259,17 +269,30 @@ class ColorDriftEditor(CleanupEditor):
 
     def _draw(self, _area, ctx, width, height):
         self._sync_buttons()   # the clip's timing can arrive after the points; every redraw follows it
-        left, right, top, bottom = LEFT, width - RIGHT, TOP, height - 30
-        ctx.set_line_width(1); ctx.set_source_rgb(*LINE_STRONG)
-        for i in range(4):
-            y = top + (bottom - top) * i / 3; ctx.move_to(left, y); ctx.line_to(right, y); ctx.stroke()
+        left, right = LEFT, width - RIGHT
+        strips, bottom = TOP, height - 30          # Before/After colour strips, then the balance plot
+        top = strips + 2 * (STRIP + 2) + 4
         points = self.points
         if not points:
+            ctx.set_line_width(1); ctx.set_source_rgb(*LINE_STRONG)
+            for i in range(4):
+                y = top + (bottom - top) * i / 3; ctx.move_to(left, y); ctx.line_to(right, y); ctx.stroke()
             ctx.set_source_rgb(*MUTED); ctx.set_font_size(12)
             text = ('Choose a sequence' if self.settings is None else 'No colour analysis yet'
                     if self.settings.color_drift_enabled else 'Turn on Apply colour drift correction to analyse the colour')
             ctx.move_to(max(16, (width - ctx.text_extents(text).x_advance) / 2), (top + bottom) / 2); ctx.show_text(text)
+            if self._timing() is not None:   # the timeline still scrubs while the analysis runs
+                draw_cuts(ctx, self._timing(), left, right, strips, bottom)
+                if self.playhead is not None: draw_playhead(ctx, self._x(self.playhead), bottom)
             return
+        # Warm above, cool below: red − blue rises as the light warms.
+        backdrop = cairo.LinearGradient(0, top, 0, bottom)
+        backdrop.add_color_stop_rgba(0, *WARM, .16); backdrop.add_color_stop_rgba(.5, *WARM, 0)
+        backdrop.add_color_stop_rgba(.5, *COOL, 0); backdrop.add_color_stop_rgba(1, *COOL, .16)
+        ctx.set_source(backdrop); ctx.rectangle(left, top, right - left, bottom - top); ctx.fill()
+        ctx.set_line_width(1); ctx.set_source_rgb(*LINE_STRONG)
+        for i in range(4):
+            y = top + (bottom - top) * i / 3; ctx.move_to(left, y); ctx.line_to(right, y); ctx.stroke()
         timing, start, count = self._timing(), self._start(), self._count()
         if timing is not None:
             points = tuple(p for p in points if timing.kept_position(start + p[0]) is not None) or points
@@ -278,10 +301,10 @@ class ColorDriftEditor(CleanupEditor):
             label_of = lambda fraction: start + 1 + round((count - 1) * fraction)
         on = self.settings is not None and self.settings.color_drift_enabled
         anchors = self._anchors()
-        series = [[p[1] for p in points]]
-        if on: series.append([p[2] + node_delta(anchors, 0, p[0], count) for p in points])
+        measured = [p[1] for p in points]
+        trend = [p[2] + node_delta(anchors, 0, p[0], count) for p in points] if on else None
         nodes = [(f, d) for f, d in self._nodes() if 0 <= f - start < count] if on else []
-        values = [v for vs in series for v in vs] + [self._auto(f - start) + d for f, d in nodes]
+        values = measured + (trend or []) + [self._auto(f - start) + d for f, d in nodes]
         if self._drag is not None and self._range is not None:
             low, high = self._range   # a dragged node stays under the pointer: no rescale until the drag ends
         else:
@@ -290,32 +313,79 @@ class ColorDriftEditor(CleanupEditor):
             low, high = self._range = middle - half, middle + half
         self._scale = (bottom - top) / (high - low)
         self._y = y_of = lambda v: bottom - (v - low) * self._scale
-        for vs, colour in zip(series, (MUTED, CURVE)):
-            ctx.set_source_rgb(*colour); ctx.set_line_width(1.5)
-            for j, (p, v) in enumerate(zip(points, vs)):
-                (ctx.move_to if j == 0 else ctx.line_to)(self._x(p[0]), y_of(v))
+        xs = [self._x(p[0]) for p in points]
+        self._draw_strips(ctx, points, xs, left, right, strips, on)
+        # Drift: the gap to the trend, shaded warm where a frame is warmer than it and cool where cooler.
+        reference = trend or [sum(measured) / len(measured)] * len(measured)
+        spread = max(.02, max(abs(m - r) for m, r in zip(measured, reference)))
+        for j in range(len(points) - 1):
+            drift = (measured[j] + measured[j + 1] - reference[j] - reference[j + 1]) / 2
+            ctx.move_to(xs[j], y_of(measured[j])); ctx.line_to(xs[j + 1], y_of(measured[j + 1]))
+            ctx.line_to(xs[j + 1], y_of(reference[j + 1])); ctx.line_to(xs[j], y_of(reference[j])); ctx.close_path()
+            ctx.set_source_rgba(*(WARM if drift > 0 else COOL), .12 + .3 * min(1, abs(drift) / spread)); ctx.fill()
+        ctx.set_line_width(1.5); ctx.set_line_cap(cairo.LINE_CAP_ROUND)
+        for j in range(len(points) - 1):   # the measured balance, coloured by how far it drifts and which way
+            drift = (measured[j] + measured[j + 1] - reference[j] - reference[j + 1]) / 2
+            ctx.set_source_rgb(*_mix(MUTED, WARM if drift > 0 else COOL, min(1, abs(drift) / spread)))
+            ctx.move_to(xs[j], y_of(measured[j])); ctx.line_to(xs[j + 1], y_of(measured[j + 1])); ctx.stroke()
+        if trend:
+            ctx.set_source_rgb(*INK); ctx.set_line_width(2)
+            for j, (x, v) in enumerate(zip(xs, trend)): (ctx.move_to if j == 0 else ctx.line_to)(x, y_of(v))
             ctx.stroke()
-        if timing is not None: draw_cuts(ctx, timing, left, right, top, bottom)
+        if timing is not None: draw_cuts(ctx, timing, left, right, strips, bottom)
         ctx.set_source_rgb(*MUTED); ctx.set_font_size(11)
         for fraction in (0, .5, 1):
             label = f'{label_of(fraction):03}'
             ctx.move_to(left + (right - left) * fraction - (len(label) * 6 if fraction == 1 else 0), height - 8)
             ctx.show_text(label)
+        ctx.set_font_size(10)
+        for text, y in (('warmer', top + 11), ('cooler', bottom - 4)):
+            ctx.set_source_rgb(*(WARM if text == 'warmer' else COOL))
+            ctx.move_to(right - ctx.text_extents(text).x_advance - 4, y); ctx.show_text(text)
         if self.playhead is not None:
             x = self._x(self.playhead)
             draw_playhead(ctx, x, bottom)
             point = self._point()
             if point is not None:
                 dots = [(point[1], MUTED)]
-                if on: dots.append((self._auto(point[0]) + node_delta(anchors, 0, point[0], count), CURVE))
+                if on: dots.append((self._auto(point[0]) + node_delta(anchors, 0, point[0], count), INK))
                 for value, colour in dots:
                     ctx.set_source_rgb(*colour); ctx.arc(self._x(point[0]), y_of(value), 3.5, 0, math.tau); ctx.fill()
             draw_readout(ctx, x, self.readout(), width)
         for f, d in nodes:   # diamonds on the trend, over the playhead dots; the selected one in Selection blue
             x, y = self._node_xy(f, d)
             ctx.move_to(x, y - NODE); ctx.line_to(x + NODE, y); ctx.line_to(x, y + NODE); ctx.line_to(x - NODE, y)
-            ctx.close_path(); ctx.set_source_rgb(*(SELECTION if f == self.selected else CURVE))
+            ctx.close_path(); ctx.set_source_rgb(*(SELECTION if f == self.selected else INK))
             ctx.fill_preserve(); ctx.set_source_rgb(*STAGE); ctx.set_line_width(1); ctx.stroke()
+
+    def _draw_strips(self, ctx, points, xs, left, right, top, on):
+        """Each frame's colour cast before and after correction, exaggerated alike so drift is visible and the
+        After strip reads as even when the correction works."""
+        def casts(rows):
+            out = []
+            for r, g, b in rows:
+                level = (r + g + b) / 3
+                out.append((r - level, g - level, b - level))
+            mean = [sum(c[i] for c in out) / len(out) for i in range(3)]
+            return [tuple(c[i] - mean[i] for i in range(3)) for c in out]
+        before = casts(p[4] for p in points)
+        after = casts(p[5] for p in points) if on else None
+        gain = 1.6 / max(.1, max(abs(v) for c in before for v in c))   # the largest cast shows strongly
+        edges = [left] + [(a + b) / 2 for a, b in zip(xs, xs[1:])] + [right]
+        ctx.set_font_size(9)
+        for row, (label, cast) in enumerate((('Before', before), ('After', after))):
+            y = top + row * (STRIP + 2)
+            if cast is None:
+                ctx.set_source_rgb(*LINE); ctx.rectangle(left, y, right - left, STRIP); ctx.fill()
+            for j, c in enumerate(cast or ()):
+                ctx.set_source_rgb(*(max(0, min(1, .42 * 2 ** (gain * v))) for v in c))
+                ctx.rectangle(edges[j], y, edges[j + 1] - edges[j] + .5, STRIP); ctx.fill()
+            ctx.set_source_rgba(*STAGE, .7); ctx.rectangle(left, y, ctx.text_extents(label).x_advance + 6, STRIP); ctx.fill()
+            ctx.set_source_rgb(*INK); ctx.move_to(left + 3, y + STRIP - 2); ctx.show_text(label)
+
+
+def _mix(a, b, t):
+    return tuple(x + (y - x) * t for x, y in zip(a, b))
 
 
 def _clamp(delta):

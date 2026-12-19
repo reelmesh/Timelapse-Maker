@@ -1808,6 +1808,8 @@ class MainWindow(Adw.ApplicationWindow):
             Gtk.Box.remove(graph.get_parent(), graph)
             graph.set_vexpand(True)
             self.curve_stack.add_named(graph, name)
+            # Built inside an insensitive editor, it kept that inherited state across the move: clear it.
+            graph.set_sensitive(False); graph.set_sensitive(True)
         from .stabilize_graph import StabilizeGraph
         self.stabilize_graph = StabilizeGraph(self)
         self.curve_stack.add_named(self.stabilize_graph.panel, 'stabilize')
@@ -2144,7 +2146,13 @@ class MainWindow(Adw.ApplicationWindow):
         editor = getattr(self, 'cleanup_editors', {}).get('color_drift')
         deflicker = getattr(self, 'deflicker_editor', None)
         if editor is None or deflicker is None: return
-        points = deflicker.session.color_graph if deflicker.ready else ()
+        wanted = deflicker._wanted
+        if deflicker.ready:
+            points, self._color_drift_analysis = deflicker.session.color_graph, wanted[0]
+        elif wanted is not None and deflicker._failed_key != wanted and wanted[0] == getattr(self, '_color_drift_analysis', None):
+            points = editor.points   # a node or strength edit rewrites only the curve: keep the graph usable meanwhile
+        else:
+            points = ()
         settings = deflicker.settings
         status = ('' if points or settings is None or not settings.color_drift_enabled
                   else f'Analysis unavailable: {deflicker._error}' if deflicker._error else 'Analysing the colour balance…')
@@ -2152,6 +2160,19 @@ class MainWindow(Adw.ApplicationWindow):
         if key == getattr(self, '_color_drift_graph_key', None): return
         self._color_drift_graph_key = key
         editor.set_points(points); editor.set_status(status)
+
+    def _colour_analysis(self):
+        """(fraction, text) while the colour pass Colour drift waits on runs, else None."""
+        editor, deflicker = getattr(self, 'cleanup_editors', {}).get('color_drift'), getattr(self, 'deflicker_editor', None)
+        if editor is None or deflicker is None or editor.settings is None or not editor.settings.color_drift_enabled: return None
+        if deflicker._wanted is None or deflicker.ready or deflicker._failed_key == deflicker._wanted: return None
+        return deflicker.progress.get_fraction(), f"Analysing colour balance · {deflicker.progress.get_text() or 'starting…'}"
+
+    def _sync_colour_progress(self) -> None:
+        """Colour drift's row follows its analysis pass, then falls back to proxy and effect building."""
+        analysis = self._colour_analysis()
+        if analysis is not None: self.cleanup_editors['color_drift'].set_progress(*analysis)
+        else: self._refresh_cache_views()
 
     def _refresh_ramp_graph(self, settings) -> None:
         """Read the camera exposure steps off the GTK thread; only the newest request is shown."""
@@ -2286,7 +2307,7 @@ class MainWindow(Adw.ApplicationWindow):
             self.curve_subtitle.set_label({'retime': 'Output speed over clip source time',
                                            'deflicker': 'Measured and corrected brightness per frame',
                                            'ramp': 'Camera exposure settings (steps) and the smoothed ramp. Double-click to add a node, drag it to adjust',
-                                           'color_drift': 'Measured red/blue balance (grey) and the corrected trend (cyan). Double-click to add a node, drag it to adjust',
+                                           'color_drift': 'Each frame warmer (orange) or cooler (blue) than the corrected trend (white); strips show the colour before and after. Double-click to add a node, drag it to adjust',
                                            'stabilize': 'Camera path (grey), motion kept (cyan), shake removed (shaded),'
                                                         ' unsure frames (amber). Double-click to add a node, drag it to '
                                                         'reshape what is kept'}[tool])
@@ -4651,6 +4672,8 @@ class MainWindow(Adw.ApplicationWindow):
             busy = self.cache_status.get_visible() and self.cache_bar.get_visible()
             for kind, editor in getattr(self, 'cleanup_editors', {}).items():
                 if kind == 'stabilize' and getattr(self, '_stabilize_runner', None): continue  # its analysis bar wins
+                if kind == 'color_drift' and self._colour_analysis() is not None:
+                    editor.set_progress(*self._colour_analysis()); continue
                 on = busy and editor.settings is not None and getattr(editor.settings, editor.ENABLE)
                 editor.set_progress(self.cache_bar.get_fraction() if on else None, self.cache_label.get_label())
         finished = getattr(self, '_finished_cache', None)
