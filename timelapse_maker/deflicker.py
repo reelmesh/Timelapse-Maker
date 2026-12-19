@@ -121,14 +121,26 @@ def _check_fit_options(window, strength, name):
         raise ValueError(f'{name} strength must be between 0 and 1')
 
 
+def ev_anchors(nodes, trim_start, count):
+    """``stabilize.axis_nodes`` anchors of exposure nodes ``(source frame, delta EV)`` in the trimmed decode
+    domain (row = frame − trim_start, rows 0..count − 1 including cut rows); nodes outside are dropped.
+
+    ``stabilize.node_delta(anchors, 0, row, count)`` is then the delta at a row: linear between nodes, with
+    implicit zero anchors at In and Out unless a node sits there."""
+    from .stabilize import axis_nodes
+    return axis_nodes(tuple((f - trim_start, 0, d) for f, d in nodes if 0 <= f - trim_start < count), 0, count)
+
+
 def write_curve(destination, rows_total, *, samples=None, channels=None, ramp=None, deflicker=None,
-                color=None, cuts=(), cancelled=lambda: False):
+                color=None, cuts=(), cancelled=lambda: False, ramp_nodes=()):
     """Compose ramp + deflicker + colour drift into one decode-domain curve, atomically.
 
     ``ramp`` is a per-row stops sequence (cut rows 0) or None; ``deflicker`` and ``color`` are
     (window, strength) or None and need ``samples`` (PTMLUMA1) / ``channels`` (PTMRGB01).
     Deflicker fits measured brightness after the ramp. Writes PTMEXPO3 when colour drift is
     on, else PTMEXPO1; every value is capped at ±4 stops. Cut rows get a neutral correction.
+    ``ramp_nodes`` is an ``ev_anchors`` list (passed only while the ramp applies); its delta is added to each
+    kept row's total after the Deflicker fit.
     """
     if deflicker is not None:
         _check_fit_options(*deflicker, 'Deflicker')
@@ -154,6 +166,8 @@ def write_curve(destination, rows_total, *, samples=None, channels=None, ramp=No
     stats = {'skipped': 0, 'limited': 0}
     colour_stats = {'skipped': 0, 'limited': 0}
     ramp_at = (lambda row: 0.) if ramp is None else ramp.__getitem__
+    from .stabilize import node_delta
+    node_at = (lambda row: 0.) if not ramp_nodes else (lambda row: node_delta(ramp_nodes, 0, row, rows_total))
     zero = iter(lambda: 0., None)
     brightness = zero if deflicker is None else _fit(
         ((value + ramp_at(row), weight) for row, (value, weight) in
@@ -179,7 +193,7 @@ def write_curve(destination, rows_total, *, samples=None, channels=None, ramp=No
             output.write(HEADER.pack(magic, rows_total, record.size))
             written = 0
             for row, d, r, b in zip(_kept_rows(rows_total, cuts), brightness, red, blue):
-                total = ramp_at(row) + d
+                total = ramp_at(row) + node_at(row) + d
                 values = (total,) if color is None else (total + r, total, total + b)
                 output.write(neutral * (row - written) + record.pack(*map(capped, values)))
                 written = row + 1
@@ -320,7 +334,8 @@ def curve_key(settings):
     """Everything a correction curve depends on beyond its analysis."""
     return (settings.deflicker_strength, settings.deflicker_window, tuple(getattr(settings, 'trim_cuts', ())),
             deflicker_active(settings), ramp_active(settings), settings.ramp_window,
-            color_drift_active(settings), settings.color_drift_strength, settings.color_drift_window)
+            color_drift_active(settings), settings.color_drift_strength, settings.color_drift_window,
+            settings.ramp_nodes)
 
 
 class ExposureSession:
@@ -376,7 +391,9 @@ class ExposureSession:
                 self.curve, self.analysis.frame_count, samples=self.analysis.samples, channels=self.analysis.channels,
                 ramp=ramp, cuts=cuts, cancelled=runner._cancelled.is_set,
                 deflicker=(settings.deflicker_window, settings.deflicker_strength) if deflicker_active(settings) else None,
-                color=(settings.color_drift_window, settings.color_drift_strength) if channels else None), **report}
+                color=(settings.color_drift_window, settings.color_drift_strength) if channels else None,
+                ramp_nodes=ev_anchors(settings.ramp_nodes, settings.trim_start, self.analysis.frame_count)
+                if ramp is not None else ()), **report}   # no metadata: no ramp, and no hidden node offsets
             self.graph = read_graph(self.analysis.samples, self.curve) if self.analysis.samples else ()
             self.curve_key = wanted
         return self

@@ -2248,7 +2248,7 @@ class MainWindow(Adw.ApplicationWindow):
                                         'stabilize': 'Camera motion'}[tool])
             self.curve_subtitle.set_label({'retime': 'Output speed over clip source time',
                                            'deflicker': 'Measured and corrected brightness per frame',
-                                           'ramp': 'Camera exposure settings (steps) and the smoothed ramp',
+                                           'ramp': 'Camera exposure settings (steps) and the smoothed ramp. Double-click to add a node, drag it to adjust',
                                            'stabilize': 'Camera path (grey), motion kept (cyan), shake removed (shaded),'
                                                         ' unsure frames (amber). Double-click to add a node, drag it to '
                                                         'reshape what is kept'}[tool])
