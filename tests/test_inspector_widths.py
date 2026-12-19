@@ -37,7 +37,7 @@ def natural_width(Gtk, widget):
 
 @pytest.mark.parametrize('module, name', [
     ('pan_zoom_ui', 'PanZoomEditor'), ('straighten_ui', 'StraightenEditor'), ('warp_ui', 'WarpEditor'),
-    ('lens_ui', 'LensEditor'), ('retime_ui', 'RetimeEditor')])
+    ('lens_ui', 'LensEditor')])
 def test_inspector_editor_width(gtk, module, name):
     import importlib
     editor = getattr(importlib.import_module('timelapse_maker.' + module), name)(owner(gtk))
@@ -47,9 +47,11 @@ def test_inspector_editor_width(gtk, module, name):
 def test_retime_without_graph(gtk):
     from timelapse_maker.retime_ui import RetimeEditor
     editor = RetimeEditor(owner(gtk))
-    assert editor.graph.get_parent() is editor and editor.graph.get_vexpand()
-    assert 0 < editor.graph.get_size_request()[1] <= 160
-    gtk.Box.remove(editor, editor.graph)  # as app.py moves it; `editor.remove` is the Remove-node button
+    assert editor.graph_panel.get_parent() is editor and editor.graph.get_parent() is editor.graph_panel
+    assert editor.graph.get_vexpand() and 0 < editor.graph.get_size_request()[1] <= 160
+    for node_control in (editor.add, editor.remove, editor.frame, editor.speed, *editor.modes.values()):
+        assert node_control.is_ancestor(editor.graph_panel)   # node controls ride above the graph
+    gtk.Box.remove(editor, editor.graph_panel)  # as app.py moves it; `editor.remove` is the Remove-node button
     assert natural_width(gtk, editor) <= LIMIT
 
 

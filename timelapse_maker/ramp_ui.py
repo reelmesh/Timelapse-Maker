@@ -15,7 +15,8 @@ zero at In and Out, as Stabilize's motion nodes do. While the ramp is applied: d
 (N at the playhead), drag it up or down (Up/Down 0.1 EV, Shift 0.5), right-click or Delete removes it; each edit is
 one undo step. Click or drag elsewhere seeks; arrows step frames.
 
-``editor.graph`` is a DrawingArea the window may move to the curve panel, as with Deflicker.
+``editor.graph_panel`` (Add node / Delete node bar over the ``editor.graph`` DrawingArea) is what the window moves
+to the curve panel, as with Stabilize's ``panel``.
 """
 from bisect import bisect_left
 import math
@@ -61,22 +62,41 @@ class RampEditor(CleanupEditor):
             motion = Gtk.EventControllerMotion()
             motion.connect('motion', lambda _c, x, y: playhead_cursor(self.graph, self._near_playhead(x) and self._hit(x, y) is None))
             motion.connect('leave', lambda *_: playhead_cursor(self.graph, False)); self.graph.add_controller(motion)
-        self.append(self.graph)
+        # Toolbar over the graph, as Stabilize's; app.py moves graph_panel (bar + graph) to the curve panel.
+        bar = Gtk.Box(spacing=4, margin_start=LEFT - 4, margin_top=2)
+        self.add_button = Gtk.Button(label='Add node', css_classes=['compact-button'], sensitive=False,
+                                     tooltip_text='Add a node on the ramp at the playhead (N)')
+        self.add_button.connect('clicked', lambda *_: self.add_at_playhead())
+        self.delete_button = Gtk.Button(label='Delete node', css_classes=['compact-button'], sensitive=False,
+                                        tooltip_text='Remove the selected node (Delete)')
+        self.delete_button.connect('clicked', lambda *_: self.delete_selected())
+        bar.append(self.add_button); bar.append(self.delete_button)
+        self.graph_panel = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, vexpand=True)
+        self.graph_panel.append(bar); self.graph_panel.append(self.graph)
+        self.append(self.graph_panel)
         self.finish()
+
+    def _redraw(self):
+        self._sync_buttons(); self.graph.queue_draw()
+
+    def _sync_buttons(self):
+        editable = self._editable()
+        self.add_button.set_sensitive(editable and self.playhead is not None)
+        self.delete_button.set_sensitive(editable and self.selected is not None)
 
     def _sync(self, s):
         self.window.set_value(s.ramp_window)
         if self.selected is not None and self.selected not in {f for f, _ in s.ramp_nodes}: self.selected = None
-        self.graph.queue_draw()
+        self._redraw()
 
     def set_points(self, points) -> None:
         self.points = tuple(points)
-        self.graph.queue_draw()
+        self._redraw()
 
     def set_playhead(self, frame) -> None:
         if frame != self.playhead:
             self.playhead = frame
-            self.graph.queue_draw()
+            self._redraw()
 
     def set_status(self, text: str) -> None:
         self.status.set_label(text)
@@ -111,7 +131,7 @@ class RampEditor(CleanupEditor):
 
     def _commit(self, nodes):
         nodes = tuple(sorted(nodes))
-        self.graph.queue_draw()
+        self._redraw()
         if nodes != self.settings.ramp_nodes: self.emit_patch(ramp_nodes=nodes)
 
     def _add(self, row):
@@ -170,8 +190,8 @@ class RampEditor(CleanupEditor):
             self.selected = hit
             self._drag = (hit, dict(self._nodes())[hit], self._nodes())
             self._scrub = (self._x(hit - self._start()), None); self._seek(self._scrub[0]); self._scrub = None
-            self.graph.queue_draw(); return
-        if self.selected is not None: self.selected = None; self.graph.queue_draw()
+            self._redraw(); return
+        if self.selected is not None: self.selected = None; self._redraw()
         start = self._x(self.playhead) if self._near_playhead(x) else x   # grabbing the line does not jump
         self._scrub = (start, None); self._seek(start)
 
@@ -180,7 +200,7 @@ class RampEditor(CleanupEditor):
             frame, delta, original = self._drag
             value = _clamp(round(delta - dy / max(1e-9, self._scale), 3))   # screen up = brighter
             self._draft = tuple((f, value if f == frame else d) for f, d in original)
-            self.graph.queue_draw()
+            self._redraw()
         elif self._scrub:
             self._seek(self._scrub[0] + dx)
 
@@ -237,6 +257,7 @@ class RampEditor(CleanupEditor):
         return text + (f' · node {delta:+.2f} EV' if delta is not None else '')
 
     def _draw(self, _area, ctx, width, height):
+        self._sync_buttons()   # the clip's timing can arrive after the points; every redraw follows it
         left, right, top, bottom = LEFT, width - RIGHT, TOP, height - 30
         ctx.set_line_width(1); ctx.set_source_rgb(*LINE_STRONG)
         for i in range(4):

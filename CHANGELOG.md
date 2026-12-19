@@ -7,6 +7,9 @@
 - Exposure ramp nodes: double-click the Exposure ramp graph to add a node, drag it to brighten or darken the ramp there. Projects now save as format 23; older builds cannot read them.
 - Each Inspector row ends with a smaller on/off switch and a Reset button that returns that correction to its defaults on the current clip, as one undo step.
 - Stabilize shows its camera-motion analysis as a progress bar, like Deflicker. Exposure ramp, Colour drift and Denoise show proxy and effect-frame building in their own rows.
+- Colour drift has its own graph: measured red/blue balance and the corrected trend, with nodes to warm or cool the trend at any frame. Projects now save as format 24; older builds cannot read them.
+- Node controls (add, delete, node type, frame and speed) sit in a toolbar above each graph, as in Stabilize: Speed curve, Exposure ramp, Colour drift and Camera motion.
+- Tool progress bars in the Inspector draw their blue fill (they showed only the grey trough). Spots and Stabilize also show proxy building in their rows, and Stabilize's analysis no longer waits behind the still preview.
 - Level no longer fails the render when its horizon line lies outside a crop drawn later: rotation uses only the angle. Perspective edges outside the crop still need redrawing.
 
 ## 0.6.0 (pre-release, 17 December 2026)
