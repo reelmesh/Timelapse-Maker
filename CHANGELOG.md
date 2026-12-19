@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- The Brightness, Camera motion and Exposure ramp graphs dim the frames cut with the Trim tools, edged in Amber like the timeline's cut points; the Speed curve marks each cut with an Amber line.
+- The Brightness, Camera motion, Exposure ramp and Speed curve graphs run over kept frames, like the timeline: frames cut with the Trim tools are skipped and each cut shows as an Amber line.
 - The Exposure ramp graph shows the playhead as soon as the tool opens, not only after the frame changes.
 
 ## 0.6.0 (pre-release, 17 December 2026)

@@ -23,7 +23,7 @@ import math
 from gi.repository import Gdk, Gtk
 
 from .palette import AMBER, CURVE, LINE_STRONG, MUTED, SELECTION, STAGE
-from .retime_ui import GRAB, draw_cuts, draw_playhead, draw_readout, focus_keys, kept_before, playhead_cursor
+from .retime_ui import GRAB, draw_cuts, draw_playhead, draw_readout, focus_keys, kept_at, kept_before, kept_x, playhead_cursor
 from .stabilize import axis_nodes, node_delta
 
 LEFT, RIGHT, TOP = 28, 16, 18
@@ -128,12 +128,19 @@ class StabilizeGraph(Gtk.DrawingArea):
     def _nudge(self, step):
         self._commit((f, a, round(d + step, 3) if (f, a) == self.selected else d) for f, a, d in self.nodes)
 
-    # Geometry: frames span the analysed In..Out range (cut frames keep their place, as in the motion file).
+    # Geometry: indices are trimmed (In = 0, cut frames included, as in the motion file); x runs over kept frames,
+    # so cut frames are skipped and each cut is one line, as on the timeline.
     def _x(self, index):
-        return LEFT + max(0, min(1, index / max(1, self.count - 1))) * max(1, self.get_width() - LEFT - RIGHT)
+        timing = self.owner._preview_timing
+        if timing is None:
+            return LEFT + max(0, min(1, index / max(1, self.count - 1))) * max(1, self.get_width() - LEFT - RIGHT)
+        return kept_x(timing, self.first + index, LEFT, self.get_width() - RIGHT)
 
     def _index(self, x):
-        return round(max(0, min(1, (x - LEFT) / max(1, self.get_width() - LEFT - RIGHT))) * max(1, self.count - 1))
+        timing = self.owner._preview_timing
+        if timing is None:
+            return round(max(0, min(1, (x - LEFT) / max(1, self.get_width() - LEFT - RIGHT))) * max(1, self.count - 1))
+        return timing.kept_source(kept_at(timing, x, LEFT, self.get_width() - RIGHT)) - self.first
 
     def _auto_kept(self, axis, index):
         """The automatic kept path at a frame, interpolated between graph samples."""
@@ -259,7 +266,9 @@ class StabilizeGraph(Gtk.DrawingArea):
             ctx.move_to(max(16, (width - ctx.text_extents(self.message).x_advance) / 2), (top + bottom) / 2 + 4)
             ctx.show_text(self.message)
             return
-        points, trimmed = self.points, self._trimmed()
+        timing, trimmed = self.owner._preview_timing, self._trimmed()
+        points = self.points if timing is None else tuple(
+            p for p in self.points if timing.kept_position(self.first + p[0]) is not None) or self.points
         anchors = [axis_nodes(trimmed, a, self.count) for a in (0, 1)]   # once per draw, not per sample
         kept = [[p[3 + a] + node_delta(anchors[a], a, p[0], self.count) for p in points] for a in (0, 1)]
         xs = [self._x(p[0]) for p in points]
@@ -294,12 +303,10 @@ class StabilizeGraph(Gtk.DrawingArea):
                 ctx.move_to(x, y - NODE); ctx.line_to(x + NODE, y); ctx.line_to(x, y + NODE); ctx.line_to(x - NODE, y)
                 ctx.close_path(); ctx.set_source_rgb(*(SELECTION if (f, a) == self.selected else CURVE))
                 ctx.fill_preserve(); ctx.set_source_rgb(*STAGE); ctx.set_line_width(1); ctx.stroke()
-        if self.owner._preview_timing is not None:
-            draw_cuts(ctx, self.owner._preview_timing.settings.trim_cuts, lambda source: self._x(source - self.first), top, bottom)
+        if timing is not None: draw_cuts(ctx, timing, left, right, top, bottom)
         ctx.set_font_size(11); ctx.set_source_rgb(*MUTED)
-        last = self.count - 1
         for fraction in (0, .5, 1):
-            label = f'{self.first + 1 + round(last * fraction):03}'
+            label = f'{self.first + 1 + self._index(left + (right - left) * fraction):03}'
             advance = ctx.text_extents(label).x_advance
             ctx.move_to(left + (right - left) * fraction - advance * fraction, height - 8); ctx.show_text(label)
         text = f'Lane height {span:.1f} px'

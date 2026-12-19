@@ -1370,7 +1370,7 @@ class MainWindow(Adw.ApplicationWindow):
         self.deflicker_editor = DeflickerEditor(self)
         self.timing_content.append(self.deflicker_editor)
         # Clean-up tools (docs/CLEANUP_TOOLS.md): pure Inspector bodies that send RenderSettings patches.
-        self.cleanup_editors = {'ramp': RampEditor(self._change_cleanup), 'color_drift': ColorDriftEditor(self._change_cleanup),
+        self.cleanup_editors = {'ramp': RampEditor(self._change_cleanup, self), 'color_drift': ColorDriftEditor(self._change_cleanup),
                                 'spots': SpotsEditor(self._change_cleanup), 'stabilize': StabilizeEditor(self._change_cleanup),
                                 'denoise': DenoiseEditor(self._change_cleanup)}
         self.ramp_editor, self.spots_editor = self.cleanup_editors['ramp'], self.cleanup_editors['spots']
