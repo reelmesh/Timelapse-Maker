@@ -5538,7 +5538,7 @@ class MainWindow(Adw.ApplicationWindow):
             self._sync_transform_editor()   # not per playback frame: playback stays cheap
         if hasattr(getattr(self, 'deflicker_editor', None), 'update_playhead'):
             self.deflicker_editor.update_playhead(self._source_preview_index(self._preview_index))
-        if hasattr(self, 'ramp_editor') and self.ramp_editor.get_mapped():
+        if hasattr(self, 'ramp_editor'):   # cheap: redraws only when the frame changes, so a hidden graph is current when shown
             source = self._source_preview_index(self._preview_index)
             self.ramp_editor.set_playhead(None if source is None else source - self._trim_start)
         if hasattr(self, 'stabilize_graph'):   # cheap: redraws only when the frame changes
