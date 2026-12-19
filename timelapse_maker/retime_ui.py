@@ -9,6 +9,7 @@ from .palette import AMBER, CURVE, GUIDE, LINE_STRONG, MUTED, PLAYHEAD, SELECTIO
 from .retime import (RetimeNode, MAX_NODES, MIN_SPEED, MAX_SPEED, MIN_LEVEL, MAX_LEVEL,
                      MODES, change_mode, handle, move_handle, replace_node, segments, cubic, speed_at)
 
+LEFT = 44  # graph plot's left edge, which the node toolbar lines up with
 GRAB = 6  # px either side of a playhead that a press or hover catches
 _RESIZE = []
 
@@ -100,12 +101,6 @@ def preset_nodes(key):
     return nodes
 
 
-def _label(text, widget=None):
-    """Inspector form label: dim 96 px column, wraps instead of widening the column."""
-    return Gtk.Label(label=text, xalign=0, wrap=True, max_width_chars=12, width_request=96,
-                     mnemonic_widget=widget, css_classes=['form-label'])
-
-
 class RetimeEditor(Gtk.Box):
     def __init__(self, owner):
         super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=8, hexpand=True, css_classes=['inspector-form'])
@@ -130,7 +125,6 @@ class RetimeEditor(Gtk.Box):
         self.append(Gtk.Label(label='Presets', xalign=0, css_classes=['form-label'])); self.append(presets)
         self.append(Gtk.Label(label='Double-click to add a node; drag square handles to shape the curve.',
                               wrap=True, xalign=0, max_width_chars=34, css_classes=['dim-label']))
-        # app.py moves the graph into the curve panel; nothing else depends on its position.
         self.graph = Gtk.DrawingArea(height_request=150, hexpand=True, vexpand=True)
         self.graph.set_draw_func(self._draw)
         click = Gtk.GestureClick(); click.connect('pressed', self._clicked); self.graph.add_controller(click)
@@ -140,39 +134,43 @@ class RetimeEditor(Gtk.Box):
         motion.connect('motion', lambda _c, x, _y: playhead_cursor(self.graph, self._near_playhead(x)))
         motion.connect('leave', lambda *_: playhead_cursor(self.graph, False)); self.graph.add_controller(motion)
         focus_keys(self.graph, owner)
-        self.append(self.graph)
-        form = Gtk.Grid(row_spacing=6, column_spacing=8)
-        modes = Gtk.Grid(row_spacing=2, column_spacing=12)
+        # Node toolbar over the graph, as Stabilize's: node type, previous/next, frame and speed, add/remove.
+        bar = Gtk.Box(spacing=4, margin_start=LEFT - 4, margin_top=2)
+        bar.update_property([Gtk.AccessibleProperty.LABEL], ['Selected node'])
         self.modes = {}
-        for i, name in enumerate(MODES):
-            button = Gtk.CheckButton(label=name.title())
+        for name in MODES:
+            button = Gtk.CheckButton(label=name.title(), tooltip_text=f'Node type: {name}')
             if self.modes: button.set_group(next(iter(self.modes.values())))
             button.connect('toggled', lambda b, m=name: self._mode(m) if b.get_active() else None)
-            self.modes[name] = button; modes.attach(button, i % 2, i // 2, 1, 1)
-        form.attach(_label('Selected node'), 0, 0, 1, 1); form.attach(modes, 1, 0, 1, 1)
+            self.modes[name] = button; bar.append(button)
+        bar.append(Gtk.Separator(orientation=Gtk.Orientation.VERTICAL))
+        for step, icon, label in ((-1, 'go-previous-symbolic', 'Previous node'), (1, 'go-next-symbolic', 'Next node')):
+            button = Gtk.Button(icon_name=icon, tooltip_text=label, css_classes=['compact-button'])
+            button.update_property([Gtk.AccessibleProperty.LABEL], [label])
+            button.connect('clicked', lambda _, step=step: self._select(step))
+            bar.append(button)
         self.frame = Gtk.SpinButton.new_with_range(1, 1_000_000_000, 1); self.frame.set_width_chars(6)
         self.speed = Gtk.SpinButton.new_with_range(MIN_SPEED, MAX_SPEED, .05); self.speed.set_digits(2); self.speed.set_width_chars(5)
-        for row, (label, widget) in enumerate((('Source frame', self.frame), ('Speed ×', self.speed)), 1):
-            widget.add_css_class('compact-spin'); widget.set_halign(Gtk.Align.START)
-            form.attach(_label(label, widget), 0, row, 1, 1); form.attach(widget, 1, row, 1, 1)
+        for label, widget in (('Frame', self.frame), ('Speed ×', self.speed)):
+            widget.add_css_class('compact-spin'); widget.set_valign(Gtk.Align.CENTER)
+            bar.append(Gtk.Label(label=label, mnemonic_widget=widget, css_classes=['dim-label'])); bar.append(widget)
             widget.connect('value-changed', self._numeric)
-        fields = Gtk.Box(spacing=4)
-        for step, icon, label in ((-1, 'go-previous-symbolic', 'Previous node'), (1, 'go-next-symbolic', 'Next node')):
-            button = Gtk.Button(icon_name=icon, tooltip_text=label)
-            button.connect('clicked', lambda _, step=step: self._select(step))
-            fields.append(button)
         self.frame.update_property([Gtk.AccessibleProperty.LABEL], ['Selected node source frame'])
         self.speed.update_property([Gtk.AccessibleProperty.LABEL], ['Selected node speed multiplier'])
-        self.add = Gtk.Button(icon_name='list-add-symbolic', tooltip_text='Add node'); self.add.connect('clicked', lambda *_: self._add())
-        self.remove = Gtk.Button(icon_name='list-remove-symbolic', tooltip_text='Remove node'); self.remove.connect('clicked', lambda *_: self._remove())
+        bar.append(Gtk.Separator(orientation=Gtk.Orientation.VERTICAL))
+        self.add = Gtk.Button(label='Add node', css_classes=['compact-button'],
+                              tooltip_text='Add a node on the curve at the playhead (double-click the graph also adds)')
+        self.add.connect('clicked', lambda *_: self._add())
+        self.remove = Gtk.Button(label='Delete node', css_classes=['compact-button'],
+                                 tooltip_text='Remove the selected node')
+        self.remove.connect('clicked', lambda *_: self._remove())
+        bar.append(self.add); bar.append(self.remove)
+        # app.py moves graph_panel (bar + graph) into the curve panel; nothing else depends on its position.
+        self.graph_panel = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, vexpand=True)
+        self.graph_panel.append(bar); self.graph_panel.append(self.graph)
+        self.append(self.graph_panel)
         reset = Gtk.Button(label='Reset curve'); reset.connect('clicked', lambda *_: self._apply((RetimeNode(0), RetimeNode(1)), multiplier=1))
         example = Gtk.Button(label='Load example'); example.connect('clicked', lambda *_: self._example())
-        node_actions = Gtk.Box(spacing=4, hexpand=True, halign=Gtk.Align.END)
-        for widget, label in ((self.add, 'Add node'), (self.remove, 'Remove node')):
-            widget.update_property([Gtk.AccessibleProperty.LABEL], [label]); node_actions.append(widget)
-        fields.append(node_actions)
-        form.attach(fields, 1, 3, 1, 1)
-        self.append(form)
         controls = Gtk.Box(spacing=8)
         controls.append(owner.retime_enabled)
         owner.retime_speed.set_width_chars(4)  # "8.0" at one decimal
@@ -214,6 +212,7 @@ class RetimeEditor(Gtk.Box):
         self.selected = min(self.selected, len(self.nodes)-1)
         self._timing = TimingMap(settings, sequence.frame_count) if sequence else None
         self.set_sensitive(sequence is not None)
+        self.graph_panel.set_sensitive(sequence is not None)   # it lives in the curve panel, outside this box
         self.sequence_controls.set_sensitive(sequence is not None)
         self._sync()
         self.graph.queue_draw()

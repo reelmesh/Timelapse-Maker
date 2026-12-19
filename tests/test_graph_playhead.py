@@ -230,6 +230,11 @@ def test_exposure_ramp_nodes_add_drag_nudge_delete_and_seek(gtk):
     alpha_at(ramp, ramp._draw, 432, 0, 0); ramp._move(None, 0, -150)      # a redraw mid-drag does not rescale
     assert ramp._draft == first and abs(first[0][1]) < 4
     ramp._end(None, 0, -150)
+    assert ramp.graph.get_parent() is ramp.graph_panel and ramp.graph_panel.get_parent() is ramp
+    assert ramp.add_button.get_sensitive() and ramp.delete_button.get_sensitive()   # toolbar over the graph
+    ramp.delete_button.emit('clicked')
+    assert ramp.settings.ramp_nodes == () and ramp.selected is None and not ramp.delete_button.get_sensitive()
+    ramp.add_button.emit('clicked'); assert ramp.settings.ramp_nodes[0][0] == 30   # at the playhead
     ramp._key(None, Gdk.KEY_Delete, 0, 0)
     assert ramp.settings.ramp_nodes == () and ramp.selected is None
     ramp._begin(None, 16 + 5*50, 60); ramp._end(None, 0, 0)              # empty area seeks: kept frame 50
@@ -237,3 +242,4 @@ def test_exposure_ramp_nodes_add_drag_nudge_delete_and_seek(gtk):
     ramp.emit_patch(**RampEditor.DEFAULTS); assert ramp.settings.ramp_nodes == ()
     ramp.sync(replace(ramp.settings, ramp_enabled=False)); ramp.add_at_playhead()   # off: nodes are not edited
     assert ramp.settings.ramp_nodes == () and not ramp._editable()
+    assert not ramp.add_button.get_sensitive() and not ramp.delete_button.get_sensitive()

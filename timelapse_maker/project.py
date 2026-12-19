@@ -15,7 +15,8 @@ from ._storage import atomic_write_text
 from .engine import RetimeNode, RenderSettings, Sequence, render_settings_from_dict
 
 
-PROJECT_VERSION = 23  # 23: Exposure ramp nodes (older files load without them)
+PROJECT_VERSION = 24  # 24: Colour drift nodes (older files load without them)
+# 23: Exposure ramp nodes (older files load without them)
 # 22: Stabilize nodes (older files load without them)
 # 21: clean-up tools in Timing; 20: Transform, Level's manual angle and flips move into it when loaded
 # 19: per-clip markers at source frames (older files load without them)
@@ -251,6 +252,7 @@ class Timing:
     color_drift_enabled: bool = False
     color_drift_strength: float = 1.
     color_drift_window: int = 25
+    color_drift_nodes: tuple[tuple[int, float], ...] = ()
     spots_enabled: bool = False
     spots: tuple[tuple[float, float, float], ...] = ()
     stabilize_enabled: bool = False

@@ -108,7 +108,7 @@ scale highlight { background: @selection; }
 /* Slider thumbs may carry the one small shadow (they sit over images). */
 scale slider { background: @ink; min-width: 12px; min-height: 12px; margin: -5px; border-radius: 6px; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5); }
 progressbar trough { background: @line_strong; min-height: 4px; border-radius: 2px; }
-progressbar progress { background: @selection; border-radius: 2px; }
+progressbar progress { min-height: 4px; background: @selection; border-radius: 2px; }  /* without a height GTK draws no fill */
 dropdown popover, popover contents { font-size: 12px; }
 gridview { background: transparent; }
 gridview > child { padding: 0; border-radius: 4px; }
