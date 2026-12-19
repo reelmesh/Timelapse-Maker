@@ -78,7 +78,8 @@ def test_loading_legacy_preset_does_not_change_saved_timing(key):
     changed = []
     sequence = SimpleNamespace(frame_count=120)
     editor = SimpleNamespace(_context=None, selected=0, set_sensitive=lambda _: None,
-        sequence_controls=SimpleNamespace(set_sensitive=lambda _: None), _sync=lambda: None,
+        sequence_controls=SimpleNamespace(set_sensitive=lambda _: None), graph_panel=SimpleNamespace(set_sensitive=lambda _: None),
+        _sync=lambda: None,
         graph=SimpleNamespace(queue_draw=lambda: None), summary=SimpleNamespace(set_label=lambda _: None),
         owner=SimpleNamespace(_set_timing_settings=changed.append))
     RetimeEditor.set_context(editor, sequence, settings)
