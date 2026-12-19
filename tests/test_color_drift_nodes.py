@@ -73,6 +73,7 @@ def test_color_nodes_shift_the_balance_after_the_fit_and_leave_cut_rows_neutral(
     noded = read_color_graph(channels, tmp_path / 'nodes', anchors)
     assert plain[3][1] == pytest.approx(.1 + .2) and [p[2] for p in noded] == pytest.approx([p[2] for p in plain])
     assert noded[4][2] == noded[4][1]                                     # cut rows read as uncorrected
+    assert plain[3][4] == (-5.9, -6., -6.2) and plain[4][5] == plain[4][4]   # each frame's RGB as measured and exported
 
 
 def test_curve_key_changes_with_color_drift_nodes():
@@ -103,7 +104,7 @@ def test_color_drift_graph_nodes_add_drag_nudge_delete_reset(gtk):
     editor = ColorDriftEditor(lambda patch: (patches.append(patch), editor.sync(replace(editor.settings, **patch))), o)
     editor.graph.get_width = lambda: 432; editor.graph.get_height = lambda: 200
     draw = lambda: editor._draw(None, cairo.Context(cairo.ImageSurface(cairo.FORMAT_ARGB32, 432, 200)), 432, 200)
-    editor.sync(settings); editor.set_points((i, .1 + i / 1000, .1, 1.) for i in range(0, 101, 10))
+    editor.sync(settings); editor.set_points((i, .1 + i / 1000, .1, 1., (-6 + i / 2000, -6., -6 - i / 2000), (-6., -6., -6.)) for i in range(0, 101, 10))
     assert editor.graph.get_parent() is editor.graph_panel and editor.graph_panel.get_parent() is editor
     draw()                                                                 # lays out the scale
     editor._add(30)
@@ -123,3 +124,20 @@ def test_color_drift_graph_nodes_add_drag_nudge_delete_reset(gtk):
     editor.reset.emit('clicked'); assert editor.settings.color_drift_nodes == ()
     editor.sync(replace(editor.settings, color_drift_enabled=False)); editor.add_at_playhead()
     assert editor.settings.color_drift_nodes == () and not editor.add_button.get_sensitive()
+
+
+def test_color_drift_graph_scrubs_before_the_analysis(gtk):
+    import cairo
+    from timelapse_maker.color_drift_ui import ColorDriftEditor
+    from timelapse_maker.engine import TimingMap
+    settings = RenderSettings(color_drift_enabled=True)
+    timing = TimingMap(settings, 101)
+    o = SimpleNamespace(play_button=gtk.ToggleButton(active=True), _preview_timing=timing,
+                        preview_slider=gtk.Scale.new_with_range(gtk.Orientation.HORIZONTAL, 0, timing.output_frames - 1, 1))
+    editor = ColorDriftEditor(lambda patch: None, o)
+    editor.graph.get_width = lambda: 432
+    editor.sync(settings); editor.set_playhead(0)
+    editor._draw(None, cairo.Context(cairo.ImageSurface(cairo.FORMAT_ARGB32, 432, 200)), 432, 200)   # empty state
+    assert not editor.points and not editor._editable()
+    editor._begin(None, 16 + 400 / 2, 60); editor._end(None, 0, 0)
+    assert o.preview_slider.get_value() == pytest.approx(50, abs=1) and not o.play_button.get_active()

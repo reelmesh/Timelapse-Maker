@@ -461,8 +461,9 @@ def read_graph(samples, curve, limit=1024):
 def read_color_graph(channels, curve, nodes=(), limit=1024):
     """Bounded Colour drift graph points in source coordinates, including both endpoints.
 
-    (decode index, measured balance, corrected balance without ``nodes``, confidence); balance is red minus blue in
-    stops (log2 R − log2 B). ``nodes`` (the ``ev_anchors`` that wrote ``curve``) are taken back out, so the Colour
+    (decode index, measured balance, corrected balance without ``nodes``, confidence, before, after); balance is red
+    minus blue in stops (log2 R − log2 B). ``before`` and ``after`` are the frame's (R, G, B) in stops as measured and
+    as exported (the curve applied, nodes included), for drawing each frame's colour cast. ``nodes`` (the ``ev_anchors`` that wrote ``curve``) are taken back out, so the Colour
     drift graph can add them live while a node is dragged. Cut rows read as uncorrected.
     """
     if type(limit) is not int or not 2 <= limit <= 1024: raise ValueError('Graph limit must be 2–1024')
@@ -475,12 +476,12 @@ def read_color_graph(channels, curve, nodes=(), limit=1024):
         points = []
         for j in range(min(count, limit)):
             i = round(j * (count - 1) / max(1, min(count, limit) - 1))
-            source.seek(HEADER.size + i * CHANNELS.size); red, _green, blue, confidence = _channels(source)
+            source.seek(HEADER.size + i * CHANNELS.size); red, green, blue, confidence = _channels(source)
             corrections.seek(HEADER.size + i * GAIN3.size)
             r, g, b = GAIN3.unpack(corrections.read(GAIN3.size))
             if not all(math.isfinite(v) and abs(v) <= 4 for v in (r, g, b)): raise ValueError('Invalid exposure value')
             measured = red - blue
             corrected = measured + (r - b)
             if corrected != measured and nodes: corrected -= node_delta(nodes, 0, i, count)   # cut rows stay neutral
-            points.append((i, measured, corrected, confidence))
+            points.append((i, measured, corrected, confidence, (red, green, blue), (red + r, green + g, blue + b)))
         return tuple(points)
