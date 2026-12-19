@@ -41,6 +41,10 @@ def test_crop_defines_straighten_center_and_warp_canvas_without_rewriting_coordi
 
 
 def test_guides_outside_crop_rejected_instead_of_silently_remapped():
-    edited=settings(straighten_horizon=(0.,20.,90.,20.),straighten_angle=0)
+    # Perspective uses its edges, so ones outside the crop must be redrawn rather than remapped.
+    edited=settings(straighten_mode='perspective',straighten_angle=0,
+                    straighten_edge_a=(0.,8.,4.,48.),straighten_edge_b=(90.,8.,86.,48.))
     with pytest.raises(ValueError,match='cropped source'):
         framing_matrix(edited,(96,64))
+    # Rotation uses only the angle: a horizon outside a later crop still renders.
+    framing_matrix(settings(straighten_horizon=(0.,20.,90.,20.),straighten_angle=0),(96,64))

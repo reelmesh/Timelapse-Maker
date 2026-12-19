@@ -16,27 +16,44 @@ class WarpPreview:
         self.nodes = {}
         self.draws = {}
         self.geometries = {}
+        self.fields = {}
 
     def clear(self):
         self.geometry_key = None; self.triangles = (); self.nodes.clear(); self.draws.clear(); self.geometries.clear()
+        self.fields.clear()
 
-    def append(self, snapshot, area, texture, settings, size, h, sx, sy, tx, ty, pan_rect=None, placement=None):
+    def append(self, snapshot, area, texture, settings, size, h, sx, sy, tx, ty, pan_rect=None, placement=None,
+               coarse=False):
         """``placement`` (z, tx, ty) draws the texture at ``z·s + t`` in source space (Stabilize's per-frame shift),
-        so the mesh and its clip paths stay cached while scrubbing; new paths every frame stall GTK's renderer."""
+        so the mesh and its clip paths stay cached while scrubbing; new paths every frame stall GTK's renderer.
+
+        Without a Lens or Warp field the geometry is one affine map: a single transformed texture, exact wherever it
+        covers the frame (Level's clamped border needs the mesh only where it does not). Otherwise
+        ``coarse`` (the playhead is moving) draws a 10-column mesh instead of 40: GTK rasterises every triangle's
+        clip path on its own thread, and 3,200 of them per frame stalled scrubbing for seconds on the Intel iGPU."""
         from .framing_pipeline import framing_domain
         domain = framing_domain(settings, size)
         key = Warp.of(settings), Lens.of(settings), size, h, domain, pan_rect
-        if key not in self.geometries:
-            field = compile_warp(settings, size)
-            lens_field = compile_lens(settings, size)
+        if key not in self.fields:
+            from .transform import geometry_border
+            field, lens_field = compile_warp(settings, size), compile_lens(settings, size)
+            clamp = settings.straighten_auto_fill and geometry_border(settings, size) == 'clamp'
+            affine = not field.anchors and not lens_field.active and h[6] == h[7] == 0 and h[8] > 0
+            if len(self.fields) >= 3: self.fields.clear()
+            self.fields[key] = field, lens_field, clamp, affine
+        field, lens_field, clamp, affine = self.fields[key]
+        # Level's clamped border only differs where the map leaves part of the frame without source pixels.
+        if affine and (not clamp or self._covers(h, domain, pan_rect, placement)):
+            self.triangles = ()
+            return self._append_flat(snapshot, texture, size, h, sx, sy, tx, ty, domain, pan_rect, placement)
+        cols = 10 if coarse else 40
+        if (key, cols) not in self.geometries:
             inverse = inverse_matrix(h)
             ox, oy, w, height = domain
             bx, by, bw, bh = pan_rect or domain
             # shortcut: display-only tessellation; native inspection/export use exact RGB16 sampling.
-            cols, rows = 40, min(40, max(8, round(40*height/w)))
+            rows = min(cols, max(cols // 5, round(cols*height/w)))
             cw, ch = w/cols, height/rows
-            from .transform import geometry_border
-            clamp = settings.straighten_auto_fill and geometry_border(settings, size) == 'clamp'
             # Without Lens, cells may overhang the source: the domain-clipped texture edge draws the border.
             overhang = not lens_field.active
             centre_sign = inverse[6]*(ox+w/2)+inverse[7]*(oy+height/2)+inverse[8] > 0
@@ -72,19 +89,20 @@ class WarpPreview:
                             ax,ay = (d1*y2-d2*y1)/det,(x1*d2-x2*d1)/det
                             a.extend((ax,ay,target[0][axis]-ax*x0-ay*y0))
                         triangles.append((target,tuple(a)))
-            if len(self.geometries)>=3:self.geometries.clear()
-            self.geometries[key] = tuple(triangles)
-        self.triangles = self.geometries[key]; self.geometry_key = key
-        node_key = texture,h,sx,sy,tx,ty,key,placement
+            if len(self.geometries)>=6:self.geometries.clear()
+            self.geometries[key, cols] = tuple(triangles)
+        self.triangles = self.geometries[key, cols]; self.geometry_key = key
+        node_key = texture,h,sx,sy,tx,ty,key,placement,cols
         cached = self.nodes.get(area)
         if cached is None or cached[0] != node_key:
             # A new frame at the same view reuses the screen-space clip paths and matrices; only the texture changes.
+            # Both densities stay cached, so coming to rest and scrubbing again rebuild no paths.
             view_key = h,sx,sy,tx,ty,key
-            draw = self.draws.get(area)
+            draw = self.draws.get((area, cols))
             if draw is None or draw[0] != view_key:
                 draw = view_key, self._screen_pieces(sx, sy, tx, ty)
-                self.draws[area] = draw
-                if len(self.draws)>3: self.draws = {area:draw}
+                self.draws[area, cols] = draw
+                if len(self.draws)>6: self.draws = {(area, cols):draw}
             layer = Gtk.Snapshot()
             bounds = Graphene.Rect().init(0,0,*size)
             clip = Graphene.Rect().init(*key[4])   # the framing domain in source pixels (crop)
@@ -99,6 +117,39 @@ class WarpPreview:
             # Only currently displayed source/output/export surfaces retain a node.
             if len(self.nodes)>3: self.nodes = {area:self.nodes[area]}
         snapshot.append_node(self.nodes[area][1])
+
+    @staticmethod
+    def _covers(h, domain, pan_rect, placement):
+        """Whether the affine map shows source pixels (within half a pixel) at every corner of the output frame."""
+        ox, oy, w, height = domain
+        bx, by, bw, bh = pan_rect or domain
+        z, px, py = placement or (1., 0., 0.)
+        inverse = inverse_matrix(h)
+        for cx, cy in ((0, 0), (w, 0), (w, height), (0, height)):
+            x, y = bx + cx * bw / w, by + cy * bh / height
+            qx = ((inverse[0] * x + inverse[1] * y + inverse[2]) / inverse[8] - px) / z
+            qy = ((inverse[3] * x + inverse[4] * y + inverse[5]) / inverse[8] - py) / z
+            if not (ox - .5 <= qx <= ox + w + .5 and oy - .5 <= qy <= oy + height + .5):
+                return False
+        return True
+
+    @staticmethod
+    def _append_flat(snapshot, texture, size, h, sx, sy, tx, ty, domain, pan_rect, placement):
+        """The mesh's map as one node: screen = view(pan(H(placement(q)))), with H affine (source → output)."""
+        ox, oy, w, height = domain
+        bx, by, bw, bh = pan_rect or domain
+        snapshot.save()
+        snapshot.translate(Graphene.Point().init(tx, ty)); snapshot.scale(sx, sy)
+        snapshot.translate(Graphene.Point().init(ox, oy)); snapshot.scale(w / bw, height / bh)
+        snapshot.translate(Graphene.Point().init(-bx, -by))
+        a, b, c, d, e, f = (v / h[8] for v in h[:6])
+        snapshot.transform_matrix(Graphene.Matrix().init_from_float([a, d, 0, 0, b, e, 0, 0, 0, 0, 1, 0, c, f, 0, 1]))
+        if placement:
+            snapshot.translate(Graphene.Point().init(placement[1], placement[2])); snapshot.scale(placement[0], placement[0])
+        snapshot.push_clip(Graphene.Rect().init(*domain))   # the mesh's clip: the framing domain in texture space
+        snapshot.append_texture(texture, Graphene.Rect().init(0, 0, *size))
+        snapshot.pop()
+        snapshot.restore()
 
     def _screen_pieces(self, sx, sy, tx, ty):
         """Clip path and texture matrix per triangle for one view; independent of the frame shown."""

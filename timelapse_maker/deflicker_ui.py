@@ -9,7 +9,7 @@ from .deflicker import ExposureSession, curve_key
 from .engine import TimingMap
 from .framing import drag_rect, hit_test
 from .palette import CURVE, GUIDE, LINE_STRONG, MUTED
-from .retime_ui import GRAB, draw_playhead, draw_readout, focus_keys, kept_before, playhead_cursor
+from .retime_ui import GRAB, draw_cuts, draw_playhead, draw_readout, focus_keys, kept_at, kept_x, playhead_cursor
 from .runner import FFmpegRunner
 
 
@@ -293,9 +293,8 @@ class DeflickerEditor(Gtk.Box):
             self.playhead = source_index; self.graph.queue_draw()
 
     def _source_x(self, source):
-        """x of a source frame on the analysed In..Out axis (cut frames keep their source position)."""
-        span = max(1, self._timing.last_source-self.settings.trim_start)
-        return 16+max(0, min(1, (source-self.settings.trim_start)/span))*max(1, self.graph.get_width()-32)
+        """x of a source frame on the kept-frame axis (cut frames are skipped, as on the timeline)."""
+        return kept_x(self._timing, source, 16, self.graph.get_width()-16)
 
     def _near_playhead(self, x):
         return self.playhead is not None and self.sequence is not None and abs(x-self._source_x(self.playhead)) <= GRAB
@@ -316,13 +315,10 @@ class DeflickerEditor(Gtk.Box):
     def _graph_clicked(self, _gesture, _n, x, _y):
         if not self.sequence: return
         timing=self._timing
-        # The graph spans the analysed In..Out range; a click on a cut frame goes to the next kept one.
-        span=timing.last_source-self.settings.trim_start
-        source=self.settings.trim_start+round(max(0,min(1,(x-16)/max(1,self.graph.get_width()-32)))*span)
+        kept=kept_at(timing, x, 16, self.graph.get_width()-16)
         if self._scrub:
-            if self._scrub[1] == source: return  # same frame: no seek while scrubbing
-            self._scrub = (self._scrub[0], source)
-        kept=min(timing.trimmed_count-1, kept_before(timing, source))
+            if self._scrub[1] == kept: return  # same frame: no seek while scrubbing
+            self._scrub = (self._scrub[0], kept)
         self.owner.preview_slider.set_value(min(timing.moving_frames-1,timing.source_tick(kept)))
 
     def readout(self):
@@ -343,7 +339,8 @@ class DeflickerEditor(Gtk.Box):
         ctx.set_line_width(1);ctx.set_source_rgb(*LINE_STRONG)
         for i in range(4):
             y=top+(bottom-top)*i/3;ctx.move_to(left,y);ctx.line_to(right,y);ctx.stroke()
-        points=[p for p in self.graph_points if p[3]]
+        timing,first=self._timing,self.settings.trim_start
+        points=[p for p in self.graph_points if p[3] and timing is not None and timing.kept_position(first+p[0]) is not None]
         playhead=self._source_x(self.playhead) if self.playhead is not None and self.sequence else None
         if not points:
             self._draw_empty(ctx,width,(top+bottom)/2)
@@ -352,24 +349,24 @@ class DeflickerEditor(Gtk.Box):
         columns=((1,MUTED),(2,CURVE)) if self.settings.deflicker_enabled else ((1,MUTED),)
         low=min(p[c] for p in points for c,_ in columns);high=max(p[c] for p in points for c,_ in columns)
         pad=max(.05,(high-low)*.1);low-=pad;high+=pad
-        count=max(1,self.graph_points[-1][0])
         for column,color in columns:
             ctx.set_source_rgb(*color);ctx.set_line_width(1.5)
             for j,p in enumerate(points):
                 value=p[column]
-                x=left+p[0]/count*(right-left);y=bottom-(value-low)/(high-low)*(bottom-top)
+                x=self._source_x(first+p[0]);y=bottom-(value-low)/(high-low)*(bottom-top)
                 (ctx.move_to if j==0 else ctx.line_to)(x,y)
             ctx.stroke()
+        draw_cuts(ctx,timing,left,right,top,bottom)
         ctx.set_source_rgb(*MUTED);ctx.set_font_size(11)
-        first=self.settings.trim_start+1
+        span=timing.trimmed_count-1
         for fraction in (0,.5,1):
-            label=f'{first+round(count*fraction):03}'
+            label=f'{timing.kept_source(round(span*fraction))+1:03}'
             ctx.move_to(left+(right-left)*fraction-(len(label)*6 if fraction==1 else 0),height-8);ctx.show_text(label)
         if playhead is None: return
         draw_playhead(ctx,playhead,bottom)
         point=self._playhead_point(points)
         if point is not None:
-            x=left+point[0]/count*(right-left)
+            x=self._source_x(first+point[0])
             for column,color in columns:
                 ctx.set_source_rgb(*color);ctx.arc(x,bottom-(point[column]-low)/(high-low)*(bottom-top),3.5,0,math.tau);ctx.fill()
         draw_readout(ctx,playhead,self.readout(),width)

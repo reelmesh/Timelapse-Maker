@@ -8,11 +8,12 @@ import pytest
 
 from timelapse_maker import ramp, metadata
 from timelapse_maker.deflicker import (CHANNELS, GAIN, GAIN3, HEADER, SAMPLE, ExposureSession, curve_key,
-                                      read_graph, with_exposure, write_curve, write_corrections)
+                                      ev_anchors, read_graph, with_exposure, write_curve, write_corrections)
 from timelapse_maker.engine import RenderSettings, Sequence
 from timelapse_maker.native import (cleanup_arguments, denoise_breaks, denoise_window, native_command,
                                     straighten_arguments)
-from timelapse_maker.stabilize import MOTION, OFFSET, StabilizePlan, offsets_key, read_offset, write_offsets
+from timelapse_maker.stabilize import (MOTION, OFFSET, StabilizePlan, axis_nodes, graph_points, node_delta, offsets_key,
+                                       read_offset, trimmed_nodes, write_offsets)
 from timelapse_maker import stabilize as stabilize_module
 
 
@@ -149,6 +150,50 @@ def test_deflicker_only_curve_is_unchanged_and_curve_caps_at_four_stops(tmp_path
         write_curve(tmp_path / 'd', 40, samples=luma, color=(9, 1))
 
 
+def test_ramp_nodes_offset_kept_rows_after_the_fit_and_leave_cut_rows_neutral(tmp_path):
+    # Source frames 2..12 analysed (trim_start 2, 11 rows); node at source 7 = row 5; out-of-range nodes dropped.
+    anchors = ev_anchors(((1, 3.), (7, 1.), (13, 3.)), 2, 11)
+    assert anchors == [(0, 0.), (5, 1.), (10, 0.)] and ev_anchors((), 2, 11) == [(0, 0.), (10, 0.)]
+    expected = [i / 5 if i <= 5 else (10 - i) / 5 for i in range(11)]
+    ramp_values = array('d', [.25] * 4 + [0.] * 2 + [.25] * 5)
+    write_curve(tmp_path / 'plain', 11, ramp=ramp_values, cuts=((4, 6),))
+    write_curve(tmp_path / 'nodes', 11, ramp=ramp_values, cuts=((4, 6),), ramp_nodes=anchors)
+    plain = [v for v, in records(tmp_path / 'plain', GAIN)[1]]
+    nodes = [v for v, in records(tmp_path / 'nodes', GAIN)[1]]
+    for i in range(11):
+        assert nodes[i] == (0 if 4 <= i < 6 else pytest.approx(plain[i] + expected[i]))
+    # Deflicker fits measured brightness before the node offset is added, so the offset passes through unchanged.
+    luma = write_file(tmp_path / 'luma', b'PTMLUMA1', SAMPLE, [(-5 + (.2 if i % 2 else -.2), 1) for i in range(11)])
+    write_curve(tmp_path / 'df', 11, samples=luma, deflicker=(5, 1))
+    write_curve(tmp_path / 'dfn', 11, samples=luma, deflicker=(5, 1), ramp_nodes=anchors)
+    before, after = ([v for v, in records(tmp_path / name, GAIN)[1]] for name in ('df', 'dfn'))
+    assert [b - a for a, b in zip(before, after)] == pytest.approx(expected)
+    # The ±4 cap still holds with a node on top.
+    write_curve(tmp_path / 'cap', 3, ramp=array('d', [3.5, 3.5, 3.5]), ramp_nodes=[(0, 0.), (1, 4.), (2, 0.)])
+    assert [v for v, in records(tmp_path / 'cap', GAIN)[1]] == [3.5, 4, 3.5]
+
+
+def test_curve_key_changes_with_ramp_nodes_and_the_session_applies_them(tmp_path, monkeypatch):
+    assert curve_key(RenderSettings()) != curve_key(RenderSettings(ramp_nodes=((3, 1.),)))
+    sequence = sequence_of(tmp_path, 12)
+    monkeypatch.setattr(metadata, 'inspect_file', lambda path, cancelled=None: {
+        'exposure_time': '1/100 s', 'iso': 100, 'aperture': 4})
+    ramp._CACHE.clear()
+    base = RenderSettings(ramp_enabled=True, ramp_window=5, trim_start=1, trim_end=10)
+    session = ExposureSession()
+    try:
+        session.prepare(sequence, base, tmp_path / 'cache', Runner())
+        plain = [v for v, in records(session.curve, GAIN)[1]]
+        analysis = session.analysis
+        noded = RenderSettings(ramp_enabled=True, ramp_window=5, trim_start=1, trim_end=10, ramp_nodes=((6, 2.),))
+        session.prepare(sequence, noded, tmp_path / 'cache', Runner())
+        assert session.analysis is analysis and session.curve_key == curve_key(noded)  # no new analysis
+        rows = [v for v, in records(session.curve, GAIN)[1]]
+        assert [b - a for a, b in zip(plain, rows)] == pytest.approx([0, .4, .8, 1.2, 1.6, 2, 1.5, 1, .5, 0])
+    finally:
+        session.close()
+
+
 def test_stabilize_offsets_lock_smooth_and_fill_zoom(tmp_path):
     motion = write_file(tmp_path / 'motion', b'PTMMOTN1', MOTION,
                         [(0, 0, 1), (2, -1, 1), (2, -1, 1), (50, 50, .1), (-4, 2, 1)])
@@ -158,6 +203,9 @@ def test_stabilize_offsets_lock_smooth_and_fill_zoom(tmp_path):
     assert rows == [(-2, 1), (0, 0), (2, -1), (2, -1), (-2, 1)]
     assert summary['max_shift'] == (2, 1)
     assert summary['unreliable_frames'] == 1 and summary['zoom'] == pytest.approx(max(100 / 96, 80 / 78))
+    # Sub-timeline: the raw camera path, what Lock keeps (frame 0's position) and the unsure frame.
+    assert summary['graph'] == ((0, 0, 0, 0, 0, True), (1, 2, -1, 0, 0, True), (2, 4, -2, 0, 0, True),
+                                (3, 4, -2, 0, 0, False), (4, 0, 0, 0, 0, True))
     write_offsets(motion, tmp_path / 'smooth', (100, 80), smoothing=3)
     _, smooth = records(tmp_path / 'smooth', OFFSET)
     for axis in (0, 1):  # smoothed residuals are recentred too
@@ -168,6 +216,60 @@ def test_stabilize_offsets_lock_smooth_and_fill_zoom(tmp_path):
     assert write_offsets(huge, tmp_path / 'h', (100, 80))['zoom'] == math.inf
     with pytest.raises(ValueError):
         write_offsets(motion, tmp_path / 'bad', (100, 80), smoothing=4)
+
+
+def test_stabilize_node_delta_interpolates_between_implicit_end_anchors():
+    bump = ((5, 0, 10.),)
+    assert [node_delta(bump, 0, i, 11) for i in range(11)] == [0, 2, 4, 6, 8, 10, 8, 6, 4, 2, 0]
+    assert all(node_delta(bump, 1, i, 11) == 0 for i in range(11))  # the other axis is untouched
+    hold = ((3, 0, 4.), (7, 0, 4.))
+    assert [node_delta(hold, 0, i, 11) for i in range(3, 8)] == [4] * 5
+    assert node_delta(hold, 0, 1, 11) == pytest.approx(4 / 3) and node_delta(hold, 0, 10, 11) == 0
+    on_in = ((0, 1, 6.),)  # a node on In replaces its zero anchor
+    assert [node_delta(on_in, 1, i, 4) for i in range(4)] == [6, 4, 2, 0]
+    anchors = axis_nodes(on_in, 1, 4)
+    assert anchors == [(0, 6.), (3, 0.)] and node_delta(anchors, 1, 1, 4) == 4
+    assert node_delta(bump, 0, -1, 11) == 0 and node_delta(bump, 0, 11, 11) == 0
+
+
+def test_stabilize_trimmed_nodes_offset_and_drop_outside_the_trim():
+    settings = RenderSettings(trim_start=2, stabilize_nodes=((1, 0, 1.), (4, 0, 2.), (6, 0, 3.), (3, 1, 4.)))
+    assert trimmed_nodes(settings, 4) == ((2, 0, 2.), (1, 1, 4.))
+    assert offsets_key(settings) != offsets_key(RenderSettings(trim_start=2))
+
+
+def test_stabilize_offsets_apply_nodes_to_the_kept_path(tmp_path):
+    still = write_file(tmp_path / 'still', b'PTMMOTN1', MOTION, [(0, 0, 1)] * 5)
+    # Lock: a still camera with an X node of 4 px at frame 2 keeps 0, 2, 4, 2, 0 → d = −kept, recentred by −2.
+    summary = write_offsets(still, tmp_path / 'lock', (100, 80), nodes=((2, 0, 4.),))
+    _, rows = records(tmp_path / 'lock', OFFSET)
+    assert rows == [(2, 0), (0, 0), (-2, 0), (0, 0), (2, 0)]
+    assert summary['max_shift'] == (2, 0) and summary['zoom'] == pytest.approx(100 / 96)
+    assert all(point[3:5] == (0, 0) for point in summary['graph'])  # the graph keeps the automatic kept path
+    # Smooth: the moving average of a still path is still, so the same node gives the same offsets.
+    smooth = write_offsets(still, tmp_path / 'smooth', (100, 80), smoothing=3, nodes=((2, 0, 4.),))
+    assert records(tmp_path / 'smooth', OFFSET)[1] == rows and all(p[3:5] == (0, 0) for p in smooth['graph'])
+    # A node that follows a one-way drift removes it: Lock keeps the pinned path exactly.
+    drift = write_file(tmp_path / 'drift', b'PTMMOTN1', MOTION, [(0, 0, 1)] + [(0, 3, 1)] * 4)
+    pinned = write_offsets(drift, tmp_path / 'pinned', (100, 80), nodes=((4, 1, 12.),))
+    assert records(tmp_path / 'pinned', OFFSET)[1] == [(0, 0)] * 5 and pinned['zoom'] == 1
+    assert [p[4] for p in pinned['graph']] == [0] * 5 and [p[2] for p in pinned['graph']] == [0, 3, 6, 9, 12]
+    # Smooth on a drift: the node subtracts its delta from each offset (up to the recentring constant).
+    plain = write_offsets(drift, tmp_path / 'sp', (100, 80), smoothing=3)
+    nodal = write_offsets(drift, tmp_path / 'sn', (100, 80), smoothing=3, nodes=((2, 1, 2.),))
+    before, after = records(tmp_path / 'sp', OFFSET)[1], records(tmp_path / 'sn', OFFSET)[1]
+    change = [a[1] - b[1] for a, b in zip(after, before)]
+    assert [c - change[0] for c in change] == pytest.approx([0, -1, -2, -1, 0])
+    assert [a[0] for a in after] == [b[0] for b in before] and nodal['graph'] == plain['graph']
+    with pytest.raises(ValueError):
+        write_offsets(still, tmp_path / 'bad', (100, 80), nodes=((5, 0, 1.),))
+
+
+def test_stabilize_graph_points_keep_spikes_and_unsure_runs_when_downsampled():
+    xs = [0.] * 10; xs[7] = 9.   # one shake spike
+    points = graph_points(xs, [0.] * 10, ([0.] * 10, [0.] * 10), bytearray([0, 0, 1] + [0] * 7), limit=2)
+    assert points == ((0, 0, 0, 0, 0, False), (7, 9, 0, 0, 0, True))
+    assert graph_points([], [], None, bytearray()) == ()
 
 
 def test_denoise_breaks_windows_and_spot_arguments():

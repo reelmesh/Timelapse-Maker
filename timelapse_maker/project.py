@@ -15,7 +15,9 @@ from ._storage import atomic_write_text
 from .engine import RetimeNode, RenderSettings, Sequence, render_settings_from_dict
 
 
-PROJECT_VERSION = 21  # 21: clean-up tools in Timing; 20: Transform, Level's manual angle and flips move into it when loaded
+PROJECT_VERSION = 23  # 23: Exposure ramp nodes (older files load without them)
+# 22: Stabilize nodes (older files load without them)
+# 21: clean-up tools in Timing; 20: Transform, Level's manual angle and flips move into it when loaded
 # 19: per-clip markers at source frames (older files load without them)
 # 18: trim_cuts/trim_splits remove or split portions inside a clip (older files load without them)
 # 17: sequence_order keeps excluded clips in their display place (older files load without it)
@@ -245,6 +247,7 @@ class Timing:
     # Clean-up tools (docs/CLEANUP_TOOLS.md) share Deflicker's per-clip group; older files load the defaults.
     ramp_enabled: bool = False
     ramp_window: int = 31
+    ramp_nodes: tuple[tuple[int, float], ...] = ()
     color_drift_enabled: bool = False
     color_drift_strength: float = 1.
     color_drift_window: int = 25
@@ -254,6 +257,7 @@ class Timing:
     stabilize_smoothing: int = 0
     stabilize_region: tuple[int, int, int, int] | None = None
     stabilize_fill: bool = True
+    stabilize_nodes: tuple[tuple[int, int, float], ...] = ()
     denoise_enabled: bool = False
     denoise_frames: int = 3
     denoise_strength: float = .5

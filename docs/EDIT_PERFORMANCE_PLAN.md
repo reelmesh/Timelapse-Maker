@@ -225,6 +225,10 @@ fully covered.
 5. **Tracking sub-timeline** under the viewer, like Resolve's tracker graph: X, Y, Zoom and Rotation curves (raw
    and smoothed), unsure frames shaded, the playhead linked to the main timeline, click to jump, and per-curve
    show/hide. Later: hand-mark frames to exclude.
+   *First slice done (18 December):* X and Y (the translation tracker has no zoom or rotation yet), raw and kept
+   paths, unsure frames, the needed fill zoom, playhead, click/drag to seek, X/Y isolation, and motion nodes that
+   reshape the kept path per axis (`stabilize_nodes`, format 22); see CLEANUP_TOOLS.md. Still open: Zoom and
+   Rotation curves (need the v2 tracker), hand-marked exclusions.
 6. **Renderer**: the per-frame correction becomes a similarity/perspective matrix composed with the existing
    geometry, so it runs on CUDA with Lens, Level and Warp (today Stabilize forces CPU) and is real-time in §3.1.
 
@@ -491,3 +495,65 @@ cleanup, playback and scrub-cache suites, and the viewer/tool GUI suites.
   84 (render plus read), 1/2 costs 55 ms instead of 98. Stills and playback frames now show identical pixels. Two
   regressions this surfaced were fixed: background cache builds now yield the decode lock to stills and thumbnails
   (a blocking acquire cancels the build, whose window is retried), and cancelling a still stops the shared worker.
+
+### Scrub stalls with Stabilize and several tools (18 December 2026)
+
+**Report (user):** scrubbing with Stabilize on still hung the window, and using more than a couple of tools made the Edit
+page slow overall. The installed build's watchdog logged two 3.0–3.2 s stalls while scrubbing (13:18 on 18 December);
+45 of 46 samples of the GTK thread were in C under `Gio.Application.run`, not in Python, i.e. inside GTK's paint.
+
+**Probe:** `qualification/test_probe_scrub_stall.py` (git-ignored, beside `test_docs_screenshots.py`). The real window on
+the 115-frame test sequence (1600 × 1000, CPU preview backend), a timeline drag of one `seek` per 16 ms over the clip
+twice, each step snapshotted and rasterised with the window's own GSK renderer (a throttled background test window
+is not painted by the compositor). A 10 ms GLib tick measures main-loop stalls; a sampler records the GTK thread's
+Python stack while the tick is late. Results in `probe-scrub-stall-before.json` / `-after.json`. Stabilize tracks the
+default area here: largest shift 1131 × 164 px, fill zoom ×1.97. The full stack is Stabilize, Lens profile (vignetting,
+fringing), Crop and Deflicker.
+
+| Configuration | Drag (230 steps) | Paint median / max | Longest stall | Stalls > 100 ms | Time stalled |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| No tools (Lens profile on), before | 13.7 s | 32 / 74 ms | 127 ms | 4 | 0.4 s |
+| No tools, after | 10.6 s | 15 / 35 ms | 76 ms | 0 | 0 s |
+| Stabilize, Stabilize selected, before | 22.7 s | 26 / 46 ms | 100 ms | 1 | 0.1 s |
+| Stabilize, Stabilize selected, after | 9.2 s | 10 / 17 ms | 103 ms | 1 | 0.1 s |
+| Stabilize, Warp selected (both viewers), before | 46.7 s | 39 / 60 ms | 173 ms | 193 | 24.6 s |
+| Stabilize, Warp selected, after | 15.3 s | 16 / 25 ms | 104 ms | 1 | 0.1 s |
+| Stabilize changed (finished frames cold), before | 46.4 s | 40 / 60 ms | 188 ms | 209 | 26.0 s |
+| Stabilize changed, after | 15.1 s | 16 / 24 ms | 119 ms | 1 | 0.1 s |
+| Full stack, finished frames cold, before | 44.3 s | 41 / 63 ms | 169 ms | 209 | 24.8 s |
+| Full stack, cold, after | 15.3 s | 16 / 21 ms | 218 ms | 1 | 0.2 s |
+| Full stack, finished frames warm, before | 42.3 s | 20 / **2141 ms** | **2266 ms** | 68 (15 > 500 ms) | 24.0 s |
+| Full stack, warm, after | 15.2 s | 14 / 22 ms | 59 ms | 0 | 0 s |
+
+Two causes, both GTK work on the main thread:
+
+1. **The mesh stand-in.** Until a finished frame exists, a viewer whose stage has geometry draws the 3,200-triangle
+   GTK mesh, one clip path and transformed texture per triangle, rebuilt for every new frame. Stabilize alone forced it
+   (its shift and zoom are affine), its finished windows are re-rendered after every Stabilize change (16.5 s for 60
+   frames on the CPU), and with a later tool selected the Source viewer draws it too. Stalls of 100–190 ms on every
+   step add up to the "hang"; the more tools, the more often this path is on screen.
+   - **Fix (`warp_preview.py`):** a stage without a Lens or Warp field and with an affine geometry is drawn as **one
+     transformed texture**, exact. This covers Stabilize, Level, uniform Transform, Crop and Pan & Zoom. Where Level's
+     clamped border would show (the map leaves part of the frame uncovered), the mesh is still used. Otherwise, while
+     the playhead moves (`MainWindow._playhead_moving`: playing, or scrubbed within the last 150 ms), the mesh is
+     **10 columns instead of 40**. The full mesh is drawn once the playhead rests. Both densities stay cached.
+2. **Retained textures.** The in-RAM finished-frame cache kept every visited frame as a `GdkTexture`, and GTK keeps a
+   texture's GPU copy for as long as the texture lives: hundreds of uploads stalled its renderer for up to 3.7 s.
+   - **Fix (`app.py`):** the cache keeps pixbufs only and wraps the shown one in a texture, so it shares the buffer
+     and costs no copy.
+
+**Checks:** `tests/test_warp_preview_reuse.py`: the affine stage is a single texture and matches the mesh (mean
+< 2 levels). Coarse while moving, full at rest, both cached; an uncovered clamped border keeps the mesh.
+`tests/test_finished_frames.py`: the RAM cache holds no textures. Guarded runs of the warp, cleanup, viewer, scrub,
+M3 viewer, edit-badge, workflow, compare/guides, lens, transform and framing suites pass (71 tests). `capture_area`
+in `test_warp_gui.py` now waits for GTK to repaint the widget: right after playback stops it read an empty render
+node while the first full mesh was being built. `test_transform_gui`, which fails on `main`, passed in this run.
+
+**Still slow / open:**
+- Finished windows take about 208 ms per frame on the CPU (51–55 ms with CUDA). After a Stabilize change the Output
+  viewer shows the stand-in for that long. The stand-in no longer stalls, but it is an approximation (coarse while
+  moving).
+- At rest, the first full-mesh frame still costs about 100 ms (Python path building plus GSK rasterisation).
+- Timing page: with an exposure tool on, every scrub step takes the full update (`_wants_exposure`), not the light path.
+- The probe measures in a background test window with the harness's GSK renderer. The user's Intel iGPU in front was
+  not measured directly; `hang-catch.sh` and the watchdog dump remain the field check.

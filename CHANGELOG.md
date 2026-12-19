@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- The Brightness, Camera motion, Exposure ramp and Speed curve graphs run over kept frames, like the timeline: frames cut with the Trim tools are skipped and each cut shows as an Amber line.
+- The Exposure ramp graph shows the playhead as soon as the tool opens, not only after the frame changes.
+- Exposure ramp nodes: double-click the Exposure ramp graph to add a node, drag it to brighten or darken the ramp there. Projects now save as format 23; older builds cannot read them.
 - Each Inspector row ends with a smaller on/off switch and a Reset button that returns that correction to its defaults on the current clip, as one undo step.
 - Stabilize shows its camera-motion analysis as a progress bar, like Deflicker. Exposure ramp, Colour drift and Denoise show proxy and effect-frame building in their own rows.
 - Level no longer fails the render when its horizon line lies outside a crop drawn later: rotation uses only the angle. Perspective edges outside the crop still need redrawing.

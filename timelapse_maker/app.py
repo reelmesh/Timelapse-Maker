@@ -500,7 +500,7 @@ class MainWindow(Adw.ApplicationWindow):
                 or settings.transform_enabled or settings.warp_enabled or settings.pan_zoom_enabled):
             if matrix is None: matrix = geometry_matrix(settings, size, self._playhead_piece()[0])
             cache.append(snapshot, area, texture, settings, size, matrix, scale, scale,
-                         bx - ox * scale, by - oy * scale, pan_rect=pan_rect)
+                         bx - ox * scale, by - oy * scale, pan_rect=pan_rect, coarse=self._playhead_moving())
         else:
             snapshot.append_texture(texture, Graphene.Rect().init(bx - ox * scale, by - oy * scale,
                                                                   size[0] * scale, size[1] * scale))
@@ -1370,7 +1370,7 @@ class MainWindow(Adw.ApplicationWindow):
         self.deflicker_editor = DeflickerEditor(self)
         self.timing_content.append(self.deflicker_editor)
         # Clean-up tools (docs/CLEANUP_TOOLS.md): pure Inspector bodies that send RenderSettings patches.
-        self.cleanup_editors = {'ramp': RampEditor(self._change_cleanup), 'color_drift': ColorDriftEditor(self._change_cleanup),
+        self.cleanup_editors = {'ramp': RampEditor(self._change_cleanup, self), 'color_drift': ColorDriftEditor(self._change_cleanup),
                                 'spots': SpotsEditor(self._change_cleanup), 'stabilize': StabilizeEditor(self._change_cleanup),
                                 'denoise': DenoiseEditor(self._change_cleanup)}
         self.ramp_editor, self.spots_editor = self.cleanup_editors['ramp'], self.cleanup_editors['spots']
@@ -1807,6 +1807,9 @@ class MainWindow(Adw.ApplicationWindow):
             Gtk.Box.remove(graph.get_parent(), graph)
             graph.set_vexpand(True)
             self.curve_stack.add_named(graph, name)
+        from .stabilize_graph import StabilizeGraph
+        self.stabilize_graph = StabilizeGraph(self)
+        self.curve_stack.add_named(self.stabilize_graph.panel, 'stabilize')
         self.curve_panel.append(self.curve_stack)
         # Transport sits under the viewers, spanning Source and Result (prototype .transport).
         stage_column = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, vexpand=True)
@@ -2064,17 +2067,25 @@ class MainWindow(Adw.ApplicationWindow):
     def _sync_stabilize(self, settings) -> None:
         """Run the camera-motion analysis off the GTK thread whenever Stabilize is on and its inputs change."""
         from .stabilize import StabilizeSession, offsets_key
-        if not hasattr(self, 'stabilize_editor'): return
+        if not hasattr(self, 'stabilize_graph'): return
         sequence = self._preview_sequence()
         want = sequence is not None and settings.stabilize_enabled
         key = (StabilizeSession.analysis_key(sequence, settings), offsets_key(settings)) if want else None
+        graph = self.stabilize_graph
+        graph.set_nodes(settings.stabilize_nodes if sequence is not None else ())
         if key == getattr(self, '_stabilize_key', None): return
+        previous = getattr(self, '_stabilize_key', None)
         self._stabilize_key, self._stabilize_ready = key, None
         if getattr(self, '_stabilize_runner', None): self._stabilize_runner.cancel()
         if not hasattr(self, '_stabilize_session'): self._stabilize_session = StabilizeSession()
+        # A node or smoothing edit only rewrites the offsets: keep the curves on screen meanwhile.
+        if key is None or previous is None or key[0] != previous[0]: graph.set_data(())
         if key is None:
-            self.stabilize_editor.set_status('Stabilize is off.' if sequence else 'Choose a clip.'); return
+            self.stabilize_editor.set_status('Stabilize is off.' if sequence else 'Choose a clip.')
+            graph.set_message('Turn on Apply stabilize to analyze the camera motion' if sequence else 'Choose a clip')
+            return
         self.stabilize_editor.set_status('Analyzing camera motion…', 0, 0)
+        if not graph.points: graph.set_message('Analyzing camera motion…')
         runner = self._stabilize_runner = FFmpegRunner()
         session, root = self._stabilize_session, self._preview_cache_root() / 'stabilize'
         def progress(n, total):
@@ -2089,9 +2100,11 @@ class MainWindow(Adw.ApplicationWindow):
             self._stabilize_runner = None
             if error:
                 self.stabilize_editor.set_status(f'Analysis unavailable: {error}')
+                graph.set_data(()); graph.set_message(f'Analysis unavailable: {error}')
             else:
                 self._stabilize_ready = key
                 summary = session.summary
+                graph.set_data(summary.get('graph', ()), settings.trim_start, session.zoom, summary.get('frames'))
                 shift_x, shift_y = summary.get('max_shift', (0., 0.))   # largest horizontal and vertical correction
                 self.stabilize_editor.set_status(f"Ready · largest shift {shift_x:.0f} × {shift_y:.0f} px"
                                                  f" · {summary.get('unreliable_frames', 0):,} unsure frames"
@@ -2241,17 +2254,21 @@ class MainWindow(Adw.ApplicationWindow):
         self.inspector.set_active(tool)
         self._update_viewer_cursor()
         if hasattr(self, 'timeline_editor'): self.timeline_editor.sync_tool()
-        curve = timing and tool in ('retime', 'deflicker', 'ramp')
+        curve = timing and tool in ('retime', 'deflicker', 'ramp') or tool == 'stabilize'
         self.curve_panel.set_visible(curve)
         if curve:
             self.curve_stack.set_visible_child_name(tool)
             if tool == 'ramp':
                 try: self._refresh_ramp_graph(self._settings())
                 except ValueError: pass
-            self.curve_title.set_label({'retime': 'Speed curve', 'deflicker': 'Brightness', 'ramp': 'Exposure ramp'}[tool])
+            self.curve_title.set_label({'retime': 'Speed curve', 'deflicker': 'Brightness', 'ramp': 'Exposure ramp',
+                                        'stabilize': 'Camera motion'}[tool])
             self.curve_subtitle.set_label({'retime': 'Output speed over clip source time',
                                            'deflicker': 'Measured and corrected brightness per frame',
-                                           'ramp': 'Camera exposure settings (steps) and the smoothed ramp'}[tool])
+                                           'ramp': 'Camera exposure settings (steps) and the smoothed ramp. Double-click to add a node, drag it to adjust',
+                                           'stabilize': 'Camera path (grey), motion kept (cyan), shake removed (shaded),'
+                                                        ' unsure frames (amber). Double-click to add a node, drag it to '
+                                                        'reshape what is kept'}[tool])
         for widget in (self.view_mode_box, self.compare_button, self.guides_button, self.framing_transfer):
             widget.set_visible(not timing)
         # Crop, Pan/Zoom and Level handles are on Source; the Warp mesh is on Result.
@@ -3935,6 +3952,11 @@ class MainWindow(Adw.ApplicationWindow):
         if int(self.preview_slider.get_value()) != self._preview_index:
             self.preview_slider.set_value(self._preview_index)
 
+    def _playhead_moving(self) -> bool:
+        """Playing, or scrubbed within the last 150 ms (the full update is still due): the mesh fallback is drawn
+        coarse until the playhead rests (EDIT_PERFORMANCE_PLAN.md §8)."""
+        return self._playing or getattr(self, '_full_preview_source', None) is not None
+
     def _schedule_full_preview(self):
         if getattr(self, '_full_preview_source', None):
             GLib.source_remove(self._full_preview_source)
@@ -4702,11 +4724,14 @@ class MainWindow(Adw.ApplicationWindow):
             self._render_note(None)
             return shown[1]
         ram = _FINISHED_RAM.frames
-        if (key, index) in ram:   # a recently visited frame: no decode at all
+        if (key, index) in ram:   # a recently visited frame: no decode, only a texture over its pixels
             ram.move_to_end((key, index))
-            self._finished_shown = ((key, index), *ram[(key, index)])
+            pixbuf = ram[(key, index)]
+            texture = Gdk.MemoryTexture.new(pixbuf.get_width(), pixbuf.get_height(), Gdk.MemoryFormat.R8G8B8,
+                                            pixbuf.read_pixel_bytes(), pixbuf.get_rowstride())
+            self._finished_shown = ((key, index), texture, pixbuf)
             self._render_note(None)
-            return self._finished_shown[1]
+            return texture
         try:
             hit = manager.frame(ref, index)
         except (OSError, ValueError):
@@ -4720,12 +4745,13 @@ class MainWindow(Adw.ApplicationWindow):
         self._render_note(None)
         pixbuf, texture = _frame_images(*hit[:3])
         self._finished_shown = ((key, index), texture, pixbuf)   # the texture shares the pixbuf's buffer
-        self._remember_finished((key, index), texture, pixbuf)
+        self._remember_finished((key, index), pixbuf)
         return texture
 
-    def _remember_finished(self, slot, texture, pixbuf):
+    def _remember_finished(self, slot, pixbuf):
         """Keep decoded finished frames the user visits, within the machine's frame-cache ceiling (plan §3.4);
-        the whole cache is released after three idle minutes."""
+        the whole cache is released after three idle minutes. Pixels only, never textures: GTK keeps a texture's
+        GPU copy for as long as the texture lives, and a few hundred of them stalled its renderer for seconds."""
         cache = _FINISHED_RAM   # one per process: windows share it, so a frame is never held twice
         if cache.cap is None:
             from .resources import budgets, read_memory
@@ -4733,10 +4759,10 @@ class MainWindow(Adw.ApplicationWindow):
             except OSError: cache.cap = 256 * 1024**2
         if slot in cache.frames:
             return
-        cache.frames[slot] = (texture, pixbuf)
+        cache.frames[slot] = pixbuf
         cache.bytes += pixbuf.get_byte_length()
         while cache.bytes > cache.cap and len(cache.frames) > 1:
-            cache.bytes -= cache.frames.popitem(last=False)[1][1].get_byte_length()
+            cache.bytes -= cache.frames.popitem(last=False)[1].get_byte_length()
         if getattr(self, '_finished_ram_timer', None): GLib.source_remove(self._finished_ram_timer)
         self._finished_ram_timer = GLib.timeout_add_seconds(180, self._release_finished_ram)
 
@@ -5537,9 +5563,12 @@ class MainWindow(Adw.ApplicationWindow):
             self._sync_transform_editor()   # not per playback frame: playback stays cheap
         if hasattr(getattr(self, 'deflicker_editor', None), 'update_playhead'):
             self.deflicker_editor.update_playhead(self._source_preview_index(self._preview_index))
-        if hasattr(self, 'ramp_editor') and self.ramp_editor.get_mapped():
+        if hasattr(self, 'ramp_editor'):   # cheap: redraws only when the frame changes, so a hidden graph is current when shown
             source = self._source_preview_index(self._preview_index)
             self.ramp_editor.set_playhead(None if source is None else source - self._trim_start)
+        if hasattr(self, 'stabilize_graph'):   # cheap: redraws only when the frame changes
+            source = self._source_preview_index(self._preview_index)
+            self.stabilize_graph.set_playhead(None if source is None else source - self._trim_start)
         if self.tabs['Framing'].get_active():
             self.source_heading.set_label('Source')
         self._update_view_labels()
@@ -6015,7 +6044,8 @@ class MainWindow(Adw.ApplicationWindow):
             self._warp_preview.append(snapshot, area, self._preview_texture, display_settings, self._preview_size,
                                       h, sx,sy,x-ox*sx,y-oy*sy,
                                       pan_rect=self._output_rect() if display_settings.pan_zoom_enabled else None,
-                                      placement=self._stabilize_placement(display_settings) if stabilized else None)
+                                      placement=self._stabilize_placement(display_settings) if stabilized else None,
+                                      coarse=self._playhead_moving())
         else:
             snapshot.append_texture(self._preview_texture, Graphene.Rect().init(
                 x - ox * sx, y - oy * sy, image_width * sx, image_height * sy))

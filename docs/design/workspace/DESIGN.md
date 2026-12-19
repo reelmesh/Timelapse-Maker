@@ -195,7 +195,7 @@ A cool graphite ground with pale, low-chroma role colors that stay legible over 
 
 The design canvas is 1920 × 1000 (a 1920 × 1080 monitor minus desktop bars). The window has a 40 px header (project, undo/redo, panel toggles), the page body, and a 40 px page bar with Media · Edit · Deliver centered.
 
-- **Edit:** 56 px tool rail; Source and Result viewers (side by side by default, with Source, Wipe and Result modes); 352 px Inspector; a 250 px curve editor appears for Retime and Deflicker; 208 px full-width timeline. Panels are separated by 6 px splitters and are resizable.
+- **Edit:** 56 px tool rail; Source and Result viewers (side by side by default, with Source, Wipe and Result modes); 352 px Inspector; a 250 px curve editor appears for Retime, Deflicker, Exposure ramp and Stabilize (its camera-motion sub-timeline); 208 px full-width timeline. Panels are separated by 6 px splitters and are resizable.
 - **Media:** 272 px folder tree, single viewer with scrubber, 352 px Frame inspector, 300 px sequence table beneath.
 - **Deliver:** 360 px render settings, output preview, 380 px render queue, timeline beneath the preview.
 - **Rhythm:** 12 px panel insets, 32–34 px panel and row headers, 4–8 px gaps inside control groups.

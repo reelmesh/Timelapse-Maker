@@ -118,6 +118,7 @@ class RenderSettings:
     # Clean-up tools (docs/CLEANUP_TOOLS.md)
     ramp_enabled: bool = False
     ramp_window: int = 31
+    ramp_nodes: tuple[tuple[int, float], ...] = ()  # (source frame, delta EV), sorted by frame
     color_drift_enabled: bool = False
     color_drift_strength: float = 1.
     color_drift_window: int = 25
@@ -127,6 +128,8 @@ class RenderSettings:
     stabilize_smoothing: int = 0  # 0 = Lock; otherwise an odd smoothing window
     stabilize_region: tuple[int, int, int, int] | None = None
     stabilize_fill: bool = True
+    # Kept-path pins: (source frame, axis 0 = X / 1 = Y, delta px), sorted by (axis, frame).
+    stabilize_nodes: tuple[tuple[int, int, float], ...] = ()
     denoise_enabled: bool = False
     denoise_frames: int = 3
     denoise_strength: float = .5
@@ -159,6 +162,9 @@ def render_settings_from_dict(data: dict) -> RenderSettings:
     if isinstance(values.get("spots"), list):
         values["spots"] = tuple(tuple(spot) if isinstance(spot, list) else spot for spot in values["spots"])
     if isinstance(values.get("stabilize_region"), list): values["stabilize_region"] = tuple(values["stabilize_region"])
+    for name in ("stabilize_nodes", "ramp_nodes"):
+        if isinstance(values.get(name), list):
+            values[name] = tuple(tuple(node) if isinstance(node, list) else node for node in values[name])
     settings = RenderSettings(**values)
     if not _positive_number(settings.input_fps) or not _positive_number(settings.output_fps):
         raise ValueError("FPS values must be positive numbers.")
@@ -208,7 +214,20 @@ def validate_deflicker(settings: RenderSettings) -> None:
         raise ValueError("Deflicker reference area must fit within supported source dimensions.")
 
 
+MAX_EV_NODE_DELTA = 4  # stops; the composed curve is capped at ±4 too
+
+
+def _validate_ev_nodes(nodes, tool: str) -> None:
+    if (not isinstance(nodes, tuple) or len(nodes) > MAX_STABILIZE_NODES or any(
+            not isinstance(node, tuple) or len(node) != 2 or type(node[0]) is not int or node[0] < 0
+            or type(node[1]) not in (int, float) or not math.isfinite(node[1]) or abs(node[1]) > MAX_EV_NODE_DELTA
+            for node in nodes) or any(a[0] >= b[0] for a, b in zip(nodes, nodes[1:]))):
+        raise ValueError(f"{tool} nodes must be at most {MAX_STABILIZE_NODES} unique (frame, offset) values "
+                         f"sorted by frame, with an offset of at most {MAX_EV_NODE_DELTA} stops.")
+
+
 MAX_SPOTS = 512
+MAX_STABILIZE_NODES = 1000
 
 
 def _window(value) -> bool:
@@ -226,6 +245,7 @@ def validate_cleanup(settings: RenderSettings) -> None:
             raise ValueError(f"{name} must be true or false.")
     if not _window(settings.ramp_window):
         raise ValueError("Exposure ramp window must be an odd frame count from 3 to 301.")
+    _validate_ev_nodes(settings.ramp_nodes, "Exposure ramp")
     if not _window(settings.color_drift_window):
         raise ValueError("Colour drift window must be an odd frame count from 3 to 301.")
     if not _fraction(settings.color_drift_strength):
@@ -243,6 +263,14 @@ def validate_cleanup(settings: RenderSettings) -> None:
             or any(type(v) is not int for v in region) or min(region[:2]) < 0 or min(region[2:]) < 16
             or region[0] + region[2] > 32768 or region[1] + region[3] > 32768):
         raise ValueError("Stabilize area must fit within supported source dimensions.")
+    nodes = settings.stabilize_nodes
+    if (not isinstance(nodes, tuple) or len(nodes) > MAX_STABILIZE_NODES or any(
+            not isinstance(node, tuple) or len(node) != 3 or type(node[0]) is not int or node[0] < 0
+            or type(node[1]) is not int or node[1] not in (0, 1) or type(node[2]) not in (int, float)
+            or not math.isfinite(node[2]) or abs(node[2]) > 32768 for node in nodes)
+            or any((a[1], a[0]) >= (b[1], b[0]) for a, b in zip(nodes, nodes[1:]))):
+        raise ValueError(f"Stabilize nodes must be at most {MAX_STABILIZE_NODES} unique (frame, axis, offset) values "
+                         "sorted by axis then frame, with an offset of at most 32768 pixels.")
     if type(settings.denoise_frames) is not int or settings.denoise_frames not in (3, 5, 7):
         raise ValueError("Denoise frames must be 3, 5 or 7.")
     if not _fraction(settings.denoise_strength):
