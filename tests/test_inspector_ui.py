@@ -147,6 +147,26 @@ def test_bind_switch_mirrors_enable_checkbox(gtk):
     assert not switch.get_sensitive()
 
 
+def test_row_switch_then_reset_at_the_far_right(gtk):
+    from timelapse_maker.inspector_ui import Inspector
+    Gtk = gtk if hasattr(gtk, 'CheckButton') else __import__('gi.repository.Gtk', fromlist=['Gtk'])
+    inspector = Inspector(lambda _tool: None)
+    resets = []
+    inspector.on_reset = resets.append
+    switch = inspector.bind_switch('crop', Gtk.CheckButton(label='Apply crop'))
+    row = inspector.rows['crop']
+    order = []
+    child = row.top.get_first_child()
+    while child is not None:
+        order.append(child); child = child.get_next_sibling()
+    assert order == [row.header, switch, row.reset]
+    assert [inspector.rows['trim'].top.get_first_child(), inspector.rows['trim'].top.get_last_child()] == \
+        [inspector.rows['trim'].header, inspector.rows['trim'].reset]   # no switch: Reset still ends the row
+    assert row.reset.get_tooltip_text() == 'Reset Crop'
+    row.reset.emit('clicked')
+    assert resets == ['crop']
+
+
 def test_summaries_neutral_but_enabled():
     from dataclasses import replace
     result = summaries(replace(RenderSettings(), straighten_enabled=True, stabilize_enabled=False), 100)

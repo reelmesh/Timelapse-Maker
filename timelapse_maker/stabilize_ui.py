@@ -1,6 +1,6 @@
 """Stabilize Inspector body: remove camera shake (docs/CLEANUP_TOOLS.md).
 
-``StabilizeEditor(on_change)``; ``sync(settings)``; ``set_status(text, busy)`` for the window's analysis state.
+``StabilizeEditor(on_change)``; ``sync(settings)``; ``set_status(text, done, total)`` for the window's analysis state.
 Patches: ``stabilize_enabled``, ``stabilize_smoothing`` (0 = Lock, else odd 3–301), ``stabilize_fill``,
 ``stabilize_region`` (``None`` from Reset area). Drawing the analysis area on the Source image is the window's
 (rail tool), and it sends ``stabilize_region=(x, y, w, h)``.
@@ -37,17 +37,17 @@ class StabilizeEditor(CleanupEditor):
                                      tooltip_text='Analyze the centre 80 % of the frame')
         self.reset_area.connect('clicked', lambda *_: self.emit_patch(stabilize_region=None))
         self.add_row('', self.reset_area)
-        status = Gtk.Box(spacing=8)
-        self.spinner = Gtk.Spinner(visible=False)
-        self.status = Gtk.Label(xalign=0, wrap=True, max_width_chars=30, hexpand=True, css_classes=['dim-label'])
-        status.append(self.spinner); status.append(self.status)
-        self.append(status)
+        self.status = Gtk.Label(xalign=0, wrap=True, max_width_chars=34, css_classes=['dim-label'])
+        self.append(self.status)
         self.finish()
 
-    def set_status(self, text: str, busy: bool = False) -> None:
-        """Analysis state from the window, e.g. ('Analyzing… 40 %', True) or ('Ready · max shift 3.2 px', False)."""
+    def set_status(self, text: str, done: int | None = None, total: int | None = None) -> None:
+        """Analysis state from the window: while ``done`` of ``total`` frames are analysed a progress bar shows them
+        (as Deflicker's does); otherwise only the text, e.g. 'Ready · largest shift 3 × 2 px'."""
         self.status.set_label(text)
-        self.spinner.set_visible(busy); self.spinner.set_spinning(busy)
+        busy = done is not None
+        self.set_progress(done / max(1, total or 0) if busy else None,
+                          f'{done:,} / {total:,} frames' if busy and total else 'Starting…')
 
     def _sync(self, s):
         smooth = s.stabilize_smoothing != 0

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from collections import OrderedDict, deque
 from concurrent.futures import CancelledError, ThreadPoolExecutor
-from dataclasses import asdict, dataclass, replace
+from dataclasses import asdict, dataclass, fields, replace
 from pathlib import Path
 from types import SimpleNamespace
 import math
@@ -1823,6 +1823,7 @@ class MainWindow(Adw.ApplicationWindow):
         center = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, css_classes=["edit-center"], hexpand=True)
         center.append(bar); center.append(self.edit_vpaned)
         self.inspector = Inspector(self._inspector_tool)
+        self.inspector.on_reset = self._reset_tool
         scale = current_scale()
         self.inspector.set_size_request(round(320 * scale), -1)
         for tool, widget in (('lens', self.lens_editor), ('crop', self.crop_panel), ('straighten', self.straighten_editor),
@@ -1905,6 +1906,22 @@ class MainWindow(Adw.ApplicationWindow):
         self._select_edit_tool(tool)
         self._turn_on_tool(tool)
         return True
+
+    def _reset_tool(self, tool: str) -> None:
+        """A row's Reset returns that tool's settings on the active clip to their defaults, as one undo step.
+
+        A tool's settings are the RenderSettings fields named after it; Trim also owns the end hold."""
+        if self._rendering:
+            self._toast("Wait for the export to finish before resetting a correction."); return
+        if self._preview_sequence() is None: return
+        prefixes = ('trim_', 'hold_') if tool == 'trim' else (tool + '_',)
+        defaults = RenderSettings()
+        current = self._settings()
+        changes = {f.name: getattr(defaults, f.name) for f in fields(RenderSettings)
+                   if f.name == tool or f.name.startswith(prefixes)}
+        if all(getattr(current, name) == value for name, value in changes.items()): return
+        self._set_timing_settings(replace(current, **changes), preview=False)
+        self._apply_project(self.history.current)   # refresh every editor and the viewers, as Undo does
 
     def _turn_on_tool(self, tool: str) -> None:
         """Choosing a tool turns it on (its own neutral defaults, one undo step); the row switch turns it off.
@@ -2067,13 +2084,13 @@ class MainWindow(Adw.ApplicationWindow):
             self.stabilize_editor.set_status('Stabilize is off.' if sequence else 'Choose a clip.')
             graph.set_message('Turn on Apply stabilize to analyze the camera motion' if sequence else 'Choose a clip')
             return
-        self.stabilize_editor.set_status('Analyzing camera motion…', busy=True)
+        self.stabilize_editor.set_status('Analyzing camera motion…', 0, 0)
         if not graph.points: graph.set_message('Analyzing camera motion…')
         runner = self._stabilize_runner = FFmpegRunner()
         session, root = self._stabilize_session, self._preview_cache_root() / 'stabilize'
         def progress(n, total):
             GLib.idle_add(lambda: key == self._stabilize_key and self.stabilize_editor.set_status(
-                f'Analyzing camera motion… {n:,} / {total:,} frames', busy=True) and False)
+                'Analyzing camera motion…', n, total) and False)
         def work():
             try: session.prepare(sequence, settings, root, runner, progress); error = None
             except Exception as failure: error = str(failure) or 'Analysis cancelled'
@@ -4607,6 +4624,14 @@ class MainWindow(Adw.ApplicationWindow):
                 self.cache_label.set_label('Proxies built when viewed')
                 self.cache_status.set_tooltip_text('Only the sequence on screen gets a proxy. Build all builds the rest '
                                                    'one at a time while you keep working.')
+            # Tools whose look appears only once frames are built say so in their own row too (the status bar is
+            # easy to miss on a large screen).
+            busy = self.cache_status.get_visible() and self.cache_bar.get_visible()
+            for kind in ('ramp', 'color_drift', 'denoise'):
+                editor = self.cleanup_editors.get(kind) if hasattr(self, 'cleanup_editors') else None
+                if editor is not None:
+                    on = busy and editor.settings is not None and getattr(editor.settings, editor.ENABLE)
+                    editor.set_progress(self.cache_bar.get_fraction() if on else None, self.cache_label.get_label())
         finished = getattr(self, '_finished_cache', None)
         version = (id(manager), manager.version if manager is not None else 0,
                    id(finished), finished.version if finished is not None else 0,

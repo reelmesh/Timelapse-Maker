@@ -18,7 +18,7 @@ The window has three pages, chosen from the bar at the bottom (Alt+1, Alt+2, Alt
 
 ![Media page: Sequences, with the frame inspector and the export table](images/media-sequences.jpg)
 
-**Edit** is where the sequence is cleaned, framed and retimed. The tool rail on the left selects a tool; the Inspector on the right lists every correction for the current clip, in the fixed order they are applied, each with its own on/off switch. The viewer modes are Source, Side by side, Wipe, Result and Reference; the timeline below shows the clips, correction badges, markers and the snapping toggle.
+**Edit** is where the sequence is cleaned, framed and retimed. The tool rail on the left selects a tool; the Inspector on the right lists every correction for the current clip, in the fixed order they are applied, each with its own on/off switch and a Reset button (↺) that returns that correction to its defaults on the current clip; Undo brings it back. The viewer modes are Source, Side by side, Wipe, Result and Reference; the timeline below shows the clips, correction badges, markers and the snapping toggle.
 
 The Output viewer shows the finished picture. Frames with every correction applied are rendered in the background at viewer size and kept in a bounded cache ("Rendering effects · 23 of 115 frames" in the status line); until a frame is ready the viewer shows the framing-only preview.
 
