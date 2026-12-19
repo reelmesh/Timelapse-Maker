@@ -5,7 +5,7 @@ import math
 from gi.repository import Gdk, Gtk
 
 from .engine import RETIME_PRESETS, TimingMap
-from .palette import CURVE, GUIDE, LINE_STRONG, MUTED, PLAYHEAD, SELECTION
+from .palette import AMBER, CURVE, GUIDE, LINE_STRONG, MUTED, PLAYHEAD, SELECTION
 from .retime import (RetimeNode, MAX_NODES, MIN_SPEED, MAX_SPEED, MIN_LEVEL, MAX_LEVEL,
                      MODES, change_mode, handle, move_handle, replace_node, segments, cubic, speed_at)
 
@@ -58,6 +58,26 @@ def focus_keys(graph, owner):
 def kept_before(timing, source):
     """Kept frames before `source`: its kept index, or the next kept frame's for a cut frame."""
     return sum(max(0, min(end, source) - start) for start, end in timing.kept_ranges)
+
+
+def kept_x(timing, source, left, right):
+    """x of a source frame on a kept-frame axis: cut frames are skipped, as in output time on the timeline."""
+    span = max(1, timing.trimmed_count - 1)
+    return left + min(span, kept_before(timing, source)) / span * (right - left)
+
+
+def kept_at(timing, x, left, right):
+    """Kept-frame index under x on a kept-frame axis."""
+    return round(max(0, min(1, (x - left) / max(1, right - left))) * max(0, timing.trimmed_count - 1))
+
+
+def draw_cuts(ctx, timing, left, right, top, bottom):
+    """Amber line at each Trim cut on a kept-frame axis, between the kept frames either side, as on the timeline."""
+    span = max(1, timing.trimmed_count - 1)
+    ctx.set_source_rgb(*AMBER); ctx.set_line_width(1.5)
+    for start, _end in timing.settings.trim_cuts:
+        x = left + (kept_before(timing, start) - .5) / span * (right - left)
+        ctx.move_to(x, top); ctx.line_to(x, bottom); ctx.stroke()
 
 
 def preset_nodes(key):
@@ -358,6 +378,7 @@ class RetimeEditor(Gtk.Box):
                 x,y = self._xy(cubic(*xs,j/40),cubic(*zs,j/40))
                 (ctx.move_to if j == 0 else ctx.line_to)(x,y)
             ctx.stroke()
+        draw_cuts(ctx, self._timing, 44, width - 16, 12, height - 28)   # the curve runs over kept frames
         node = self.nodes[self.selected]
         if node.mode in ('linked','split'):
             nx,ny = self._xy(node.position,math.log2(node.speed))

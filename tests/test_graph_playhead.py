@@ -156,8 +156,8 @@ def test_deflicker_press_and_drag_scrub_skipping_cut_frames(gtk):
     editor, o = deflicker(gtk, trim_cuts=((40, 60),))
     editor._graph_begin(None, 216, 50)               # source 50 is cut: next kept frame (kept index 40)
     assert not o.play_button.get_active() and o.preview_slider.get_value() == tick(o, 40)
-    editor._graph_move(None, 80, 0)                  # source 70: kept index 50
-    assert o.preview_slider.get_value() == tick(o, 50)
+    editor._graph_move(None, 80, 0)                  # kept axis (81 frames, 5 px each): kept index 56
+    assert o.preview_slider.get_value() == tick(o, 56)
     editor._graph_end(None, 80, 0)
     assert editor._scrub is None
 
@@ -171,3 +171,32 @@ def test_deflicker_readout_and_marks(gtk):
     from dataclasses import replace
     editor.settings = replace(editor.settings, deflicker_enabled=False)
     assert editor.readout() == 'Frame 53 · 1.50 EV'
+
+
+def alpha_at(widget, draw, width, x, y):
+    import cairo
+    surface = cairo.ImageSurface(cairo.FORMAT_ARGB32, width, H)
+    draw(None, cairo.Context(surface), width, H); surface.flush()
+    return surface.get_data()[y * surface.get_stride() + x * 4 + 3]
+
+
+def test_trim_cuts_are_one_line_on_the_kept_axis_of_every_graph(gtk):
+    # Cut source 40..59 of 101: 81 kept frames, the cut is one Amber line between kept frames 39 and 40.
+    from timelapse_maker.ramp_ui import RampEditor
+    from timelapse_maker.stabilize_graph import StabilizeGraph
+    editor, o = deflicker(gtk, trim_cuts=((40, 60),))
+    editor.graph_points = tuple((i, 1+i/100, 1+i/100, 1.0) for i in range(0, 101, 10))
+    assert editor._source_x(60) == pytest.approx(216) and editor._source_x(50) == editor._source_x(60)
+    assert alpha_at(editor, editor._draw_graph, 432, 213, 40) > 100      # 16 + 5·39.5
+    assert alpha_at(editor, editor._draw_graph, 432, 240, 40) == 0       # kept frames are not dimmed
+    ramp = RampEditor(lambda patch: None, o); ramp.sync(editor.settings)
+    ramp.set_points((i, 1+i/100, 1+i/100) for i in range(0, 101, 10))
+    assert alpha_at(ramp, ramp._draw, 432, 213, 40) > 100
+    assert alpha_at(ramp, ramp._draw, 432, 240, 40) == 0
+    graph = StabilizeGraph(o); graph.get_width = lambda: 428; graph.get_height = lambda: H
+    graph.set_data([(i, 0., 0., 0., 0., True) for i in range(0, 101, 10)], first=0, count=101)
+    assert graph._index(28 + 4.8 * 40) == 60                             # kept frame 40 is source 60
+    assert alpha_at(graph, graph._draw, 428, 217, 30) > 100              # 28 + 4.8·39.5
+    assert alpha_at(graph, graph._draw, 428, 240, 30) == 0
+    retime_editor, _ = retime(gtk, trim_cuts=((40, 60),))
+    assert alpha_at(retime_editor, retime_editor._draw, W, 241, 100) > alpha_at(retime_editor, retime_editor._draw, W, 144, 100)

@@ -63,6 +63,10 @@ def test_time_cleanup_tools_and_stabilize_area_edit_the_clip(tmp_path, monkeypat
     monkeypatch.setattr(window, '_preview_cache_root', lambda: tmp_path / 'cache')
     try:
         _open(window, tmp_path)
+        # The ramp graph follows the playhead while hidden: current when first shown, without another seek.
+        window.preview_slider.set_value(7); settle(); wait_preview(window)
+        window._select_edit_tool('ramp'); settle()
+        assert window.ramp_editor.playhead == window._source_preview_index(window._preview_index) - window._trim_start
         # E, G and Q open their Inspector rows on the Timing page; E shows the ramp graph in the curve panel.
         for key, tool in ((Gdk.KEY_e, 'ramp'), (Gdk.KEY_g, 'color_drift'), (Gdk.KEY_q, 'denoise')):
             window._window_key(None, key, 0, 0); settle()

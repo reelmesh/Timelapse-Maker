@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- The Brightness, Camera motion, Exposure ramp and Speed curve graphs run over kept frames, like the timeline: frames cut with the Trim tools are skipped and each cut shows as an Amber line.
+- The Exposure ramp graph shows the playhead as soon as the tool opens, not only after the frame changes.
+
 ## 0.6.0 (pre-release, 17 December 2026)
 
 - Reorganised the window into Media · Edit · Deliver pages with a tool rail, a stacked Inspector, viewer modes and a restyled timeline with markers and snapping.
