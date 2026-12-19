@@ -11,7 +11,7 @@ The dated sections below this one are history. Where they disagree with this blo
   - `build-native-workspace-redesign/`: the renderer candidate, the guarded test harness, harness schemas, `run-dev.sh`, `hang-catch.sh`.
   - `build-native-app-id/`: packaging for the installed build.
   - The harness tests the source of the worktree it sits in. The main checkout `/home/carlosm/Documents/Dev/Py-Timelapse-Maker` is on the old `main` and has none of these tools.
-- **Version:** `0.6.0`. The app ID is `io.github.reelmesh.TimelapseMaker`. Projects save as format 23 (23 adds Exposure ramp nodes, 22 Stabilize nodes).
+- **Version:** `0.6.0`. The app ID is `io.github.reelmesh.TimelapseMaker`. Projects save as format 24 (24 adds Colour drift nodes, 23 Exposure ramp nodes, 22 Stabilize nodes).
 
 **Running and testing**
 - **Installed build:** `flatpak run --user io.github.reelmesh.TimelapseMaker//workspace-redesign`. It holds the redesign branch at `394e710`; rebuild with `python3 build-native-app-id/qualification/package.py` after removing `build-native-app-id/candidate` and `repo`, and uninstalling the branch. Its worker is the separately linked candidate, which always loaded the bundled FFmpeg.

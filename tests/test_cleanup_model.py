@@ -51,7 +51,7 @@ def test_timing_patch_round_trips_through_the_project_file(tmp_path):
     assert session.current.settings.spots == ()  # the edit stays on the clip
     path = tmp_path / "job.tlmaker"
     save_project(session.current, path)
-    assert json.loads(path.read_text())["version"] == PROJECT_VERSION == 23
+    assert json.loads(path.read_text())["version"] == PROJECT_VERSION == 24
     assert load_project(path).settings_for(ref) == settings
 
 

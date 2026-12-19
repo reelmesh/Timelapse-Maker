@@ -132,7 +132,7 @@ def ev_anchors(nodes, trim_start, count):
 
 
 def write_curve(destination, rows_total, *, samples=None, channels=None, ramp=None, deflicker=None,
-                color=None, cuts=(), cancelled=lambda: False, ramp_nodes=()):
+                color=None, cuts=(), cancelled=lambda: False, ramp_nodes=(), color_nodes=()):
     """Compose ramp + deflicker + colour drift into one decode-domain curve, atomically.
 
     ``ramp`` is a per-row stops sequence (cut rows 0) or None; ``deflicker`` and ``color`` are
@@ -140,7 +140,8 @@ def write_curve(destination, rows_total, *, samples=None, channels=None, ramp=No
     Deflicker fits measured brightness after the ramp. Writes PTMEXPO3 when colour drift is
     on, else PTMEXPO1; every value is capped at ±4 stops. Cut rows get a neutral correction.
     ``ramp_nodes`` is an ``ev_anchors`` list (passed only while the ramp applies); its delta is added to each
-    kept row's total after the Deflicker fit.
+    kept row's total after the Deflicker fit. ``color_nodes`` (an ``ev_anchors`` list of red/blue balance deltas,
+    used only with ``color``) shift each kept row's balance after the Colour drift fit: half to red, minus half to blue.
     """
     if deflicker is not None:
         _check_fit_options(*deflicker, 'Deflicker')
@@ -168,6 +169,8 @@ def write_curve(destination, rows_total, *, samples=None, channels=None, ramp=No
     ramp_at = (lambda row: 0.) if ramp is None else ramp.__getitem__
     from .stabilize import node_delta
     node_at = (lambda row: 0.) if not ramp_nodes else (lambda row: node_delta(ramp_nodes, 0, row, rows_total))
+    balance_at = (lambda row: 0.) if not color_nodes or color is None else (
+        lambda row: node_delta(color_nodes, 0, row, rows_total) / 2)
     zero = iter(lambda: 0., None)
     brightness = zero if deflicker is None else _fit(
         ((value + ramp_at(row), weight) for row, (value, weight) in
@@ -194,7 +197,8 @@ def write_curve(destination, rows_total, *, samples=None, channels=None, ramp=No
             written = 0
             for row, d, r, b in zip(_kept_rows(rows_total, cuts), brightness, red, blue):
                 total = ramp_at(row) + node_at(row) + d
-                values = (total,) if color is None else (total + r, total, total + b)
+                shift = balance_at(row)
+                values = (total,) if color is None else (total + r + shift, total, total + b - shift)
                 output.write(neutral * (row - written) + record.pack(*map(capped, values)))
                 written = row + 1
             output.write(neutral * (rows_total - written))
@@ -335,7 +339,7 @@ def curve_key(settings):
     return (settings.deflicker_strength, settings.deflicker_window, tuple(getattr(settings, 'trim_cuts', ())),
             deflicker_active(settings), ramp_active(settings), settings.ramp_window,
             color_drift_active(settings), settings.color_drift_strength, settings.color_drift_window,
-            settings.ramp_nodes)
+            settings.ramp_nodes, settings.color_drift_nodes)
 
 
 class ExposureSession:
@@ -346,7 +350,7 @@ class ExposureSession:
     def __init__(self):
         self._context = self.key = self.analysis = None
         self.curve = None
-        self.graph = ()
+        self.graph = self.color_graph = ()
         self.summary = {}
         self.curve_key = None
 
@@ -393,8 +397,13 @@ class ExposureSession:
                 deflicker=(settings.deflicker_window, settings.deflicker_strength) if deflicker_active(settings) else None,
                 color=(settings.color_drift_window, settings.color_drift_strength) if channels else None,
                 ramp_nodes=ev_anchors(settings.ramp_nodes, settings.trim_start, self.analysis.frame_count)
-                if ramp is not None else ()), **report}   # no metadata: no ramp, and no hidden node offsets
+                if ramp is not None else (),   # no metadata: no ramp, and no hidden node offsets
+                color_nodes=ev_anchors(settings.color_drift_nodes, settings.trim_start, self.analysis.frame_count)
+                if channels else ()), **report}
             self.graph = read_graph(self.analysis.samples, self.curve) if self.analysis.samples else ()
+            self.color_graph = read_color_graph(
+                self.analysis.channels, self.curve,
+                ev_anchors(settings.color_drift_nodes, settings.trim_start, self.analysis.frame_count)) if channels else ()
             self.curve_key = wanted
         return self
 
@@ -423,7 +432,7 @@ class ExposureSession:
         if self._context is not None:
             self._context.__exit__(None, None, None)
         self._context = self.key = self.analysis = self.curve = self.curve_key = None
-        self.graph = (); self.summary = {}
+        self.graph = self.color_graph = (); self.summary = {}
 
 
 def read_graph(samples, curve, limit=1024):
@@ -446,4 +455,32 @@ def read_graph(samples, curve, limit=1024):
             correction = record.unpack(corrections.read(record.size))[1 if record is GAIN3 else 0]
             if not math.isfinite(correction) or abs(correction) > 4: raise ValueError('Invalid exposure value')
             points.append((i, value, value + correction, confidence))
+        return tuple(points)
+
+
+def read_color_graph(channels, curve, nodes=(), limit=1024):
+    """Bounded Colour drift graph points in source coordinates, including both endpoints.
+
+    (decode index, measured balance, corrected balance without ``nodes``, confidence); balance is red minus blue in
+    stops (log2 R − log2 B). ``nodes`` (the ``ev_anchors`` that wrote ``curve``) are taken back out, so the Colour
+    drift graph can add them live while a node is dragged. Cut rows read as uncorrected.
+    """
+    if type(limit) is not int or not 2 <= limit <= 1024: raise ValueError('Graph limit must be 2–1024')
+    magic, curve_count = curve_magic(curve)
+    if magic != b'PTMEXPO3': raise ValueError('Colour drift graph needs a colour curve')
+    from .stabilize import node_delta
+    with open(channels, 'rb') as source, open(curve, 'rb') as corrections:
+        count = _header(source, b'PTMRGB01', CHANNELS.size)
+        if curve_count != count: raise ValueError('Curve count mismatch')
+        points = []
+        for j in range(min(count, limit)):
+            i = round(j * (count - 1) / max(1, min(count, limit) - 1))
+            source.seek(HEADER.size + i * CHANNELS.size); red, _green, blue, confidence = _channels(source)
+            corrections.seek(HEADER.size + i * GAIN3.size)
+            r, g, b = GAIN3.unpack(corrections.read(GAIN3.size))
+            if not all(math.isfinite(v) and abs(v) <= 4 for v in (r, g, b)): raise ValueError('Invalid exposure value')
+            measured = red - blue
+            corrected = measured + (r - b)
+            if corrected != measured and nodes: corrected -= node_delta(nodes, 0, i, count)   # cut rows stay neutral
+            points.append((i, measured, corrected, confidence))
         return tuple(points)

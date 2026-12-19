@@ -4,13 +4,14 @@ Status: user asked on 2026-12-16 to add the clean-up tools now and refine later.
 
 Tools: **Exposure ramp** (holy-grail), **Colour drift** (white-balance drift), **Spots** (dust and hot pixels), **Stabilize**, **Denoise** (temporal). The **editor-ready output check** is a Deliver-page panel, not a tool.
 
-## Model (RenderSettings fields in engine.py; stored in project.py's per-clip `Timing` group next to Deflicker, format 23)
+## Model (RenderSettings fields in engine.py; stored in project.py's per-clip `Timing` group next to Deflicker, format 24)
 
 | Field | Type / default | Meaning |
 |---|---|---|
 | `ramp_enabled` | bool = False | Smooth exposure steps caused by shutter/ISO/aperture changes, using photo metadata |
 | `ramp_window` | int = 31 | Odd frame count 3–301 over which each settings step is spread |
 | `ramp_nodes` | tuple[tuple[int, float], ...] = () | Exposure nodes on the ramp: `(source frame, delta EV)`, sorted by frame, unique, \|delta\| ≤ 4, at most 1,000; added in format 23 |
+| `color_drift_nodes` | tuple[tuple[int, float], ...] = () | Colour drift nodes on the corrected trend: `(source frame, delta stops red−blue, + warmer)`, sorted by frame, unique, \|delta\| ≤ 2, applied as +delta/2 to red and −delta/2 to blue after the fit, cut rows neutral; added in format 24 |
 | `color_drift_enabled` | bool = False | Even out frame-to-frame white-balance drift |
 | `color_drift_strength` | float = 1. | 0–1 |
 | `color_drift_window` | int = 25 | Odd 3–301, local fit window as Deflicker |

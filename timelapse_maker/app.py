@@ -1370,7 +1370,7 @@ class MainWindow(Adw.ApplicationWindow):
         self.deflicker_editor = DeflickerEditor(self)
         self.timing_content.append(self.deflicker_editor)
         # Clean-up tools (docs/CLEANUP_TOOLS.md): pure Inspector bodies that send RenderSettings patches.
-        self.cleanup_editors = {'ramp': RampEditor(self._change_cleanup, self), 'color_drift': ColorDriftEditor(self._change_cleanup),
+        self.cleanup_editors = {'ramp': RampEditor(self._change_cleanup, self), 'color_drift': ColorDriftEditor(self._change_cleanup, self),
                                 'spots': SpotsEditor(self._change_cleanup), 'stabilize': StabilizeEditor(self._change_cleanup),
                                 'denoise': DenoiseEditor(self._change_cleanup)}
         self.ramp_editor, self.spots_editor = self.cleanup_editors['ramp'], self.cleanup_editors['spots']
@@ -1801,8 +1801,9 @@ class MainWindow(Adw.ApplicationWindow):
         head.append(self.curve_title); head.append(self.curve_subtitle)
         self.curve_panel.append(head)
         self.curve_stack = Gtk.Stack(vexpand=True)
-        for name, editor in (('retime', self.retime_editor), ('deflicker', self.deflicker_editor), ('ramp', self.ramp_editor)):
-            graph = editor.graph
+        for name, editor in (('retime', self.retime_editor), ('deflicker', self.deflicker_editor), ('ramp', self.ramp_editor),
+                             ('color_drift', self.cleanup_editors['color_drift'])):
+            graph = getattr(editor, 'graph_panel', editor.graph)   # node toolbar + graph, where the editor has one
             # RetimeEditor.remove is its Remove-node button, so call Gtk.Box.remove explicitly.
             Gtk.Box.remove(graph.get_parent(), graph)
             graph.set_vexpand(True)
@@ -2062,6 +2063,7 @@ class MainWindow(Adw.ApplicationWindow):
         for editor in getattr(self, 'cleanup_editors', {}).values():
             editor.sync(settings if self._preview_sequence() is not None else None)
         self._refresh_ramp_graph(settings)
+        self._refresh_color_drift_graph()
         self._sync_stabilize(settings)
 
     def _sync_stabilize(self, settings) -> None:
@@ -2079,11 +2081,14 @@ class MainWindow(Adw.ApplicationWindow):
         if getattr(self, '_stabilize_runner', None): self._stabilize_runner.cancel()
         if not hasattr(self, '_stabilize_session'): self._stabilize_session = StabilizeSession()
         # A node or smoothing edit only rewrites the offsets: keep the curves on screen meanwhile.
-        if key is None or previous is None or key[0] != previous[0]: graph.set_data(())
+        fresh = key is None or previous is None or key[0] != previous[0]
+        if fresh: graph.set_data(())
         if key is None:
             self.stabilize_editor.set_status('Stabilize is off.' if sequence else 'Choose a clip.')
             graph.set_message('Turn on Apply stabilize to analyze the camera motion' if sequence else 'Choose a clip')
             return
+        # As Deflicker does: free the decoder and the image thread, or the pass waits behind previews at 0 %.
+        if fresh: self._clear_playback(); self._cancel_still_preview()
         self.stabilize_editor.set_status('Analyzing camera motion…', 0, 0)
         if not graph.points: graph.set_message('Analyzing camera motion…')
         runner = self._stabilize_runner = FFmpegRunner()
@@ -2133,6 +2138,20 @@ class MainWindow(Adw.ApplicationWindow):
         if not (math.isfinite(dx) and math.isfinite(dy)): return None
         cx, cy = self._preview_size[0] / 2, self._preview_size[1] / 2
         return z, cx - z * (dx + cx), cy - z * (dy + cy)
+
+    def _refresh_color_drift_graph(self) -> None:
+        """Feed the Colour drift graph from the exposure session's colour analysis; cheap, so call it often."""
+        editor = getattr(self, 'cleanup_editors', {}).get('color_drift')
+        deflicker = getattr(self, 'deflicker_editor', None)
+        if editor is None or deflicker is None: return
+        points = deflicker.session.color_graph if deflicker.ready else ()
+        settings = deflicker.settings
+        status = ('' if points or settings is None or not settings.color_drift_enabled
+                  else f'Analysis unavailable: {deflicker._error}' if deflicker._error else 'Analysing the colour balance…')
+        key = (id(points), status)
+        if key == getattr(self, '_color_drift_graph_key', None): return
+        self._color_drift_graph_key = key
+        editor.set_points(points); editor.set_status(status)
 
     def _refresh_ramp_graph(self, settings) -> None:
         """Read the camera exposure steps off the GTK thread; only the newest request is shown."""
@@ -2254,7 +2273,7 @@ class MainWindow(Adw.ApplicationWindow):
         self.inspector.set_active(tool)
         self._update_viewer_cursor()
         if hasattr(self, 'timeline_editor'): self.timeline_editor.sync_tool()
-        curve = timing and tool in ('retime', 'deflicker', 'ramp') or tool == 'stabilize'
+        curve = timing and tool in ('retime', 'deflicker', 'ramp', 'color_drift') or tool == 'stabilize'
         self.curve_panel.set_visible(curve)
         if curve:
             self.curve_stack.set_visible_child_name(tool)
@@ -2262,10 +2281,12 @@ class MainWindow(Adw.ApplicationWindow):
                 try: self._refresh_ramp_graph(self._settings())
                 except ValueError: pass
             self.curve_title.set_label({'retime': 'Speed curve', 'deflicker': 'Brightness', 'ramp': 'Exposure ramp',
+                                        'color_drift': 'Colour drift',
                                         'stabilize': 'Camera motion'}[tool])
             self.curve_subtitle.set_label({'retime': 'Output speed over clip source time',
                                            'deflicker': 'Measured and corrected brightness per frame',
                                            'ramp': 'Camera exposure settings (steps) and the smoothed ramp. Double-click to add a node, drag it to adjust',
+                                           'color_drift': 'Measured red/blue balance (grey) and the corrected trend (cyan). Double-click to add a node, drag it to adjust',
                                            'stabilize': 'Camera path (grey), motion kept (cyan), shake removed (shaded),'
                                                         ' unsure frames (amber). Double-click to add a node, drag it to '
                                                         'reshape what is kept'}[tool])
@@ -3968,6 +3989,7 @@ class MainWindow(Adw.ApplicationWindow):
         self._full_preview_source = GLib.timeout_add(150, run)
 
     def _update_preview(self) -> None:
+        self._refresh_color_drift_graph()
         if self._applying_project:
             return
         if getattr(self, '_full_preview_source', None):
@@ -4627,11 +4649,10 @@ class MainWindow(Adw.ApplicationWindow):
             # Tools whose look appears only once frames are built say so in their own row too (the status bar is
             # easy to miss on a large screen).
             busy = self.cache_status.get_visible() and self.cache_bar.get_visible()
-            for kind in ('ramp', 'color_drift', 'denoise'):
-                editor = self.cleanup_editors.get(kind) if hasattr(self, 'cleanup_editors') else None
-                if editor is not None:
-                    on = busy and editor.settings is not None and getattr(editor.settings, editor.ENABLE)
-                    editor.set_progress(self.cache_bar.get_fraction() if on else None, self.cache_label.get_label())
+            for kind, editor in getattr(self, 'cleanup_editors', {}).items():
+                if kind == 'stabilize' and getattr(self, '_stabilize_runner', None): continue  # its analysis bar wins
+                on = busy and editor.settings is not None and getattr(editor.settings, editor.ENABLE)
+                editor.set_progress(self.cache_bar.get_fraction() if on else None, self.cache_label.get_label())
         finished = getattr(self, '_finished_cache', None)
         version = (id(manager), manager.version if manager is not None else 0,
                    id(finished), finished.version if finished is not None else 0,
@@ -5566,6 +5587,7 @@ class MainWindow(Adw.ApplicationWindow):
         if hasattr(self, 'ramp_editor'):   # cheap: redraws only when the frame changes, so a hidden graph is current when shown
             source = self._source_preview_index(self._preview_index)
             self.ramp_editor.set_playhead(None if source is None else source - self._trim_start)
+            self.cleanup_editors['color_drift'].set_playhead(None if source is None else source - self._trim_start)
         if hasattr(self, 'stabilize_graph'):   # cheap: redraws only when the frame changes
             source = self._source_preview_index(self._preview_index)
             self.stabilize_graph.set_playhead(None if source is None else source - self._trim_start)
