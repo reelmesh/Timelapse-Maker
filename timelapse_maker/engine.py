@@ -118,6 +118,7 @@ class RenderSettings:
     # Clean-up tools (docs/CLEANUP_TOOLS.md)
     ramp_enabled: bool = False
     ramp_window: int = 31
+    ramp_nodes: tuple[tuple[int, float], ...] = ()  # (source frame, delta EV), sorted by frame
     color_drift_enabled: bool = False
     color_drift_strength: float = 1.
     color_drift_window: int = 25
@@ -161,8 +162,9 @@ def render_settings_from_dict(data: dict) -> RenderSettings:
     if isinstance(values.get("spots"), list):
         values["spots"] = tuple(tuple(spot) if isinstance(spot, list) else spot for spot in values["spots"])
     if isinstance(values.get("stabilize_region"), list): values["stabilize_region"] = tuple(values["stabilize_region"])
-    if isinstance(values.get("stabilize_nodes"), list):
-        values["stabilize_nodes"] = tuple(tuple(node) if isinstance(node, list) else node for node in values["stabilize_nodes"])
+    for name in ("stabilize_nodes", "ramp_nodes"):
+        if isinstance(values.get(name), list):
+            values[name] = tuple(tuple(node) if isinstance(node, list) else node for node in values[name])
     settings = RenderSettings(**values)
     if not _positive_number(settings.input_fps) or not _positive_number(settings.output_fps):
         raise ValueError("FPS values must be positive numbers.")
@@ -212,6 +214,18 @@ def validate_deflicker(settings: RenderSettings) -> None:
         raise ValueError("Deflicker reference area must fit within supported source dimensions.")
 
 
+MAX_EV_NODE_DELTA = 4  # stops; the composed curve is capped at ±4 too
+
+
+def _validate_ev_nodes(nodes, tool: str) -> None:
+    if (not isinstance(nodes, tuple) or len(nodes) > MAX_STABILIZE_NODES or any(
+            not isinstance(node, tuple) or len(node) != 2 or type(node[0]) is not int or node[0] < 0
+            or type(node[1]) not in (int, float) or not math.isfinite(node[1]) or abs(node[1]) > MAX_EV_NODE_DELTA
+            for node in nodes) or any(a[0] >= b[0] for a, b in zip(nodes, nodes[1:]))):
+        raise ValueError(f"{tool} nodes must be at most {MAX_STABILIZE_NODES} unique (frame, offset) values "
+                         f"sorted by frame, with an offset of at most {MAX_EV_NODE_DELTA} stops.")
+
+
 MAX_SPOTS = 512
 MAX_STABILIZE_NODES = 1000
 
@@ -231,6 +245,7 @@ def validate_cleanup(settings: RenderSettings) -> None:
             raise ValueError(f"{name} must be true or false.")
     if not _window(settings.ramp_window):
         raise ValueError("Exposure ramp window must be an odd frame count from 3 to 301.")
+    _validate_ev_nodes(settings.ramp_nodes, "Exposure ramp")
     if not _window(settings.color_drift_window):
         raise ValueError("Colour drift window must be an odd frame count from 3 to 301.")
     if not _fraction(settings.color_drift_strength):

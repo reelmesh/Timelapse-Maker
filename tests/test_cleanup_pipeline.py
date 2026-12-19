@@ -8,7 +8,7 @@ import pytest
 
 from timelapse_maker import ramp, metadata
 from timelapse_maker.deflicker import (CHANNELS, GAIN, GAIN3, HEADER, SAMPLE, ExposureSession, curve_key,
-                                      read_graph, with_exposure, write_curve, write_corrections)
+                                      ev_anchors, read_graph, with_exposure, write_curve, write_corrections)
 from timelapse_maker.engine import RenderSettings, Sequence
 from timelapse_maker.native import (cleanup_arguments, denoise_breaks, denoise_window, native_command,
                                     straighten_arguments)
@@ -148,6 +148,50 @@ def test_deflicker_only_curve_is_unchanged_and_curve_caps_at_four_stops(tmp_path
     assert [v for v, in records(tmp_path / 'c', GAIN)[1]] == [4, -4, 0] and summary['curve_limited_frames'] == 2
     with pytest.raises(ValueError, match='colour analysis'):
         write_curve(tmp_path / 'd', 40, samples=luma, color=(9, 1))
+
+
+def test_ramp_nodes_offset_kept_rows_after_the_fit_and_leave_cut_rows_neutral(tmp_path):
+    # Source frames 2..12 analysed (trim_start 2, 11 rows); node at source 7 = row 5; out-of-range nodes dropped.
+    anchors = ev_anchors(((1, 3.), (7, 1.), (13, 3.)), 2, 11)
+    assert anchors == [(0, 0.), (5, 1.), (10, 0.)] and ev_anchors((), 2, 11) == [(0, 0.), (10, 0.)]
+    expected = [i / 5 if i <= 5 else (10 - i) / 5 for i in range(11)]
+    ramp_values = array('d', [.25] * 4 + [0.] * 2 + [.25] * 5)
+    write_curve(tmp_path / 'plain', 11, ramp=ramp_values, cuts=((4, 6),))
+    write_curve(tmp_path / 'nodes', 11, ramp=ramp_values, cuts=((4, 6),), ramp_nodes=anchors)
+    plain = [v for v, in records(tmp_path / 'plain', GAIN)[1]]
+    nodes = [v for v, in records(tmp_path / 'nodes', GAIN)[1]]
+    for i in range(11):
+        assert nodes[i] == (0 if 4 <= i < 6 else pytest.approx(plain[i] + expected[i]))
+    # Deflicker fits measured brightness before the node offset is added, so the offset passes through unchanged.
+    luma = write_file(tmp_path / 'luma', b'PTMLUMA1', SAMPLE, [(-5 + (.2 if i % 2 else -.2), 1) for i in range(11)])
+    write_curve(tmp_path / 'df', 11, samples=luma, deflicker=(5, 1))
+    write_curve(tmp_path / 'dfn', 11, samples=luma, deflicker=(5, 1), ramp_nodes=anchors)
+    before, after = ([v for v, in records(tmp_path / name, GAIN)[1]] for name in ('df', 'dfn'))
+    assert [b - a for a, b in zip(before, after)] == pytest.approx(expected)
+    # The ±4 cap still holds with a node on top.
+    write_curve(tmp_path / 'cap', 3, ramp=array('d', [3.5, 3.5, 3.5]), ramp_nodes=[(0, 0.), (1, 4.), (2, 0.)])
+    assert [v for v, in records(tmp_path / 'cap', GAIN)[1]] == [3.5, 4, 3.5]
+
+
+def test_curve_key_changes_with_ramp_nodes_and_the_session_applies_them(tmp_path, monkeypatch):
+    assert curve_key(RenderSettings()) != curve_key(RenderSettings(ramp_nodes=((3, 1.),)))
+    sequence = sequence_of(tmp_path, 12)
+    monkeypatch.setattr(metadata, 'inspect_file', lambda path, cancelled=None: {
+        'exposure_time': '1/100 s', 'iso': 100, 'aperture': 4})
+    ramp._CACHE.clear()
+    base = RenderSettings(ramp_enabled=True, ramp_window=5, trim_start=1, trim_end=10)
+    session = ExposureSession()
+    try:
+        session.prepare(sequence, base, tmp_path / 'cache', Runner())
+        plain = [v for v, in records(session.curve, GAIN)[1]]
+        analysis = session.analysis
+        noded = RenderSettings(ramp_enabled=True, ramp_window=5, trim_start=1, trim_end=10, ramp_nodes=((6, 2.),))
+        session.prepare(sequence, noded, tmp_path / 'cache', Runner())
+        assert session.analysis is analysis and session.curve_key == curve_key(noded)  # no new analysis
+        rows = [v for v, in records(session.curve, GAIN)[1]]
+        assert [b - a for a, b in zip(plain, rows)] == pytest.approx([0, .4, .8, 1.2, 1.6, 2, 1.5, 1, .5, 0])
+    finally:
+        session.close()
 
 
 def test_stabilize_offsets_lock_smooth_and_fill_zoom(tmp_path):

@@ -4,6 +4,7 @@
 
 - The Brightness, Camera motion, Exposure ramp and Speed curve graphs run over kept frames, like the timeline: frames cut with the Trim tools are skipped and each cut shows as an Amber line.
 - The Exposure ramp graph shows the playhead as soon as the tool opens, not only after the frame changes.
+- Exposure ramp nodes: double-click the Exposure ramp graph to add a node, drag it to brighten or darken the ramp there. Projects now save as format 23; older builds cannot read them.
 
 ## 0.6.0 (pre-release, 17 December 2026)
 

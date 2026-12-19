@@ -200,3 +200,40 @@ def test_trim_cuts_are_one_line_on_the_kept_axis_of_every_graph(gtk):
     assert alpha_at(graph, graph._draw, 428, 240, 30) == 0
     retime_editor, _ = retime(gtk, trim_cuts=((40, 60),))
     assert alpha_at(retime_editor, retime_editor._draw, W, 241, 100) > alpha_at(retime_editor, retime_editor._draw, W, 144, 100)
+
+
+def test_exposure_ramp_nodes_add_drag_nudge_delete_and_seek(gtk):
+    from dataclasses import replace
+    from timelapse_maker.engine import RenderSettings
+    from timelapse_maker.ramp_ui import RampEditor
+    from gi.repository import Gdk
+    settings = RenderSettings(ramp_enabled=True, trim_cuts=((40, 60),)); o = owner(gtk, settings, sequence())
+    patches = []
+    ramp = RampEditor(lambda patch: (patches.append(patch), ramp.sync(replace(ramp.settings, **patch))), o)
+    ramp.graph.get_width = lambda: 432; ramp.graph.get_height = lambda: H
+    ramp.sync(settings); ramp.set_points((i, 1+i/100, 1+i/100) for i in range(0, 101, 10))
+    alpha_at(ramp, ramp._draw, 432, 0, 0)                                # lays out the EV scale
+    ramp._add(30)                                                        # starts on the ramp: nothing jumps
+    assert patches[-1] == {'ramp_nodes': ((30, 0.),)} and ramp.selected == 30
+    x, y = ramp._node_xy(30, 0.)
+    assert x == pytest.approx(16 + 5*30)
+    ramp._begin(None, x, y)                                              # picks the node and shows its frame
+    assert o.preview_slider.get_value() == tick(o, 30)
+    ramp._move(None, 0, -20); ramp._end(None, 0, -20)                    # one undo step per drag
+    delta = ramp.settings.ramp_nodes[0][1]
+    assert len(patches) == 2 and delta == pytest.approx(20 / ramp._scale, abs=1e-3) and delta > 0
+    ramp._key(None, Gdk.KEY_Up, 0, 0)
+    assert ramp.settings.ramp_nodes == ((30, round(delta + .1, 3)),)
+    ramp.set_playhead(30); assert ramp.readout().endswith(f'node {delta + .1:+.2f} EV')
+    x, y = ramp._node_xy(30, ramp.settings.ramp_nodes[0][1]); ramp._begin(None, x, y)
+    ramp._move(None, 0, -150); first = ramp._draft
+    alpha_at(ramp, ramp._draw, 432, 0, 0); ramp._move(None, 0, -150)      # a redraw mid-drag does not rescale
+    assert ramp._draft == first and abs(first[0][1]) < 4
+    ramp._end(None, 0, -150)
+    ramp._key(None, Gdk.KEY_Delete, 0, 0)
+    assert ramp.settings.ramp_nodes == () and ramp.selected is None
+    ramp._begin(None, 16 + 5*50, 60); ramp._end(None, 0, 0)              # empty area seeks: kept frame 50
+    assert o.preview_slider.get_value() == tick(o, 50)
+    ramp.emit_patch(**RampEditor.DEFAULTS); assert ramp.settings.ramp_nodes == ()
+    ramp.sync(replace(ramp.settings, ramp_enabled=False)); ramp.add_at_playhead()   # off: nodes are not edited
+    assert ramp.settings.ramp_nodes == () and not ramp._editable()
