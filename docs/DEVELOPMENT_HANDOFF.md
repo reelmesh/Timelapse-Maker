@@ -1,6 +1,6 @@
 # Timelapse Maker — development handoff
 
-## Start here (17 December 2026)
+## Start here (20 December 2026)
 
 The dated sections below this one are history. Where they disagree with this block, this block wins.
 
@@ -14,7 +14,7 @@ The dated sections below this one are history. Where they disagree with this blo
 - **Version:** `0.6.0`. The app ID is `io.github.reelmesh.TimelapseMaker`. Projects save as format 24 (24 adds Colour drift nodes, 23 Exposure ramp nodes, 22 Stabilize nodes).
 
 **Running and testing**
-- **Installed build:** `flatpak run --user io.github.reelmesh.TimelapseMaker//workspace-redesign`. It holds the redesign branch at `394e710`; rebuild with `python3 build-native-app-id/qualification/package.py` after removing `build-native-app-id/candidate` and `repo`, and uninstalling the branch. Its worker is the separately linked candidate, which always loaded the bundled FFmpeg.
+- **Installed build:** `flatpak run --user io.github.reelmesh.TimelapseMaker//workspace-redesign`. It holds `main` at `565e947` (20 December), built from the worktree `/home/carlosm/.codex/worktrees/install-main/Py-Timelapse-Maker`. To rebuild: there, `git fetch` and `git checkout --detach origin/main`; `flatpak kill` the app; remove `build-native-app-id/candidate` and `repo`; uninstall the branch; then run `python3 build-native-app-id/qualification/package.py` under the harness lock. This swaps the Python payload and reuses the native renderer, so a change to native code needs the renderer rebuilt first. Its worker is the separately linked candidate, which always loaded the bundled FFmpeg.
 - **Bundled FFmpeg:** until `5eaf878` the manifest let meson default `libdir` to `lib64`, so the worker's rpath (`$ORIGIN/../lib64/timelapse-maker/ffmpeg`) missed the FFmpeg installed in `/app/lib/timelapse-maker/ffmpeg`. Every flatpak-builder build of the manifest then loaded the runtime's codecs-extra FFmpeg 8.1.4 instead of the pinned 8.1.3. `-Dlibdir=lib` fixes it, and CI now fails unless `--capabilities` reports the bundled build.
 - **From source:** `build-native-workspace-redesign/run-dev.sh` runs the source inside that installed runtime, with the candidate renderer.
 - **Tests:** only through the guarded harness.
@@ -42,6 +42,12 @@ The dated sections below this one are history. Where they disagree with this blo
 - **Main-loop stalls:** the scrub stalls with Stabilize and several tools (18 December, 3 s in GTK's paint) were the GTK mesh stand-in and retained finished-frame textures. Both are fixed; see [EDIT_PERFORMANCE_PLAN.md](EDIT_PERFORMANCE_PLAN.md) §8 "Scrub stalls". `qualification/test_probe_scrub_stall.py` measures them, and `hang-catch.sh [app-id]` still watches for new stalls. In the 16 December Python dump (`hang-dump-2026-12-16.txt`) the GTK thread is also in C under `Gio.Application.run`, which fits the same cause. The native stacks (`hang-native.txt`) were taken after the stalls had ended.
 - **Stabilize sub-timeline** (18 December, `claude/stabilize-graph`): the curve panel shows the analysed camera motion while Stabilize is the tool, with X/Y isolation and motion nodes on the kept path (`stabilize_nodes`, project format 22) ([CLEANUP_TOOLS.md](CLEANUP_TOOLS.md)). Zoom/Rotation curves wait for the Stabilize v2 tracker.
 - **Graph cuts and Exposure ramp nodes** (19 December, `claude/graph-trim-cuts` then `claude/ramp-nodes`): every curve-panel graph runs over kept frames with each Trim cut as one Amber line; the Exposure ramp graph seeks and edits exposure nodes (`ramp_nodes`, project format 23). Deflicker has no nodes, at the user's request ([CLEANUP_TOOLS.md](CLEANUP_TOOLS.md)).
+- **Graph toolbars, progress bars and the Colour drift graph** (19–20 December, [PR #10](https://github.com/reelmesh/Timelapse-Maker/pull/10) then [PR #11](https://github.com/reelmesh/Timelapse-Maker/pull/11)):
+  - Every graph except Deflicker has editable nodes. Node controls (node type, previous/next, Add/Delete) sit in a toolbar above the graph, as on Stabilize.
+  - Every tool that waits on proxies or analysis shows the blue Inspector progress bar. No Inspector bar ever drew its fill: `progressbar progress` needs a `min-height` in `workspace.css`.
+  - Colour drift has its own graph with nodes (`color_drift_nodes`, project format 24, ±2 stops red−blue). It draws Before/After colour strips and warm/cool shading against the corrected trend, scrubs before the analysis finishes, and shows "Analysing colour balance" progress.
+  - GTK pitfall: a graph moved out of an insensitive editor into the curve panel kept the inherited insensitive state (`get_sensitive()` true, `is_sensitive()` false), so it ignored all input. `app.py` toggles its sensitivity after the move.
+  - The installed build has these changes; the user has not yet walked through them.
 - **Edit performance:** the remaining items are in [EDIT_PERFORMANCE_PLAN.md](EDIT_PERFORMANCE_PLAN.md) §8. Examples: animated Pan & Zoom and per-piece Transform in finished frames, and prefetching finished JPEGs.
 - **Release gates** ([M7](M7_RELEASE_PREPARATION.md)): clean reproducible build, complete GPL dependency source (needed before any binary is published), human acceptance.
 - **Platforms:** CI is Linux only. Windows and macOS are far off; the failures to fix when porting are in [PORTABILITY.md](PORTABILITY.md). AMD is untested.
