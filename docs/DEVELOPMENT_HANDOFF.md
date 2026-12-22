@@ -1,13 +1,30 @@
 # Timelapse Maker — development handoff
 
-## Start here (20 December 2026)
+## Start here · Approved plan, Phase 0 next
 
-The dated sections below this one are history. Where they disagree with this block, this block wins.
+The user approved the [ten-phase implementation plan](plan/README.md) after the six interview rounds. **Phase 0 is authorized and has not started.** Read [AGENTS.md](../AGENTS.md) and [P0.1–P0.4 and the measurement contract](plan/FOUNDATION.md#phase-0-establish-the-baseline). Use this section for the next task. The older roadmaps and kickoff instructions below are historical.
+
+**Resume on the local branch `codex/approved-plan`** in `/home/carlosm/.codex/worktrees/ab67/Py-Timelapse-Maker`. This branch contains the handoff and all five files in `docs/plan/` on top of application baseline `2285734` (0.6.0, project format 24). Check `git status --short --branch --untracked-files=all` before editing. If the worktree has been removed, use the same local branch in another worktree. No application changes, new installation or release accompanied approval.
+
+**First task.** Measure the existing Edit page before fixing it. The main pain points are switching tools and adjusting settings, followed by scrubbing, playback and stalls. Use the agreed 4592 × 2584 workload up to 2,000 photos. Keep the approved visual identity and the high-resolution handoff to DaVinci Resolve Free on Linux.
+
+1. Record the source, installed payload, worker, hardware and guard settings. Rehearse Colour drift → Crop → Stabilize → back, drag a setting, undo and switch between two takes with identical settings. Track the actual frame, visible corrections, playhead and latency across cold cache, warm proxies and warm processed frames.
+2. Delegate focused reproduction tests for preview, project recovery and delivery per the [ownership plan](plan/README.md#how-to-execute-the-first-milestone). The integrator owns the walkthrough, instrumentation and single heavy-job queue. During Phase 0 write tests and measurements only. Preserve original photos, limits and existing builds.
+3. Use the guarded harness described below. It runs **its own checkout** in `6638`. Its `5e3f419` and the application baseline `2285734` had identical Git trees before the documentation commit. Recheck both working copies, including any changed tests, app sources and diagnostic scripts, before attributing results. Changes in `ab67` are not picked up automatically.
+4. Return a baseline scorecard, traces, reproduction steps, unresolved gaps and an independent review of the measurements. **Stop for user acceptance before Phase 1 fixes.** Keep prototype approval before significant UI changes and separate approval for publication.
+
+**Prior evidence.** In `6638/build-native-workspace-redesign/qualification/` the files `test_audit_20261222_ab67.py` and `review-ab67-20261222-a.log` record five synthetic checks. Three reproduced failures at the cache lookup, relink/save/reopen and editor-readiness summary. Two documented folder replacement and rescan behavior. These are distinct from the historical detail-tile and combined-playback failures below. Use `test_bench_scrub.py` and `test_probe_scrub_stall.py` as measurement references. The full Phase 0 walkthrough and performance targets remain unverified.
+
+### Fresh chat prompt
+
+> Continue Timelapse Maker on the local branch `codex/approved-plan`. Read AGENTS.md, the top of docs/DEVELOPMENT_HANDOFF.md, docs/plan/README.md and docs/plan/FOUNDATION.md. The plan is approved. Execute Phase 0 only, using agents and the guarded harness. Present the baseline for review before starting fixes.
+
+## Environment and test reference · 20 December 2026
 
 **Where the code is**
 - **Repository:** `reelmesh/Timelapse-Maker` (renamed from `Py-Timelapse-Maker`; the old URL redirects). `origin` is already `git@github.com:reelmesh/Timelapse-Maker.git` in every local worktree.
 - **Branch:** `main`. [PR #1](https://github.com/reelmesh/Timelapse-Maker/pull/1) (`claude/workspace-redesign`) merged on 17 December as `aab748c`, and `.github/workflows/release.yml` published the source-only pre-release [`v0.6.0`](https://github.com/reelmesh/Timelapse-Maker/releases/tag/v0.6.0). Start new work on a new branch from `main`; `main` is protected by the `native` and `core (ubuntu-24.04)` checks.
-- **Worktree:** work in `/home/carlosm/.codex/worktrees/6638/Py-Timelapse-Maker`. The git-ignored tools and artifacts live only there and are needed for testing:
+- **Harness worktree:** `/home/carlosm/.codex/worktrees/6638/Py-Timelapse-Maker` contains the git-ignored tools and artifacts needed for testing:
   - `build-native-workspace-redesign/`: the renderer candidate, the guarded test harness, harness schemas, `run-dev.sh`, `hang-catch.sh`.
   - `build-native-app-id/`: packaging for the installed build.
   - The harness tests the source of the worktree it sits in. The main checkout `/home/carlosm/Documents/Dev/Py-Timelapse-Maker` is on the old `main` and has none of these tools.
@@ -468,7 +485,7 @@ If a task genuinely cannot be split or tools are unavailable, explain that brief
 - Historical reports are scoped to their source/artifact/hardware. Read dates/hashes and limitations; do not advertise all past results as measurements of a new build.
 - Original photos, existing exports, project edits and atomic replacement behavior are protected throughout development. Never normalize destructive actions as a testing convenience.
 
-## 12. Copyable kickoff for the next chat
+## 12. Historical kickoff · Superseded by the approved plan above
 
 ```text
 Continue Timelapse Maker development from this project.
