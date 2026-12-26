@@ -1,8 +1,12 @@
 # Timelapse Maker — development handoff
 
-## Start here · Implementation and qualification
+## Start here · User testing, 26 December 2026
 
-The user approved the [ten-phase plan](plan/README.md) at commit `79ba2af` and then asked for implementation through the end, saving the commit and push for the end. Application baseline `2285734` was 0.6.0 with project format 24. This development tree writes **format 26**. Keep the preserved older project or save a separate copy before trying the new features. The user subsequently prioritized an immediately usable build and authorized replacing their installation. On 26 December 2026 the full development Flatpak was installed for the user as the current branch `pipeline-20261226`. The desktop entry launched this branch successfully. No release or merge to main is authorized.
+**Pause development for user testing.** The next session starts with the user's feedback on `pipeline-20261226`. Keep that installation available as the comparison build. The user wants to continue preview optimizations later and conserve their weekly token budget. Read this section, [AGENTS.md](../AGENTS.md) and the evidence relevant to the problem they report. The notes dated 20 December and earlier below are historical.
+
+The implementation checkpoint is [`6f6cce2`](https://github.com/reelmesh/Timelapse-Maker/commit/6f6cce20eaaf1a395559b84c3de9a306beda5563) on `codex/approved-plan`. The [approved plan](plan/README.md) was committed at `79ba2af`. The application baseline was `2285734`, version 0.6.0 with project format 24. **Use Save As for an existing project.** This build writes format 26, which the older build cannot read. No release or merge to main is authorized.
+
+The desktop launcher started the new branch. All 136 Python and CSS hashes match the [installed payload record](../benchmarks/engine/pipeline-validation-2026-12-26.json). The final installed checks passed 19 focused cases and all three synthetic Artwork, Landscape and Construction export workflows. Each workflow checked decoded frames against the preview and verified the input photos. Live Resolve import still needs user testing.
 
 ### Current installed build
 
@@ -18,6 +22,19 @@ Read [AGENTS.md](../AGENTS.md), the [implementation evidence](plan/PROGRESS.md),
 - Tool and photo changes share an output clock and invalidate stale work. Balanced is the starting resource profile. Exclusive is the safe delivery default until Adaptive meets the interaction targets. Every mode releases playback before delivery, disables Play and stays paused afterward.
 - Sources can have multiple independent edits. A named output can have its own crop, animated framing and format while inheriting corrections and timing. Linked proxies share their parent’s composition, timecode and clock. Persisted jobs retain their settings. Recheck storage, capability, source identity and permissions on restart.
 - Shared application operations back the GTK interface, CLI and MCP. Review the [user guide](USER_GUIDE.md), [CLI](CLI.md), [MCP](MCP.md) and [troubleshooting](TROUBLESHOOTING.md) for supported paths and error handling. Camera RAW, optical flow and OpenCV trials are separate from the installable app.
+
+### Resume preview optimization after feedback
+
+1. Reproduce the reported action first. Record the tool sequence, output tick, enabled corrections, preview quality, cache state and whether playback is active. The priority is smooth editing at 4592 × 2584 with up to 2,000 photos. Keep video editing in Resolve.
+2. Check edits made while analysis is running. In [Deflicker](../timelapse_maker/deflicker_ui.py) and [Stabilize](../timelapse_maker/app.py), test whether a strength, smoothing or node edit restarts an identical measurement. If reproduced, finish the compatible measurement once and fit only the newest settings. Changed photos, trim, regions, channel requirements and explicit refresh must still invalidate incompatible work. A stale completion must never change pixels, progress or errors.
+3. Measure an uncached frame request during a long [analysis pass](../timelapse_maker/deflicker.py). Cancellation while waiting for the decoder and a second cache lookup after acquiring it already work. Yielding the decoder during a running analysis is still an experiment. If splitting passes proves necessary, verify continuity across every boundary, exact measurement parity, cancellation cleanup and unchanged memory limits before adopting it.
+4. Start with the [100-photo latency diagnostic](../benchmarks/engine/edit_latency.py). Use the [foreground walkthrough](../benchmarks/engine/edit_workflow.py) for changes that warrant a longer test. Follow the [measurement contract](plan/FOUNDATION.md#measurement-contract) and compare [recorded results](plan/PROGRESS.md#playback-correction-and-storage-checks). Keep draw and compositor presentation timings separate.
+
+One 500-photo repeat measured 69.18 ms p95 for a warm step against a 42 ms target, 95.50 ms for switching tools, 49.35 ms for a crop drag and 55.1 visible crop changes per second. A later run lost foreground focus and recorded no processed-step presentations. Exclude it from performance comparisons. The 2,000-entry playback check presented every scheduled tick for 60 seconds at each of 24 and 30 fps. Avoid repeating that soak unless the change affects playback.
+
+**Fresh-session prompt**
+
+> I'm testing Timelapse Maker `pipeline-20261226`. Read the current section of `docs/DEVELOPMENT_HANDOFF.md` and `AGENTS.md`, check the branch and working tree, and start with my feedback below. Preserve my projects and the working installation. Keep checks focused and updates short. Resume the preview optimizations when I ask.
 
 ### Guarded checks
 
