@@ -39,9 +39,18 @@ def test_long_lived_gui_mcp_workspace_cycles(tmp_path, monkeypatch):
     repo = Path(__file__).resolve().parents[1]
     environment = dict(os.environ)
     environment.pop('DISPLAY', None); environment.pop('WAYLAND_DISPLAY', None)
-    environment['PYTHONPATH'] = os.pathsep.join(filter(None, (str(repo), environment.get('PYTHONPATH'))))
+    if os.environ.get('PTM_INSTALLED_CHECK'):
+        import timelapse_maker
+        assert Path(timelapse_maker.__file__).is_relative_to('/app/')
+        command = ['/app/bin/timelapse-maker']
+        cwd = tmp_path
+        environment.pop('PYTHONPATH', None)
+    else:
+        command = [sys.executable, '-m', 'timelapse_maker']
+        cwd = repo
+        environment['PYTHONPATH'] = os.pathsep.join(filter(None, (str(repo), environment.get('PYTHONPATH'))))
     def cli(*args):
-        result = subprocess.run([sys.executable, '-m', 'timelapse_maker', *map(str,args), '--json'],
+        result = subprocess.run([*command, *map(str,args), '--json'], cwd=cwd,
                                 env=environment, capture_output=True, text=True, timeout=30)
         assert result.returncode == 0, result.stderr + result.stdout
         return json.loads(result.stdout)
@@ -109,9 +118,9 @@ def test_long_lived_gui_mcp_workspace_cycles(tmp_path, monkeypatch):
         clip_id=baseline.clips[0].id
         cli_initial=cli('frame-inspect',gui_path,'--clip',clip_id,'--source-index',0)
         last=time.monotonic();timer=GLib.timeout_add(16,heartbeat)
-        server=StdioServerParameters(command=sys.executable,
-            args=['-m','timelapse_maker','mcp','--write-root',str(tmp_path),'--read-root',str(original.directory),
-                  '--cache-dir',str(tmp_path/'mcp-cache')],cwd=str(repo),env=environment)
+        server=StdioServerParameters(command=command[0],
+            args=[*command[1:],'mcp','--write-root',str(tmp_path),'--read-root',str(original.directory),
+                  '--cache-dir',str(tmp_path/'mcp-cache')],cwd=str(cwd),env=environment)
         async def exercise():
             with anyio.fail_after(duration+120):
                 async with Client(server,mode='auto',read_timeout_seconds=30) as client:

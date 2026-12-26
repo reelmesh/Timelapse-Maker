@@ -37,6 +37,10 @@ def test_split_draws_before_left_after_right_and_moves_with_divider(tmp_path, mo
     window = framed_window(tmp_path, monkeypatch, 320, 200, (RED * 160 + GREEN * 160))
     try:
         window._set_crop((160, 0, 160, 200)); window._commit_project_from_ui(); wait_preview(window)
+        # Compare the same finished stage on both sides of the mode change.
+        from test_proof_gui import ready
+        window.proof.select("Accurate")
+        ready(window)
         project, revision = window.history.current, window.history.revision
         plain = capture_area(window, window.output_area, tmp_path / 'plain.png')
         window._split = .8; window.split_button.set_active(True)
@@ -52,6 +56,7 @@ def test_split_draws_before_left_after_right_and_moves_with_divider(tmp_path, mo
         assert window._split_box == (x, y, w, h)
         assert is_red(at(shot, .1)) and is_green(at(shot, .4)), (at(shot, .1), at(shot, .4))
         window.split_button.set_active(False)
+        ready(window)
         off = capture_area(window, window.output_area, tmp_path / 'split-off.png')
         assert (off.get_width(), off.get_height(), off.get_pixels()) == (plain.get_width(), plain.get_height(), plain.get_pixels())
         assert window.history.current == project and window.history.revision == revision

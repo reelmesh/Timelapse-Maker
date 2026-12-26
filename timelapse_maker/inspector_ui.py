@@ -18,30 +18,35 @@ TOOLS = (
     ('deflicker', 'Deflicker', 'tm-deflicker-symbolic', 'time', 'D'),
     ('ramp', 'Exposure ramp', 'tm-ramp-symbolic', 'time', 'E'),
     ('color_drift', 'Colour drift', 'tm-color-drift-symbolic', 'time', 'G'),
-    ('stabilize', 'Stabilize', 'tm-stabilize-symbolic', 'frame', 'K'),
     ('lens', 'Lens', 'tm-lens-symbolic', 'frame', 'L'),
     ('straighten', 'Level', 'tm-straighten-symbolic', 'frame', 'S'),
+    ('warp', 'Warp', 'tm-warp-symbolic', 'frame', 'W'),
+    ('stabilize', 'Stabilize', 'tm-stabilize-symbolic', 'frame', 'K'),
     ('transform', 'Transform', 'tm-transform-symbolic', 'frame', 'X'),
     ('crop', 'Crop', 'tm-crop-symbolic', 'frame', 'C'),
-    ('warp', 'Warp', 'tm-warp-symbolic', 'frame', 'W'),
     ('pan_zoom', 'Pan/Zoom', 'tm-pan-zoom-symbolic', 'frame', 'Z'),
     ('denoise', 'Denoise', 'tm-denoise-symbolic', 'time', 'Q'),
     ('spots', 'Spots', 'tm-spots-symbolic', 'frame', 'H'),
 )
-WORKFLOW_GROUPS = (('TIME', ('trim', 'retime')), ('LIGHT', ('deflicker', 'ramp', 'color_drift')),
-                   ('FRAME', ('stabilize', 'lens', 'straighten', 'transform', 'crop', 'warp', 'pan_zoom')),
-                   ('CLEAN', ('denoise', 'spots')))
+WORKFLOW_GROUPS = (('Timing', ('trim', 'retime')),
+                   ('Exposure & Colour', ('deflicker', 'ramp', 'color_drift')),
+                   ('Optics & Geometry', ('lens', 'straighten', 'warp')),
+                   ('Framing & Movement', ('stabilize', 'transform', 'crop', 'pan_zoom')),
+                   ('Cleanup', ('denoise', 'spots')))
 assert [tool for _, tools in WORKFLOW_GROUPS for tool in tools] == [tool[0] for tool in TOOLS]
 _GROUP_OF = {tool: label for label, tools in WORKFLOW_GROUPS for tool in tools}
 FRAME_TOOLS = tuple(tool[0] for tool in TOOLS if tool[3] == 'frame')
 TIME_TOOLS = tuple(tool[0] for tool in TOOLS if tool[3] == 'time')
 assert {tool[0] for tool in TOOLS} == set(EDIT_KINDS)
 _TOOL = {tool[0]: tool for tool in TOOLS}
-# The rail holds tools that change what the pointer does on the image or a curve; the timeline's own edit modes
-# (Select, Trim, Blade) sit in its toolbar. Lens has nothing to do on the image, so it is Inspector-only.
-RAIL_TOOLS = tuple(tool[0] for tool in TOOLS if tool[0] in {'trim', 'retime', 'deflicker', 'stabilize', 'straighten', 'transform',
-                                                            'crop', 'warp', 'pan_zoom', 'spots'})
-RAIL_TIPS = {'transform': 'Transform: drag on the Result image to move it; Shift+drag rotates, Ctrl+scroll zooms',
+RAIL_TOOLS = tuple(_TOOL)
+_RAIL_LABELS = {'ramp': 'Ramp', 'color_drift': 'Colour', 'pan_zoom': 'Pan/Zoom'}
+_ROW_TITLES = {'trim': 'Trim & holds', 'straighten': 'Level & perspective'}
+RAIL_TIPS = {'lens': 'Lens: correct distortion, vignetting and colour fringing',
+             'ramp': 'Exposure ramp: ease changes in camera exposure while keeping the light trend',
+             'color_drift': 'Colour drift: balance colour changes over time',
+             'denoise': 'Denoise: combine neighbouring frames to reduce noise',
+             'transform': 'Transform: drag on the Result image to move it; Shift+drag rotates, Ctrl+scroll zooms',
              'crop': 'Crop: drag on the Source image to draw the crop',
              'pan_zoom': 'Pan/Zoom: drag the start and end frames on the Source image',
              'straighten': 'Level: draw a level edge on the Source image (in perspective, edge A then edge B)',
@@ -163,7 +168,7 @@ def _detach(widget: Gtk.Widget) -> None:
 
 
 class ToolRail(Gtk.Box):
-    """56 px vertical tool rail; at most one tool is active (none while an Inspector-only tool such as Lens is)."""
+    """The rail and Inspector share groups, ordering, selection and applied indicators."""
 
     def __init__(self, on_select: Callable[[str], None]):
         super().__init__(orientation=Gtk.Orientation.VERTICAL, halign=Gtk.Align.CENTER)
@@ -171,17 +176,21 @@ class ToolRail(Gtk.Box):
         self.set_size_request(56, -1)
         self._on_select, self._quiet = on_select, False
         self.buttons: dict[str, Gtk.ToggleButton] = {}
+        self._selection_handlers = {}
         self._dots: dict[str, Gtk.Widget] = {}
+        self._separators = {}
+        self._labels = {}
         first = group = None
         for tool_id in RAIL_TOOLS:
             _id, label, _icon_name, family, key = _TOOL[tool_id]
             if _GROUP_OF[tool_id] != group:
-                # Separators only: four text labels would make the rail taller than a 768 px screen allows.
-                if group is not None: self.append(Gtk.Separator(orientation=Gtk.Orientation.HORIZONTAL))
                 group = _GROUP_OF[tool_id]
+                self._separators[group] = Gtk.Separator(orientation=Gtk.Orientation.HORIZONTAL, visible=first is not None)
+                self.append(self._separators[group])
             content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, halign=Gtk.Align.CENTER, valign=Gtk.Align.CENTER)
             content.append(_icon(tool_id))
-            content.append(Gtk.Label(label=label))
+            self._labels[tool_id] = Gtk.Label(label=_RAIL_LABELS.get(tool_id, label))
+            content.append(self._labels[tool_id])
             overlay = Gtk.Overlay(child=content)
             self._dots[tool_id] = _dot()
             overlay.add_overlay(self._dots[tool_id])
@@ -191,25 +200,57 @@ class ToolRail(Gtk.Box):
             button.add_css_class('rail-tool')
             button.add_css_class('fam-' + family)
             button.update_property([Gtk.AccessibleProperty.LABEL], [label])
-            button.connect('toggled', self._toggled, tool_id)
+            self._selection_handlers[button] = button.connect('toggled', self._toggled, tool_id)
             first = first or button
             self.buttons[tool_id] = button
             self.append(button)
         self.set_active('crop')
 
+    def close(self):
+        for button, handler in self._selection_handlers.items():
+            button.disconnect(handler)
+        self._selection_handlers.clear()
+
+    def compact(self, active):
+        if self.has_css_class('compact-rail') == active: return
+        (self.add_css_class if active else self.remove_css_class)('compact-rail')
+        for label in self._labels.values(): label.set_visible(not active)
+
+    def show_tools(self, visible):
+        previous = False
+        for group, tools in WORKFLOW_GROUPS:
+            present = any(tool in visible for tool in tools)
+            self._separators[group].set_visible(previous and present)
+            previous |= present
+            for tool in tools:
+                self.buttons[tool].set_visible(tool in visible)
+
+    def _reveal(self):
+        tool = self.active
+        scroller = self.get_ancestor(Gtk.ScrolledWindow)
+        if scroller and tool and self.buttons[tool].get_visible():
+            button = self.buttons[tool]
+            ok, point = button.compute_point(self, Graphene.Point())
+            if ok:
+                scroller.get_vadjustment().clamp_page(point.y - 3, point.y + button.get_height() + 3)
+        return GLib.SOURCE_REMOVE
+
     def _toggled(self, button, tool_id):
         if button.get_active() and not self._quiet:
             self._on_select(tool_id)
+            self._reveal()
 
     @property
     def active(self) -> str | None:
         return next((tool_id for tool_id, b in self.buttons.items() if b.get_active()), None)
 
     def set_active(self, tool_id: str) -> None:
+        if self.active == tool_id: return
         self._quiet = True
         try:
             if tool_id in self.buttons:
                 self.buttons[tool_id].set_active(True)
+                self._reveal()
             else:
                 for button in self.buttons.values(): button.set_active(False)
         finally:
@@ -226,7 +267,7 @@ class _Row(Gtk.Box):
         super().__init__(orientation=Gtk.Orientation.VERTICAL)
         self.add_css_class('inspector-row')
         self.add_css_class('fam-' + _TOOL[tool_id][3])
-        title = _TOOL[tool_id][1]
+        title = _ROW_TITLES.get(tool_id, _TOOL[tool_id][1])
         box = Gtk.Box(spacing=8)
         self.chevron = Gtk.Image.new_from_icon_name('pan-end-symbolic')
         box.append(self.chevron)
@@ -247,7 +288,9 @@ class _Row(Gtk.Box):
         self.header.connect('clicked', lambda _b: on_header(tool_id))
         self.slot = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         self.slot.add_css_class('inspector-body')
-        self.revealer = Gtk.Revealer(child=self.slot, transition_type=Gtk.RevealerTransitionType.SLIDE_DOWN)
+        # A zero-duration slide collapses the closed row. NONE keeps the hidden editor's full height.
+        self.revealer = Gtk.Revealer(child=self.slot, transition_type=Gtk.RevealerTransitionType.SLIDE_DOWN,
+                                     transition_duration=0)
         self.header.set_hexpand(True)
         self.top = Gtk.Box(css_classes=['inspector-row-top'])
         self.top.append(self.header)
@@ -280,11 +323,12 @@ class Inspector(Gtk.Box):
         self.add_css_class('inspector')
         self._on_select = on_select
         self._active = None
+        self._pinned = None
         self.on_toggle = None   # (tool_id, expanded) -> None: owners refresh a row's body when it opens
         self.on_reset = None    # tool_id -> None: the row's Reset button
-        header = Gtk.Label(label='Inspector', xalign=0)
-        header.add_css_class('panel-header')
-        self.append(header)
+        self.header = Gtk.Box(spacing=6, css_classes=['panel-header'])
+        self.header.append(Gtk.Label(label='Inspector', xalign=0, hexpand=True))
+        self.append(self.header)
 
         clip = Gtk.Box(spacing=10)
         clip.add_css_class('inspector-clip')
@@ -304,9 +348,11 @@ class Inspector(Gtk.Box):
 
         rows = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         self.rows: dict[str, _Row] = {}
-        for kind, *_ in TOOLS:
-            self.rows[kind] = _Row(kind, self._header_clicked, lambda tool: self.on_reset and self.on_reset(tool))
-            rows.append(self.rows[kind])
+        for group, tools in WORKFLOW_GROUPS:
+            rows.append(Gtk.Label(label=group, xalign=0, css_classes=['inspector-group']))
+            for kind in tools:
+                self.rows[kind] = _Row(kind, self._header_clicked, lambda tool: self.on_reset and self.on_reset(tool))
+                rows.append(self.rows[kind])
         self._rows_box = rows
         self._scroller = Gtk.ScrolledWindow(child=rows, vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER)
         self.append(self._scroller)
@@ -327,9 +373,9 @@ class Inspector(Gtk.Box):
             row.set_expanded(False)
             if self.on_toggle: self.on_toggle(tool_id, False)
             return
-        self.open(tool_id)
-        self.set_active(tool_id)
-        self._on_select(tool_id)
+        if self._on_select(tool_id) is not False:
+            self.open(tool_id)
+            self.set_active(tool_id)
 
     @property
     def active(self) -> str | None:
@@ -363,34 +409,34 @@ class Inspector(Gtk.Box):
         """Mark the tool the viewers follow; a newly active tool's row opens (others keep their state).
 
         Re-syncing the same tool leaves its row as the user left it, so a closed row stays closed."""
-        changed, self._active = tool_id != self._active, tool_id
-        for kind, row in self.rows.items():
-            (row.add_css_class if kind == tool_id else row.remove_css_class)('active')
-        if changed:
-            self.open(tool_id)
-            self.reveal(tool_id)
+        if tool_id == self._active: return
+        if self._active: self.rows[self._active].remove_css_class('active')
+        self._active = tool_id
+        self.rows[tool_id].add_css_class('active')
+        self.open(tool_id)
+        self.reveal(tool_id)
 
-    def reveal(self, tool_id: str) -> None:
-        """Scroll the row to the top of the panel, so a newly active tool shows its whole editor.
+    def rows_resized(self, adjustment):
+        # Notices in earlier tools may disappear after analysis. Respect a manual scroll.
+        if self._pinned == adjustment.get_value():
+            GLib.idle_add(self._scroll_to_row, self._active, self._pinned)
 
-        Runs after layout, and again once the row has finished opening (the scroll range grows with it)."""
+    def _scroll_to_row(self, tool_id, expected=None):
         row = self.rows[tool_id]
-
-        def scroll(*_args):
+        adjustment = self._scroller.get_vadjustment()
+        if (self._active == tool_id and row.expanded
+                and (expected is None or expected == adjustment.get_value())):
             ok, point = row.compute_point(self._rows_box, Graphene.Point())
             if ok:
-                self._scroller.get_vadjustment().set_value(point.y)
-            return GLib.SOURCE_REMOVE
+                adjustment.set_value(point.y)
+                self._pinned = adjustment.get_value()
+        return GLib.SOURCE_REMOVE
 
-        GLib.idle_add(scroll)
-        if not row.revealer.get_child_revealed():
-            handler = None
+    def reveal(self, tool_id: str) -> None:
+        """Scroll to the selected tool after its controls have been allocated."""
+        self._pinned = None
 
-            def revealed(revealer, _pspec):
-                if revealer.get_child_revealed():
-                    revealer.disconnect(handler)
-                    scroll()
-            handler = row.revealer.connect('notify::child-revealed', revealed)
+        GLib.idle_add(self._scroll_to_row, tool_id)
 
     def open(self, tool_id: str) -> None:
         if not self.rows[tool_id].expanded:
@@ -417,6 +463,9 @@ class Inspector(Gtk.Box):
     def set_summaries(self, summaries: dict[str, str], applied: Iterable[str]) -> None:
         applied = set(applied)
         for kind, row in self.rows.items():
-            row.summary.set_label(summaries.get(kind, ''))
+            text = summaries.get(kind, '')
+            if row.summary.get_label() != text:
+                row.summary.set_label(text)
+                row.summary.set_tooltip_text(text)
             row.dot.set_visible(kind in applied)
             (row.remove_css_class if kind in applied else row.add_css_class)('off')

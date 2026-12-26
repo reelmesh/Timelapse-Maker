@@ -106,6 +106,37 @@ def test_cli_preview_shared_region_and_atomic_overwrite(project, tmp_path, capsy
     assert not list(tmp_path.glob(".preview.png.*.tmp"))
 
 
+@pytest.mark.parametrize('change', ['new', 'edited', 'source', 'folder'])
+def test_preview_overwrite_stays_bound_to_the_reviewed_file(project, tmp_path, capsys, monkeypatch, change):
+    path, clip_id = project
+    folder = tmp_path / 'inspection'
+    folder.mkdir()
+    destination = folder / 'preview.png'
+    if change in ('edited', 'source'):
+        destination.write_bytes(b'prior file')
+    def preview(current, sequence, cache, runner, **kwargs):
+        if change == 'source':
+            frame = sequence.frames[0]
+            frame.rename(frame.with_suffix('.original'))
+            frame.symlink_to(destination)
+        elif change == 'folder':
+            folder.rename(tmp_path / 'old')
+            folder.mkdir()
+        else:
+            destination.write_bytes(b'new contents')
+        return {'source_path': str(sequence.frames[0])}, png()
+    monkeypatch.setattr(cli, 'frame_preview', preview)
+    assert cli.main(['frame-preview', str(path), '--clip', clip_id, '--output', str(destination),
+                     '--overwrite', '--json']) == 1
+    error = json.loads(capsys.readouterr().out)['error']['message']
+    if change == 'source':
+        assert 'source frame' in error and destination.read_bytes() == b'prior file'
+    elif change == 'folder':
+        assert 'changed' in error and not destination.exists()
+    else:
+        assert 'changed' in error and destination.read_bytes() == b'new contents'
+
+
 def test_cli_preview_never_replaces_source_and_cancel_preserves_target(project, tmp_path, capsys, monkeypatch):
     path, clip_id = project
     source = tmp_path / "photos" / "A000.png"
@@ -175,14 +206,16 @@ def test_mcp_region_request_rejects_bad_view_and_passes_immutable_region(project
     try:
         opened = service.project_open(str(path))
         args = {"session_id": opened["session_id"], "expected_revision": opened["revision"], "clip_id": clip_id}
-        with pytest.raises(ValueError, match="source view"):
-            service.call("frame_preview", {**args, "region": [1, 2, 4, 2]})
+        with pytest.raises(ValueError, match="source or output"):
+            service.call("frame_preview", {**args, "view": "invalid", "region": [1, 2, 4, 2]})
         with pytest.raises(ValueError, match="region"):
             service.call("frame_preview", {**args, "view": "source", "region": [True, 2, 4, 2]})
         assert calls == []
         result = service.call("frame_preview", {**args, "view": "source", "region": [1, 2, 4, 2]})
         assert result == {"id": "preview"}
-        assert calls == [{"view": "source", "output_frame": 0, "region": (1, 2, 4, 2)}]
+        service.call("frame_preview", {**args, "region": [1, 2, 4, 2]})
+        assert calls == [{"view": view, "output_frame": 0, "region": (1, 2, 4, 2)}
+                         for view in ("source", "output")]
         assert service.project_inspect(opened["session_id"]) == opened
     finally:
         service.close()
@@ -192,11 +225,53 @@ def test_inspector_commands_remain_headless(project):
     path, clip_id = project
     code = """
 import sys
+sys.modules["mcp"] = sys.modules["pydantic"] = None
 from timelapse_maker.cli import main
-assert main(sys.argv[1:]) == 0
+path, clip_id = sys.argv[1:]
+assert main(["inspect", path, "--json"]) == 0
+assert main(["timeline-inspect", path, "--clip", clip_id, "--json"]) == 0
+assert main(["frame-inspect", path, "--clip", clip_id, "--json"]) == 0
 assert not any(name == 'gi' or name.startswith('gi.') for name in sys.modules)
 """
-    result = subprocess.run([sys.executable, "-c", code, "frame-inspect", str(path), "--clip", clip_id, "--json"],
+    result = subprocess.run([sys.executable, "-c", code, str(path), clip_id], capture_output=True, text=True, timeout=10)
+    assert result.returncode == 0, result.stderr
+
+
+def test_headless_automation_inspects_without_settings_and_can_restore_history_without_gi(project, tmp_path):
+    from dataclasses import replace
+    from timelapse_maker.operations import ProjectSession
+    from timelapse_maker.project import save_project
+    from timelapse_maker.versions import VersionLimits
+
+    path, clip_id = project
+    plain = tmp_path / "plain.tlmaker"
+    save_project(load_project(path), plain)
+    session = ProjectSession.open(path, limits=VersionLimits(history=0))
+    session.commit(replace(session.current, notes="Blue hour"))
+    session.save(limits=VersionLimits())
+    code = """
+import sys
+from pathlib import Path
+sys.modules["mcp"] = sys.modules["pydantic"] = None
+from timelapse_maker import mcp_server
+from timelapse_maker.automation import AutomationService
+plain, edited, clip_id = sys.argv[1:]
+root = Path(plain).parent
+server = AutomationService([], [root], root / "cache")
+try:
+    opened = server.project_open(plain)
+    frame = server.frame_inspect(opened["session_id"], opened["revision"], clip_id)
+    assert frame["clip_id"] == clip_id
+    assert not any(name == 'gi' or name.startswith('gi.') for name in sys.modules)
+    sys.modules["gi"] = None
+    opened = server.project_open(edited)
+    assert opened["project"]["notes"] == "Blue hour"
+    previous = server.project_history(opened["session_id"], opened["revision"], "undo")
+    assert previous["project"]["notes"] == ""
+finally:
+    server.close()
+"""
+    result = subprocess.run([sys.executable, "-c", code, str(plain), str(path), clip_id],
                             capture_output=True, text=True, timeout=10)
     assert result.returncode == 0, result.stderr
 

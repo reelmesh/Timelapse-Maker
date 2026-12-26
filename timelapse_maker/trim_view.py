@@ -27,12 +27,6 @@ class Pane:
     moving: bool = False
 
 
-def _rgba(colour, alpha=1.0):
-    rgba = Gdk.RGBA()
-    rgba.red, rgba.green, rgba.blue, rgba.alpha = *colour, alpha
-    return rgba
-
-
 def _hex(colour):
     return '#' + ''.join(f'{round(c * 255):02x}' for c in colour)
 
@@ -95,11 +89,11 @@ class TrimView(Gtk.Widget):
 
     def do_snapshot(self, snapshot):
         width, height = self.get_width(), self.get_height()
-        snapshot.append_color(_rgba(palette.STAGE), _rect(0, 0, width, height))
+        snapshot.append_color(palette.gdk_rgba(palette.STAGE), _rect(0, 0, width, height))
         header = self._header(width - 2 * MARGIN)
         snapshot.save()
         snapshot.translate(Graphene.Point().init(MARGIN, MARGIN))
-        snapshot.append_layout(header, _rgba(palette.INK))
+        snapshot.append_layout(header, palette.gdk_rgba(palette.INK))
         snapshot.restore()
         n = len(self._panes)
         column = max(1.0, (width - 2 * MARGIN - (n - 1) * GAP) / max(1, n))
@@ -113,7 +107,7 @@ class TrimView(Gtk.Widget):
                 continue
             bounds = _rect(x, y, w, h)
             if pane.texture is None:
-                snapshot.append_color(_rgba(palette.PANEL), bounds)
+                snapshot.append_color(palette.gdk_rgba(palette.PANEL), bounds)
                 loading = self._text('Loading…', w, Pango.Alignment.CENTER)
                 self._layout_at(snapshot, loading, x, y + (h - loading.get_pixel_size()[1]) / 2, palette.DIM)
             elif hasattr(snapshot, 'append_scaled_texture'):
@@ -122,7 +116,7 @@ class TrimView(Gtk.Widget):
                 snapshot.append_texture(pane.texture, bounds)
             # Border sits outside the frame so it never hides image pixels.
             edge = 2 if pane.moving else 1
-            colour = _rgba(palette.SELECTION if pane.moving else palette.LINE)
+            colour = palette.gdk_rgba(palette.SELECTION if pane.moving else palette.LINE)
             # Four filled strips: append_border draws nothing through these bindings.
             for strip in ((x - edge, y - edge, w + 2 * edge, edge), (x - edge, y + h, w + 2 * edge, edge),
                           (x - edge, y, edge, h), (x + w, y, edge, h)):
@@ -132,7 +126,7 @@ class TrimView(Gtk.Widget):
     def _layout_at(snapshot, layout, x, y, colour):
         snapshot.save()
         snapshot.translate(Graphene.Point().init(x, y))
-        snapshot.append_layout(layout, _rgba(colour))
+        snapshot.append_layout(layout, palette.gdk_rgba(colour))
         snapshot.restore()
 
 

@@ -1,13 +1,16 @@
 """Small guarded CPU encodes, shared discovery and GTK profile selection."""
 from dataclasses import replace
 from pathlib import Path
+import hashlib
 import json
+import re
 import subprocess
 
 import pytest
 
 from timelapse_maker import cli
 from timelapse_maker.engine import CODECS, CODEC_PROFILES, RenderSettings, delivery_profiles, find_sequences
+from timelapse_maker.native import native_command
 from timelapse_maker.operations import ProjectSession
 from timelapse_maker.project import Project, SequenceRef, save_project, load_project
 from timelapse_maker.rendering import render_project
@@ -15,10 +18,17 @@ from timelapse_maker.runner import FFmpegRunner
 from test_native import native_binary
 
 NEW_PROFILES = {
+    'h264_mp4': 'High', 'ffv1_mkv': None, 'vp9_webm': 'Profile 0',
+    'prores_mov': 'HQ', 'dnxhr_mov': 'DNXHR HQ',
     'h265_mp4': 'Main', 'h265_10bit_mp4': 'Main 10',
     'vp9_10bit_webm': 'Profile 2',
     'prores_422_mov': 'Standard', 'prores_lt_mov': 'LT', 'prores_proxy_mov': 'Proxy',
     'dnxhr_hqx_mov': 'DNXHR HQX',
+    'dnxhr_lb_mov': 'DNXHR LB', 'dnxhr_sq_mov': 'DNXHR SQ', 'dnxhr_444_mov': 'DNXHR 444',
+    'prores_4444_mov': '4444', 'prores_4444_xq_mov': 'XQ',
+    'h264_lossless_mp4': 'High 4:4:4 Predictive', 'h265_lossless_mp4': 'Rext',
+    'huffyuv_mkv': None, 'ffvhuff_mkv': None, 'raw_rgb_mov': None, 'raw_yuv_mov': None,
+    'av1_webm': 'Main', 'av1_10bit_webm': 'Main', 'av1_12bit_webm': 'Professional',
 }
 
 
@@ -48,11 +58,87 @@ def test_profile_native_preflight_encode_and_decode(photos, tmp_path, codec_id, 
                                 'stream=codec_name,profile,pix_fmt,width,height,nb_read_frames', '-of', 'json', str(output)],
                                capture_output=True, text=True, timeout=15, check=True)
         stream = json.loads(probe.stdout)['streams'][0]
-        assert stream['profile'] == NEW_PROFILES[codec_id]
-        assert stream['pix_fmt'] == CODECS[codec_id].pix_fmt
+        if NEW_PROFILES[codec_id] is not None:
+            assert stream['profile'] == NEW_PROFILES[codec_id]
+        # FFmpeg decodes both ap4h and ap4x as 12-bit, despite the encoder's 10-bit input.
+        expected = 'yuv444p12le' if codec_id.startswith('prores_4444') else CODECS[codec_id].pix_fmt
+        assert stream['pix_fmt'] == expected
         assert (stream['width'], stream['height'], int(stream['nb_read_frames'])) == (256, 144, 2 if combined else 1)
         subprocess.run(['ffmpeg','-v','error','-i',str(output),'-f','null','-'], capture_output=True, timeout=15, check=True)
     assert not list((tmp_path / 'out').glob('.ptm-*'))
+
+
+def test_worker_reports_exact_encoder_contracts(native_binary):
+    caps = json.loads(subprocess.check_output([str(native_binary), '--capabilities'], timeout=10))
+    assert caps['delivery_alpha'] is False
+    assert caps['encoder_input_hash_limit'] == 16
+    assert NEW_PROFILES.keys() == {c.id for c in CODECS.values() if not c.hardware}
+    assert caps['delivery_profiles'].keys() == CODECS.keys()
+    for key, codec in CODECS.items():
+        options = codec.options(codec.crf)
+        fixed = {name.lstrip('-').removesuffix(':v'): value for name, value in zip(options[::2], options[1::2])
+                 if name != '-' + codec.quality}
+        assert caps['delivery_profiles'][key] == {
+            'encoder': codec.codec, 'pixel_format': codec.pix_fmt, 'container': codec.extension[1:],
+            'quality': codec.quality, 'quality_max': codec.quality_max if codec.crf is not None else 0,
+            'options': fixed,
+        }
+
+
+@pytest.mark.parametrize('codec_id', ['h264_lossless_mp4', 'h265_lossless_mp4', 'ffv1_mkv',
+                                      'huffyuv_mkv', 'ffvhuff_mkv', 'raw_rgb_mov', 'raw_yuv_mov'])
+def test_lossless_profiles_preserve_each_encoder_input_plane(native_binary, tmp_path, codec_id):
+    import numpy as np
+    from test_native import _profiled_png, _matrix_icc
+    width, height = 258, 144  # deliberately require a padded encoder stride
+    y, x = np.mgrid[:height, :width]
+    for i in range(3):
+        image = np.stack((x*249 + i*1701, y*439 + i*1001, (x+y)*159 + i*771), axis=-1).astype('uint16')
+        _profiled_png(tmp_path / f'A{i:03}.png', image, _matrix_icc(False))
+    sequence, = find_sequences(tmp_path)
+    codec = CODECS[codec_id]
+    output = tmp_path / ('encoded' + codec.extension)
+    command = native_command(sequence, RenderSettings(codec_id=codec_id), output, [])
+    logs = []
+    assert FFmpegRunner().run([*command, '--encoder-input-hashes', '1'], on_log=logs.append) == 0, logs
+    hashes = re.findall(r'encoder_input_sha256=([0-9a-f]{64})', '\n'.join(logs))
+    assert len(hashes) == len(set(hashes)) == 3, logs
+    raw = subprocess.check_output(['ffmpeg', '-v', 'error', '-nostdin', '-threads', '1', '-i', str(output),
+                                   '-pix_fmt', codec.pix_fmt, '-f', 'rawvideo', 'pipe:1'], timeout=15)
+    stride = width * height * (2 if codec_id in ('huffyuv_mkv', 'raw_yuv_mov') else 6)
+    assert len(raw) == stride * 3
+    assert [hashlib.sha256(raw[i:i + stride]).hexdigest() for i in range(0, len(raw), stride)] == hashes
+
+
+@pytest.mark.parametrize('profile,damage', [
+    ('h265_lossless_mp4', 'nested'), ('h264_lossless_mp4', 'quality'),
+    ('prores_4444_mov', 'alpha'), ('prores_4444_xq_mov', 'chroma'),
+    ('dnxhr_444_mov', 'chroma'), ('dnxhr_lb_mov', 'container'),
+    ('h264_mp4', 'quality_range'), ('vp9_webm', 'duplicate'),
+])
+def test_worker_rejects_modified_profile_before_writing(photos, tmp_path, profile, damage):
+    codec = CODECS[profile]
+    output = tmp_path / ('existing' + ('.mp4' if damage == 'container' else codec.extension))
+    output.write_bytes(b'previous movie')
+    command = native_command(photos[0], RenderSettings(codec_id=profile), output, [])
+    if damage == 'nested':
+        command[command.index('x265-params') + 1] = 'lossless=1:pools=none:frame-threads=8'
+    elif damage == 'quality':
+        command += ['--option', 'crf', '0']
+    elif damage == 'alpha':
+        command[command.index('alpha_bits') + 1] = '16'
+    elif damage == 'chroma':
+        command[command.index('--pixel-format') + 1] = 'yuv422p10le'
+    elif damage == 'quality_range':
+        command[command.index('crf') + 1] = '52'
+    elif damage == 'duplicate':
+        command += ['--option', 'crf', '25']
+    for flags in (['--preflight', '1'], []):
+        logs = []
+        assert FFmpegRunner().run(command + flags, on_log=logs.append) != 0, logs
+        assert 'encoder' in '\n'.join(logs)
+        assert output.read_bytes() == b'previous movie'
+        assert not list(tmp_path.glob('.ptm-*'))
 
 
 def test_cli_mcp_discover_and_validate_profile(photos, tmp_path, capsys):

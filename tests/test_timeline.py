@@ -5,7 +5,7 @@ import pytest
 
 from timelapse_maker.engine import RenderSettings, RetimeNode, Sequence, TimingMap
 from timelapse_maker.project import Project, SequenceRef, Timing, load_project, save_project
-from timelapse_maker.timeline import build_timeline
+from timelapse_maker.timeline import ReviewRange, build_timeline
 
 
 def sequence(prefix, count):
@@ -22,6 +22,20 @@ def project_for(a, b):
                                         retime_speed=2, hold_seconds=2/24)),
                             (br, Timing(trim_start=1, trim_end=3, retime_enabled=True,
                                         retime_speed=.5, hold_seconds=3/24))))
+
+
+def test_review_range_handles_hold_edge_marker_and_clip_coordinates():
+    a, b = sequence('A', 10), sequence('B', 7)
+    timeline = build_timeline(project_for(a, b), [a, b])
+    review = ReviewRange.select(timeline, 8, markers=[11, 6, 6, 2])
+    assert review.ticks == range(6, 12)
+    assert review.windows == {SequenceRef.of(b): range(6, 9), SequenceRef.of(a): range(3)}
+    assert all(timeline.locate(i).hold for i in (6, 7, 8))
+    assert ReviewRange.select(timeline, 13, seconds=.25).ticks == range(8, 14)
+    assert ReviewRange.select(timeline, 1, seconds=.25).ticks == range(6)
+    assert ReviewRange.select(timeline, 5).ticks == range(14)
+    with pytest.raises(ValueError, match='two markers'):
+        ReviewRange.select(timeline, 0, markers=[2, 2])
 
 
 def test_order_boundaries_holds_and_round_trip_positions():

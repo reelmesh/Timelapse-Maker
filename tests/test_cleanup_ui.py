@@ -138,7 +138,7 @@ def test_editor_check_widget(gtk):
     checks = check_outputs([('a.mov', RenderSettings(codec_id='prores_mov'), 1920, 1080, 48),
                             ('b.mp4', RenderSettings(), 1920, 1080, 48)])
     widget.show(checks, [('c.mp4', 'Source dimensions unavailable')], skipped=3)
-    assert widget.status.get_label() == '2 outputs checked · 1 with warnings · 3 more not checked'
+    assert widget.status.get_label() == '2 outputs checked · 1 with warnings · 1 failed · 3 more not checked'
     boxes = []
     child = widget.rows.get_first_child()
     while child is not None:

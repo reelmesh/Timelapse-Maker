@@ -12,6 +12,7 @@ from timelapse_maker.timeline_ui import BAR_TIP, LANE_TOP, RULER, TimelineEditor
 
 class Timing:   # hashable like the real TimingMap; one source frame per output frame
     output_frames = 10
+    clock_key = (10,)
 
     def source_index(self, local):
         return local
@@ -54,6 +55,24 @@ def rgb(colour):
     return tuple(round(c * 255) for c in colour)
 
 
+def test_scrolled_playhead_leaves_labels_clear_and_keeps_frame_centre():
+    surface = cairo.ImageSurface(cairo.FORMAT_ARGB32, 100, 60)
+    editor = SimpleNamespace(
+        layout=[object()], timeline=object(), position=8, _active_exported=lambda: True,
+        _to_display=lambda frame: frame + 1, _x=lambda frame, width: frame * width / 20,
+        area=SimpleNamespace(get_width=lambda: 200, get_height=lambda: 60),
+        scroll=SimpleNamespace(get_hadjustment=lambda: SimpleNamespace(get_value=lambda: 30)))
+    TimelineEditor._draw_playhead(editor, None, cairo.Context(surface), 100, 60)
+    surface.flush()
+    data, stride = surface.get_data(), surface.get_stride()
+    assert not any(data[:15 * stride])
+    assert (RULER, LANE_TOP) == (24, 30)  # existing render-bar and clip hit targets
+    # Display frame 9.5 at 10 pixels/frame, scrolled by 30 pixels.
+    for y, start, end in ((17, 60, 70), (40, 64, 66)):
+        row = data[y * stride:(y + 1) * stride]
+        assert [x for x in range(100) if any(row[4 * x:4 * x + 4])] == list(range(start, end))
+
+
 def test_without_render_states_falls_back_to_proxy_green():
     cache = SimpleNamespace(cached=lambda i: i < 5)
     pixel = draw(SimpleNamespace(_scrub_cached_clip=lambda ref: cache))
@@ -80,6 +99,22 @@ def test_memo_invalidates_when_version_changes():
     assert draw(owner, area)(50) == rgb(palette.AMBER)   # same version: memoised runs
     states.version = 1
     assert draw(owner, area)(50) == rgb(palette.SUCCESS)
+
+
+def test_readiness_reuses_pixels_but_a_new_clock_remaps_them(monkeypatch):
+    states = States([1] * 10)
+    owner = SimpleNamespace(_render_states=lambda ref: states)
+    area = SimpleNamespace(owner=owner)
+    visits = []
+    monkeypatch.setattr(TIMING, 'source_index', lambda local: visits.append(local) or local)
+    draw(owner, area)
+    states.version += 1
+    states.levels[6] = 2
+    assert draw(owner, area)(65) == rgb(palette.SUCCESS)
+    assert visits == list(range(10))
+    monkeypatch.setattr(TIMING, 'clock_key', (10, 'hold'))
+    monkeypatch.setattr(TIMING, 'source_index', lambda local: min(local, 6))
+    assert draw(owner, area)(95) == rgb(palette.SUCCESS)
 
 
 def test_tooltip_explains_colours_over_the_bar():

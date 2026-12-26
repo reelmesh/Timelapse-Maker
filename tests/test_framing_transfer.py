@@ -4,7 +4,7 @@ import pytest
 
 from timelapse_maker import framing_transfer
 from timelapse_maker.framing_transfer import transfer_framing
-from timelapse_maker.project import Crop, Lens, PanZoom, Project, ProjectHistory, SequenceRef, Timing
+from timelapse_maker.project import Crop, Lens, PanZoom, Project, ProjectHistory, SequenceRef, Timing, Transform
 from test_timeline import sequence
 from test_lens_model import META, profile
 
@@ -37,6 +37,22 @@ def test_selected_tools_paste_to_many_and_undo_as_one_edit(workspace):
 def test_pasting_defaults_clears_target_override(workspace):
     project, (a, b, _), sequences, _ = workspace
     assert transfer_framing(project, b, (a,), ('crop',), sequences).crops == ()
+
+
+@pytest.mark.parametrize("source_has_pieces", [False, True])
+def test_clip_transform_paste_preserves_each_targets_own_piece_values(workspace, source_has_pieces):
+    project, (a, b, c), sequences, _ = workspace
+    def pieces(index, degrees):
+        return ((index, 0., 0., 1., 1., degrees, False, False, False),)
+    copied = Transform(transform_enabled=True, transform_rotation=6.,
+                       transform_pieces=pieces(0, 40.) if source_has_pieces else ())
+    defaults = replace(project.settings, transform_pieces=pieces(0, 10.))
+    project = replace(project, settings=defaults, timings=((b, Timing(trim_splits=(1,))),),
+                      transforms=((a, copied), (b, Transform(transform_pieces=pieces(1, 20.)))))
+    updated = transfer_framing(project, a, (b, c), ('transform',), sequences)
+    assert updated.timings == project.timings and updated.settings_for(a) == project.settings_for(a)
+    for ref, own in ((b, pieces(1, 20.)), (c, pieces(0, 10.))):
+        assert Transform.of(updated.settings_for(ref)) == replace(copied, transform_pieces=own)
 
 
 def test_clipboard_snapshot_survives_later_source_edits(workspace):

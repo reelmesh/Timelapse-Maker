@@ -97,12 +97,12 @@ def localize(manifest, application, artifact_roots, destination):
                 source.pop('url')
                 source.pop('mirror-urls', None)
                 source['path'] = str(target.relative_to(destination))
-            elif kind == 'file' and 'path' in source and 'url' not in source:
+            elif kind in ('file', 'patch') and 'path' in source and 'url' not in source:
                 name = PurePosixPath(source['path'])
-                if name.is_absolute() or '..' in name.parts:
+                if not name.name or name.is_absolute() or '..' in name.parts:
                     raise ValueError('Local source must be inside the application snapshot')
                 candidates = [path for path in application.rglob(name.name)
-                              if path.is_file() and str(path.relative_to(application)).endswith(str(name))]
+                              if path.is_file() and path.relative_to(application).parts[-len(name.parts):] == name.parts]
                 if len(candidates) != 1:
                     raise ValueError(f'Local source must resolve uniquely: {name}')
                 source['path'] = str(candidates[0].relative_to(destination))
@@ -127,7 +127,7 @@ for name,expected in record['files'].items():
     if actual!=expected: raise SystemExit('Build input changed: '+name)
 for ref,expected in record['runtime_commits'].items():
     actual=subprocess.check_output(['flatpak','info','--user',ref,'--show-commit'],text=True).strip()
-    if actual!=expected: raise SystemExit('Runtime/SDK differs from recorded baseline: '+ref)
+    if actual!=expected: raise SystemExit('Runtime/SDK differs from pinned commit: '+ref)
 print('Pinned source inputs and installed runtime/SDK commits verified.')
 '''
 
@@ -143,7 +143,11 @@ exec flatpak-builder --user --disable-rofiles-fuse --disable-download --disable-
 '''
 
 
-def prepare(snapshot, artifact_roots, destination, *, resolve=None):
+def prepare(snapshot, artifact_roots, destination, *, resolve=None, platform_commit=None, sdk_commit=None):
+    explicit = platform_commit is not None or sdk_commit is not None
+    if explicit and not all(isinstance(value, str) and re.fullmatch('[0-9a-f]{64}', value)
+                            for value in (platform_commit, sdk_commit)):
+        raise ValueError('Specify both Platform and SDK commits as full lowercase SHA-256 values.')
     snapshot = Path(snapshot).resolve()
     artifact_roots = [Path(path).resolve() for path in artifact_roots]
     destination = Path(destination).absolute()
@@ -161,8 +165,9 @@ def prepare(snapshot, artifact_roots, destination, *, resolve=None):
         arch, version = baseline['architecture'], baseline['branch']
         if manifest['runtime-version'] != version:
             raise ValueError('Manifest runtime branch differs from recorded baseline')
-        runtime_commits = {f"{manifest[key]}/{arch}/{version}": baseline[commit]
-                           for key, commit in (('runtime', 'platform_commit'), ('sdk', 'sdk_commit'))}
+        platform, sdk = (f"{manifest[key]}/{arch}/{version}" for key in ('runtime', 'sdk'))
+        historical = {platform: baseline['platform_commit'], sdk: baseline['sdk_commit']}
+        runtime_commits = {platform: platform_commit, sdk: sdk_commit} if explicit else historical
         (destination / 'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
         (destination / 'verify-inputs.py').write_text(VERIFY_SCRIPT)
         (destination / 'BUILD.sh').write_text(BUILD_SCRIPT)
@@ -170,7 +175,9 @@ def prepare(snapshot, artifact_roots, destination, *, resolve=None):
         record = {'kind': 'offline-clean-cpu-build-inputs', 'release_ready': False,
                   'application_snapshot': {'git_head': source['git_head'], 'dirty': source['dirty'],
                                            'head_tags': source['head_tags']},
-                  'runtime_commits': runtime_commits, 'sources': provenance,
+                  'runtime_pin_source': 'explicit-qualification' if explicit else 'historical-baseline',
+                  'historical_runtime_commits': historical, 'runtime_commits': runtime_commits,
+                  'sources': provenance,
                   'files': {str(path.relative_to(destination)): digest(path)
                             for path in sorted(destination.rglob('*')) if path.is_file()},
                   'limits': ['Preparation only; build, install/update and release qualification not performed.',
@@ -188,10 +195,14 @@ def main():
     parser.add_argument('--snapshot', type=Path, required=True)
     parser.add_argument('--artifacts', type=Path, action='append', required=True)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--platform-commit', help='Qualify this exact Platform commit together with --sdk-commit.')
+    parser.add_argument('--sdk-commit', help='Qualify this exact SDK commit together with --platform-commit.')
     args = parser.parse_args()
-    record = prepare(args.snapshot, args.artifacts, args.output)
+    record = prepare(args.snapshot, args.artifacts, args.output,
+                     platform_commit=args.platform_commit, sdk_commit=args.sdk_commit)
     print(json.dumps({'output': str(args.output.absolute()), 'sources': len(record['sources']),
-                      'files': len(record['files']), 'release_ready': False}))
+                      'files': len(record['files']), 'runtime_commits': record['runtime_commits'],
+                      'runtime_pin_source': record['runtime_pin_source'], 'release_ready': False}))
 
 
 if __name__ == '__main__':

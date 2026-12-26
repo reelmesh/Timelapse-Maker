@@ -7,9 +7,11 @@ from timelapse_maker.timeline import EDIT_KINDS
 
 
 def test_tools_table():
-    # Workflow order: time, light, stabilize and geometry, then clean-up (Spots last, the least used).
-    assert [t[0] for t in TOOLS] == ['trim', 'retime', 'deflicker', 'ramp', 'color_drift', 'stabilize', 'lens',
-                                     'straighten', 'transform', 'crop', 'warp', 'pan_zoom', 'denoise', 'spots']
+    from timelapse_maker.inspector_ui import WORKFLOW_GROUPS
+    assert [group for group, _ in WORKFLOW_GROUPS] == [
+        'Timing', 'Exposure & Colour', 'Optics & Geometry', 'Framing & Movement', 'Cleanup']
+    assert [t[0] for t in TOOLS] == ['trim', 'retime', 'deflicker', 'ramp', 'color_drift', 'lens',
+                                     'straighten', 'warp', 'stabilize', 'transform', 'crop', 'pan_zoom', 'denoise', 'spots']
     assert set(FRAME_TOOLS) | set(TIME_TOOLS) == set(EDIT_KINDS)
     assert shortcut_for('pan_zoom') == 'Z' and shortcut_for('deflicker') == 'D'
     assert [shortcut_for(t) for t in ('ramp', 'color_drift', 'denoise', 'spots', 'stabilize')] == list('EGQHK')
@@ -76,10 +78,13 @@ def test_rail_selection_semantics(gtk):
     rail.buttons['retime'].set_active(True)  # as a user click
     assert rail.active == 'retime' and calls == ['retime']
     assert sum(b.get_active() for b in rail.buttons.values()) == 1
-    assert 'lens' not in rail.buttons and 'blade' not in rail.buttons  # Blade is a timeline mode now
+    assert list(rail.buttons) == [row[0] for row in TOOLS]
+    assert 'blade' not in rail.buttons
     assert rail.buttons['crop'].get_tooltip_text().startswith('Crop: drag on the Source image')
-    rail.set_active('lens')  # an Inspector-only tool leaves no rail tool active
-    assert rail.active is None and not any(b.get_active() for b in rail.buttons.values())
+    rail.show_tools({'trim', 'crop'})
+    rail.set_active('lens')
+    assert rail.active == 'lens' and not rail.buttons['lens'].get_visible()
+    assert [key for key, button in rail.buttons.items() if button.get_visible()] == ['trim', 'crop']
     assert rail.buttons['trim'].has_css_class('fam-time') and rail.buttons['crop'].has_css_class('fam-frame')
 
 

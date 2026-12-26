@@ -1,8 +1,8 @@
 # Headless CLI
 
-Run `python -m timelapse_maker --help` from the source checkout, or use `timelapse-maker` after installing a build containing this slice. The foundation/default build does not include these commands. The separately installed M6 qualification branch does; see [installed runtime/bridge](M6_RUNTIME_BRIDGE.md). No arguments still open the desktop application. Commands and help do not import GTK or require a display.
+Run `python -m timelapse_maker --help` in the source checkout or `timelapse-maker --help` in an installation that provides the CLI. Check subcommands with `COMMAND --help` on the build you intend to use. No arguments open the desktop. Headless commands do not require a display. Preview, analysis and export need a compatible native worker and its media libraries.
 
-The initial commands use the same project sessions, validators, sequence scanner and export operation as the desktop. JSON patches now validate atomically and produce one undo step through the shared edit operation. They do not bypass the native renderer's memory/device safeguards. Native rendering still requires the documented renderer and dependency environment; the source checkout alone does not install them.
+For a new sequence, scan the camera folder, create a project, inspect the saved clips and validate an export. The final command below starts rendering. Replace the paths with your own and prepare `edit.json` using [the patch examples](#edit-a-project).
 
 ```sh
 python -m timelapse_maker scan /path/to/photos --json
@@ -13,9 +13,13 @@ python -m timelapse_maker validate job.tlmaker --json
 python -m timelapse_maker render job.tlmaker --json
 ```
 
-`create` imports and selects detected sequences; omit `--input` for an empty project. Separate files remain the default. Existing project files are rejected unless `create --overwrite` is explicit. `edit` updates the opened file only if it has not changed on disk since opening. Cooperating local Linux writers share a file lock; an unrelated editor that ignores that lock can still race a replacement. Reopen a conflicting project instead of silently replacing newer work.
+`create` selects the detected sequences. Omit `--input` for an empty project. Existing projects require explicit `--overwrite`. Each `edit` validates the complete patch and saves a single history step when it changes the document. Cooperating writers share a local lock. A stale save fails so you can reopen and reconcile changes.
 
-`inspect` scans referenced folders and includes offline references. Its `clips` array contains a persisted UUID for each project clip, a complete `reference` object, inclusion/view state and available frame count. Use the saved ID for edits across CLI invocations, a complete reference object, or a displayed **1-based** index from the unchanged registry. Indices refer to the list before the edit, not the new export order. Session IDs and revisions remain invocation-local. Legacy schemas 1–7 receive IDs on load; save the current schema before relying on those IDs across invocations. Schema-8 UUIDs and schema-9 source identity are preserved in current saves, together with crop ratio locks and per-clip geometry. Discovery of new clips must also be saved to make their IDs durable. A running GUI connection remains pending. See [schema compatibility](SHARED_OPERATIONS.md#schema-8-identity-continuation--28-november-2026).
+`inspect`, `timeline-inspect` and `frame-inspect` read the current document and its sources without loading the undo archive or desktop preferences. Use `versions` to check saved history.
+
+`inspect --json` returns the project, `clips`, `variants` and the selected `active_variant`. Each clip has an `id`, physical `source_id`, complete `reference`, selection and availability flags, markers, label and frame count. Use saved UUIDs in scripts. Numeric clip selectors are **one-based positions in the inspected registry** before the edit. The registry order can differ from export order. Source frames, piece numbers and output ticks start at zero. Session IDs and revisions belong to the current process.
+
+## Edit a project
 
 An edit file is a JSON object. Use `--patch -` to read it from stdin. Unknown keys and invalid values fail without saving any part of the edit.
 
@@ -55,22 +59,184 @@ Successful validation says **Native preflight passed** and reports `planned` pat
 
 `--json` may appear before or after the command. Results go to stdout; progress events and renderer logs go to stderr. Renderer logs are plain text, while progress events are JSON when requested. Render results include `success`, `planned`, `completed`, `failed`, `cancelled`, `message` and `unchecked`; a failed batch can still report completed earlier files. Errors contain an `error` object with `type` and `message`. Exit codes are 0 for success, 1 for operation/validation/conflict failure, 2 for command-line usage errors and 130 for cancellation.
 
-The CLI now also provides `relink-review` and `relink` using saved identity and explicit verified choices; see [verified relinking](VERIFIED_RELINK.md#shared-cli-and-mcp-operations). Review never saves; apply rechecks the report and saves atomically. To record identity for online legacy sources before moving them, edit with an empty `{}` patch and retain an older-format original if needed.
+## Protect a project and its originals
 
-Crop preset management is now available below. Export-preset management, future framing tools and GUI attachment remain pending. The [MCP subcommand](MCP.md) now exposes long-lived sessions and frame inspection. Cropped export requires the native renderer so bounds are checked rather than silently clamped by the legacy FFmpeg path; headless editing does not decode images merely to inspect a project.
+This checkout writes format **26**. Opening an older project leaves the file alone. Before an in-place migration, either work on a separate copy or use `--allow-upgrade` on the saving command. The latter preserves the original bytes beside the document as `NAME.v24-HASH.tlmaker` for a format 24 project. The suffix contains the first 12 hexadecimal characters of the original SHA-256 digest. Open that copy with the previous build to roll back. The current build protects it against another in-place upgrade. A named snapshot serves a different purpose and uses the current project format.
 
+```sh
+python -m timelapse_maker snapshot job.tlmaker --name "Before reframing" --json
+python -m timelapse_maker versions job.tlmaker --json
+python -m timelapse_maker compare-version job.tlmaker --id "$VERSION_ID" --clip "$CLIP_ID" --json
+python -m timelapse_maker restore-version job.tlmaker --id "$VERSION_ID" \
+  --clip "$CLIP_ID" --parameter timing --save-as revised.tlmaker --json
+```
+
+Use `versions[].id` from the list and `clips[].id` from inspection. Choose a changed group from `comparison.parameters` and repeat `--parameter` for more groups. Omit both clip and parameters for the whole revision. Use `--save-as` to preserve the original. This is required if comparison reports `save_as_required`. Choose an unused `.tlmaker` path under an existing parent with no symbolic links. Without `--save-as`, restoration saves to the current document.
+
+When a saved Transform contains piece overrides and the cuts have changed, restore `--parameter timing --parameter transform` together. This keeps the overrides on the same photographs.
+
+`undo PROJECT` and `redo PROJECT` each apply and save one available history step. Check the counts from `versions`. The project keeps a bounded history and saved versions in a hidden sibling archive. Named versions belong to the original document path. Before moving a project, save any versions you need as separate documents. Changes to the recorded sources can end the saved undo chain. A named snapshot is useful before replacing or extending media. Desktop crash recovery is separate.
+
+Keep project files, snapshots, portable copies and queue records outside the application’s disposable cache folders. If a project drive is disconnected or replaced, reconnect the original folder or save a separate project before creating a named snapshot.
+
+### Add, extend or locate photos
+
+```sh
+python -m timelapse_maker add-folder job.tlmaker --input /path/to/second-camera --json
+python -m timelapse_maker review-sources job.tlmaker --json > source-review.json
+python -m timelapse_maker extend-sources job.tlmaker --review source-review.json --clip "$SOURCE_ID" --json
+```
+
+`add-folder` includes new sequences and skips overlaps with recorded photos. Existing selections and saved sequence lengths stay intact. Read the report before the final command. Use the `clip_id` of a row with `status` equal to `append`, repeating `--clip` for each approved source. All edits sharing that source gain the contiguous photos. Cuts and explicit Out points still apply. A changed source invalidates the review. For moved originals, use [relink-review and relink](VERIFIED_RELINK.md#shared-cli-and-mcp-operations) with explicit complete matches.
+
+Use `bridge-takes PROJECT --left UUID --right UUID --method METHOD --destination NEW_FOLDER` for two consecutive matching numbered takes separated by a gap. Review the space estimate and the missing numbers. Repeat with `--token TOKEN` and either `--save` or `--save-as NEW.tlmaker`. Choose a new folder outside the source trees. The operation copies the photos under contiguous names, records the mapping in `bridge.json` and adds a separate edit excluded from delivery. `skip` shortens the gap. `previous` or `next` repeats a neighbouring photo. `blend` adds an editable transition at the centre of the gap. Keep the project to retain that correction.
+
+### Independent edits and delivery variants
+
+To try a different timing on the same originals, send `{"duplicate_edit":1}` as a separate patch. The new edit inherits the current selection state, gets its own UUID and becomes active. Its `source_id` stays the same. Edit its trim, settings, markers and label independently. For example, `{"clip":1,"label":"Cloud study","colour":"blue","notes":"Keep the longer hold for the opening."}` sets the clip label and colour plus a project-wide note.
+
+For several deliverables with shared timing, use an output variant. Pass **one** of these lines per `edit PROJECT --patch -` invocation.
+
+```jsonl
+{"variant":{"action":"duplicate","name":"Portrait"}}
+{"variant":{"action":"configure","kind":"photos","mode":"ticks","format":"png"}}
+{"variant":{"action":"select","id":"master"}}
+{"variant":{"action":"proxy","name":"Review proxy"}}
+```
+
+Duplicate and proxy actions select the new output. Independent outputs retain their own destination, delivery settings, crop, Pan & Zoom and Transform. A linked proxy follows its parent’s framing and rate. Edit the parent or detach the proxy before changing those values. Shared edits move each output’s piece transforms with its surviving pieces. A split copies the original override to both halves. Restoring a removed piece uses the clip’s framing. In a combined timing and Transform patch, piece numbers refer to the resulting cut.
+
+Copy a group of tools in one transaction with an exclusive patch such as `{"tool_transfer":{"source":1,"targets":[2,3],"tools":["trim","retime"]}}`. A blocked target stops the entire transfer. Check source dimensions and piece boundaries when copying geometry. A rescan during a running GUI transfer invalidates the check. Inspect the new catalog and retry.
+
+### Templates and portable copies
+
+`template-save PROJECT --name NAME` stores reusable project settings. Use `template-list`, then `template-review PROJECT --name NAME`. Use the returned `template.token` in `template-apply` with the same options plus `--token TOKEN --save-as NEW.tlmaker`. For delivery settings alone, pass `--delivery-only` on both review and apply. These commands accept `--directory DIR` for a separate template library.
+
+`package PROJECT --destination NEW_FOLDER --json` reviews an entire portable project, including its original photos. Repeat with the returned `--token TOKEN` to copy and verify it. Move the entire folder and open `project.tlmaker`. Use Save As for an editable document. `--consolidate` produces an editable copy using fixed paths. Both modes clear delivery destinations. To include complete proxy bundles, add `--proxy-root DIR --quality medium` to both commands.
+
+Repeat `--proxy-root` for up to nine cache directories. The command looks for each sequence’s complete proxy in the order you provide. Keep the same order when confirming. Independent edits share one set of photographs and one optional proxy bundle. If an original or proxy changes after review, repeat the review.
+
+On an additional desktop cache drive, choose `.timelapse-maker-cache/proxies` inside the selected folder. Plain local cache directories remain supported. Use a direct path without symbolic links, including its ancestors. The desktop skips missing or redirected cache drives and can fall back to local storage.
+
+To reuse the bundle after moving a package, open its project and select the matching clip in Proxy media. Import the `.ptmproxies` file from `Proxies` at the original quality. Timelapse Maker checks every original and the proxy data. Keep the originals connected during this step.
+
+## Review and run the delivery queue
+
+The CLI uses the desktop queue by default. To isolate a run, pass the same `--queue-dir` to **every** command. Choose a dedicated new or empty directory outside your media and output folders. The queue contains project snapshots and absolute paths. Keep it private.
+
+The default queue lives in `$XDG_STATE_HOME/io.github.reelmesh.TimelapseMaker/delivery-queue`. If the state directory is unset or relative, the base is `$HOME/.local/state`. A Flatpak can have a different state directory from a host shell. To share jobs, use the same accessible paths for the queue, original photos, projects and output folders in each environment. Use Refresh in the desktop queue to see jobs added elsewhere. Starting a job from a terminal never arms a desktop power action.
+
+```sh
+queue="$HOME/Timelapse Queue"
+python -m timelapse_maker queue-list --queue-dir "$queue" --json
+python -m timelapse_maker queue-review job.tlmaker --queue-dir "$queue" \
+  --variant master --full-verification --json
+```
+
+Inspect `jobs[].paths`, `jobs[].existing`, frame counts and `jobs[].settings`. The latter includes the codec, pixel format, expected dimensions, timing, verification and advice. The renderer and review use the photo at each clip’s In point to determine dimensions. The summary lists up to three distinct sizes. An unknown size stays pending until delivery checks the source. Retained photo batches have no playback rate or duration. Timed outputs include their hold frames.
+
+Copy the review’s `token` into `TOKEN` and the list’s integer `revision` into `QUEUE_REV`. Adding a job leaves it waiting.
+
+```sh
+python -m timelapse_maker queue-add job.tlmaker --queue-dir "$queue" \
+  --variant master --full-verification --token "$TOKEN" --expected-revision "$QUEUE_REV" --json
+python -m timelapse_maker queue-list --queue-dir "$queue" --json
+```
+
+Use the latest list’s `jobs[].id` as `JOB_ID` and refresh `QUEUE_REV` before the next change. Start one job explicitly.
+
+```sh
+python -m timelapse_maker queue-run --queue-dir "$queue" --id "$JOB_ID" \
+  --expected-revision "$QUEUE_REV" --json
+```
+
+- Omitting `--variant` reviews the active output. Repeat it with IDs from `inspect` to include several outputs. Reviewing a master and its proxy together makes the proxy depend on that master. `--output` overrides one variant’s destination. Use the same options on review and add.
+- Linked proxies verify their master files before rendering and recheck the matching master before publishing each proxy. Duplicating a linked proxy keeps its original master. If the photos or master changed, review both outputs together again.
+- Existing movies require `--overwrite` when adding the reviewed replacements. New or changed conflicts require another review. The snapshot freezes the edit, paths, source identities and processing preferences. Later project edits leave it intact. `--full-verification` requests a full movie decode before publication.
+- Without `--id`, `queue-run` processes the waiting list captured at startup and stops if a delivery fails or pauses. New arrivals wait for another run. The runner reports progress on stderr. A second terminal can use `queue-pause ID` or `queue-cancel ID`. Poll `queue-list` until the request takes effect.
+- `queue-resume ID` returns paused, failed, cancelled or interrupted work to the waiting list. Run the queue again explicitly. The worker verifies completed outputs and restarts unfinished outputs from their beginning. Completed files stay on disk.
+- `queue-move ID --index N` uses a zero-based list position. Keep parents ahead of dependent jobs. `queue-duplicate ID --destination NEW_DIR` reviews a copy with a fresh destination. Repeat with `--token TOKEN` to add it. `queue-remove ID` forgets the record and keeps published files. Remove dependent records first.
+
+### Choose where to start the queue
+
+The queue freezes each job’s processing profile. The desktop applies the separate `delivery-mode` preference when you start a run there. Exclusive is the default. Background limits worker threads so you can edit using cached previews. Adaptive also asks a compatible native worker to yield during interaction or memory pressure. If feedback is unavailable, the desktop falls back to Exclusive and explains why in the activity details. Playback stays stopped throughout delivery.
+
+The terminal and headless MCP server use the saved job profile. To use the desktop’s interactive scheduling, add jobs from the terminal, then choose Refresh and Run queue in the desktop app.
+
+## Review photos and timing
+
+`review-photos PROJECT --clip UUID --workflow artwork --policy suggest --json` starts a read-only review. Other workflows are `landscape` and `construction`. Read the findings, then use `review-apply` with the same options, `--token TOKEN` and `--choices decisions.json`. A choices file can contain `[{"source_index":4,"action":"mark","note":"Check the passing shadow"}]`. Choose one action per photo in this edit. If several keyframes or spot fixes are available, name the matching rule, for example `{"source_index":4,"action":"keyframe","rule":"exposure"}`. Excluding or restoring a replaced photo also removes its replacement. Apply selected workflow changes with repeated `--feature` flags. Automatic application requires the selected rules and explicit `--automatic`. Use `--save-as NEW.tlmaker` to branch.
+
+`pace PROJECT --clip UUID --mode manual --target-seconds 10 --json` previews a duration including the end hold. Repeat with `--token TOKEN` to save. `progress` follows measured changes, `interval` requires increasing capture times, `adaptive` uses `--keep N` and `repair` takes `--frame N --method previous|next|blend|skip|restore`. The frame index is zero-based. Temporal effects use `--effects '[["average",3,0.5]]'`. Pass `[]` to clear them.
+
+### Check photo review against human labels
+
+The [source checkout’s evaluation script](../benchmarks/engine/photo_review_evaluation.py) compares a complete report with independently labelled frames. Each pair of source index and rule counts once. Label **all** relevant frames for each rule you evaluate. An empty list means no frame should trigger that rule. Omit a rule to leave it unscored.
+
+Inspect the original photos and record your decisions before reading the findings. In `labels.json` use the clip’s exact ID, workflow, original photo count and zero-based indices. A sample with two passing shadows and no obstructions might look like this.
+
+```json
+{
+  "clip_id": "74b73807-2294-4a2d-b27b-234ac5fea067",
+  "workflow": "artwork",
+  "frames": 115,
+  "rules": {"shadow": [7, 42], "obstruction": []}
+}
+```
+
+Save the complete report in a private location. It may contain filenames. Run the scorer from the checkout. The command below uses a new report file.
+
+```sh
+(set -C && python -m timelapse_maker review-photos job.tlmaker --clip "$CLIP_ID" \
+  --workflow artwork --policy report --json > review.json)
+python -m benchmarks.engine.photo_review_evaluation --review review.json --labels labels.json
+```
+
+Check `misses` for problems left unflagged and `false_alarms` for flagged frames you wanted to keep. The scorer lists up to 50 examples of each and totals by rule. Its output omits names, paths, project IDs and tokens. To bind labels to one exact review, include that report’s `token` in the label file. A partial MCP page cannot be scored.
+
+Running `python -m benchmarks.engine.photo_review_evaluation --synthetic` on 23 December 2026 gave these results with 32 × 18 RGB samples, synthetic camera times and file numbering. It opens no media.
+
+| Workflow | Frames | Labelled rules | Matches | Misses | False alarms |
+| --- | ---: | --- | ---: | ---: | ---: |
+| Artwork | 13 | Shadow, obstruction | 2 | 1 | 0 |
+| Landscape | 15 | Exposure, colour | 2 | 0 | 1 |
+| Construction | 10 | Numbering, interval, motion | 4 | 0 | 0 |
+
+Artwork missed the faint shadow at index 7 and left a permanent stroke alone. Landscape flagged the brief natural cloud at index 11 as an exposure problem. These deliberately small fixtures exercise specific decisions. Real camera accuracy remains unmeasured. Keep approval enabled when in doubt.
+
+## Frames, conversion and Resolve handoff
+
+```sh
+python -m timelapse_maker export-photos job.tlmaker --output /path/to/new-frames --format png --mode retained --validate-only --json
+python -m timelapse_maker inspect-video /path/to/input.mov --json
+python -m timelapse_maker convert-video /path/to/input.mov --mode frames --interval 1 \
+  --output /path/to/new-extraction --validate-only --json
+python -m timelapse_maker resolve-handoff job.tlmaker --edition free --profile prores \
+  --destination /path/to/new-handoff --full-verification --json
+```
+
+Remove `--validate-only` to write the first or third example. `export-photos` uses the active photo output’s format and mode unless you override them. For a video output it defaults to PNG per output tick. `retained` emits each kept source photo once. `ticks` includes speed changes and holds. Choosing an animation selects ticks automatically and rejects an explicit `--mode retained`. Select a video variant for `render`.
+
+Video conversion also supports `transcode` and `rewrap`. Check the input streams before consenting to video-only output with `--omit-other-streams`.
+
+The final example reviews a folder for Resolve on Linux. Repeat the command with `--token TOKEN` to render and publish. The default includes matching proxy movies and trial assembly files. Use `--photos` for corrected PNGs, `--no-proxies` to omit proxies, or `--no-interchange` to omit assembly files. Check the [Resolve qualification notes](plan/RESOLVE_QUALIFICATION.md) before relying on any particular importer. The optional `resolve-import` command has separate Studio, local-permission and confirmation gates.
 
 ## File metadata and source-pixel inspection
+
+`frame-preview` and `gui-capture` check the chosen PNG path again after generating the image. Even with `--overwrite`, a new file, a changed destination or an alias of a source photo stops the write. Choose a destination outside the application’s disposable cache folders.
 
 ```sh
 python -m timelapse_maker frame-inspect job.tlmaker --clip CLIP_UUID --source-index 0 --json
 python -m timelapse_maker frame-preview job.tlmaker --clip CLIP_UUID --output preview.png --json
+python -m timelapse_maker frame-preview job.tlmaker --clip CLIP_UUID --region 0 0 256 256 --output output-detail.png --json
 python -m timelapse_maker frame-preview job.tlmaker --clip CLIP_UUID --source --region 100 200 640 480 --output detail.png --json
 ```
 
 `frame-inspect` reads one source frame's bounded headers through the same operation as the GUI and MCP. The index is zero-based in the original sequence, independent of trimming, viewing and inclusion. It reports detected type, bytes, dimensions and available color/capture/type-specific fields; absent fields are omitted. Multipage, MPO and animation counts describe metadata, not editing support. Header reads are limited to 2 MiB and 4,096 records; malformed or oversized metadata fails explicitly without decoding pixels.
 
-`frame-preview` uses the existing native RGB48 operation. `--output-frame` is zero-based in the edited time map. The default output view includes current crop, scale and exposure corrections; `--source` inspects the mapped stored source. `--region X Y WIDTH HEIGHT` requires source view, nonnegative source coordinates and dimensions 2–1152 pixels. Region pixels are not downsampled; native bounds validation rejects out-of-frame regions. Without a region, the preview fits within 1152 pixels. PNG publication is atomic; `--overwrite` is required to replace an existing preview. Project files and registered source frames cannot be preview destinations. These commands do not save edits. Ctrl+C exits 130 and preserves previous output.
+`frame-preview` writes an RGB48 PNG. `--output-frame` is a zero-based tick in the edited timeline. The default output view includes crop, scale and exposure corrections. Add `--source` to inspect the corresponding original photo.
+
+`--region X Y WIDTH HEIGHT` samples the selected view at 1:1. Coordinates start at zero on the processed output canvas or, with `--source`, in the stored source raster. Each side must be 2–1152 pixels and the rectangle must fit the selected view. Without a region, the preview fits within 1152 pixels. Publishing over a previous preview requires `--overwrite`. Project documents and registered originals are protected. These commands leave the edit unchanged.
 
 See [M3 inspection and workspace evidence](M3_WORKSPACE.md) for qualification and remaining limits.
 
@@ -127,9 +293,9 @@ Schema 20 adds the per-clip `transform` object (Position, Zoom, Rotation, Flip),
 
 Every field is optional. `transform_position` offsets the image centre in fractions of the crop (or source) canvas width and height, each from −2 to 2. `transform_zoom` scales X and Y from 0.05 to 20. `transform_rotation` is in degrees from −360 to 360 with the same sign as Level's angle. Uncovered canvas is black; `transform_fill:true` adds the smallest uniform zoom that hides the edges a rotation opens (rotation only, so a moved position can still uncover edges).
 
-Each piece between cuts can override the clip's values:
+Each piece between cuts can override the clip's values. Send one of the following patches at a time.
 
-```json
+```jsonl
 {"clip":"CLIP_UUID","transform":{"piece":1,"values":{"rotation":-2,"zoom_x":1.2,"zoom_y":1.2}}}
 {"clip":"CLIP_UUID","transform":{"piece":1,"reset":true}}
 ```
@@ -215,11 +381,15 @@ With a fresh GUI launched using `TIMELAPSE_GUI_SOCKET=/private/directory/desktop
 
 All clients require `--socket` and explicit file roots. Each client root must fall inside the matching GUI ceiling; broader requests are rejected, and narrower client scopes remain narrow. Edits require the inspected session/revision, and viewer/capture also require the inspected viewer token. These operations are separate from headless project commands. See [GUI automation](M6_GUI_AUTOMATION.md) for setup and limits. This ceiling is a source audit follow-up; earlier installed qualification does not establish that an installed build contains it.
 
+The viewer uses the internal workspace names `Sequences`, `Framing` (Edit), `Timing` and `Export` (Deliver). To inspect a delivery, send `{"workspace":"Export"}` with `gui-viewer`, refresh the viewer token and use `{"view":"output","zoom":"actual"}` for a 1:1 check. Inspect `viewer.viewports.output.visible`, `preview_ready`, `quality` and `final_result` before capturing a displayed result.
+
 ## Running-GUI file, playback and export actions
 
-`gui-file --action new|open|import|save|relink_review|relink` extends the same scoped GUI connection. Use `--path` for Open/Import/Save As, `--discard` explicitly for unsaved New/Open/Import, and `--overwrite` for replacing an unrelated project. Relinking takes scoped `--review`/`--choices` JSON files.
+`gui-file --action add --path FOLDER` keeps existing edits. Use `--action import` to replace the source. Replacing a source requires `--discard` even after saving. New, Open and Import also require explicit discard when they would lose unsaved changes. Save accepts `--path` for Save As, `--overwrite` for replacing an unrelated file and `--allow-upgrade` to retain an older copy before an in-place migration. Relinking uses `relink_review` and `relink` with scoped `--review` and `--choices` JSON files.
 
-`gui-playback --action start|stop` and `gui-export --action start|cancel` operate the actual GUI; export requires `--overwrite` to replace existing outputs. File/export requests return an operation ID: poll `gui-operation --operation-id ID`. Other actions retain `--session`/`--expected-revision`; all retain socket/read/write-root flags. See [GUI actions](M6_GUI_ACTIONS.md) for result fields, latest-operation retention and safeguards.
+`gui-playback --action start|stop` controls the running window. `gui-export --action start|cancel` applies only to immediate GUI exports. Replacing a movie requires `--overwrite`. Corrected photos always need a new folder and write access to its parent for staging. Use `queue-cancel ID` for queued work.
+
+File and export requests return an operation ID. Poll `gui-operation --operation-id ID` with access to the reviewed destinations, including any staging parent. Other actions retain `--session` and `--expected-revision`. All actions require the socket and file roots. While a custom size or start timecode is unfinished, you can still inspect the committed state, stop playback or cancel an immediate export. Finish or clear the pending fields before editing. See [GUI actions](M6_GUI_ACTIONS.md) for result fields, latest-operation retention and safeguards.
 
 ### NVIDIA hardware delivery
 
@@ -235,6 +405,6 @@ Copy framing with the existing `edit` / `gui-edit` command and this exclusive pa
 {"framing_transfer":{"source":1,"targets":[2,3],"tools":["crop","straighten"]}}
 ```
 
-Selectors accept existing clip IDs, references or one-based indices. Tools are `lens`, `crop`, `straighten`, `pan_zoom` and `warp`. The shared transfer operation validates all targets and applies one undoable transaction, preserving timing and inclusion. It cannot be combined with other patch fields.
+Selectors accept existing clip IDs, references or one-based indices. Tools are `lens`, `crop`, `straighten`, `transform`, `pan_zoom` and `warp`. Transform copies the clip values and keeps the target’s piece overrides. The shared transfer operation validates all targets and applies one undoable transaction, preserving timing and inclusion. It cannot be combined with other patch fields.
 
-Schema 15 saves disabled End Hold duration and explicit lens-selection geometry. Older projects still load; earlier builds cannot open newly saved schema-15 files. Export container comments include a bounded workflow summary without absolute source paths.
+Current saves retain the disabled End Hold duration and explicit lens-selection geometry introduced in format 15. Export container comments include a bounded workflow summary without absolute source paths.

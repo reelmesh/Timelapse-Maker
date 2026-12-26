@@ -58,21 +58,35 @@ class FolderTree(Gtk.Box):
         self._current: str | None = None
         self._closed = False
         self._executor = ThreadPoolExecutor(max_workers=2, thread_name_prefix='folder-scan')
+        # A standalone tree can be collected during GTK disposal. Never call back into
+        # Python from GtkWidget::destroy after the cycle collector has cleared wrappers.
+        self._stop_scans = weakref.finalize(self, self._executor.shutdown, wait=False, cancel_futures=True)
 
         header = Gtk.Label(label='Photo folders', xalign=0)
         header.add_css_class('panel-header')
         self.append(header)
 
         self._roots = Gio.ListStore(item_type=Gtk.StringObject)
-        self._tree = Gtk.TreeListModel.new(self._roots, False, False, self._children)
+        # TreeListModel keeps its factory until the native model itself is gone.
+        ref = weakref.ref(self)
+        def children(item):
+            tree = ref()
+            return tree._children(item) if tree is not None and not tree._closed else None
+        self._tree = Gtk.TreeListModel.new(self._roots, False, False, children)
         self._selection = Gtk.SingleSelection(model=self._tree, autoselect=False, can_unselect=True)
+        # Native children and factories can outlive their Python owner. A bound
+        # handler here would retain the whole tree and prevent its finalizer.
+        def dispatch(sender, item, callback):
+            tree = ref()
+            if tree is not None:
+                callback(tree, sender, item)
         factory = Gtk.SignalListItemFactory()
-        factory.connect('setup', self._setup)
-        factory.connect('bind', self._bind)
-        factory.connect('unbind', self._unbind)
+        factory.connect('setup', dispatch, FolderTree._setup)
+        factory.connect('bind', dispatch, FolderTree._bind)
+        factory.connect('unbind', dispatch, FolderTree._unbind)
         self.list_view = Gtk.ListView(model=self._selection, factory=factory, single_click_activate=False)
         self.list_view.update_property([Gtk.AccessibleProperty.LABEL], ['Photo folders'])
-        self.list_view.connect('activate', self._activated)
+        self.list_view.connect('activate', dispatch, FolderTree._activated)
         self.append(Gtk.ScrolledWindow(child=self.list_view, vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER))
 
         footer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
@@ -88,7 +102,6 @@ class FolderTree(Gtk.Box):
         self.status.add_css_class('dim-label')
         footer.append(self.status)
         self.append(footer)
-        self.connect('destroy', lambda _widget: self._close())
 
     # Public API
 
@@ -233,6 +246,12 @@ class FolderTree(Gtk.Box):
     def _activated(self, _view, position: int) -> None:
         self._on_activate(self._tree.get_item(position).get_item().get_string())
 
-    def _close(self) -> None:
+    def close(self) -> None:
+        """Stop scans when the window closes, even if a model still references the tree."""
+        if self._closed:
+            return
         self._closed = True
-        self._executor.shutdown(wait=False, cancel_futures=True)
+        self._stop_scans()
+        self._queued.clear()
+        self._waiting.clear()
+        self._scans.clear()

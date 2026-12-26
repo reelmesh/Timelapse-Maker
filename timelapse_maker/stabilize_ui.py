@@ -9,17 +9,27 @@ from gi.repository import Gtk
 
 from .cleanup_ui import CleanupEditor
 from .export_ui import ChoiceButtons
+from .tracking_ui import MODELS, TrackingControls
 
 SMOOTH_DEFAULT = 31
 
 
 class StabilizeEditor(CleanupEditor):
     ENABLE, LABEL = 'stabilize_enabled', 'Apply stabilize'
-    DEFAULTS = {'stabilize_smoothing': 0, 'stabilize_fill': True, 'stabilize_region': None, 'stabilize_nodes': ()}
+    DEFAULTS = {'stabilize_smoothing': 0, 'stabilize_fill': True, 'stabilize_region': None, 'stabilize_nodes': (),
+                'stabilize_model': 'translation', 'stabilize_reference': None, 'stabilize_regions': (),
+                'stabilize_exclusions': (), 'stabilize_corners': (), 'stabilize_zoom_limit': 1.05}
 
-    def __init__(self, on_change):
-        super().__init__(on_change, 'Lock removes all camera motion; Smooth keeps slow, intended motion. '
-                                    'Drag on the Source image to choose the analysis area.')
+    def __init__(self, on_change, owner=None):
+        super().__init__(on_change, 'Lock holds the subject in place. Smooth keeps slow motion. '
+                                    'Drag on Source to choose the tracking area.')
+        self.append(Gtk.Label(label='Tracking model', xalign=0, css_classes=['form-label']))
+        self.model = Gtk.DropDown.new_from_strings(['Translation', 'Rotation & scale', 'Flat canvas'])
+        self.model.update_property([Gtk.AccessibleProperty.LABEL], ['Tracking model'])
+        self.model.connect('notify::selected', lambda w, _p: self.emit_patch(stabilize_model=MODELS[w.get_selected()]))
+        self.append(self.model)
+        self.tracking = TrackingControls(self, owner)
+        self.append(self.tracking)
         self.mode = ChoiceButtons({'lock': 'Lock', 'smooth': 'Smooth'})
         self.mode.update_property([Gtk.AccessibleProperty.LABEL], ['Stabilize mode'])
         self.mode.connect('changed', lambda w: self.emit_patch(
@@ -31,7 +41,8 @@ class StabilizeEditor(CleanupEditor):
         self.fill = Gtk.CheckButton(label='Zoom to fill', tooltip_text='Zoom just enough to hide the moving edges')
         self.fill.connect('toggled', lambda w: self.emit_patch(stabilize_fill=w.get_active()))
         self.add_row('', self.fill)
-        self.area = Gtk.Label(xalign=0, css_classes=['numeric'])
+        self.add_row('Fill limit ×', self.tracking.limit, self.tracking.limit)
+        self.area = Gtk.Label(xalign=0, css_classes=['numeric'], wrap=True, max_width_chars=16)
         self.add_row('Analysis area', self.area)
         self.reset_area = Gtk.Button(label='Reset area', halign=Gtk.Align.START,
                                      tooltip_text='Analyze the centre 80 % of the frame')
@@ -50,6 +61,8 @@ class StabilizeEditor(CleanupEditor):
                           f'{done:,} / {total:,} frames' if busy and total else 'Starting…')
 
     def _sync(self, s):
+        self.model.set_selected(MODELS.index(s.stabilize_model))
+        self.tracking.sync(s)
         smooth = s.stabilize_smoothing != 0
         self.mode.set_active_id('smooth' if smooth else 'lock')
         if smooth:

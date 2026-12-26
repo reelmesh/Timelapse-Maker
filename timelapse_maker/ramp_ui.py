@@ -23,11 +23,12 @@ import math
 
 from gi.repository import Gdk, Gtk
 
+from .window_lifetime import own_controller
 from .cleanup_ui import CleanupEditor
 from .deflicker import ev_anchors
 from .engine import MAX_EV_NODE_DELTA
 from .palette import CURVE, LINE_STRONG, MUTED, SELECTION, STAGE
-from .retime_ui import GRAB, draw_cuts, draw_playhead, draw_readout, focus_keys, kept_at, kept_x, playhead_cursor
+from .retime_ui import GRAB, clip_plot, draw_labels, draw_cuts, draw_playhead, draw_readout, focus_keys, kept_at, kept_x, playhead_cursor
 from .stabilize import node_delta
 
 LEFT, RIGHT, TOP, NODE = 16, 16, 16, 5
@@ -54,14 +55,14 @@ class RampEditor(CleanupEditor):
         self.graph.update_property([Gtk.AccessibleProperty.LABEL], ['Exposure ramp graph'])
         self.graph.set_draw_func(self._draw)
         if owner is not None:
-            keys = Gtk.EventControllerKey(); keys.connect('key-pressed', self._key); self.graph.add_controller(keys)
+            keys = Gtk.EventControllerKey(); keys.connect('key-pressed', self._key); own_controller(self.graph, keys)
             focus_keys(self.graph, owner)
             drag = Gtk.GestureDrag(); drag.connect('drag-begin', self._begin)
-            drag.connect('drag-update', self._move); drag.connect('drag-end', self._end); self.graph.add_controller(drag)
-            clicks = Gtk.GestureClick(button=0); clicks.connect('pressed', self._clicked); self.graph.add_controller(clicks)
+            drag.connect('drag-update', self._move); drag.connect('drag-end', self._end); own_controller(self.graph, drag)
+            clicks = Gtk.GestureClick(button=0); clicks.connect('pressed', self._clicked); own_controller(self.graph, clicks)
             motion = Gtk.EventControllerMotion()
             motion.connect('motion', lambda _c, x, y: playhead_cursor(self.graph, self._near_playhead(x) and self._hit(x, y) is None))
-            motion.connect('leave', lambda *_: playhead_cursor(self.graph, False)); self.graph.add_controller(motion)
+            motion.connect('leave', lambda *_: playhead_cursor(self.graph, False)); own_controller(self.graph, motion)
         # Toolbar over the graph, as Stabilize's; app.py moves graph_panel (bar + graph) to the curve panel.
         bar = Gtk.Box(spacing=4, margin_start=LEFT - 4, margin_top=2)
         self.add_button = Gtk.Button(label='Add node', css_classes=['compact-button'], sensitive=False,
@@ -158,11 +159,11 @@ class RampEditor(CleanupEditor):
         if timing is None:
             last = max(1, self._count() - 1)
             return LEFT + max(0, min(1, row / last)) * (width - LEFT - RIGHT)
-        return kept_x(timing, self._start() + row, LEFT, width - RIGHT)
+        return kept_x(timing, self._start() + row, LEFT, width - RIGHT, self.owner)
 
     def _row(self, x):
         timing = self._timing()
-        return timing.kept_source(kept_at(timing, x, LEFT, self.graph.get_width() - RIGHT)) - self._start()
+        return timing.kept_source(kept_at(timing, x, LEFT, self.graph.get_width() - RIGHT, self.owner)) - self._start()
 
     def _node_xy(self, frame, delta):
         row = frame - self._start()
@@ -172,7 +173,7 @@ class RampEditor(CleanupEditor):
         """Source frame of the node under (x, y), if any."""
         if not self._editable(): return None
         for f, d in self._nodes():
-            if 0 <= f - self._start() < self._count():
+            if 0 <= f - self._start() < self._count() and self._timing().kept_position(f) is not None:
                 nx, ny = self._node_xy(f, d)
                 if abs(nx - x) <= NODE + 1 and abs(ny - y) <= NODE + 1: return f
         return None
@@ -233,7 +234,7 @@ class RampEditor(CleanupEditor):
 
     def _seek(self, x):
         timing = self._timing()
-        kept = kept_at(timing, x, LEFT, self.graph.get_width() - RIGHT)
+        kept = kept_at(timing, x, LEFT, self.graph.get_width() - RIGHT, self.owner)
         if kept == self._scrub[1]: return   # same frame: no seek while scrubbing
         self._scrub = (self._scrub[0], kept)
         self.owner.preview_slider.set_value(min(timing.moving_frames - 1, timing.source_tick(kept)))
@@ -271,14 +272,12 @@ class RampEditor(CleanupEditor):
         timing, start, count = self._timing(), self._start(), self._count()
         if timing is not None:
             points = tuple(p for p in points if timing.kept_position(start + p[0]) is not None) or points
-            label_of = lambda fraction: timing.kept_source(round((timing.trimmed_count - 1) * fraction)) + 1
-        else:
-            label_of = lambda fraction: start + 1 + round((count - 1) * fraction)
         on = self.settings is not None and self.settings.ramp_enabled
         anchors = self._anchors()
         series = [([p[1] for p in points], MUTED, True)]
         if on: series.append(([p[2] + node_delta(anchors, 0, p[0], count) for p in points], CURVE, False))
-        nodes = [(f, d) for f, d in self._nodes() if 0 <= f - start < count] if on else []
+        nodes = [(f, d) for f, d in self._nodes() if 0 <= f - start < count
+                 and (timing is None or timing.kept_position(f) is not None)] if on else []
         values = [v for vs, *_ in series for v in vs] + [self._auto(f - start) + d for f, d in nodes]
         if self._drag is not None and self._range is not None:
             low, high = self._range   # a dragged node stays under the pointer: no rescale until the drag ends
@@ -288,6 +287,7 @@ class RampEditor(CleanupEditor):
             low, high = self._range = middle - half, middle + half
         self._scale = (bottom - top) / (high - low)
         self._y = y_of = lambda ev: bottom - (ev - low) * self._scale
+        clip_plot(ctx, left, right, height)
         for vs, colour, steps in series:
             ctx.set_source_rgb(*colour); ctx.set_line_width(1.5)
             previous = None
@@ -298,14 +298,11 @@ class RampEditor(CleanupEditor):
                 else: ctx.line_to(x, y)
                 previous = y
             ctx.stroke()
-        if timing is not None: draw_cuts(ctx, timing, left, right, top, bottom)
-        ctx.set_source_rgb(*MUTED); ctx.set_font_size(11)
-        for fraction in (0, .5, 1):
-            label = f'{label_of(fraction):03}'
-            ctx.move_to(left + (right - left) * fraction - (len(label) * 6 if fraction == 1 else 0), height - 8)
-            ctx.show_text(label)
-        if self.playhead is not None:
-            x = self._x(self.playhead)
+        if timing is not None: draw_cuts(ctx, timing, left, right, top, bottom, self.owner)
+        ctx.restore()
+        if timing is not None:
+            draw_labels(ctx, timing, self.owner, left, right, height-8)
+        if self.playhead is not None and left <= (x := self._x(self.playhead)) <= right:
             draw_playhead(ctx, x, bottom)
             point = self._point()
             if point is not None:
@@ -316,6 +313,7 @@ class RampEditor(CleanupEditor):
             draw_readout(ctx, x, self.readout(), width)
         for f, d in nodes:   # diamonds on the ramp, over the playhead dots; the selected one in Selection blue
             x, y = self._node_xy(f, d)
+            if not left <= x <= right: continue
             ctx.move_to(x, y - NODE); ctx.line_to(x + NODE, y); ctx.line_to(x, y + NODE); ctx.line_to(x - NODE, y)
             ctx.close_path(); ctx.set_source_rgb(*(SELECTION if f == self.selected else CURVE))
             ctx.fill_preserve(); ctx.set_source_rgb(*STAGE); ctx.set_line_width(1); ctx.stroke()

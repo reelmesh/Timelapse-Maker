@@ -1,82 +1,61 @@
 # Timelapse Maker
 
-Current state (v0.6.0 pre-release, 17 December 2026): the window is reorganised into **Media · Edit · Deliver** pages; Edit gains the clean-up tools (Exposure ramp, Colour drift, Spots, Stabilize, Denoise), Transform and timeline markers; Deliver gains an Editor-ready check. The Output viewer shows the finished picture from background-rendered frames, and previews use the Intel iGPU's hardware JPEG decoder where available. Projects saved now use format 21; older builds cannot read them. Hardware beyond the developer's NVIDIA laptop (AMD, Windows, macOS) remains untested. See the [development handoff](docs/DEVELOPMENT_HANDOFF.md) for what is covered, measured and still open.
+**Development build · Linux Wayland · Project format 26**
+
+Keep full-resolution photographs editable from import through delivery to DaVinci Resolve or another video editor. [Try the workflow](docs/USER_GUIDE.md) or [check the current build and its limits](docs/DEVELOPMENT_HANDOFF.md).
 
 <p align="center">
   <img src="icon.png" alt="Timelapse Maker’s lime camera with a clock in the lens" width="180" height="180">
 </p>
 
-Timelapse Maker is a Python GTK 4/libadwaita desktop app for turning full-resolution photo sequences into timelapse video files with FFmpeg.
+Timelapse Maker prepares numbered photographs for editing. Correct a light change, repair an interrupted capture or remove camera shake. Then deliver a full-frame master, a matching proxy and a portrait crop with its own camera move from one project. The original photographs stay untouched.
 
-It is built for artists, photographers, animators, and anyone who wants to keep the creative freedom of the original photographs. Instead of immediately shrinking a sequence to a standard video size, you can render from high-resolution stills, choose the timelapse speed, and preserve room for later crops, pans, zooms, and reframing in an editor.
-
-It is a pipeline tool, not an editor: it cleans the photo sequence (flicker, exposure steps, colour drift, dust, shake and noise), frames and retimes it, and delivers a master file for your video editor. Grading and editing stay in the editor.
+The desktop app uses GTK 4 and libadwaita. A native worker processes the photographs and writes media through FFmpeg. Bring the results into your editor for narration, B-roll, grading and assembly.
 
 <p align="center">
   <img src="docs/images/edit-framing.jpg" alt="The Edit page: Source and Output side by side with a crop drawn on the source, the tool rail on the left, the Inspector on the right and the timeline below" width="900">
 </p>
 
-Version: `0.6.0` (pre-release, source only; see the [release notes](docs/RELEASE_NOTES_0.6.0.md))
-Flatpak ID: `io.github.reelmesh.TimelapseMaker` (renamed from `io.github.reelmesh.PyTimelapseMaker` on 17 December 2026; builds installed earlier keep the old ID)
-
 ## Status
 
-The maintained app lives in `timelapse_maker/`. The retired PyQt implementation was removed after the current GTK 4/libadwaita source passed its acceptance checks.
+This checkout contains the [approved development work](docs/plan/README.md). Check [measurements and remaining validation](docs/plan/PROGRESS.md) before relying on a particular workflow. This is a development candidate. The [December 0.6.0 baseline](docs/RELEASE_NOTES_0.6.0.md) wrote format 24. For an older project, choose **Save As…** or **Keep copy and upgrade**. Use the original copy for rollback. Older builds cannot open format 26.
 
-The checked-in `TimelapseMaker-0.5.1.flatpak` is a historical release bundle. The installed `m6-qualification` branch contains the current editor and audit fixes; foundation remains unchanged/default. Use the explicit branch command below. The development GUI requires Linux Wayland.
-
-The [native renderer guide](docs/NATIVE_RENDERER.md) describes the C++ worker, managed 16-bit SDR processing and supported input limits. CPU is the default. NVIDIA processing/encoding has local qualification; AMD and other platforms remain unqualified. Native playback uses bounded disposable windows; the obsolete scaled-proxy API has been removed. See [M7 preparation](docs/M7_RELEASE_PREPARATION.md) for the release gates.
+The current Flatpak app ID is `io.github.reelmesh.TimelapseMaker`. Older installations can still have the ID `io.github.reelmesh.PyTimelapseMaker`. Check the installed branch before opening a project.
 
 ## Features
 
 **Media**
 
-- Scan a folder and its direct child folders for numeric image sequences (JPG, JPEG, PNG, TIFF, WebP); gaps split a folder into separate sequences.
-- Review, include and order sequences; render separate files or one combined file.
-- Recover missing sources through verified relinking.
+- Scan folders and their immediate children for numbered JPEG, PNG, TIFF and WebP files. Add further folders to a project, inspect gaps and review changed or appended frames.
+- Duplicate a take for an independent edit. Reorder the included takes in **Sequences** and choose separate files or one combined output.
+- Find recent projects, restore a snapshot, locate moved originals, or prepare a portable package.
 
 **Edit**
 
-- Use the full resolution of the source photographs when desired.
-- Framing: ratio-locked crops and crop presets, Start/End Pan & Zoom, Straighten (horizon, perspective, flip), Transform (position, zoom, rotation, flip, with per-piece overrides), Warp and calibrated or manual Lens Correction.
-- Clean-up: Deflicker, Exposure ramp for day-to-night ("holy grail") sequences, Colour drift, Spots (dust and hot pixels), Stabilize and temporal Denoise. See [clean-up tools](docs/CLEANUP_TOOLS.md).
-- Timing: trims, holds, cuts and editable Retime curves on per-clip and combined timelines, with markers and snapping.
-- The Output viewer shows the finished picture: frames are rendered in the background at viewer size, and the timeline shows which are ready.
+- Move between the tool rail and Inspector. Compare the tool input, its result and the final output. Use a processed 1:1 view to check edges and texture.
+- Set a crop, animate Pan/Zoom, straighten, transform or warp, correct a lens and track camera or subject motion.
+- Review suspect frames and loop a region. Correct flicker and colour drift, preserve an intended exposure ramp, heal dust spots or reduce noise.
+- Trim, hold, cut, change speed or repair gaps. See the [photographic tests](docs/plan/PHOTO_QUALIFICATION.md) for supported inputs and experimental limits.
 
 **Deliver**
 
-- Render through FFmpeg with H.264, H.265, VP9, ProRes, DNxHR and lossless 16-bit FFV1 presets, or NVIDIA hardware encoding.
-- Control input FPS, output FPS, quality, scale (original, 6K, 4K, 1080p, 720p or custom) and file names.
-- An Editor-ready check reviews the output settings for handing the file to a video editor.
-- Progress, logs and cancellation; existing outputs are replaced only when you confirm.
+- [Prepare a high-resolution master and matching proxy](docs/DELIVERY_WORKFLOWS.md), an independently framed output, numbered corrected photos or an animation.
+- Inspect and convert local video. Check the [format matrix](docs/plan/OUTPUT_QUALIFICATION.md) for codecs, pixel formats and validation limits.
+- Review destinations, queue outputs from several projects, and recover incomplete jobs. The [Resolve notes](docs/plan/RESOLVE_QUALIFICATION.md) distinguish file checks from import and linking in the editor.
 
 **Preview and hardware**
 
-- Bounded preview caches: scrub proxies, rendered-effect windows and playback windows, each with an automatic disk budget computed for the machine.
-- Hardware roles: the CPU always works; an Intel iGPU decodes previews (VA-API); an NVIDIA GPU runs effects and exports (CUDA). Background rendering waits on battery and when memory is short.
-- Preferences → Performance shows the detected hardware and budgets; `python -m timelapse_maker --diagnose` prints a sanitized hardware report for bug reports.
+- Manage separate budgets for preview proxies and processed frames. Store reusable caches on dedicated drives.
+- Start with **Balanced** in **Preferences → Performance**. Automatic device selection checks available roles separately. The CPU is the reference path. See the [native guide](docs/NATIVE_RENDERER.md) for processing limits.
+- Run `python -m timelapse_maker --diagnose` for a sanitized report. AMD acceleration, Windows and macOS remain unqualified.
 
 **Automation**
 
-- The same project, delivery and preview operations through the [CLI](docs/CLI.md) and a scoped local [MCP server](docs/MCP.md).
-- Delivery presets saved as JSON under the user config directory.
-- Package as a Flatpak bundle.
+Use the [CLI](docs/CLI.md) and [local MCP server](docs/MCP.md) for project, preview and delivery operations. Access is limited to the configured roots.
 
 ## Why Full Resolution Matters
 
-The original reason for this app is creative control.
-
-Many timelapse tools push you straight into common video sizes such as 1080p or 4K. That is convenient, but it also throws away the extra resolution captured by modern cameras. If the final video is already baked at a standard size, later crops and zooms quickly lose detail.
-
-Timelapse Maker starts from the numbered photographs themselves. You can keep the original resolution, export an editing-friendly intermediate, or scale only when you actually want to. That gives you room to:
-
-- crop into a specific area of the frame after rendering
-- add slow zooms or pans in a video editor
-- reframe a shot without going back to the image sequence
-- create multiple versions from the same render
-- decide the timelapse speed by changing how many source frames become each second of video
-
-The practical limit is still your machine, FFmpeg, codec choice, and final delivery format. The point is that those limits become choices you make, not defaults imposed too early.
+A 4592 × 2584 photograph leaves room to reframe on a 3840 × 2160 timeline. Keep the master at original size to preserve that room. For a fixed 16:9 canvas, review the crop or padding because the camera frame has a slightly different aspect ratio. A linked proxy follows the master's composition and timing. A portrait output can use a separate animated crop while sharing light and timing changes.
 
 ## Expected Image Naming
 
@@ -96,13 +75,16 @@ shot_0102.png
 
 Gaps split a directory into multiple sequences. For example, `P0001.JPG`, `P0002.JPG`, and `P0005.JPG` become two sequences.
 
-## Launch the installed development build
+## Launch a local development build
+
+Check which Flatpak branches are installed on this machine. For the December workspace baseline use the following commands.
 
 ```sh
-flatpak run --user io.github.reelmesh.PyTimelapseMaker//m6-qualification
+flatpak list --user --app --columns=application,branch,version
+flatpak run --user io.github.reelmesh.TimelapseMaker//workspace-redesign
 ```
 
-This local branch uses GNOME Platform 51 and includes the native worker and MCP SDK. It predates the Media · Edit · Deliver workspace; the redesign branch currently runs from source inside the same Flatpak runtime with a locally built renderer (see the handoff). Foundation stays the default. The checked-in 0.5.1 bundle predates this workflow; do not install it expecting current features. No new public release is available from this preparation.
+That branch runs its installed payload. Editing a checkout leaves the installed app unchanged. See the [handoff](docs/DEVELOPMENT_HANDOFF.md) for the tested candidate, prerequisites and verification limits.
 
 ## Run From Source
 
@@ -127,16 +109,18 @@ On Fedora-like systems the dependencies are usually packages such as `python3-go
 
 ## Basic Workflow
 
-1. **Media** (Alt+1): import a photo folder, then review and check clips in **Sequences**. Choose separate outputs or one combined file and arrange checked clips.
-2. **Edit** (Alt+2): adjust **Framing** and **Timing**, apply clean-up tools, compare Source and Output, and save a `.tlmaker` project.
-3. **Deliver** (Alt+3): select a delivery preset/profile and destination, run the Editor-ready check, review planned files, then export.
-4. Follow progress/logs or cancel. Existing outputs require explicit replacement; failed/cancelled jobs preserve them.
+1. Press **Alt+1** to open Media. Import a folder, review the sequences and check their order and inclusion.
+2. Press **Alt+2** for Edit. Review flagged photographs. Compare framing and corrections, check the timing and save a `.tlmaker` project.
+3. Press **Alt+3** for Deliver. Choose an output and destination. Check the planned files and warnings before exporting or adding a job to the queue.
+4. Open **Render log** for details. Cancelling leaves completed files in place. Review any existing destinations before approving replacement.
+
+The following screenshots show the original December workspace. The current build adds controls for preview quality, outputs, versions and the persistent queue.
 
 | Media | Deliver |
 |---|---|
 | ![Media page: the folder tree, the frame inspector with camera metadata and the export sequence table](docs/images/media-sequences.jpg) | ![Deliver page: render settings, output preview, render queue and the Editor-ready check](docs/images/deliver.jpg) |
 
-Export pauses playback and releases preview resources. CPU processing/software delivery are the defaults; explicit NVIDIA profiles fail rather than silently fall back when unavailable. The [user guide](docs/USER_GUIDE.md), [CLI reference](docs/CLI.md) and [MCP setup](docs/MCP.md) cover the same project operations.
+Export pauses playback, disables Play during preparation and rendering, and leaves playback stopped afterward. An explicit NVIDIA profile requires the corresponding hardware and a compatible driver.
 
 ## Presets
 
@@ -166,7 +150,7 @@ Useful docs:
 
 ## Roadmap
 
-The first native workflow covers folder import, sequence selection, visual cropping, Source/Output comparison, and saving and reopening projects. The [workflow roadmap](docs/WORKFLOW_ROADMAP.md) records the reviewed designs and the remaining work on framing, timing, export, CLI and MCP.
+Follow the [implementation checklist](docs/plan/README.md) and [current handoff](docs/DEVELOPMENT_HANDOFF.md). The [earlier workflow roadmap](docs/WORKFLOW_ROADMAP.md) records the design history.
 
 ## Build A Flatpak
 

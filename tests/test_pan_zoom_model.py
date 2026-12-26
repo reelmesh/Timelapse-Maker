@@ -199,5 +199,6 @@ def test_verified_and_legacy_relink_keep_motion_and_reset_retains_identity(tmp_p
     session.select(())
     assert session.current.known_refs() == (replaced_ref,)
     other = tmp_path / 'other'; other.mkdir()
-    imported, _ = import_folder(restored, other)
+    (other / 'B001.png').touch()
+    imported, _ = import_folder(restored, other, replace_existing=True)
     assert imported.pan_zooms == ()

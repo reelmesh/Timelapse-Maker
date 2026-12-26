@@ -6,10 +6,12 @@ from pathlib import Path
 import cairo
 from gi.repository import Gdk, GdkPixbuf, GLib, Gtk, Pango, PangoCairo
 
+from .window_lifetime import own_controller
+from .ui_scale import current_scale
 from .operations import project_timeline
 from .palette import (AMBER, CLIP, DIM, FRAME_TOOL, INK, LINE, LINE_STRONG, MARKER, MUTED, PANEL, PANEL_2, PLAYHEAD,
                       RAISED, SELECTION, SELECTION_BG, SUCCESS, TIME_TOOL)
-from .timeline import EDIT_KINDS, display_layout, edit_kinds
+from .timeline import EDIT_KINDS, ReviewRange, display_layout, edit_kinds
 from .engine import TimingMap
 from .project import SequenceRef
 
@@ -20,6 +22,7 @@ TIME_KINDS = frozenset({'trim', 'retime', 'deflicker', 'ramp', 'color_drift', 'd
 SNAP_PX = 8                              # px: edits, the blade and scrubs snap to targets this close
 SLIDE_BAND = 14                          # px at the bottom of a clip: Trim slides there (Resolve: over the name)
 PAD, RULER, HEADER = 12, 24, 22        # px: side inset, ruler, clip title band (prototype .lanes/.ruler/.chd)
+TAG_TOP = RULER - 9                      # leave the first 15 px clear for timecode
 LANE_TOP = RULER + 6                     # clips sit 6 px inside the track
 AREA_HEIGHT = LANE_TOP + HEADER + 48 + 6  # minimum: title band plus a short filmstrip
 TIMELINE_HEIGHT = 208                    # opening height of the whole panel (DESIGN.md Layout)
@@ -57,6 +60,18 @@ def format_timecode(frame, fps):
     return f'{seconds // 3600:02}:{seconds // 60 % 60:02}:{seconds % 60:02}:{frames:02}'
 
 
+def _active_index(editor):
+    """A scrub changes the frame, while the immutable timeline and clip usually stay put."""
+    timeline, ref = editor.timeline, editor.owner.active_ref
+    if timeline is None:
+        return None
+    cached = getattr(editor, '_current_span', None)
+    if cached is None or cached[0] is not timeline or cached[1] != ref:
+        index = next((i for i, span in enumerate(timeline.spans) if span.reference == ref), None)
+        editor._current_span = timeline, ref, index
+    return editor._current_span[2]
+
+
 def badge_colours(kind, mono=False):
     """(fill, text) for an edit pill: family tint with dark text (≥7:1), or neutral when icons are mono."""
     if mono: return RAISED, MUTED
@@ -87,6 +102,9 @@ class TimelineEditor(Gtk.Box):
         self._drag = None
         self._tiles = {}
         self.layout = ()   # the exported clips in display order
+        self._display_clips = {}
+        self._markers = []
+        self._marker_lookup = frozenset()
         self._total = 1    # display-axis frames
         self._checks = []  # Export checkbox hit areas from the last draw: (x0, x1, DisplayClip)
         # Transport: the owner places it under the viewers (prototype .transport), not in this panel.
@@ -108,6 +126,7 @@ class TimelineEditor(Gtk.Box):
         tools.append(self.frame_info)
         # Panel toolbar (prototype .tlbar): title, summary, move, selection status, zoom.
         bar = Gtk.Box(spacing=8, css_classes=['timeline-bar'])
+        self._bar = bar
         bar.append(Gtk.Label(label='Timeline', css_classes=['heading']))
         self.caption = Gtk.Label(xalign=0, ellipsize=3, css_classes=['dim-label'])
         bar.append(self.caption)
@@ -135,6 +154,27 @@ class TimelineEditor(Gtk.Box):
         self.marker_button.connect('clicked', lambda *_: self.owner._toggle_marker())
         edit_box = Gtk.Box(css_classes=['linked'])
         edit_box.append(self.snap_button); edit_box.append(self.marker_button)
+        self.review = None
+        self.loop = Gtk.MenuButton(icon_name='media-playlist-repeat-symbolic', css_classes=['flat'],
+                                   tooltip_text='Loop part of the output without trimming')
+        self.loop.update_property([Gtk.AccessibleProperty.LABEL], ['Review loop'])
+        options = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6, margin_start=6,
+                          margin_end=6, margin_top=6, margin_bottom=6)
+        self.loop.set_popover(Gtk.Popover(child=options))
+        self.loop_info = Gtk.Label(label='Review loop', xalign=0, css_classes=['heading'])
+        options.append(self.loop_info)
+        length = Gtk.Box(spacing=8)
+        length.append(Gtk.Label(label='Length in seconds', xalign=0, hexpand=True))
+        self.loop_duration = Gtk.SpinButton.new_with_range(1, 60, 1)
+        self.loop_duration.set_value(3)
+        self.loop_duration.update_property([Gtk.AccessibleProperty.LABEL], ['Loop length in seconds'])
+        length.append(self.loop_duration)
+        options.append(length)
+        for action, title in (('around', 'Loop around playhead'), ('markers', 'Loop between markers'),
+                              ('clear', 'End loop')):
+            button = Gtk.Button(label=title, action_name='win.loop-' + action, css_classes=['flat'])
+            options.append(button)
+        edit_box.append(self.loop)
         self.mode_box = Gtk.Box(spacing=6)
         self.mode_box.append(mode_box); self.mode_box.append(edit_box)
         bar.append(self.mode_box)
@@ -154,8 +194,10 @@ class TimelineEditor(Gtk.Box):
             button.connect('clicked', lambda _, f=factor: self.zoom(f))
             bar.append(button)
         fit = Gtk.Button(tooltip_text='Fit the whole output timeline', css_classes=['flat'])
+        fit.update_property([Gtk.AccessibleProperty.LABEL], ['Fit the whole output timeline'])
         content = Gtk.Box(spacing=4)
-        content.append(Gtk.Image(icon_name='zoom-fit-best-symbolic')); content.append(Gtk.Label(label='Fit'))
+        self._fit_label = Gtk.Label(label='Fit')
+        content.append(Gtk.Image(icon_name='zoom-fit-best-symbolic')); content.append(self._fit_label)
         fit.set_child(content)
         fit.connect('clicked', lambda *_: self.fit())
         bar.append(fit)
@@ -171,39 +213,61 @@ class TimelineEditor(Gtk.Box):
         gesture.connect('drag-begin', self._begin)
         gesture.connect('drag-update', self._scrub)
         gesture.connect('drag-end', self._end)
-        self.area.add_controller(gesture)
+        own_controller(self.area, gesture)
         keys = Gtk.EventControllerKey()
         keys.connect('key-pressed', self._key)
-        self.area.add_controller(keys)
+        own_controller(self.area, keys)
         motion = Gtk.EventControllerMotion()
         motion.connect('motion', self._hover)
         motion.connect('leave', lambda *_: self._hover(None, None, None))
-        self.area.add_controller(motion)
+        own_controller(self.area, motion)
         self._hover_x = None
         self._snap_frame = None   # display frame the current edit, blade or scrub is snapped to (drawn as a line)
         self._trim_drag = None
         self.selected = None   # (clip ref, source frame where the selected piece starts)
         self.scroll = Gtk.ScrolledWindow(child=self.area, vexpand=True,
             vscrollbar_policy=Gtk.PolicyType.NEVER, hscrollbar_policy=Gtk.PolicyType.AUTOMATIC)
-        self.scroll.get_hadjustment().connect("changed", self._allocated)
-        self.append(self.scroll)
+        # Scrubbing moves the needle without rerasterizing the ruler, photos and clip badges.
+        self._playhead = Gtk.DrawingArea(can_target=False, accessible_role=Gtk.AccessibleRole.PRESENTATION)
+        self._playhead.set_draw_func(self._draw_playhead)
+        canvas = Gtk.Overlay(child=self.scroll)
+        canvas.add_overlay(self._playhead)
+        adjustment = self.scroll.get_hadjustment()
+        self._scroll_handlers = (adjustment.connect("changed", self._allocated),
+                                 adjustment.connect('value-changed', self._scrolled))
+        self.append(canvas)
+
+    def close(self):
+        """Drop only the timeline's callbacks, preserving widgets held by pending work."""
+        if self._scroll_handlers:
+            adjustment = self.scroll.get_hadjustment()
+            for handler in self._scroll_handlers:
+                if adjustment.handler_is_connected(handler):
+                    adjustment.disconnect(handler)
+            self._scroll_handlers = ()
+            self.area.set_draw_func(None)
+            self._playhead.set_draw_func(None)
+
+    def _scrolled(self, _adjustment):
+        self.area.queue_draw()
+        self._playhead.queue_draw()
 
     @property
     def position(self):
-        if self.timeline is None: return 0
-        for span in self.timeline.spans:
-            if span.reference == self.owner.active_ref:
-                local = min(self.owner._preview_index, span.timing.output_frames - 1)
-                if self.owner._preview_timing is None:
-                    # Source browsing converts to the first output tick reaching this source.
-                    lo, hi = 0, span.timing.moving_frames - 1
-                    while lo < hi:
-                        mid = (lo + hi) // 2
-                        if span.timing.source_index(mid) < self.owner._preview_index: lo = mid + 1
-                        else: hi = mid
-                    local = lo
-                return span.start_frame + max(0, local)
-        return 0
+        index = _active_index(self)
+        if index is None:
+            return 0
+        span = self.timeline.spans[index]
+        local = min(self.owner._preview_index, span.end_frame - span.start_frame - 1)
+        if self.owner._preview_timing is None:
+            # Source browsing converts to the first output tick reaching this source.
+            lo, hi = 0, span.timing.moving_frames - 1
+            while lo < hi:
+                mid = (lo + hi) // 2
+                if span.timing.source_index(mid) < self.owner._preview_index: lo = mid + 1
+                else: hi = mid
+            local = lo
+        return span.start_frame + max(0, local)
 
     def sync(self):
         project = self.owner._project_from_ui()
@@ -213,6 +277,7 @@ class TimelineEditor(Gtk.Box):
             except ValueError: pieces = ()
             if not any(start == piece[0] for piece in pieces): self.selected = None
         if project != self._project or self._catalog is not self.owner.sequences:
+            previous, old_timeline = self._project, self.timeline
             self._project = project
             self._catalog = self.owner.sequences
             try:
@@ -227,55 +292,85 @@ class TimelineEditor(Gtk.Box):
                                              self.timeline)
             except ValueError:
                 self.layout = ()
+            self._current_span = None
+            self._display_clips = {clip.reference: clip for clip in self.layout if clip.span is not None}
+            # A marker moves only with the project or its source timing, never with the playhead.
+            self._markers = (sorted(frame for clip in self._display_clips.values()
+                                    for frame in self._marker_frames(clip)) if project.markers else [])
+            self._marker_lookup = frozenset(self._markers)
             self._total = max(1, self.layout[-1].end if self.layout else self.timeline.output_frames if self.timeline else 1)
+            if self.review and (not self.timeline or previous is None or project.markers != previous.markers
+                                or old_timeline != self.timeline):
+                self.clear_review()
         excluded = sum(not clip.included for clip in self.layout)
         if self.timeline is not None:
             count = len(self.timeline.spans)
             self.caption.set_label(f'Output time · {count} clip{"" if count == 1 else "s"} · {self.timeline.duration:.2f} s'
                                    + (f' · {excluded} not exported' if excluded else ''))
-            self.frame_info.set_label(f'Frame {self.position + 1:,} / {self.timeline.output_frames:,}'
-                                      if self._active_exported() else 'Selected clip is not exported')
-        else:
-            self.frame_info.set_label('')
-            if excluded: self.caption.set_label(f'No clips in export · {excluded} not exported')
-        active = next((i for i,s in enumerate(self.timeline.spans) if s.reference == self.owner.active_ref), None) if self.timeline else None
+        elif excluded:
+            self.caption.set_label(f'No clips in export · {excluded} not exported')
+        active = _active_index(self)
         enabled = not self.owner._rendering and active is not None
+        self.loop.set_sensitive(enabled)
         self.earlier.set_sensitive(enabled and active > 0)
         self.later.set_sensitive(enabled and active + 1 < len(self.timeline.spans))
-        span = next((s for s in self.timeline.spans if s.reference == self.owner.active_ref), None) if self.timeline else None
-        self.status.set_markup(f'Selected <span foreground="{_hex(INK)}" weight="600">{GLib.markup_escape_text(span.sequence.frames[0].stem)}</span> · '
-                               f'Clip {span.timing.duration:.2f} s · Project {self.timeline.duration:.2f} s' if span else '')
         delivering = self.get_parent() is getattr(self.owner, 'deliver_timeline_slot', None)
         for widget in (self.mode_box, self.mode_separator): widget.set_visible(not delivering)  # editing is for Edit
-        if self.timeline and delivering:
-            # Deliver reads the timeline as the render list (prototype: "N of M included · K files").
-            count = len(self.timeline.spans)
-            files = 1 if self._project.combine_sequences else count
-            self.status.set_label(f'{count} of {len(self.layout) or count} sequences included · '
-                                  f'{files} file{"" if files == 1 else "s"}')
+        self._delivery_summary(self.scroll.get_hadjustment())
+        if not delivering and active is not None:
+            span = self.timeline.spans[active]
+            self.status.set_markup(f'Selected <span foreground="{_hex(INK)}" weight="600">{GLib.markup_escape_text(self.owner._edit_name(span.sequence))}</span> · '
+                                   f'Clip {span.timing.duration:.2f} s · Project {self.timeline.duration:.2f} s')
+        elif not delivering or not self.timeline:
+            self.status.set_text('')
+        self.area.queue_draw()
         self.sync_position()
+
+    def _delivery_summary(self, adjustment):
+        # Deliver shares its width with the settings and queue. Keep counts and time readable at fit or zoom.
+        delivering = self.timeline is not None and self.get_parent() is getattr(self.owner, 'deliver_timeline_slot', None)
+        width = adjustment.get_page_size() / current_scale()
+        compact = delivering and 0 < width < 660
+        self.caption.set_visible(not compact)
+        self._bar.set_spacing(4 if compact else 8)
+        self._fit_label.set_visible(not compact or width >= 420)
+        if delivering:
+            count = len(self.timeline.spans)
+            total = len(self.layout) or count
+            summary = f'{count} of {total} sequence{"" if total == 1 else "s"} included'
+            self.status.set_text(f'{count}/{total} · {self.timeline.duration:.2f} s' if compact else summary)
+            self.status.set_tooltip_text(f'{summary} · Output time {self.timeline.duration:.2f} s' if compact else None)
+        else:
+            self.status.set_tooltip_text(None)
 
     def sync_position(self):
         """Playhead, timecodes and frame count only: the cheap part of ``sync`` used while scrubbing a clip."""
-        if self.timeline is not None and self._active_exported():
-            self.frame_info.set_label(f'Frame {self.position + 1:,} / {self.timeline.output_frames:,}')
         position = self.position
+        active = _active_index(self)
+        span = self.timeline.spans[active] if active is not None else None
+        self.frame_info.set_label(f'Frame {position + 1:,} / {self.timeline.output_frames:,}' if span else
+                                  'Selected clip is not exported' if self.timeline else '')
+        if self.review and not self._resuming and (position not in self.review.ticks
+                                                   or self.owner.active_ref not in self.review.windows):
+            self.clear_review()
         if self.timeline and self._zoom > 1 and position != self._last_position and self._drag is None:
             adjustment = self.scroll.get_hadjustment()
             x = self._x(self._to_display(position) + .5, self.area.get_width())
             if not adjustment.get_value() <= x <= adjustment.get_value() + adjustment.get_page_size():
                 adjustment.set_value(max(0, x - adjustment.get_page_size() / 2))
         self._last_position = position
-        span = next((s for s in self.timeline.spans if s.reference == self.owner.active_ref), None) if self.timeline else None
         fps = self.timeline.output_fps if self.timeline else 1
         self.timecode.set_label(format_timecode(position, fps))
         self.clip_timecode.set_label(f'Clip {format_timecode(position - span.start_frame, fps)}' if span else '')
-        on_marker = self.timeline is not None and self._active_exported() and self._to_display(position) in self.markers()
-        if on_marker != self.marker_button.has_css_class('on-marker'):   # the playhead sits on a marker
+        on_marker = bool(span and self._marker_lookup and self._to_display(position) in self._marker_lookup)
+        marker_changed = on_marker != self.marker_button.has_css_class('on-marker')
+        if marker_changed:
             (self.marker_button.add_css_class if on_marker else self.marker_button.remove_css_class)('on-marker')
-            self.marker_button.set_tooltip_text('Marker (M): remove the marker at the playhead' if on_marker else
-                                                'Marker (M): add or remove a marker at the playhead. Shift+Up/Down go to the previous/next marker')
-        self.area.queue_draw()
+            if hasattr(self.owner, '_shortcuts'):
+                self.owner._shortcuts.marker_hint(self)
+        if marker_changed or on_marker or self._drag is not None:
+            self.area.queue_draw()
+        self._playhead.queue_draw()
 
     def fit(self):
         self._zoom_anchor = None
@@ -299,6 +394,8 @@ class TimelineEditor(Gtk.Box):
         self.area.set_size_request(round(new_width) if self._zoom > 1 else -1, AREA_HEIGHT)
 
     def _allocated(self, adjustment):
+        if not self.mode_box.get_visible():
+            self._delivery_summary(adjustment)
         if self._zoom_anchor is None or self.timeline is None: return
         width, anchor, screen_x = self._zoom_anchor
         if abs(adjustment.get_upper() - width) <= 1:
@@ -313,10 +410,12 @@ class TimelineEditor(Gtk.Box):
 
     def seek(self, frame):
         self.cancel_resume()
-        if self.timeline is None or self.owner._rendering: return False
-        if not self.owner._finish_crop_entry(): return False
-        position = self.timeline.locate(max(0, min(int(frame), self.timeline.output_frames - 1)))
+        if self.timeline is None: return False
         owner = self.owner
+        position = self.timeline.locate(max(0, min(int(frame), self.timeline.output_frames - 1)))
+        if owner._rendering and not owner._can_seek_during_delivery(position.span.reference, position.source_index):
+            return False
+        if not owner._finish_crop_entry(): return False
         owner.play_button.set_active(False)
         if owner.active_ref != position.span.reference:
             owner._clear_playback()
@@ -378,14 +477,66 @@ class TimelineEditor(Gtk.Box):
         self.owner._move_sequence(self.owner.active_ref, direction)
         self.sync()
 
-    def boundary(self):
+    def clear_review(self):
+        if self.review is None:
+            return
+        self.review = None
+        self.cancel_resume()
+        self.owner.play_button.set_active(False)
+        self.loop.remove_css_class('reviewing')
+        self.loop_info.set_label('Review loop')
+        self.loop.update_property([Gtk.AccessibleProperty.LABEL], ['Review loop'])
+        self.loop.set_tooltip_text('Loop part of the output without trimming')
+        self.area.queue_draw()
+        self.owner._schedule_fill()
+
+    def loop_range(self, mode):
+        self.loop.popdown()
+        if mode == 'clear':
+            self.clear_review()
+            return
+        if (self.owner._rendering or self.owner._preview_timing is None or not self._active_exported()
+                or not self.mode_box.get_visible()):
+            self.owner._toast('Choose an included clip on Edit to review a range.')
+            return
+        markers = None
+        if mode == 'markers':
+            markers = [c.span.start_frame + f - c.start for c in self.layout if c.span
+                       for f in self._marker_frames(c)]
+        try:
+            review = ReviewRange.select(self.timeline, self.position,
+                                        seconds=self.loop_duration.get_value(), markers=markers)
+        except ValueError as error:
+            self.owner._toast(str(error))
+            return
+        self.clear_review()
+        self.owner._set_play_all(False)
+        self.review = review
+        if not self.boundary(review.ticks.start) or self._resume is None:
+            self.clear_review()
+            return
+        self.loop.add_css_class('reviewing')
+        note = f'Loop · frames {review.ticks.start + 1:,}–{review.ticks.stop:,}'
+        self.loop_info.set_label(note)
+        self.loop.update_property([Gtk.AccessibleProperty.LABEL], [note])
+        self.loop.set_tooltip_text(note)
+        self.owner._schedule_fill(1)
+        self.area.queue_draw()
+
+    def boundary(self, target=None):
         """Release the old clip before preparing another bounded source cache."""
-        if not (self.timeline and self.owner._play_all and len(self.timeline.spans) > 1): return False
-        position = self.timeline.locate(self.position)
-        if position.local_frame + 1 < position.span.timing.output_frames: return False
+        if target is None:
+            review = getattr(self, 'review', None)
+            if not (self.timeline and (review or self.owner._play_all) and len(self.timeline.spans) > 1):
+                return False
+            position = self.timeline.locate(self.position)
+            stop = review.ticks.stop if review else self.timeline.output_frames
+            if self.position + 1 < min(position.span.end_frame, stop):
+                return False
+            target = position.span.end_frame if position.span.end_frame < stop else review.ticks.start if review else 0
         self._resuming = True
         try:
-            moved = self.seek(position.span.end_frame % self.timeline.output_frames)
+            moved = self.seek(target)
         finally:
             self._resuming = False
         if not moved:
@@ -412,8 +563,13 @@ class TimelineEditor(Gtk.Box):
             if owner.deflicker_editor._failed_key is not None:
                 self.cancel_resume(); return False
             return True
-        if owner._playback_closing or owner._playback_building or owner._still_runner:
+        if (owner._playback_closing or owner._playback_building or owner._still_runner
+                or getattr(owner, '_still_pending', None) or getattr(owner, '_scrub_waiting', None)):
             return True
+        if getattr(owner, 'preview_pixbuf', True) is None:
+            self.cancel_resume()
+            owner._toast('Playback stopped. The first frame of the next clip is unavailable.')
+            return False
         self.cancel_resume(reset_mode=False)
         self._resuming = True
         try: owner.play_button.set_active(True)
@@ -421,7 +577,7 @@ class TimelineEditor(Gtk.Box):
         return False
 
     def _active_exported(self):
-        return any(span.reference == self.owner.active_ref for span in self.timeline.spans) if self.timeline else False
+        return _active_index(self) is not None
 
     def _x(self, frame, width):
         """Area x of a display-axis frame; clips span the width inside a PAD inset on each side."""
@@ -429,6 +585,9 @@ class TimelineEditor(Gtk.Box):
 
     def _to_display(self, frame):
         """Output frame → display frame (excluded clips sit between included ones on the display axis)."""
+        clip = self._display_clips.get(self.owner.active_ref)
+        if clip and clip.span.start_frame <= frame < clip.span.end_frame:
+            return clip.start + frame - clip.span.start_frame
         for clip in self.layout:
             if clip.span is not None and clip.span.start_frame <= frame < clip.span.end_frame:
                 return clip.start + frame - clip.span.start_frame
@@ -501,21 +660,24 @@ class TimelineEditor(Gtk.Box):
         """Display frames of the clip's markers that are in the output (a marker on a cut frame is hidden)."""
         timing = clip.timing
         markers = self._project.markers_for(clip.reference) if self._project is not None else ()
+        if not markers:
+            return []
+        moving = timing.moving_frames
         kept = (timing.kept_position(source) for source in markers)
-        return [clip.start + timing.source_tick(k) for k in kept if k is not None and timing.source_tick(k) < timing.moving_frames]
+        return [clip.start + tick for k in kept if k is not None and (tick := timing.source_tick(k)) < moving]
 
     def markers(self):
         """Display frames of every exported clip's markers, in order."""
-        return sorted(f for clip in self.layout if clip.span is not None for f in self._marker_frames(clip))
+        return self._markers.copy()
 
     def _snap_targets(self, playhead=True):
         """Display frames edits snap to: the playhead, markers, every edit point and clip end."""
-        targets = set()
+        targets = set(self._marker_lookup)
         if playhead and self.timeline is not None and self._active_exported():
             targets.add(self._to_display(self.position))
         for clip in self.layout:
             if clip.span is None: continue
-            targets.update(self._edge_frames(clip)); targets.add(clip.end); targets.update(self._marker_frames(clip))
+            targets.update(self._edge_frames(clip)); targets.add(clip.end)
         return targets
 
     def _frames_per_px(self):
@@ -789,21 +951,31 @@ class TimelineEditor(Gtk.Box):
             version, state = ('proxy', id(manager), getattr(manager, 'version', 0)), lambda i: 2 if cache.cached(i) else 0
         else:
             version, state = ('render', states.version), states.state
-        # The bar changes only when states do; the playhead redraws every frame during playback.
-        key = (clip.reference, clip.timing, round(x), round(end), round(left), round(right), version)
+        # Background jobs change readiness often, without changing where each photo falls.
+        key = (clip.reference, clip.timing.clock_key, x, end, left, right)
         memo = getattr(self, '_bar_memo', {})
-        runs = memo.get(key)
-        if runs is None:
-            frames, runs, px = clip.timing.output_frames, [], max(x, left)
+        previous, columns, runs = memo.get(key, (None, None, None))
+        if columns is None:
+            frames, columns, px = clip.timing.output_frames, [], max(x, left)
+            last = None
             while px < min(end, right):
                 local = min(frames - 1, int((px - x) / max(1, end - x) * frames))
-                level = state(clip.timing.source_index(local))
-                if level:
-                    if runs and runs[-1][1] == px and runs[-1][2] == level: runs[-1][1] = px + 2
-                    else: runs.append([px, px + 2, level])
+                if last != local:
+                    columns.append([px, px + 2, clip.timing.source_index(local)])
+                    last = local
+                else:
+                    columns[-1][1] = px + 2
                 px += 2
+        if previous != version:
+            runs = []
+            for start, stop, index in columns:
+                level = state(index)
+                if level:
+                    if runs and runs[-1][1] == start and runs[-1][2] == level: runs[-1][1] = stop
+                    else: runs.append([start, stop, level])
             if len(memo) > 64: memo.clear()
-            memo[key] = runs; self._bar_memo = memo
+            memo[key] = version, columns, runs
+            self._bar_memo = memo
         ctx.save(); ctx.reset_clip()
         y = RULER + 2
         ctx.set_source_rgb(*LINE); ctx.rectangle(x, y, end - x, 2); ctx.fill()
@@ -818,7 +990,7 @@ class TimelineEditor(Gtk.Box):
         """Draw the clip's Export checkbox (with its label when there is room); returns the free right edge."""
         labelled = end - x >= 140
         if end - x < 48: return end - 6
-        box_x = end - (60 if labelled else 20)
+        box_x = end - (65 if labelled else 20)
         y = top + (HEADER - 12) / 2
         self._checks.append((box_x - 4, end - 2, clip))
         self._rounded(ctx, box_x, y, 12, 12, 2)
@@ -829,7 +1001,7 @@ class TimelineEditor(Gtk.Box):
         else:
             ctx.set_source_rgb(*MUTED); ctx.set_line_width(1.2); ctx.stroke()
         if labelled:
-            self._text(ctx, 'Export', box_x + 17, top + HEADER / 2, size=10, bold=True,
+            self._text(ctx, 'Export', box_x + 17, top + HEADER / 2, size=11, bold=True,
                        colour=MUTED if clip.included else DIM, middle=True)
         return box_x - 6
 
@@ -858,7 +1030,7 @@ class TimelineEditor(Gtk.Box):
                     ctx.set_source_rgb(*(LINE if sub else LINE_STRONG))
                     ctx.move_to(tx, RULER); ctx.line_to(tx, RULER - (6 if sub else 10)); ctx.stroke()
                 if x - last_label >= 90 and x + 80 < width:  # no overlapping or clipped labels
-                    self._text(ctx, format_timecode(tick, fps), round(x) + 4, 3, size=10, colour=DIM)
+                    self._text(ctx, format_timecode(tick, fps), round(x) + 4, 2, size=11, colour=MUTED)
                     last_label = x
                 tick += step
         ctx.set_source_rgb(*LINE); ctx.move_to(left, RULER - .5); ctx.line_to(right, RULER - .5); ctx.stroke()
@@ -992,6 +1164,12 @@ class TimelineEditor(Gtk.Box):
             if end > hold:  # hold frames are part of the output: a 4 px amber bar
                 ctx.set_source_rgb(*AMBER); ctx.rectangle(hold, bottom - 4, end - hold, 4); ctx.fill()
             self._cached_bar(ctx, clip, x, end, left, right)
+            if self.review and (ticks := self.review.windows.get(clip.reference)):
+                start_x, end_x = (self._x(clip.start + f, width) for f in (ticks.start, ticks.stop))
+                ctx.set_source_rgba(*SELECTION, .19)
+                ctx.rectangle(start_x, film_top, end_x - start_x, bottom - film_top); ctx.fill()
+                ctx.set_source_rgb(*SELECTION)
+                ctx.rectangle(start_x, film_top, end_x - start_x, 3); ctx.fill()
             self._pieces(ctx, clip, width, film_top, bottom, active)
             right_edge = self._export_check(ctx, clip, x, end, top)
             # Title: inset past a frame-0 playhead marker so it never covers text.
@@ -1000,7 +1178,7 @@ class TimelineEditor(Gtk.Box):
             speed = f' · {settings.retime_speed:g}×' if 'retime' in badges and settings.retime_speed != 1 else ''
             name_w = badge_x - 6 - text_x
             if name_w > 8:
-                self._text(ctx, f'{sequence.frames[0].stem}{speed}', text_x, top + HEADER / 2, width=name_w,
+                self._text(ctx, f'{self.owner._edit_name(sequence)}{speed}', text_x, top + HEADER / 2, width=name_w,
                            bold=True, size=12, colour=INK if active and clip.included else MUTED if clip.included else DIM,
                            middle=True)
             ctx.restore()
@@ -1011,31 +1189,39 @@ class TimelineEditor(Gtk.Box):
             else:
                 ctx.set_source_rgba(1, 1, 1, .07); ctx.set_line_width(1)
                 self._rounded(ctx, x + .5, top + .5, end - x - 1, bottom - top - 1); ctx.stroke()
-        for frame in self.markers():   # a tag in the ruler and a faint line through the clips
+        marked = self._to_display(self.position) if self._markers and self._active_exported() else None
+        for frame in self._markers:   # a tag in the ruler and a faint line through the clips
             mx = round(self._x(frame + .5, width)) + .5   # mid-frame, like the playhead, so they line up
             if not left - 6 <= mx <= right + 6: continue
             ctx.set_source_rgba(*MARKER, .55); ctx.set_line_width(1)
             ctx.move_to(mx, RULER); ctx.line_to(mx, bottom); ctx.stroke()
-            here = self.timeline is not None and self._active_exported() and frame == self._to_display(self.position)
+            here = frame == marked
             if here:   # the playhead sits on it: a brighter line and an outlined tag
                 ctx.set_source_rgb(*MARKER); ctx.set_line_width(2); ctx.move_to(mx, RULER); ctx.line_to(mx, bottom); ctx.stroke()
             ctx.set_source_rgb(*MARKER)
-            ctx.move_to(mx - 5, RULER - 11); ctx.line_to(mx + 5, RULER - 11); ctx.line_to(mx + 5, RULER - 5)
-            ctx.line_to(mx, RULER - 1); ctx.line_to(mx - 5, RULER - 5); ctx.close_path()
+            half = 8 if here else 5  # show the marked frame on both sides of the playhead
+            ctx.move_to(mx - half, TAG_TOP + 1); ctx.line_to(mx + half, TAG_TOP + 1)
+            ctx.line_to(mx + half, RULER - 5); ctx.line_to(mx, RULER - 1)
+            ctx.line_to(mx - half, RULER - 5); ctx.close_path()
             if here: ctx.fill_preserve(); ctx.set_source_rgb(*INK); ctx.set_line_width(1.2); ctx.stroke()
             else: ctx.fill()
         if self._snap_frame is not None:   # the snapped-to target, as Resolve highlights the snap point
             sx = round(self._x(self._snap_frame, width)) + .5
             ctx.set_source_rgba(*INK, .95); ctx.set_line_width(1)
-            ctx.move_to(sx, 0); ctx.line_to(sx, height); ctx.stroke()
+            ctx.move_to(sx, TAG_TOP); ctx.line_to(sx, height); ctx.stroke()
         if self._tool() == 'blade' and self._hover_x is not None:
             ctx.set_source_rgba(*INK, .8); ctx.set_line_width(1); ctx.set_dash([4, 3])
             ctx.move_to(round(self._hover_x) + .5, LANE_TOP); ctx.line_to(round(self._hover_x) + .5, bottom); ctx.stroke()
             ctx.set_dash([])
-        if self.timeline is None or not self._active_exported(): return
-        x = self._x(self._to_display(self.position) + .5, width)
+
+    def _draw_playhead(self, _area, ctx, width, height):
+        if self.timeline is None or not self.layout or not self._active_exported(): return
+        height = min(height, self.area.get_height())
+        x = self._x(self._to_display(self.position) + .5, self.area.get_width())
+        x -= self.scroll.get_hadjustment().get_value()
+        if x < -6 or x > width + 6: return
         ctx.set_source_rgb(*PLAYHEAD); ctx.set_line_width(1.5)
-        ctx.move_to(x, 0); ctx.line_to(x, height); ctx.stroke()
-        # Pentagon marker in the ruler (prototype .playhead::before).
-        ctx.move_to(x - 6, 0); ctx.line_to(x + 6, 0); ctx.line_to(x + 6, 6.6); ctx.line_to(x, 12); ctx.line_to(x - 6, 6.6)
+        ctx.move_to(x, RULER - 1); ctx.line_to(x, height); ctx.stroke()
+        ctx.move_to(x - 5, TAG_TOP); ctx.line_to(x + 5, TAG_TOP)
+        ctx.line_to(x + 5, RULER - 5); ctx.line_to(x, RULER); ctx.line_to(x - 5, RULER - 5)
         ctx.close_path(); ctx.fill()

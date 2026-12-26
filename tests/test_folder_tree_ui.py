@@ -74,6 +74,32 @@ def shown(gtk, tree):
     return window
 
 
+@pytest.mark.parametrize('explicit_close', [False, True])
+def test_folder_executor_closes_once_without_a_gtk_destroy_callback(gtk, monkeypatch, explicit_close):
+    import gc
+    import weakref
+    from timelapse_maker import folder_tree_ui
+
+    calls = []
+
+    class Executor:
+        def shutdown(self, *, wait, cancel_futures):
+            calls.append((wait, cancel_futures))
+
+    monkeypatch.setattr(folder_tree_ui, 'ThreadPoolExecutor', lambda **_: Executor())
+    tree = folder_tree_ui.FolderTree(lambda _: None, lambda: None)
+    ref = weakref.ref(tree)
+    model = tree.list_view.get_model()
+    if explicit_close:
+        tree.close()
+        tree.close()
+        assert calls == [(False, True)]
+    del tree
+    gc.collect()
+    assert ref() is None and model.get_n_items() == 0
+    assert calls == [(False, True)]
+
+
 def count_labels(tree):
     found, child = {}, tree.list_view.get_first_child()
     while child:

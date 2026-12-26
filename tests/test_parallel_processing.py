@@ -10,6 +10,26 @@ from timelapse_maker.native import native_command
 from timelapse_maker.runner import FFmpegRunner
 
 
+def test_worker_stage_cap_also_limits_analysis_and_spatial_render(native_binary, tmp_path, monkeypatch):
+    image = pytest.importorskip('PIL.Image')
+    for index in range(3):
+        image.new('RGB', (96, 64), (30 + index, 100, 160)).save(tmp_path / f'A{index:03}.jpg')
+    sequence, = find_sequences(tmp_path)
+    monkeypatch.setenv('TIMELAPSE_THREADS', '1')
+    logs = []
+    analysis = analysis_command(sequence, RenderSettings(), tmp_path / 'samples.ptm')
+    assert FFmpegRunner().run(analysis, on_log=logs.append) == 0, logs
+    assert 'analysis_decode_workers=1' in '\n'.join(logs)
+
+    settings = RenderSettings(codec_id='ffv1_mkv', denoise_enabled=True,
+                              transform_enabled=True, transform_rotation=1.5)
+    command = native_command(sequence, settings, tmp_path / 'result.mkv', [])
+    logs.clear()
+    assert FFmpegRunner().run(command, on_log=logs.append) == 0, logs
+    for stage in ('stage_thread_limit', 'denoise_threads', 'geometry_threads', 'encoder_threads'):
+        assert f'{stage}=1' in '\n'.join(logs), logs
+
+
 @pytest.mark.parametrize('region', [None, (5, 3, 36, 30)])
 @pytest.mark.parametrize('mode,progressive,subsampling,profile', [
     ('RGB', False, 0, False), ('RGB', False, 1, False), ('RGB', False, 2, False),
@@ -66,6 +86,14 @@ def test_parallel_analysis_failure_preserves_destination(native_binary, tmp_path
     assert 'analysis_decode_workers=2' in '\n'.join(logs)
     assert output.read_bytes() == b'previous' and not list(tmp_path.glob('.ptm-job-*'))
     if damage == 'cancel': assert cancelled and time.monotonic()-cancelled[0] < 3
+
+
+def test_dnxhr_slices_share_the_encoder_rate_control_table(rgb16_sequence, tmp_path):
+    sequence, _ = rgb16_sequence
+    settings = RenderSettings(codec_id='dnxhr_hqx_mov', scale='custom', custom_width=512, custom_height=288)
+    code, output, logs, _ = render(sequence, tmp_path, settings)
+    assert code == 0 and output.stat().st_size, logs
+    assert 'dnxhr_thread_type=slice' in '\n'.join(logs)
 
 
 def test_prores_thread_admission_and_reserved_options(rgb16_sequence, tmp_path):

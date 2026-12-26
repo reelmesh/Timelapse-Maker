@@ -320,7 +320,13 @@ def inspect_file(path, *, cancelled=None, check_path=None):
     before = path.stat()
     if not stat.S_ISREG(before.st_mode):
         raise ValueError("Image metadata requires a regular file.")
-    with path.open('rb') as stream:
+    # Inspecting thousands of headers should not read ahead into their full-size photographs.
+    with path.open('rb', buffering=4096) as stream:
+        if hasattr(os, 'posix_fadvise') and hasattr(os, 'POSIX_FADV_RANDOM'):
+            try:
+                os.posix_fadvise(stream.fileno(), 0, 0, os.POSIX_FADV_RANDOM)
+            except OSError:
+                pass  # Some filesystems reject read-ahead hints.
         opened = os.fstat(stream.fileno())
         stamp = lambda info: (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
         if stamp(opened) != stamp(before):

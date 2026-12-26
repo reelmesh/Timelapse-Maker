@@ -449,6 +449,37 @@ def test_linux_startup_reports_missing_wayland(monkeypatch, capsys, initialized)
     assert "requires a Wayland session" in capsys.readouterr().err
 
 
+def test_corrected_still_cannot_read_the_unhealed_playback_cache(tmp_path):
+    import threading
+
+    path = tmp_path / 'source.jpg'
+    requests = []
+    cache = SimpleNamespace(exposure=None, index_of=lambda _: pytest.fail("unhealed playback frame used"))
+    w = SimpleNamespace(_playback_cache=cache, _preview_cache_root=lambda: tmp_path)
+    w._load_still = MainWindow._load_still.__get__(w)
+    runner = SimpleNamespace(_cancelled=threading.Event(), run=lambda command, **_: requests.append(command) or 1)
+    result = w._load_still(path, runner, 600, decode_scale=2, spots=((30., 40., 4.),))
+    assert result[0] is None
+    assert len(requests) == 2  # Reduced JPEG decode and the full-resolution retry.
+    assert all(c[c.index('--spots') + 1] == '30.0,40.0,4.0' for c in requests)
+
+
+def test_disappearing_photo_cannot_be_shown_after_a_successful_decode(tmp_path, monkeypatch):
+    photo = tmp_path / 'test.png'
+    photo.write_bytes(b'photo')
+
+    def decode(*_, **kwargs):
+        photo.unlink()
+        return object(), (12, 12), None
+
+    w = SimpleNamespace(_load_still=decode, _still_preview_done=lambda *_: None)
+    ready = []
+    monkeypatch.setattr(app.GLib, 'idle_add', lambda fn, *args: ready.append(args))
+    MainWindow._still_preview_worker(w, 9, photo, None)
+    assert ready[0][:3] == (9, None, None)
+    assert 'no longer available' in ready[0][3]
+
+
 def test_still_preview_coalesces_scrubbing_and_discards_stale_results(monkeypatch):
     import queue
     import threading
@@ -467,7 +498,7 @@ def test_still_preview_coalesces_scrubbing_and_discards_stale_results(monkeypatc
         setattr(window, name, MethodType(getattr(MainWindow, name), window))
     window._update_preview = lambda: displayed.append(window.preview_pixbuf)
     window._refresh_control_sensitivity = lambda: None
-    def worker(generation, path, runner, exposure=None, sizing=None):
+    def worker(generation, path, runner, exposure=None, sizing=None, spots=()):
         worker_threads.append(threading.current_thread())
         started.put(path)
         assert release.wait(5)
@@ -530,16 +561,18 @@ def test_playback_clock_replaces_tick_and_waits_without_catchup(monkeypatch, tim
                              _play_ready=None, _play_requested_index=None, _play_wait_label=None, preview_label=Widget('Frame 24'),
                              _still_runner=None, _thumbnail_active=None, _preview_timing=object() if timed else None,
                              tabs={'Timing': Widget(False)}, input_fps=Widget(input_fps), output_fps=Widget(output_fps),
-                             add_tick_callback=lambda cb: ticks.append(cb) or len(ticks),
-                             remove_tick_callback=removed.append, _start_still_preview=lambda: None)
+                             _proxy_waiting=False, _closed=False, get_mapped=lambda: True, _start_still_preview=lambda: None)
+    monkeypatch.setattr(app.GLib, 'timeout_add', lambda ms, cb, gen: ticks.append((ms, cb, gen)) or len(ticks))
+    monkeypatch.setattr(app.GLib, 'source_remove', removed.append)
     def queue(): window._play_ready = True
     def present():
         steps.append(now[0]); window._play_ready = None
     window._queue_playback_frame, window._present_playback_frame = queue, present
-    for name in ('_toggle_preview_playback', '_play_preview_tick', '_combined_boundary'):
+    for name in ('_toggle_preview_playback', '_play_preview_tick', '_play_wakeup', '_combined_boundary'):
         setattr(window, name, MethodType(getattr(MainWindow, name), window))
     window._toggle_preview_playback(); window._toggle_preview_playback()
     assert removed == [1] and window._play_source == 2
+    assert not ticks[0][1](ticks[0][2]) and window._play_source == 2 and not steps
     window._playback_building = True
     assert window._play_preview_tick() and not steps
     window._playback_building = False
@@ -555,6 +588,7 @@ def test_playback_clock_replaces_tick_and_waits_without_catchup(monkeypatch, tim
     window._play_ready = None
     button.set_active(False); window._toggle_preview_playback()
     assert removed == [1, 2] and window._play_source is None
+    assert not ticks[1][1](ticks[1][2]) and window._play_source is None
     assert window.preview_label.get_text() == 'Frame 24'
 
 
@@ -655,6 +689,17 @@ def test_thumbnails_share_worker_prioritize_viewer_and_bound_cache(monkeypatch):
     window._get_thumbnail(first, Path('failed'))
     assert 'cannot start thumbnail thread' in first.tooltip
     assert not idle
+
+
+def test_save_as_rebinds_gui_revision_without_an_undo_step(tmp_path):
+    history = app.ProjectSession(Project())
+    first = app.ProjectFile(tmp_path / 'a.tlmaker')
+    other = app.ProjectFile(tmp_path / 'b.tlmaker')
+    window = SimpleNamespace(history=history, _project_file=first,
+                             _refresh_document_state=lambda: None, _toast=lambda *_: None)
+    for binding, revision in ((first, 0), (other, 1), (other, 1)):
+        MainWindow._project_write_done(window, binding.path, history.current, None, None, binding)
+        assert history.revision == revision and not history.can_undo
 
 
 def test_save_snapshot_keeps_edits_made_during_write(tmp_path, monkeypatch):
@@ -893,6 +938,12 @@ def test_gui_snapshot_matches_semantic_crop_timing_selection(tmp_path):
     MainWindow._apply_render_settings(window, edited_settings)
     window.history = ProjectSession(original)
     window._settings = lambda: MainWindow._settings(window)
+    first = window._settings()
+    assert window._settings() is first
+    window._cleanup['spots_enabled'] = True
+    assert window._settings().spots_enabled and not first.spots_enabled
+    window._cleanup['spots_enabled'] = False
+    assert window._settings() == first
     window._sequence_indices = {ar: 0, br: 1}
     window._catalog = SimpleNamespace(get_item=lambda index: SimpleNamespace(ref=(ar, br)[index]))
     window._included_indices = lambda: [0]
@@ -901,6 +952,18 @@ def test_gui_snapshot_matches_semantic_crop_timing_selection(tmp_path):
     window.output_entry = Widget('out')
     window.sequence_mode = Widget('combined')
     gui = MainWindow._project_from_ui(window)
+    assert MainWindow._project_from_ui(window) is gui
+    window.history.commit(gui)
+    assert MainWindow._project_from_ui(window) is gui
+    window.history.undo()
+    window._included_indices = lambda: [1]
+    assert MainWindow._project_from_ui(window).selected_sequences == (br, offline)
+    window._included_indices = lambda: [0]
+    window.output_entry = Widget('elsewhere')
+    assert MainWindow._project_from_ui(window).output_folder == 'elsewhere'
+    window.output_entry = Widget('out')
+    window.history.commit(replace(original, notes="Changed on the timeline"))
+    assert MainWindow._project_from_ui(window).notes == "Changed on the timeline"
     semantic = ProjectSession(original)
     semantic.set_catalog([a, b])
     semantic.commit(replace(original, settings=replace(original.settings, output_fps=30), combine_sequences=True))
@@ -1099,3 +1162,59 @@ def test_render_worker_names_outputs_against_the_whole_catalog(tmp_path, monkeyp
     monkeypatch.setattr(app.GLib, "idle_add", lambda callback, *args: callback(*args))
     MainWindow._render_worker(window, [selected], tmp_path, Project(), False, (selected, other))
     assert seen == [[selected, other]]
+
+
+def test_play_all_holds_tick_zero_after_slow_boundary_preparation(monkeypatch):
+    """A 12 fps clip cannot skip frame zero on a 60 Hz frame clock after preparing playback."""
+    seen = []
+    window = SimpleNamespace(
+        _playing=True, _play_first_tick=True, _playback_pending=None, _playback_building=True,
+        _preview_timing=object(), output_fps=Widget(12), _play_next=0, _proxy_play=True,
+        preview_pixbuf=object(), _shown_path='first.png', _preview_path='first.png',
+        _combined_boundary=lambda: False,
+        _proxy_play_tick=lambda now: seen.append(now >= window._play_next) or True)
+    monkeypatch.setattr(app.GLib, 'get_monotonic_time', lambda: stamp)
+    for stamp in (0, 1000000, 1016667, 1083333, 1083334):
+        assert MainWindow._play_preview_tick(window)
+        window._playback_building = False
+    assert seen == [False, False, False, True]
+    redraws = []
+    window._play_pending_draw = SimpleNamespace(get_mapped=lambda: True, queue_draw=lambda: redraws.append(1))
+    assert MainWindow._play_preview_tick(window)
+    assert redraws == [1] and len(seen) == 4
+    window._play_pending_draw.get_mapped = lambda: False
+    assert MainWindow._play_preview_tick(window)
+    assert len(seen) == 5
+
+
+def test_playback_clock_recovers_from_a_late_refresh_but_restarts_after_buffering():
+    interval = 1_000_000 / 30
+    deadline = app._next_deadline(0, 40_000, interval)
+    assert deadline == interval
+    assert app._next_deadline(deadline, 50_000, interval) == 2 * interval
+    assert app._next_deadline(deadline, 250_000, interval) == 250_000 + interval
+
+
+def test_play_wakeup_uses_next_deadline_and_leaves_restart_to_new_generation(monkeypatch):
+    timers = []
+    monkeypatch.setattr(app.GLib, 'get_monotonic_time', lambda: 10_000)
+    monkeypatch.setattr(app.GLib, 'timeout_add', lambda ms, cb, gen: timers.append((ms, gen)) or len(timers))
+    window = SimpleNamespace(
+        _playing=True, _closed=False, _playback_generation=1, _play_source=99,
+        _playback_pending=None, _playback_building=False, _proxy_waiting=False,
+        _play_next=33_333, get_mapped=lambda: True, _play_preview_tick=lambda: True,
+        _play_wakeup=MainWindow._play_wakeup)
+    assert not MainWindow._play_wakeup(window, 1)
+    assert timers == [(23, 1)] and window._play_source == 1
+    window._play_next = 9_000
+    assert not MainWindow._play_wakeup(window, 1)
+    assert timers[-1] == (3, 1) and window._play_source == 2
+
+    def change_clip():
+        window._playback_generation += 1
+        window._play_source = 22
+        return True
+
+    window._play_preview_tick = change_clip
+    assert not MainWindow._play_wakeup(window, 1)
+    assert window._play_source == 22 and len(timers) == 2

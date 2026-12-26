@@ -4,6 +4,7 @@ import math
 
 from gi.repository import Adw, Gdk, GdkPixbuf, GLib, Gtk, Pango
 
+from .window_lifetime import own_controller
 from .engine import TimingMap
 from .runner import FFmpegRunner
 from .preview import frame_preview
@@ -112,10 +113,10 @@ class TrimEditor(Gtk.Box):
         self.timeline.set_draw_func(self._draw)
         drag = Gtk.GestureDrag()
         drag.connect('drag-begin', self._begin); drag.connect('drag-update', self._move); drag.connect('drag-end', self._end)
-        self.timeline.add_controller(drag)
+        own_controller(self.timeline, drag)
         self.scroll = Gtk.ScrolledWindow(child=self.timeline, height_request=118,
                                         vscrollbar_policy=Gtk.PolicyType.NEVER, hscrollbar_policy=Gtk.PolicyType.AUTOMATIC)
-        self.scroll.get_hadjustment().connect('value-changed', lambda *_: self.timeline.queue_draw())
+        self._scroll_handler = self.scroll.get_hadjustment().connect('value-changed', lambda *_: self.timeline.queue_draw())
         timeline_row = Gtk.Box(spacing=18)
         self.scroll.set_hexpand(True)
         timeline_row.append(self.scroll)
@@ -248,7 +249,8 @@ class TrimEditor(Gtk.Box):
     def _apply_cuts(self, result, commit=True):
         if self.sequence:
             self._change(commit=commit, trim_start=result.trim_start, trim_end=result.trim_end,
-                         trim_cuts=result.trim_cuts, trim_splits=result.trim_splits)
+                         trim_cuts=result.trim_cuts, trim_splits=result.trim_splits,
+                         transform_pieces=result.transform_pieces)
 
     def _trim(self, commit=True, **values):
         """Move In/Out; cuts and splits outside the new range are normalized away."""
@@ -320,21 +322,24 @@ class TrimEditor(Gtk.Box):
         right = (timing.last_source + 1) / self.sequence.frame_count * width
         which = 'in' if abs(x - left) <= abs(x - right) else 'out'
         guide = left if which == 'in' else right
-        self._drag = which, guide if abs(x - guide) <= 12 else x
+        # Re-evaluate each preview against this snapshot. Crossing a split and
+        # dragging back must restore it and its framing before release.
+        self._drag = which, guide if abs(x - guide) <= 12 else x, self.settings
         # Guides stay thin; clicks anywhere in their half of the timeline select that boundary.
         self._move(gesture, 0, 0)
 
     def _move(self, _gesture, dx, _dy):
         if self._drag is None or not self.sequence: return
-        which, x = self._drag
+        which, x, original = self._drag
         count = self.sequence.frame_count
         boundary = round((x + dx) / max(1, self.timeline.get_width()) * count)
         if which == 'in':
-            end = TimingMap(self.settings, count).last_source
-            self._trim(commit=False, trim_start=max(0, min(end, boundary)))
+            end = TimingMap(original, count).last_source
+            moved = replace(original, trim_start=max(0, min(end, boundary)))
         else:
-            end = max(self.settings.trim_start, min(count - 1, boundary - 1))
-            self._trim(commit=False, trim_end=None if end == count - 1 else end)
+            end = max(original.trim_start, min(count - 1, boundary - 1))
+            moved = replace(original, trim_end=None if end == count - 1 else end)
+        self._apply_cuts(cut_ops.normalize(moved, count), commit=False)
 
     def _end(self, gesture, dx, dy):
         if self._drag is not None:
@@ -345,6 +350,11 @@ class TrimEditor(Gtk.Box):
         self._generation += 1
         self._pending = self._paths = self._preview_key = None
         if self._runner: self._runner.cancel()
+
+    def close(self):
+        if self._scroll_handler:
+            self.scroll.get_hadjustment().disconnect(self._scroll_handler)
+            self._scroll_handler = None
 
     def _start(self):
         if self._runner or self._pending is None: return

@@ -1,0 +1,35 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "repeating-stripes-gradient",
+        "value": "*",
+        "files": [
+          "docs/design/workspace/prototype/index.html"
+        ],
+        "createdAt": "2026-12-25T23:12:35.059Z",
+        "reason": "Codex review: The diagonal hatch marks excluded trim ranges on timeline photos and preserves a non-colour cue."
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "timelapse_maker/workspace.css"
+        ],
+        "createdAt": "2026-12-26T02:10:53.622Z",
+        "reason": "Codex review: The 2 px selection line identifies the active tool on a square, full-width GTK Inspector row. Its header has border-radius 0."
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "build-native-gui94r1/timelapse_maker/workspace.css"
+        ],
+        "createdAt": "2026-12-26T02:10:53.629Z",
+        "reason": "Codex review: This frozen test copy is byte-identical to the square, full-width GTK Inspector row with the active tool selection line."
+      }
+    ]
+  }
+}

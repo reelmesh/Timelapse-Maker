@@ -8,10 +8,70 @@ import threading
 import pytest
 
 from timelapse_maker import _scratch
+from timelapse_maker.cache_storage import check_output_folder
 from timelapse_maker.runner import FFmpegRunner
 
 
-@pytest.mark.parametrize('prefix', ['.ptm-job-', 'combined-'])
+@pytest.mark.parametrize('prefix', ['.ptm-job-', 'combined-', '.timelapse-copy-'])
+def test_durable_outputs_cannot_be_put_inside_reclaimable_scratch(tmp_path, prefix):
+    directory = tmp_path / (prefix + 'old')
+    directory.mkdir()
+    nested = directory / 'out' / 'new'
+    check_output_folder(nested)
+    (directory / _scratch._MARKER).write_bytes(b'other')
+    check_output_folder(nested)
+    (directory / _scratch._MARKER).write_bytes(_scratch._MAGIC)
+    with pytest.raises(ValueError, match='temporary'):
+        check_output_folder(nested)
+
+
+def test_nested_delivery_accepts_only_the_designated_folder_and_lease(tmp_path):
+    with pytest.raises(ValueError, match='lease'), _scratch.staged_output(tmp_path):
+        pytest.fail('A staging folder must be leased.')
+    with _scratch.scratch_directory(tmp_path, '.ptm-job-') as outer:
+        inner = outer / 'Masters'
+        inner.mkdir()
+        with pytest.raises(ValueError, match='temporary'):
+            check_output_folder(inner)
+        with _scratch.staged_output(inner):
+            check_output_folder(inner)
+            marker = outer / _scratch._MARKER
+            original = marker.rename(outer / 'marker')
+            with pytest.raises(ValueError, match='temporary'):
+                check_output_folder(inner)
+            marker.write_bytes(_scratch._MAGIC)
+            with pytest.raises(ValueError, match='temporary'):
+                check_output_folder(inner)
+            original.replace(marker)
+            for other in (outer, inner / 'more', outer / 'Proxies'):
+                with pytest.raises(ValueError, match='temporary'):
+                    check_output_folder(other)
+            inner.rename(outer / 'moved')
+            inner.mkdir()
+            with pytest.raises(ValueError, match='temporary'):
+                check_output_folder(inner)
+        with _scratch.scratch_directory(outer, '.ptm-job-') as nested:
+            with _scratch.staged_output(nested), pytest.raises(ValueError, match='temporary'):
+                check_output_folder(nested)
+
+
+@pytest.mark.parametrize('recoverable', [True, False])
+@pytest.mark.parametrize('error', [True, False])
+def test_failed_cleanup_check_retires_lease_even_on_next_sweep(tmp_path, recoverable, error):
+    def failed(fd):
+        assert os.path.samestat(directory.stat(), os.fstat(fd))
+        if error:
+            raise PermissionError
+        return False
+
+    with _scratch.scratch_directory(tmp_path, '.timelapse-copy-', recoverable=recoverable,
+                                    cleanup_safe=failed) as directory:
+        (directory / 'keep').write_bytes(b'user file')
+    with _scratch.scratch_directory(tmp_path, '.timelapse-copy-'):
+        assert (directory / 'keep').read_bytes() == b'user file'
+
+
+@pytest.mark.parametrize('prefix', ['.ptm-job-', 'combined-', '.timelapse-copy-'])
 def test_crashed_owner_reclaimed_but_live_owner_preserved(tmp_path, prefix):
     script = '''
 import sys, time
@@ -152,6 +212,23 @@ def test_native_runner_owns_and_cleans_marked_scratch(tmp_path):
     assert not output.exists()
 
 
+def test_native_cleanup_preserves_unexpected_folder_through_next_export(tmp_path, monkeypatch):
+    output = tmp_path / 'output.mp4'
+    temporary = tmp_path / '.ptm-job-native' / output.name
+    foreign = tmp_path / 'keep'
+    foreign.mkdir()
+    (foreign / 'original').write_bytes(b'user work')
+    runner = FFmpegRunner()
+    def interrupted(*args):
+        foreign.rename(temporary)
+        return -15
+    monkeypatch.setattr(runner, '_run', interrupted)
+    assert runner.run(['worker', '--ptm-native=1', '--output', str(output),
+                       '--temporary', str(temporary)]) == -15
+    with _scratch.scratch_directory(tmp_path, '.ptm-job-'):
+        assert (temporary / 'original').read_bytes() == b'user work'
+
+
 @pytest.mark.parametrize('replacement', ['directory', 'symlink'])
 def test_normal_cleanup_does_not_follow_replaced_root(tmp_path, replacement):
     moved = tmp_path / 'moved-original'
@@ -169,6 +246,18 @@ def test_normal_cleanup_does_not_follow_replaced_root(tmp_path, replacement):
     assert not list(moved.iterdir())
     assert (unrelated / 'keep').read_text() == 'keep'
     assert (directory / 'keep').read_text() == ('replacement' if replacement == 'directory' else 'keep')
+
+
+def test_replaced_lease_does_not_authorize_cleanup_now_or_on_next_job(tmp_path):
+    with _scratch.scratch_directory(tmp_path, '.ptm-job-') as directory:
+        (directory / 'keep').write_bytes(b'other work')
+        marker = directory / _scratch._MARKER
+        marker.unlink()
+        marker.write_bytes(_scratch._MAGIC)
+    with _scratch.scratch_directory(tmp_path, '.ptm-job-'):
+        preserved, = tmp_path.glob('.ptm-preserved-*')
+        assert (preserved / 'keep').read_bytes() == b'other work'
+        assert (preserved / _scratch._MARKER).read_bytes() == _scratch._MAGIC
 
 
 def test_sweep_replacement_after_verification_is_not_traversed(tmp_path, monkeypatch):

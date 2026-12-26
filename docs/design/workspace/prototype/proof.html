@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Edit and proof · Timelapse Maker study</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;display:grid;grid-template-rows:42px minmax(350px,1fr) 120px 46px;min-height:600px;height:100vh;background:#111314;color:#e9ecea;font-family:"Adwaita Sans",Inter,Cantarell,system-ui,sans-serif;font-size:13px;line-height:1.45;font-variant-numeric:tabular-nums;color-scheme:dark;gap:4px}
+header,footer,.row{display:flex;align-items:center;gap:8px;padding:4px 12px;background:#1a1c1e}
+header strong{flex:1}
+button,select{font:inherit;color:inherit;background:#2a2e31;min-height:30px;padding:4px 12px;border:0;border-radius:4px}
+button:hover,select:hover{background:#33383c}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #8fb6e3;outline-offset:1px}
+button[aria-pressed=true]{color:#e9ecea;background:#253446;outline:1px solid #5d86b3}
+button:disabled{background:transparent;color:#a6aeb1}
+main{display:grid;grid-template-columns:90px minmax(320px,1fr) 280px;gap:4px}
+aside,nav{background:#1a1c1e;padding:8px;overflow:auto}
+nav button,aside button{display:block;width:100%;margin-bottom:6px;background:transparent;text-align:left}
+nav button{text-align:center;padding:8px 0}
+nav img{display:block;margin:0 auto 6px;filter:brightness(6)}
+aside h2{font-size:17px;margin:6px 6px 20px}
+h3{font-size:13px;font-weight:600;color:#a6aeb1;margin:20px 6px 8px}
+label{display:flex;align-items:center;gap:12px;padding:6px}
+input{flex:1;min-width:40px;accent-color:#8fb6e3}
+output{min-width:64px;text-align:right}
+section{display:flex;flex-direction:column;min-width:0;background:#0b0c0d}
+figure{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:center;flex:1;min-height:0;overflow:hidden;padding:0 10px}
+figure div{overflow:hidden;background:#0b0c0d;display:grid;place-items:center}
+figure img{display:block;width:100%;max-height:46vh;object-fit:contain}
+figure figcaption{justify-self:start;margin:6px 0;color:#a6aeb1}
+#result{transform-origin:50% 50%}
+#status{flex:1;color:#a6aeb1}
+#graph{background:#17191b;flex:0 1 124px;min-height:0}
+svg{display:block;width:100%;height:100%}
+#timeline{background:#1a1c1e;padding:12px}
+#clock{font-size:17px}
+#timeline input{width:100%;display:block}
+#strip{margin:6px 0;padding:6px 12px;background:#253446;border:1px solid #5d86b3}
+footer{justify-content:center}
+body.focus aside,body.focus nav,body.focus #graph{display:none}
+body.focus main{grid-template-columns:1fr}
+body.compact main{grid-template-columns:64px minmax(320px,1fr) 248px}
+body.compact nav img{width:18px}
+body.portrait figure>div:last-child{justify-self:center;max-width:30vh}
+body.portrait figure>div:last-child img{object-fit:cover;aspect-ratio:9/16}
+body.deliver nav,body.deliver #graph,body.deliver #original,body.deliver aside,body.deliver #before{display:none}
+body.deliver main,body.deliver figure{grid-template-columns:1fr}
+body.deliver figure img{max-height:56vh}
+</style>
+</head>
+<body>
+<header><strong>Drawing session · Edit walkthrough</strong><span>Prototype · simulated processing</span>
+<select id="layout" aria-label="Workspace layout"><option value="">Standard</option><option value="compact">Compact</option><option value="focus">Maximize viewer</option></select><button id="undo">Undo</button></header>
+<main>
+<nav aria-label="Tool rail"></nav>
+<section>
+<div class="row"><strong>P1270764</strong><select id="variant" aria-label="Output variant"><option>Master</option><option>Portrait</option></select><span id="status" role="status"></span>
+<select id="quality" aria-label="Preview quality"><option>Auto</option><option>Interactive</option><option>Accurate</option><option>1:1</option></select>
+<button id="before" title="Press and hold or hold B">Before</button></div>
+<figure>
+<div id="original"><figcaption>Source · 4592 × 2584</figcaption><div><img id="source" src="../assets/source-0.png" alt="Uncorrected frame"></div></div>
+<div><figcaption id="caption">Result</figcaption><div><img id="result" src="../assets/source-0.png" alt="The same frame with the selected corrections"></div></div>
+</figure>
+<div id="graph"><svg viewBox="0 0 1000 126" preserveAspectRatio="none" aria-label="Sample correction curve" role="img">
+<path stroke="#33383c" d="M0 24H1000 M0 63H1000 M0 102H1000"/>
+<path id="curve" stroke="#84c8d1" stroke-width="2" fill="none"/>
+<path id="head" stroke="#ea8f88" stroke-width="1.5" d="M0 0V126"/>
+</svg></div>
+</section>
+<aside><h2>Inspector</h2><h3>Exposure &amp; colour</h3><div id="light"></div><h3>Framing &amp; movement</h3><div id="framing"></div></aside>
+</main>
+<div id="timeline"><div class="row"><span id="clock"></span><span id="frame"></span></div>
+<input id="seek" type="range" min="0" max="998" value="363" aria-label="Playhead">
+<div id="strip">P1270764 · 999 photographs · 24 fps</div></div>
+<footer><button id="edit" aria-pressed="true">Edit</button><button id="delivery" aria-pressed="false">Deliver</button></footer>
+<script>
+const $=id=>document.getElementById(id)
+const tools=[
+ ['ramp','Exposure ramp','Ramp','light','EV',-2,2,.05],
+ ['color-drift','Colour drift','Drift','light','%',-100,100,1],
+ ['crop','Crop','Crop','framing','px',0,1600,8]]
+const edits=[0,0,0],history=[],crops=[0,0]
+let variant=0
+$('variant').onchange=()=>{
+ crops[variant]=edits[2]
+ variant=$('variant').selectedIndex
+ edits[2]=crops[variant]
+ document.body.classList.toggle('portrait',!!variant)
+ draw()
+}
+$('layout').onchange=()=>{
+ for(const mode of ['focus','compact'])document.body.classList.toggle(mode,$('layout').value===mode)
+}
+let selected=0,held=false,timer,delivery=false
+const controls=[]
+function draw(){
+ const [light,drift,crop]=edits,t=Number($('seek').value)
+ const zoom=$('quality').value==='1:1'?3:1
+ $('source').style.transform='scale('+zoom+')'
+ $('result').style.transform='scale('+zoom*4592/(4592-(held?0:crop))+')'
+ $('result').style.filter=held?'none':'brightness('+2**light+') hue-rotate('+drift/4+'deg)'
+ $('caption').textContent=held?'Before · Source':(delivery?'Final result':'Result')+' · '+(variant?'1080 × 1920':(4592-crop)+' × '+2*Math.round((4592-crop)*1292/4592))
+ $('clock').textContent=[0,0,Math.floor(t/24),t%24].map(x=>String(x).padStart(2,'0')).join(':')
+ $('frame').textContent='Frame '+(t+1)+' of 999'
+ $('head').setAttribute('transform','translate('+t+' 0)')
+ $('curve').setAttribute('d','M0 64 Q180 46 260 65 T450 '+(64-(selected?drift/2:light*26))+' T700 76 T1000 50')
+ $('undo').disabled=!history.length
+ controls.forEach(({button,row,input,value,wrap},index)=>{
+    button.setAttribute('aria-pressed',selected===index)
+    row.setAttribute('aria-pressed',selected===index)
+    row.textContent=tools[index][1]+(edits[index]?' · On':'')
+    wrap.hidden=index!==selected
+    wrap.style.display=wrap.hidden?'none':'flex'
+    input.value=edits[index]
+    value.textContent=edits[index]+' '+tools[index][4]
+ })
+ clearTimeout(timer)
+ const quality=$('quality').value
+ $('status').textContent=held?'Before · Hold B':quality==='Interactive'?'Interactive':'Refining…'
+ if(!held&&quality!=='Interactive')timer=setTimeout(()=>{$('status').textContent=delivery?'Ready · Final result':'Ready · '+tools[selected][1]},320)
+}
+tools.forEach(([icon,name,short,group,unit,min,max,step],i)=>{
+ const button=document.createElement('button'),row=document.createElement('button')
+ const img=new Image()
+ img.src='../../../../timelapse_maker/icons/symbolic/tm-'+icon+'-symbolic.svg'
+ img.alt=''
+ button.append(img,short)
+ button.title=name
+ document.querySelector('nav').append(button)
+ const wrap=document.createElement('label'),input=document.createElement('input'),value=document.createElement('output')
+ Object.assign(input,{type:'range',min,max,step,value:0})
+ input.setAttribute('aria-label',name+' in '+unit)
+ wrap.append(input,value)
+ $(group).append(row,wrap)
+ button.onclick=row.onclick=()=>{selected=i;draw()}
+ let start=null
+ input.oninput=()=>{start??=edits.slice();edits[i]=+input.value;draw()}
+ input.onchange=()=>{if(start)history.push([variant,start]);start=null;draw()}
+ controls.push({button,row,input,value,wrap})
+})
+$('undo').onclick=()=>{
+ if(!history.length)return
+ const [which,previous]=history.pop()
+ $('variant').selectedIndex=which
+ $('variant').onchange()
+ edits.splice(0,3,...previous)
+ draw()
+}
+$('quality').onchange=$('seek').oninput=draw
+$('edit').onclick=$('delivery').onclick=e=>{
+ delivery=e.target.id==='delivery'
+ document.body.classList.toggle('deliver',delivery)
+ $('edit').setAttribute('aria-pressed',!delivery)
+ $('delivery').setAttribute('aria-pressed',delivery)
+ draw()
+}
+function hold(state){held=state;draw()}
+$('before').onpointerdown=e=>{e.target.setPointerCapture(e.pointerId);hold(true)}
+$('before').onpointerup=$('before').onpointercancel=window.onblur=()=>hold(false)
+window.onkeydown=e=>{
+ if(e.key==='Escape'){$('layout').value='';$('layout').onchange()}
+ if(e.key.toLowerCase()==='b'&&!e.repeat)hold(true)
+ if(e.ctrlKey&&e.key==='z'){e.preventDefault();$('undo').click()}
+}
+window.onkeyup=e=>{if(e.key.toLowerCase()==='b')hold(false)}
+draw()
+</script>
+</body>
+</html>

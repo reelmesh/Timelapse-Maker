@@ -5,9 +5,11 @@ import threading
 
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk
 
+from .window_lifetime import own_controller, release_dialog
 from .export_ui import Choice, ChoiceButtons
 from .monitoring import get_cpu_usage, get_memory_usage
 from .preferences import _validate, read_preferences, reset_preferences, update_preferences
+from .resources import PROFILE_LABELS, PROFILE_NOTES
 
 ICONS = Path(__file__).with_name('icons')
 TEMPLATE_PRESETS = {'{prefix} – {sequence}': '{prefix} – {sequence}', '{sequence}': '{sequence}',
@@ -74,7 +76,7 @@ class PreferencesWindow(Adw.Window):
         escape = Gtk.ShortcutController()
         escape.add_shortcut(Gtk.Shortcut(trigger=Gtk.ShortcutTrigger.parse_string('Escape'),
                                          action=Gtk.CallbackAction.new(lambda *_: self.close() or True)))
-        self.add_controller(escape)
+        own_controller(self, escape)
 
         root = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         view = Adw.ToolbarView(content=root, extend_content_to_top_edge=True)
@@ -107,21 +109,21 @@ class PreferencesWindow(Adw.Window):
 
         self._auto = {}  # budget key -> its Automatic switch; the key stores 0 for Automatic
 
-        def budget(key, name, subtitle, parent, show, refresh):
+        def budget(key, name, subtitle, parent, show, refresh, *, bounds=(1, 2000, 1), seed=20, unit='GB'):
             auto = Gtk.Switch(css_classes=['deflicker-switch'])
             auto.update_property([Gtk.AccessibleProperty.LABEL], [f'Automatic {name.lower()}'])
-            spin = Gtk.SpinButton.new_with_range(1, 2000, 1)
+            spin = Gtk.SpinButton.new_with_range(*bounds)
             spin.set_numeric(True)
-            spin.set_value(20)  # placeholder until the automatic budget is measured; never a tiny cap
+            spin.set_value(seed)
             spin.update_property([Gtk.AccessibleProperty.LABEL], [name])
-            spin.connect('value-changed', lambda w: (self.change(key, w.get_value_as_int()), show()))
+            spin.connect('value-changed', lambda w: self._syncing or (self.change(key, w.get_value_as_int()), show()))
             auto.connect('notify::active', lambda w, _: self._syncing or (
                 self.change(key, 0 if w.get_active() else spin.get_value_as_int()),
-                refresh()))  # the effective budget changed; the owner reports the new one
+                refresh()))  # remeasure the automatic allowance before applying the new cap
             label = Gtk.Label(xalign=0, css_classes=['dim-label', 'numeric'])
             box = Gtk.Box(spacing=8)
             for widget in (Gtk.Label(label='Automatic', css_classes=['dim-label']), auto, spin,
-                           Gtk.Label(label='GB', css_classes=['dim-label'])):
+                           Gtk.Label(label=unit, css_classes=['dim-label'])):
                 box.append(widget)
             row(name, subtitle, box, label, parent)
             self.controls[key] = spin; self._auto[key] = auto
@@ -165,7 +167,7 @@ class PreferencesWindow(Adw.Window):
         self.template.connect('activate', lambda *_: self._commit_template())
         focus = Gtk.EventControllerFocus()
         focus.connect('leave', lambda *_: self._commit_template())
-        self.template.add_controller(focus)
+        own_controller(self.template, focus)
         presets = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
         self._presets = Gtk.MenuButton(icon_name='pan-down-symbolic', tooltip_text='File name presets',
                                        popover=Gtk.Popover(child=presets))
@@ -230,6 +232,31 @@ class PreferencesWindow(Adw.Window):
 
         storage = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         storage.append(Gtk.Label(label='Storage', xalign=0, css_classes=['title-4']))
+        storage.append(Gtk.Label(label='Project recovery', xalign=0, margin_top=12, css_classes=['heading']))
+        for key, label, detail, minimum, maximum in (
+                ('autosave-minutes', 'Autosave interval', 'Minutes between separate recovery copies. Set to 0 to turn off.', 0, 120),
+                ('backup-count', 'Previous saves', 'Keep this many earlier saves beside each project. Set to 0 to turn off.', 0, 100),
+                ('backup-mib', 'Version storage', 'MiB per project for each archive. Named snapshots stay protected.', 16, 4096),
+                ('history-count', 'Saved history', 'Undo and redo steps kept after closing. Set to 0 for this session only.', 0, 100)):
+            spin = Gtk.SpinButton.new_with_range(minimum, maximum, 1)
+            spin.set_numeric(True)
+            spin.update_property([Gtk.AccessibleProperty.LABEL], [label])
+            spin.connect('value-changed', lambda w, name=key: self.change(name, w.get_value_as_int()))
+            self.controls[key] = spin
+            row(label, detail, spin, parent=storage)
+        storage.append(Gtk.Label(label='Cache', xalign=0, margin_top=12, css_classes=['heading']))
+        self.cache_folders = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, margin_top=6)
+        self.add_cache_folder = Gtk.Button(label='Add folder…')
+        self.add_cache_folder.connect('clicked', lambda *_: Gtk.FileDialog(title='Choose cache folder').select_folder(
+            self, None, self._cache_folder_chosen))
+        row('Cache locations', 'Try these folders in order, then use local storage. Removing a location keeps its files.',
+            self.add_cache_folder, self.cache_folders, storage)
+        idle = Gtk.SpinButton.new_with_range(0, 3650, 1)
+        idle.set_numeric(True)
+        idle.update_property([Gtk.AccessibleProperty.LABEL], ['Days before unused cache entries expire'])
+        idle.connect('value-changed', lambda w: self.change('cache-idle-days', w.get_value_as_int()))
+        self.controls['cache-idle-days'] = idle
+        row('Expire unused caches', 'Days since last use. Set to 0 to turn off expiry.', idle, parent=storage)
         storage.append(Gtk.Label(label='Proxy media', xalign=0, margin_top=12, css_classes=['heading']))
         usage = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, margin_top=4,
                         visible=hasattr(owner, 'proxy_media_summary'))
@@ -306,8 +333,60 @@ class PreferencesWindow(Adw.Window):
             cache_box, self.cache_usage, storage)
         body.append(storage)
 
+        from .frame_review import RULES
+        review = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, margin_top=12)
+        review.append(Gtk.Label(label='Photo review', xalign=0, css_classes=['title-4']))
+        mode = Choice({'suggest': 'Ask for approval', 'report': 'Report only', 'automatic': 'Automatic'})
+        mode.set_properties(hexpand=False, width_request=220)
+        mode.update_property([Gtk.AccessibleProperty.LABEL], ['When reviewing a sequence'])
+        mode.connect('changed', lambda w: self.change('review-policy', w.get_active_id()))
+        self.controls['review-policy'] = mode
+        row('When reviewing a sequence', 'Automatic marks strong findings from selected rules when you start a review.',
+            mode, parent=review)
+        self.review_rules = {}
+        self.review_options = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        checks = Gtk.Grid(column_homogeneous=True, column_spacing=16, row_spacing=6)
+        for i, (rule, title) in enumerate(RULES.items()):
+            control = Gtk.CheckButton(label=title)
+            self.review_rules[rule] = control
+            control.connect('toggled', lambda *_: self.change('review-automatic-rules',
+                            ','.join(key for key, check in self.review_rules.items() if check.get_active())))
+            checks.attach(control, i % 2, i // 2, 1, 1)
+        self.review_options.append(checks)
+        row('Exclude exact duplicates', 'Shorten the clip by cutting later identical takes. Originals stay on disk.',
+            switch('review-exclude-duplicates', 'Exclude exact duplicates'), parent=self.review_options)
+        review.append(self.review_options)
+        body.append(review)
+
         performance = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, margin_top=12)
         performance.append(Gtk.Label(label='Performance', xalign=0, css_classes=['title-4']))
+        def profile_choice(key, title, choices, note, parent, extra=None):
+            control = Choice(choices)
+            control.set_properties(hexpand=False, width_request=220)
+            control.update_property([Gtk.AccessibleProperty.LABEL], [title])
+            control.connect('changed', lambda w: self._syncing or (
+                self.change(key, w.get_active_id()), self._refresh_performance()))
+            self.controls[key] = control
+            row(title, note, control, extra, parent)
+
+        self.profile_note = Gtk.Label(xalign=0, wrap=True, margin_top=4)
+        profile_choice('resource-profile', 'Resource profile', PROFILE_LABELS,
+                       'Applies to new workers. Safety limits always take precedence.', performance, self.profile_note)
+        profile_choice('delivery-mode', 'During delivery',
+                       {'exclusive': 'Exclusive', 'background': 'Background', 'adaptive': 'Adaptive'},
+                       'Background reserves CPU for editing. Adaptive also yields during interaction or memory pressure. '
+                       'Playback stays stopped in every mode. Changes apply to the next run.', performance)
+        self.custom_profile = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        for key, name, description, bounds, seed, unit in (
+            ('worker-threads', 'CPU threads', 'Maximum threads per native processing stage.', (1, 8, 1), 4, ''),
+            ('worker-memory-mib', 'Worker memory', 'Lower limits can disable GPU work.', (4096, 1048576, 256), 4096, 'MiB'),
+            ('worker-vram-mib', 'Video memory', 'Shared with other applications.', (1, 1048576, 128), 1024, 'MiB'),
+        ):
+            budget(key, name, description, self.custom_profile, self._queue_profile_refresh,
+                   self._queue_profile_refresh, bounds=bounds, seed=seed, unit=unit)
+        profile_choice('worker-priority', 'Worker priority', {'normal': 'Normal', 'low': 'Lower'},
+                       'Background effects always yield to active work.', self.custom_profile)
+        performance.append(self.custom_profile)
         backend = Choice({'auto': 'Automatic', 'cpu': 'CPU', 'cuda': 'NVIDIA (CUDA)', 'hip': 'AMD HIP (untested)'})
         backend.set_properties(hexpand=False, width_request=200)
         backend.update_property([Gtk.AccessibleProperty.LABEL], ['Processing device'])
@@ -327,6 +406,10 @@ class PreferencesWindow(Adw.Window):
             device.append(widget)
         row('Processing device', note, backend, device, performance)
         self.performance_rows = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, visible=False)
+        self.profile_status = Gtk.Grid(column_spacing=16, row_spacing=4, margin_top=8)
+        self.profile_details = Gtk.Expander(label='Effective limits and hardware roles', child=self.profile_status,
+                                            margin_top=8, margin_bottom=8)
+        self.performance_rows.append(self.profile_details)
         self.memory_text = Gtk.Label(xalign=0, wrap=True, css_classes=['dim-label', 'numeric'])
         self.memory_note = Gtk.Label(label='No GPU memory safety limit is in force', xalign=0, wrap=True,
                                      css_classes=['dim-label'])
@@ -350,6 +433,11 @@ class PreferencesWindow(Adw.Window):
         row('Render on battery', 'Background rendering of effects normally pauses on battery to save power.',
             switch('render-on-battery', 'Render effects on battery'), parent=performance)
         performance.append(self.performance_rows)
+        self.benchmark = Gtk.Button(label='Measure copy speed')
+        self.benchmark.connect('clicked', self._benchmark)
+        self.benchmark_status = Gtk.Label(xalign=0, wrap=True, css_classes=['dim-label', 'numeric'])
+        row('CPU frame copy', 'Measures 21 synthetic 1080p RGB copies in memory. Excludes decoding and display.',
+            self.benchmark, self.benchmark_status, performance)
         self.copy_report = Gtk.Button(label='Copy diagnostic report', sensitive=hasattr(owner, 'diagnose_report'))
         self.copy_report.update_property([Gtk.AccessibleProperty.LABEL], ['Copy diagnostic report'])
         self.copy_report.connect('clicked', self._copy_report)
@@ -368,11 +456,14 @@ class PreferencesWindow(Adw.Window):
         done.connect('clicked', lambda *_: self.close())
         footer.append(reset); footer.append(done); root.append(footer)
 
+        self._usage_generation = 0
         self._proxy_summary = self._proxy_budget = None
         self._proxy_generation = 0
         self._render_summary = None
         self._render_generation = 0
         self._performance_generation = 0
+        self._profile_refresh = None
+        self._cache_paths = None
         self.sync()
         self._refresh_proxy_usage()
         self._refresh_render_usage()
@@ -390,10 +481,14 @@ class PreferencesWindow(Adw.Window):
         if self._meter_source:
             GLib.source_remove(self._meter_source)
             self._meter_source = 0
+        if self._profile_refresh is not None:
+            GLib.source_remove(self._profile_refresh)
+            self._profile_refresh = None
         if self._handler is not None:
             self.owner.settings_store.disconnect(self._handler)
             self._handler = None
         self.owner._preferences_window = None
+        GLib.idle_add(release_dialog, self)
         return False
 
     def change(self, key, value):
@@ -405,6 +500,59 @@ class PreferencesWindow(Adw.Window):
         except (OSError, ValueError, RuntimeError) as error:
             self.error.set_label(str(error))
         self.sync()
+        if key == 'cache-roots':
+            self._refresh_proxy_usage()
+            self._refresh_render_usage()
+
+    def _available(self, key):
+        settings = self.owner.settings_store
+        return settings is not None and settings.props.settings_schema.has_key(key) and settings.is_writable(key)
+
+    def _cache_folder_chosen(self, dialog, result):
+        try:
+            folder = dialog.select_folder_finish(result)
+        except GLib.Error:
+            return
+        if not self._open or not folder:
+            return
+        path = folder.get_path()
+        if not path or len(path.splitlines()) != 1 or path.strip() != path:
+            self.error.set_label('Choose a local folder with a single-line path.')
+            return
+        if path not in self._cache_paths:
+            self.change('cache-roots', '\n'.join((*self._cache_paths, path)))
+
+    def _change_cache_folder(self, index, offset):
+        paths = list(self._cache_paths)
+        path = paths.pop(index)
+        if offset:
+            paths.insert(index + offset, path)
+        self.change('cache-roots', '\n'.join(paths))
+
+    def _show_cache_folders(self, value):
+        from .cache_storage import parse_cache_roots
+        try:
+            paths = tuple(map(str, parse_cache_roots(value)))
+        except ValueError as error:
+            paths = ()
+            self.error.set_label(str(error))
+        writable = self._available('cache-roots')
+        self.add_cache_folder.set_sensitive(writable and len(paths) < 8)
+        if paths == self._cache_paths:
+            return
+        self._cache_paths = paths
+        while (item := self.cache_folders.get_first_child()) is not None:
+            self.cache_folders.remove(item)
+        for index, path in enumerate(paths):
+            box = Gtk.Box(spacing=4)
+            box.append(Gtk.Label(label=home_path(path), xalign=0, hexpand=True, ellipsize=2, tooltip_text=path))
+            for step, icon, name in ((-1, 'go-up', 'Move up'), (1, 'go-down', 'Move down'), (0, 'list-remove', 'Remove')):
+                button = Gtk.Button(icon_name=f'{icon}-symbolic', css_classes=['flat'], tooltip_text=name,
+                                    sensitive=writable and 0 <= index + step < len(paths))
+                button.update_property([Gtk.AccessibleProperty.LABEL], [f'{name} {home_path(path)}'])
+                button.connect('clicked', lambda _, i=index, offset=step: self._change_cache_folder(i, offset))
+                box.append(button)
+            self.cache_folders.append(box)
 
     def _template_problem(self, text):
         try:
@@ -449,24 +597,54 @@ class PreferencesWindow(Adw.Window):
         except (OSError, ValueError, RuntimeError) as error:
             self.error.set_label(str(error))
         self.sync()
+        self._refresh_performance()
+        self._refresh_proxy_usage()
+        self._refresh_render_usage()
 
     def _update_meters(self):
-        parts = [f'{name} {value:.0f}%' for name, value in (('CPU', get_cpu_usage()), ('RAM', get_memory_usage()))
+        parts = [f'{name} {value:.0f}%' for name, value in (('CPU', get_cpu_usage()), ('RAM', get_memory_usage()),
+                                                           ('GPU', getattr(self.owner, '_gpu_value', None)))
                  if value is not None]
         self.meters.set_label(' · '.join(parts))
         self.meters.set_visible(bool(parts) and self._snapshot['values']['show-hardware-meters'])
         return GLib.SOURCE_CONTINUE
 
+    def _probe(self, name, measure, done):
+        """Complete on GTK even when a worker cannot start. A closed window ignores late results."""
+        def finish(result, error=None):
+            if self._open:
+                done(result, error)
+            return GLib.SOURCE_REMOVE
+
+        def work():
+            try:
+                # Even skipped work returns its last window reference to GTK.
+                result = measure() if self._open else None
+            except Exception as error:
+                GLib.idle_add(finish, None, error)
+            else:
+                GLib.idle_add(finish, result)
+
+        if self._open:
+            try:
+                threading.Thread(target=work, daemon=True, name=f'preferences-{name}').start()
+            except (RuntimeError, OSError, MemoryError) as error:
+                finish(None, error)
+
     def _refresh_usage(self):
+        self._usage_generation += 1
+        generation = self._usage_generation
         self.cache_usage.set_label('Measuring…')
         root = self.owner._preview_cache_root()
 
-        def done(size):
-            if self._open:
+        def done(size, error):
+            if generation != self._usage_generation:
+                return
+            if error is not None:
+                self.cache_usage.set_label('Could not measure preview cache')
+            else:
                 self.cache_usage.set_label(f'Using {GLib.format_size_full(size, GLib.FormatSizeFlags.IEC_UNITS)}')
-            return GLib.SOURCE_REMOVE
-        threading.Thread(target=lambda: GLib.idle_add(done, cache_usage(root)), daemon=True,
-                         name='preferences-cache-usage').start()
+        self._probe('cache-usage', lambda: cache_usage(root), done)
 
     def _clear_cache(self, *_):
         try:
@@ -486,25 +664,24 @@ class PreferencesWindow(Adw.Window):
             return
         self.proxy_usage.set_label('Measuring…')
 
-        def done(summary, budget):
+        def done(result, error):
             # A newer refresh or a started remove/clear makes this measurement stale.
-            if self._open and generation == self._proxy_generation:
-                self._proxy_summary, self._proxy_budget = summary, budget
+            if generation == self._proxy_generation:
+                self._proxy_summary, self._proxy_budget = result if error is None else (None, None)
                 self._show_proxy_usage()
-            return GLib.SOURCE_REMOVE
 
         def measure():
             try:
                 summary = self.owner.proxy_media_summary()
             except OSError:
                 summary = None
-            try:  # the effective budget in bytes; None (unknown) for owners without it
+            try:  # automatic allowance in bytes or None for owners without a measurement
                 budget = self.owner.proxy_budget() if hasattr(self.owner, 'proxy_budget') else None
             except OSError:
                 budget = None
-            GLib.idle_add(done, summary, budget)
+            return summary, budget
         # A large proxy tree must not stall the dialog; the owner's measurement is a file walk.
-        threading.Thread(target=measure, daemon=True, name='preferences-proxy-usage').start()
+        self._probe('proxy-usage', measure, done)
 
     def _show_proxy_usage(self):
         self._show_budget('proxy-disk-gib', self.proxy_budget_label, self._proxy_budget)
@@ -514,7 +691,7 @@ class PreferencesWindow(Adw.Window):
         size, folders = self._proxy_summary
         budget = self._effective_budget('proxy-disk-gib', self._proxy_budget)
         sequences = f'{folders} sequence{"" if folders == 1 else "s"}'
-        if budget:
+        if budget is not None:
             used = f'{size / 2**30:.1f}' if size >= 2**30 else proxy_size(size)
             self.proxy_usage.set_label(f'{used} of {gigabytes(budget)} GB · {sequences}')
         else:  # Automatic with an owner that cannot report its budget
@@ -560,19 +737,11 @@ class PreferencesWindow(Adw.Window):
             return
         self.render_usage.set_label('Measuring…')
 
-        def done(summary):
-            if self._open and generation == self._render_generation:
+        def done(summary, _error):
+            if generation == self._render_generation:
                 self._render_summary = summary
                 self._show_render_usage()
-            return GLib.SOURCE_REMOVE
-
-        def measure():
-            try:
-                summary = self.owner.render_cache_summary()
-            except OSError:
-                summary = None
-            GLib.idle_add(done, summary)
-        threading.Thread(target=measure, daemon=True, name='preferences-render-usage').start()
+        self._probe('render-usage', self.owner.render_cache_summary, done)
 
     def _show_render_usage(self):
         self._show_render_budget()
@@ -590,12 +759,16 @@ class PreferencesWindow(Adw.Window):
                           None if self._render_summary is None else self._render_summary[1])
 
     def _effective_budget(self, key, automatic):
-        """Bytes: the measured automatic budget, or a changed manual cap without re-measuring."""
-        return automatic if self._auto[key].get_active() else self.controls[key].get_value_as_int() * 2**30
+        """Manual budgets can only lower the measured allowance after reserves."""
+        if self._auto[key].get_active():
+            return automatic
+        requested = self.controls[key].get_value_as_int() * 2**30
+        return requested if automatic is None else min(automatic, requested)
 
     def _show_budget(self, key, label, budget):
         if not self._auto[key].get_active():
-            label.set_label('')
+            limited = budget is not None and self.controls[key].get_value_as_int() * 2**30 > budget
+            label.set_label(f'Available after reserves · {gigabytes(budget)} GB' if limited else '')
             return
         if budget is None:
             label.set_label('Automatic')
@@ -635,6 +808,37 @@ class PreferencesWindow(Adw.Window):
             self.error.set_label(f'Could not clear rendered effects: {error}')
         self._refresh_render_usage()
 
+    def _queue_profile_refresh(self):
+        if self._profile_refresh is not None:
+            GLib.source_remove(self._profile_refresh)
+        def update():
+            self._profile_refresh = None
+            self._refresh_performance()
+            return GLib.SOURCE_REMOVE
+        self._profile_refresh = GLib.timeout_add(200, update)
+
+    def _benchmark(self, *_):
+        if not self._open or not self.benchmark.get_sensitive():
+            return
+        if getattr(self.owner, '_playing', False) or getattr(self.owner, '_rendering', False):
+            self.benchmark_status.set_label('Stop playback or wait for the export to finish.')
+            return
+        self.benchmark.set_sensitive(False)
+        self.benchmark_status.set_label('Measuring…')
+
+        def done(result, error):
+            self.benchmark.set_sensitive(True)
+            if error is not None:
+                message = f'Could not measure frame copies. {error}'
+            else:
+                message = f"Median {result['median_ms']:.2f} ms · 95th percentile {result['p95_ms']:.2f} ms"
+            self.benchmark_status.set_label(message)
+
+        def measure():
+            from .hardware import frame_copy_benchmark
+            return frame_copy_benchmark()
+        self._probe('frame-copy', measure, done)
+
     def _refresh_performance(self):
         """Probe hardware off the GTK thread; the owner's summary can take seconds."""
         if not hasattr(self.owner, 'performance_summary'):
@@ -646,17 +850,9 @@ class PreferencesWindow(Adw.Window):
             widget.set_visible(False)
 
         def done(summary, error):
-            if self._open and generation == self._performance_generation:
+            if generation == self._performance_generation:
                 self._show_performance(summary, error)
-            return GLib.SOURCE_REMOVE
-
-        def measure():
-            try:
-                summary, error = self.owner.performance_summary(), None
-            except Exception as failure:  # a broken driver probe must still end "Checking hardware…"
-                summary, error = None, failure
-            GLib.idle_add(done, summary, error)
-        threading.Thread(target=measure, daemon=True, name='preferences-performance').start()
+        self._probe('performance', self.owner.performance_summary, done)
 
     def _show_performance(self, summary, error):
         if error is not None:
@@ -687,6 +883,14 @@ class PreferencesWindow(Adw.Window):
         lines += [f"{gpu['name']} · {proxy_size(gpu['vram_total'])} video memory" if gpu['vram_total'] else gpu['name']
                   for gpu in gpus]
         self.hardware_text.set_label('\n'.join(lines))
+        details = summary.get('profile', {})
+        while (item := self.profile_status.get_first_child()) is not None:
+            self.profile_status.remove(item)
+        for index, (key, value) in enumerate(details.items()):
+            self.profile_status.attach(Gtk.Label(label=key, xalign=0, css_classes=['dim-label']), 0, index, 1, 1)
+            self.profile_status.attach(Gtk.Label(label=str(value), xalign=0, wrap=True, selectable=True,
+                                                 css_classes=['numeric']), 1, index, 1, 1)
+        self.profile_details.set_visible(bool(details))
         self.performance_rows.set_visible(True)
 
     def _confirm_gpu_limit(self, *_):
@@ -716,27 +920,19 @@ class PreferencesWindow(Adw.Window):
         self._refresh_performance()
 
     def _copy_report(self, *_):
+        if not self._open or not self.copy_report.get_sensitive():
+            return
         self.copy_report.set_sensitive(False)
         self.report_status.set_label('Preparing report…')
 
         def done(report, error):
-            if not self._open:
-                return GLib.SOURCE_REMOVE
             self.copy_report.set_sensitive(True)
             if error is not None:
                 self.report_status.set_label(f'Could not prepare the report: {error}')
             else:
                 self.get_clipboard().set(report)
                 self.report_status.set_label('Report copied — attach it to a GitHub issue')
-            return GLib.SOURCE_REMOVE
-
-        def build():
-            try:
-                report, error = self.owner.diagnose_report(), None
-            except Exception as failure:  # shown to the user; the dialog must not stay busy
-                report, error = None, failure
-            GLib.idle_add(done, report, error)
-        threading.Thread(target=build, daemon=True, name='preferences-diagnose').start()
+        self._probe('diagnose', self.owner.diagnose_report, done)
 
     def _open_proxy_folder(self, *_):
         self._open_owner_folder('proxy_media_folder', 'proxy folder')
@@ -786,7 +982,27 @@ class PreferencesWindow(Adw.Window):
                 else: widget.set_active_id(values[key])
             if not self._template_dirty:
                 self.template.set_text(values['export-name-template'])
+            automatic = set(values['review-automatic-rules'].split(','))
+            for rule, check in self.review_rules.items():
+                check.set_active(rule in automatic)
+                check.set_sensitive(self._available('review-automatic-rules'))
+            self.review_options.set_visible(values['review-policy'] == 'automatic')
+            self.controls['review-exclude-duplicates'].set_sensitive(
+                'duplicate' in automatic and self._available('review-exclude-duplicates'))
+            self.controls['review-policy'].set_sensitive(self._available('review-policy'))
         finally: self._syncing = False
+        self._show_cache_folders(values['cache-roots'])
+        for key in ('cache-idle-days', 'autosave-minutes', 'backup-count', 'backup-mib', 'history-count'):
+            self.controls[key].set_sensitive(self._available(key))
+        selected = values['resource-profile']
+        available = self._available('resource-profile')
+        self.controls['resource-profile'].set_sensitive(available)
+        self.controls['delivery-mode'].set_sensitive(self._available('delivery-mode'))
+        self.profile_note.set_label(PROFILE_NOTES[selected] if available else
+                                    'This settings store does not support changing the resource profile.')
+        self.custom_profile.set_visible(selected == 'custom')
+        self.custom_profile.set_sensitive(available and all(self._available(key) for key in
+            ('worker-threads', 'worker-memory-mib', 'worker-vram-mib', 'worker-priority')))
         self._show_render_budget()
         self._show_budget('proxy-disk-gib', self.proxy_budget_label, self._proxy_budget)
         self._template_changed(self.template)

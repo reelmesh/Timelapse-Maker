@@ -3,7 +3,7 @@ import os
 from pathlib import Path
 
 import pytest
-from timelapse_maker.app import Gdk
+from timelapse_maker.app import Gdk, Gio
 from timelapse_maker.engine import RenderSettings
 from timelapse_maker.lens import select_lens_profile
 from timelapse_maker.metadata import inspect_file
@@ -98,11 +98,19 @@ def test_gui_real_panasonic_header_selects_catalog_and_applies_zero_calibration(
     assert metadata['lens']=='LUMIX G VARIO 45-200/F4.0-5.6'
     window=window_for_test(full=True)
     try:
-        loaded(window,tmp_path);window.framing_tool.set_active_id('lens');settle()
-        # Test real metadata→GUI binding with tiny display pixels; no full-photo decoding/rendering.
-        window._preview_metadata=metadata
-        window._preview_size=(metadata['width'],metadata['height'])
-        editor=window.lens_editor;editor.sync()
+        # A proxy refresh restores the real size and EXIF, so exercise the matching raster throughout.
+        folder = tmp_path / 'camera'
+        folder.mkdir()
+        for i in range(2):
+            (folder / f'shot{i:04}.jpg').symlink_to(path)
+        window._drop_folder(None, Gio.File.new_for_path(str(folder)), 0, 0)
+        wait_preview(window)
+        window._confirm_import()
+        window._open_in_framing()
+        window.framing_tool.set_active_id('lens')
+        wait_preview(window)
+        assert window._preview_size == (metadata['width'], metadata['height'])
+        editor = window.lens_editor
         assert editor.cameras[editor.camera_profile.get_active_id()]['model']=='DMC-G7'
         assert editor.profile_names[editor.profile.get_active_id()]==LENS
         assert editor.focal.get_text()=='45'

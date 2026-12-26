@@ -12,6 +12,33 @@ from dataclasses import replace
 from .engine import RenderSettings, TimingMap
 
 
+def piece_mapping(before: TimingMap, after: TimingMap, *, keep_order=False):
+    """Return each new piece's old index, or None for newly restored material.
+
+    A slip, slide, roll or ripple can move a piece wholly off its previous
+    frames. It still owns the same framing. A blade, removal or a replacement
+    list of cuts instead follows surviving source ranges, including when a
+    trim extends the leading edge before the old first frame.
+    """
+    old, new = before.pieces, after.pieces
+    if keep_order and len(old) == len(new):
+        return tuple(range(len(new)))
+    result, j = [], 0
+    for start, end in new:
+        while j < len(old) and old[j][1] <= start:
+            j += 1
+        result.append(j if j < len(old) and old[j][0] < end else None)
+    return tuple(result)
+
+
+def remap_pieces(values, mapping):
+    """Use one piece correspondence for each independent output's own values."""
+    if not values:
+        return ()
+    overrides = {entry[0]: entry[1:] for entry in values}
+    return tuple((i, *overrides[j]) for i, j in enumerate(mapping) if j in overrides)
+
+
 def _piece(timing: TimingMap, source_frame: int) -> int:
     if type(source_frame) is not int:
         raise ValueError("Frame must be an integer source frame.")

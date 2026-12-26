@@ -4,7 +4,7 @@
 
 **Make Edit dependable first.** A photographer should be able to change tools and drag a setting without losing the picture, their place or confidence in the result. Prove that on 4592 × 2584 photographs, then extend the workflow from capture through delivery to DaVinci Resolve Free on Linux.
 
-The user approved the ten phases and their review checkpoints. [Phase 0](FOUNDATION.md#phase-0-establish-the-baseline) is authorized and has not started. All work items remain open. Feasibility trials, test-build acceptance and publication decisions remain separate.
+The user approved the ten phases and their review checkpoints. Implementation is under way. [Progress and evidence](PROGRESS.md) distinguish completed work, measurements and open checks. Feasibility trials, test-build acceptance and publication decisions remain separate.
 
 ## What success looks like
 
@@ -91,4 +91,4 @@ During Phase 0, authors write reproduction tests and measurements only. Start fi
 | 19 · Handoff | P5.1 and P7–P8 |
 | 20 · Recovery | P4.3–P4.4 |
 
-**Next decision.** Review the Phase 0 scorecard and reproduction evidence before authorizing Phase 1 fixes. See the [development handoff](../DEVELOPMENT_HANDOFF.md) for the current worktree, guarded harness and fresh chat prompt.
+**Review.** Compare candidates with the [starting scorecard](PROGRESS.md) before accepting the build. See the [development handoff](../DEVELOPMENT_HANDOFF.md) for the current worktree, guarded harness and fresh chat prompt.

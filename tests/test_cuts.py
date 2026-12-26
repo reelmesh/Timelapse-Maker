@@ -35,6 +35,38 @@ def test_kept_ranges_counts_and_positions():
             t.kept_source(bad)
 
 
+def test_large_cut_and_split_index_preserves_all_ticks_and_hold():
+    # 10,000 single-photo cuts with a blade split in each two-photo survivor.
+    cuts = tuple((start, start + 1) for start in range(0, 30000, 3))
+    splits = tuple(range(2, 30000, 3))
+    s = S(trim_cuts=cuts, trim_splits=splits, hold_seconds=.25, input_fps=24, output_fps=24)
+    clock = TimingMap(s, 30000)
+    kept = [i for i in range(30000) if i % 3]
+    assert clock.pieces == tuple((i, i + 1) for i in kept)
+    assert [clock.source_index(i) for i in range(clock.output_frames)] == kept + [29999] * 6
+    assert [clock.kept_position(i) for i in kept] == list(range(len(kept)))
+    assert all(clock.kept_position(i) is None for i, _ in cuts)
+    with pytest.raises(ValueError, match="inside a cut"):
+        TimingMap(replace(s, trim_splits=(*splits[:-1], 29998)), 30000)
+
+
+def test_retained_prefix_clamps_at_trim_and_cut_edges_after_edit():
+    settings = S(trim_start=2, trim_end=16, trim_cuts=((2, 4), (7, 10), (14, 17)),
+                 trim_splits=(5, 11, 13), hold_seconds=.125, input_fps=24, output_fps=24)
+    clock = TimingMap(settings, 20)
+    kept = [4, 5, 6, 10, 11, 12, 13]
+    assert clock.pieces == ((4, 5), (5, 7), (10, 11), (11, 13), (13, 14))
+    for source in range(-1, clock.source_count + 2):
+        assert clock.kept_before(source) == sum(i < source for i in kept)
+        assert clock.kept_position(source) == (kept.index(source) if source in kept else None)
+    assert [clock.source_index(i) for i in range(clock.output_frames)] == kept + [13] * 3
+    edited = replace(clock, settings=replace(settings, trim_cuts=((2, 12), (13, 17)), trim_splits=()))
+    assert edited.pieces == ((12, 13),)
+    assert edited.kept_before(20) == 1
+    assert [edited.source_index(i) for i in range(edited.output_frames)] == [12] * 4
+    assert clock.kept_before(20) == len(kept)
+
+
 def test_source_index_skips_cut_frames():
     t = TimingMap(S(trim_cuts=((3, 7),)), 10)
     assert t.output_frames == 6

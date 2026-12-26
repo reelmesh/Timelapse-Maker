@@ -41,6 +41,35 @@ def test_one_media_job_at_a_time_cancellation_and_private_cleanup(tmp_path, monk
     assert not list((tmp_path / "allowed-cache").iterdir())
 
 
+@pytest.mark.parametrize("final", [False, True])
+def test_cancel_after_publication_keeps_the_renderers_result(tmp_path, monkeypatch, final):
+    published = threading.Event()
+    path = tmp_path / "done.mp4"
+
+    def render(project, sequences, output, runner, cache, **kwargs):
+        path.write_bytes(b"finished")
+        published.set()
+        assert runner._cancelled.wait(3)
+        if final:
+            return RenderResult(completed=(path,))
+        return RenderResult(completed=(path,), cancelled=True, success=False, message="Render cancelled.")
+
+    monkeypatch.setattr(jobs, "render_project", render)
+    manager = jobs.JobManager(tmp_path / "cache")
+    try:
+        job = manager.start_render(Project(), (), tmp_path)
+        assert published.wait(3)
+        manager.cancel(job["id"])
+        status = finish(manager, job)
+        assert status["state"] == ("succeeded" if final else "cancelled")
+        assert status["result"]["success"] is final
+        assert status["result"]["cancelled"] is (not final)
+        assert status["result"]["completed"] == [str(path)]
+        assert path.read_bytes() == b"finished"
+    finally:
+        manager.close()
+
+
 def test_render_snapshot_progress_logs_and_result_are_bounded_and_detached(tmp_path, monkeypatch):
     started, release = threading.Event(), threading.Event()
     original = []

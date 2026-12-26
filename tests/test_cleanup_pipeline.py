@@ -1,5 +1,6 @@
 """Pure-Python clean-up pipeline checks: no renderer, GTK or FFmpeg is launched."""
 from array import array
+from dataclasses import replace
 import math
 from pathlib import Path
 import threading
@@ -11,7 +12,7 @@ from timelapse_maker.deflicker import (CHANNELS, GAIN, GAIN3, HEADER, SAMPLE, Ex
                                       ev_anchors, read_graph, with_exposure, write_curve, write_corrections)
 from timelapse_maker.engine import RenderSettings, Sequence
 from timelapse_maker.native import (cleanup_arguments, denoise_breaks, denoise_window, native_command,
-                                    straighten_arguments)
+                                    straighten_arguments, validate_export_backend)
 from timelapse_maker.stabilize import (MOTION, OFFSET, StabilizePlan, axis_nodes, graph_points, node_delta, offsets_key,
                                        read_offset, trimmed_nodes, write_offsets)
 from timelapse_maker import stabilize as stabilize_module
@@ -214,8 +215,65 @@ def test_stabilize_offsets_lock_smooth_and_fill_zoom(tmp_path):
     with pytest.raises(ValueError): read_offset(tmp_path / 'lock', 5)
     huge = write_file(tmp_path / 'huge', b'PTMMOTN1', MOTION, [(0, 0, 1), (110, 0, 1)])
     assert write_offsets(huge, tmp_path / 'h', (100, 80))['zoom'] == math.inf
+    capped = write_offsets(huge, tmp_path / 'h', (100, 80), zoom_limit=1.25)
+    assert capped['zoom'] == 1.25 and capped['required_zoom'] is None
+    assert capped['correction_fraction'] == pytest.approx(10 / 55)
+    assert read_offset(tmp_path / 'h', 0) == pytest.approx((-10, 0))
+    assert read_offset(tmp_path / 'h', 1) == pytest.approx((10, 0))
+    with pytest.raises(ValueError, match='fill limit'):
+        write_offsets(huge, tmp_path / 'h', (100, 80), zoom_limit=0)
     with pytest.raises(ValueError):
         write_offsets(motion, tmp_path / 'bad', (100, 80), smoothing=4)
+
+
+def test_stabilize_cut_and_undo_recentre_only_kept_frames_without_retracking(tmp_path, monkeypatch):
+    from timelapse_maker.deflicker import Analysis, _signature
+    from timelapse_maker.engine import trimmed_sequence
+    from timelapse_maker.project import Project, ProjectHistory
+
+    sequence = sequence_of(tmp_path, 8)
+    original = RenderSettings(trim_start=2, trim_end=6, stabilize_enabled=True)
+    history = ProjectHistory(Project(settings=original))
+    clip = trimmed_sequence(sequence, original)
+    motion = write_file(tmp_path / 'motion', b'PTMMOTN1', MOTION,
+                        [(0, 0, 1), (0, 0, 1), (60, -8, 1), (-60, 8, 1), (0, 0, 1)])
+    monkeypatch.setattr(metadata, 'inspect_file', lambda path: {'width': 100, 'height': 80})
+    session = stabilize_module.StabilizeSession()
+    session.key = session.analysis_key(sequence, original)
+    session.analysis = analysis = Analysis(motion, _signature(clip, lambda: False), 5, clip.first_number,
+                                           None, directory=tmp_path)
+
+    def derive():
+        session.prepare(sequence, history.current.settings, tmp_path, Runner())
+        assert session.analysis is analysis
+        assert session.offsets_key == offsets_key(history.current.settings)
+        return records(session.path, OFFSET)[1]
+
+    before = derive()
+    assert session.summary['required_zoom'] == pytest.approx(2.5)
+    assert session.zoom == 1.05 and before[0] == pytest.approx((-30 * 5 / 63, 4 * 5 / 63))
+    cut = replace(original, trim_cuts=((4, 5),))
+    assert offsets_key(cut) != offsets_key(original)
+    history.commit(replace(history.current, settings=cut))
+    assert derive() == [(0, 0), (0, 0), (60, -8), (0, 0), (0, 0)]
+    assert session.zoom == 1 and session.summary['max_shift'] == (0, 0)
+    history.undo()
+    assert derive() == before and session.zoom == pytest.approx(1.05)
+    history.commit(replace(history.current, settings=replace(original, stabilize_zoom_limit=2.)))
+    assert derive()[0] == pytest.approx((-25., 4 * 5 / 6)) and session.zoom == 2.
+    history.commit(replace(history.current, settings=replace(original, stabilize_fill=False)))
+    assert derive()[0] == (-30, 4) and session.summary['correction_fraction'] == 1.
+
+
+def test_stabilize_fill_handles_cuts_at_both_ends_and_a_single_kept_frame(tmp_path):
+    motion = write_file(tmp_path / 'motion', b'PTMMOTN1', MOTION,
+                        [(0, 0, 1), (3, 5, 1), (4, 2, 1), (4, 6, 1)])
+    for smoothing in (0, 3):
+        summary = write_offsets(motion, tmp_path / 'single', (100, 80), cuts=((0, 1), (2, 4)),
+                                smoothing=smoothing)
+        assert summary['zoom'] == 1 and read_offset(tmp_path / 'single', 1) == (0, 0)
+    with pytest.raises(ValueError, match='at least one frame'):
+        write_offsets(motion, tmp_path / 'empty', (100, 80), cuts=((0, 4),))
 
 
 def test_stabilize_node_delta_interpolates_between_implicit_end_anchors():
@@ -297,6 +355,24 @@ def test_stabilize_fill_folds_into_the_geometry_inverse(tmp_path, monkeypatch):
     assert unfilled[unfilled.index('--geometry-border') + 1] == 'black'
     with pytest.raises(ValueError, match='too large'):
         straighten_arguments(settings, tmp_path / 'A.jpg', stabilize_zoom=math.inf)
+
+
+def test_backend_preflight_enforces_motion_requirements_before_analysis(monkeypatch, tmp_path):
+    settings = RenderSettings(stabilize_enabled=True)
+    monkeypatch.setenv('TIMELAPSE_RENDERER', 'ffmpeg')
+    monkeypatch.setenv('TIMELAPSE_BACKEND', 'cpu')
+    with pytest.raises(ValueError, match='Stabilize.*native renderer'):
+        validate_export_backend(settings)
+    for backend in ('auto', 'cpu'):
+        monkeypatch.setenv('TIMELAPSE_BACKEND', backend)
+        assert validate_export_backend(settings, executable=tmp_path / 'worker') == backend
+    for backend in ('cuda', 'hip'):
+        monkeypatch.setenv('TIMELAPSE_BACKEND', backend)
+        with pytest.raises(ValueError, match='Stabilize.*CPU'):
+            validate_export_backend(settings)
+    monkeypatch.setenv('TIMELAPSE_BACKEND', 'invalid')
+    with pytest.raises(ValueError, match='TIMELAPSE_BACKEND'):
+        validate_export_backend(settings)
 
 
 def test_native_command_emits_cleanup_flags_and_requires_analyses(tmp_path, monkeypatch):

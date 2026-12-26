@@ -1,0 +1,389 @@
+{
+  "version": 24,
+  "clips": [
+    {
+      "id": "17772d28-091a-4be6-90d5-6456abf91c41",
+      "reference": {
+        "directory": "@photos@",
+        "prefix": "Lock_",
+        "suffix": ".png",
+        "first_number": 1,
+        "digits": 4
+      },
+      "source": null
+    },
+    {
+      "id": "deba981d-96f2-4c64-89c5-2242b7ba9817",
+      "reference": {
+        "directory": "@photos@",
+        "prefix": "Dawn_",
+        "suffix": ".png",
+        "first_number": 1,
+        "digits": 4
+      },
+      "source": null
+    }
+  ],
+  "combine_sequences": false,
+  "active_sequence": {
+    "directory": "@photos@",
+    "prefix": "Dawn_",
+    "suffix": ".png",
+    "first_number": 1,
+    "digits": 4
+  },
+  "crops": [
+    {
+      "sequence": {
+        "directory": "@photos@",
+        "prefix": "Dawn_",
+        "suffix": ".png",
+        "first_number": 1,
+        "digits": 4
+      },
+      "crop": {
+        "crop_enabled": true,
+        "crop_x": 16,
+        "crop_y": 8,
+        "crop_width": 96,
+        "crop_height": 54,
+        "crop_ratio": [
+          16,
+          9
+        ]
+      }
+    }
+  ],
+  "timings": [
+    {
+      "sequence": {
+        "directory": "@photos@",
+        "prefix": "Lock_",
+        "suffix": ".png",
+        "first_number": 1,
+        "digits": 4
+      },
+      "timing": {
+        "input_fps": 24.0,
+        "retime_enabled": false,
+        "retime_speed": 1.0,
+        "retime_preset": "linear",
+        "retime_nodes": [],
+        "trim_start": 0,
+        "trim_end": null,
+        "trim_cuts": [],
+        "trim_splits": [],
+        "hold_seconds": 0.0,
+        "hold_saved_seconds": 1.0,
+        "deflicker_enabled": false,
+        "deflicker_strength": 0.7,
+        "deflicker_window": 25,
+        "deflicker_region": null,
+        "ramp_enabled": false,
+        "ramp_window": 31,
+        "ramp_nodes": [],
+        "color_drift_enabled": false,
+        "color_drift_strength": 1.0,
+        "color_drift_window": 25,
+        "color_drift_nodes": [],
+        "spots_enabled": false,
+        "spots": [],
+        "stabilize_enabled": true,
+        "stabilize_smoothing": 0,
+        "stabilize_region": null,
+        "stabilize_fill": true,
+        "stabilize_nodes": [
+          [
+            0,
+            0,
+            0.0
+          ],
+          [
+            5,
+            0,
+            16.0
+          ],
+          [
+            11,
+            0,
+            0.0
+          ]
+        ],
+        "denoise_enabled": false,
+        "denoise_frames": 3,
+        "denoise_strength": 0.5
+      }
+    },
+    {
+      "sequence": {
+        "directory": "@photos@",
+        "prefix": "Dawn_",
+        "suffix": ".png",
+        "first_number": 1,
+        "digits": 4
+      },
+      "timing": {
+        "input_fps": 24.0,
+        "retime_enabled": true,
+        "retime_speed": 1.0,
+        "retime_preset": "linear",
+        "retime_nodes": [
+          {
+            "position": 0.0,
+            "speed": 0.75,
+            "mode": "auto",
+            "in_reach": 0.3333333333333333,
+            "in_slope": 0.0,
+            "out_reach": 0.3333333333333333,
+            "out_slope": 0.0
+          },
+          {
+            "position": 0.5,
+            "speed": 1.25,
+            "mode": "auto",
+            "in_reach": 0.3333333333333333,
+            "in_slope": 0.0,
+            "out_reach": 0.3333333333333333,
+            "out_slope": 0.0
+          },
+          {
+            "position": 1.0,
+            "speed": 0.75,
+            "mode": "auto",
+            "in_reach": 0.3333333333333333,
+            "in_slope": 0.0,
+            "out_reach": 0.3333333333333333,
+            "out_slope": 0.0
+          }
+        ],
+        "trim_start": 1,
+        "trim_end": 10,
+        "trim_cuts": [
+          [
+            4,
+            6
+          ]
+        ],
+        "trim_splits": [
+          8
+        ],
+        "hold_seconds": 0.125,
+        "hold_saved_seconds": 1.0,
+        "deflicker_enabled": false,
+        "deflicker_strength": 0.7,
+        "deflicker_window": 25,
+        "deflicker_region": null,
+        "ramp_enabled": true,
+        "ramp_window": 5,
+        "ramp_nodes": [
+          [
+            1,
+            0.0
+          ],
+          [
+            6,
+            0.25
+          ],
+          [
+            10,
+            0.0
+          ]
+        ],
+        "color_drift_enabled": true,
+        "color_drift_strength": 1.0,
+        "color_drift_window": 5,
+        "color_drift_nodes": [
+          [
+            1,
+            -0.25
+          ],
+          [
+            7,
+            0.5
+          ],
+          [
+            10,
+            0.0
+          ]
+        ],
+        "spots_enabled": false,
+        "spots": [],
+        "stabilize_enabled": false,
+        "stabilize_smoothing": 0,
+        "stabilize_region": null,
+        "stabilize_fill": true,
+        "stabilize_nodes": [],
+        "denoise_enabled": false,
+        "denoise_frames": 3,
+        "denoise_strength": 0.5
+      }
+    }
+  ],
+  "pan_zooms": [
+    {
+      "sequence": {
+        "directory": "@photos@",
+        "prefix": "Dawn_",
+        "suffix": ".png",
+        "first_number": 1,
+        "digits": 4
+      },
+      "pan_zoom": {
+        "pan_zoom_enabled": true,
+        "pan_zoom_start": [
+          16,
+          8,
+          96,
+          54
+        ],
+        "pan_zoom_end": [
+          42,
+          22,
+          64,
+          36
+        ],
+        "pan_zoom_motion": "ease_in_out"
+      }
+    }
+  ],
+  "straightens": [],
+  "transforms": [],
+  "lenses": [],
+  "warps": [],
+  "input_folder": "@photos@",
+  "output_folder": "@output@",
+  "settings": {
+    "input_fps": 24.0,
+    "output_fps": 24.0,
+    "codec_id": "ffv1_mkv",
+    "crf": 23,
+    "scale": "original",
+    "custom_width": null,
+    "custom_height": null,
+    "output_basename": "",
+    "crop_enabled": false,
+    "crop_x": 0,
+    "crop_y": 0,
+    "crop_width": null,
+    "crop_height": null,
+    "crop_ratio": null,
+    "retime_enabled": false,
+    "retime_speed": 1.0,
+    "retime_preset": "linear",
+    "retime_nodes": [],
+    "trim_start": 0,
+    "trim_end": null,
+    "trim_cuts": [],
+    "trim_splits": [],
+    "hold_seconds": 0.0,
+    "hold_saved_seconds": 1.0,
+    "deflicker_enabled": false,
+    "deflicker_strength": 0.7,
+    "deflicker_window": 25,
+    "deflicker_region": null,
+    "pan_zoom_enabled": false,
+    "pan_zoom_start": null,
+    "pan_zoom_end": null,
+    "pan_zoom_motion": "ease_in_out",
+    "straighten_enabled": false,
+    "straighten_mode": "rotation",
+    "straighten_angle": 0.0,
+    "straighten_horizon": null,
+    "straighten_edge_a": null,
+    "straighten_edge_b": null,
+    "straighten_auto_fill": true,
+    "transform_enabled": false,
+    "transform_position": [
+      0.0,
+      0.0
+    ],
+    "transform_zoom": [
+      1.0,
+      1.0
+    ],
+    "transform_rotation": 0.0,
+    "transform_flip_horizontal": false,
+    "transform_flip_vertical": false,
+    "transform_fill": false,
+    "transform_pieces": [],
+    "warp_enabled": false,
+    "warp_columns": 4,
+    "warp_rows": 4,
+    "warp_influence": 0.3,
+    "warp_diffusion": 0.65,
+    "warp_points": [],
+    "lens_profile": null,
+    "lens_manual_enabled": false,
+    "lens_manual_amount": 0.0,
+    "lens_distortion_strength": 1.0,
+    "lens_vignetting_enabled": true,
+    "lens_vignetting_strength": 1.0,
+    "lens_tca_enabled": true,
+    "lens_tca_strength": 1.0,
+    "lens_auto_scale": false,
+    "ramp_enabled": false,
+    "ramp_window": 31,
+    "ramp_nodes": [],
+    "color_drift_enabled": false,
+    "color_drift_strength": 1.0,
+    "color_drift_window": 25,
+    "color_drift_nodes": [],
+    "spots_enabled": false,
+    "spots": [],
+    "stabilize_enabled": false,
+    "stabilize_smoothing": 0,
+    "stabilize_region": null,
+    "stabilize_fill": true,
+    "stabilize_nodes": [],
+    "denoise_enabled": false,
+    "denoise_frames": 3,
+    "denoise_strength": 0.5
+  },
+  "selected_sequences": [
+    {
+      "directory": "@photos@",
+      "prefix": "Dawn_",
+      "suffix": ".png",
+      "first_number": 1,
+      "digits": 4
+    },
+    {
+      "directory": "@photos@",
+      "prefix": "Lock_",
+      "suffix": ".png",
+      "first_number": 1,
+      "digits": 4
+    }
+  ],
+  "markers": [
+    {
+      "sequence": {
+        "directory": "@photos@",
+        "prefix": "Lock_",
+        "suffix": ".png",
+        "first_number": 1,
+        "digits": 4
+      },
+      "frames": [
+        0,
+        5,
+        11
+      ]
+    },
+    {
+      "sequence": {
+        "directory": "@photos@",
+        "prefix": "Dawn_",
+        "suffix": ".png",
+        "first_number": 1,
+        "digits": 4
+      },
+      "frames": [
+        1,
+        4,
+        6,
+        10
+      ]
+    }
+  ]
+}

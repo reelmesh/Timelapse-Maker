@@ -160,3 +160,18 @@ def test_background_runner_lowers_priority_only_for_background_work(monkeypatch)
     monkeypatch.setattr(runner.shutil, 'which', lambda name: None)
     assert runner._with_low_priority(command) == command
     assert runner.BackgroundRunner.background and not runner.FFmpegRunner.background
+
+
+def test_finished_windows_reserve_source_memory_and_respect_scope():
+    from dataclasses import replace
+    from timelapse_maker.resources import finished_window_fits
+
+    memory = Memory(32*GIB, 24*GIB, 0, 2*GIB, None, 0, True)
+    limits = budgets(memory)
+    camera = (4592, 2584)
+    assert finished_window_fits(memory, limits, camera)
+    assert not finished_window_fits(memory, limits, (7680, 4320))
+    short = replace(memory, available=limits.reserve + 600*MIB)
+    assert finished_window_fits(short, limits, (640, 360))
+    assert not finished_window_fits(short, limits, camera)
+    assert not finished_window_fits(replace(memory, pressure=20), limits, camera)

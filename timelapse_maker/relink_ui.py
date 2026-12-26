@@ -1,5 +1,61 @@
-"""Review verified source replacements without changing the project."""
+"""Review offline clips and verified source replacements."""
+from pathlib import Path
+
 from gi.repository import Adw, Gtk, Pango
+
+
+class OfflineClips(Gtk.Box):
+    """Keep offline clips reachable from both Media views, even in an entirely offline project."""
+    def __init__(self, locate, include):
+        super().__init__(orientation=Gtk.Orientation.VERTICAL, spacing=6, visible=False)
+        self.rows = ()
+        self.title = Gtk.Label(xalign=0, margin_start=12, css_classes=['heading'])
+        self.append(self.title)
+        self.model = Gtk.StringList.new([])
+        factory = Gtk.SignalListItemFactory()
+        def setup(_factory, item):
+            row = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, margin_start=8, margin_end=8,
+                          margin_top=6, margin_bottom=6)
+            item.clip = Gtk.Label(xalign=0, ellipsize=Pango.EllipsizeMode.MIDDLE)
+            item.state = Gtk.Label(xalign=0, ellipsize=Pango.EllipsizeMode.END, css_classes=['dim-label'])
+            actions = Gtk.Box(spacing=6)
+            item.locate = Gtk.Button(label='Locate…')
+            item.toggle = Gtk.Button()
+            item.locate.connect('clicked', lambda *_: locate(item.ref.directory))
+            item.toggle.connect('clicked', lambda *_: include(item.ref, not item.included))
+            actions.append(item.locate)
+            actions.append(item.toggle)
+            row.append(item.clip)
+            row.append(item.state)
+            row.append(actions)
+            item.set_child(row)
+        def bind(_factory, item):
+            ref, included = self.rows[item.get_position()]
+            item.ref, item.included = ref, included
+            name = f'{ref.prefix}{ref.first_number:0{ref.digits}d}{ref.suffix}'
+            item.clip.set_label(f'{Path(ref.directory).name} / {name}')
+            item.clip.set_tooltip_text(str(Path(ref.directory) / name))
+            item.state.set_label('Blocks export' if included else 'Excluded from export')
+            item.toggle.set_label('Exclude' if included else 'Include')
+            for button in (item.locate, item.toggle):
+                button.update_property([Gtk.AccessibleProperty.LABEL], [f'{button.get_label()} {name}'])
+        factory.connect('setup', setup)
+        factory.connect('bind', bind)
+        self.view = Gtk.ListView(model=Gtk.NoSelection.new(self.model), factory=factory,
+                                 css_classes=['navigation-sidebar'])
+        self.append(Gtk.ScrolledWindow(child=self.view, hscrollbar_policy=Gtk.PolicyType.NEVER,
+                                       min_content_height=118, max_content_height=250,
+                                       propagate_natural_height=True))
+
+    def refresh(self, missing, selected):
+        selected = set(selected)
+        rows = tuple((ref, ref in selected) for ref in missing)
+        if self.rows == rows:
+            return
+        self.rows = rows
+        self.title.set_label(f'Offline · {len(rows)}')
+        self.model.splice(0, self.model.get_n_items(), [str(i) for i in range(len(rows))])
+        self.set_visible(bool(rows))
 
 
 class RelinkReview(Adw.AlertDialog):

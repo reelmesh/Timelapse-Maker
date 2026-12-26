@@ -10,7 +10,7 @@ from timelapse_maker.operations import ConflictError
 
 
 REVISION = {"session_id": "gui-session", "expected_revision": 17}
-FILE = {**REVISION, "action": "save", "path": None, "overwrite": False,
+FILE = {**REVISION, "action": "save", "path": None, "overwrite": False, "allow_upgrade": False,
         "discard": False, "review": None, "choices": None}
 
 
@@ -18,6 +18,8 @@ FILE = {**REVISION, "action": "save", "path": None, "overwrite": False,
     ("file", FILE),
     ("file", {**FILE, "action": "open", "path": "/project.tlmaker", "discard": True}),
     ("file", {**FILE, "action": "import", "path": "/photos"}),
+    ("file", {**FILE, "action": "add", "path": "/photos"}),
+    ("file", {**FILE, "allow_upgrade": True}),
     ("file", {**FILE, "action": "new"}),
     ("file", {**FILE, "action": "relink_review", "path": "/new", "review": {"old_path": "/old"}}),
     ("file", {**FILE, "action": "relink", "review": {"token": "review"}, "choices": {"clip": "/new"}}),
@@ -52,6 +54,7 @@ def test_service_and_mcp_forward_exact_bridge_contract(tmp_path, monkeypatch, ac
 @pytest.mark.parametrize("action,arguments", [
     ("file", {**FILE, "overwrite": 1}),
     ("file", {**FILE, "discard": "false"}),
+    ("file", {**FILE, "allow_upgrade": "yes"}),
     ("file", {**FILE, "path": 4}),
     ("file", {**FILE, "review": []}),
     ("file", {**FILE, "choices": {"clip": 3}}),
@@ -75,6 +78,8 @@ def test_bridge_and_mcp_reject_invalid_arguments(action, arguments):
 
 @pytest.mark.parametrize("action,options,expected", [
     ("file", ["--action", "save"], FILE),
+    ("file", ["--action", "save", "--allow-upgrade"], {**FILE, "allow_upgrade": True}),
+    ("file", ["--action", "add", "--path", "/photos"], {**FILE, "action": "add", "path": "/photos"}),
     ("file", ["--action", "open", "--path", "/project.tlmaker", "--discard"],
      {**FILE, "action": "open", "path": "/project.tlmaker", "discard": True}),
     ("playback", ["--action", "start"], {**REVISION, "action": "start"}),

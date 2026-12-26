@@ -9,14 +9,25 @@ from pathlib import Path
 from uuid import uuid4
 
 from .access import FileScope
-from .operations import ConflictError, ProjectSession, apply_edit
-from .viewer import Viewport
+from .operations import ConflictError, ProjectSession, apply_edit, requires_replacement
+from .viewer import Viewport, result_viewer, viewport
 
 
 def _object(value, keys):
     if not isinstance(value, dict) or set(value) - set(keys):
         raise ValueError('Unknown GUI arguments or fields.')
     return value
+
+
+def _export_access(scope, review):
+    """Keep the original paths for scope checks on start, polling and cancel."""
+    paths = [('write', path) for path in review.paths]
+    if hasattr(review, 'location'):
+        # Corrected photos use a sibling staging directory before publication.
+        paths.append(('write', review.location.directory))
+    for _, path in paths:
+        scope.write(path)
+    return paths
 
 
 class GuiControl:
@@ -35,36 +46,102 @@ class GuiControl:
         except PermissionError:
             raise PermissionError('GUI project or catalog is outside the configured file roots.') from None
 
+    def _pending_output(self):
+        if hasattr(self.window, 'outputs'):
+            from .variants_ui import pending_output_issue
+            return pending_output_issue(self.window)
+
     def _unfinished(self):
         w = self.window
-        return bool(w._drag or w._pending_crop_axis() is not None
+        return bool(self._pending_output() or getattr(getattr(w, 'history', None), '_group', None) is not None
+                    or w._drag or getattr(w, '_cleanup_drag', None) or w._pending_crop_axis() is not None
                     or any(getattr(getattr(w, name, None), 'pending', None)
                            or getattr(getattr(w, name, None), '_drag', None) for name in
-                           ('pan_zoom_editor', 'straighten_editor', 'warp_editor', 'lens_editor',
+                           ('pan_zoom_editor', 'straighten_editor', 'transform_editor', 'warp_editor', 'lens_editor',
                             'trim_editor', 'retime_editor', 'deflicker_editor')))
 
-    def _busy(self):
+    def _busy(self, *, allow_playback=False):
         w = self.window
-        return bool(getattr(w, "_framing_transfer_busy", False)
-                    or w._scan_busy or w._saving or w._rendering or w._playback_building
-                    or w._playing or w.timeline_editor._resume is not None or self._unfinished()
+        return bool(getattr(w, "_framing_transfer_busy", False) or getattr(w, "_cache_transfer", None)
+                    or w._scan_busy or w._saving or w._rendering or self._unfinished()
+                    or not allow_playback and (w._playback_building or w._playing or w.timeline_editor._resume is not None)
                     or self.operation and self.operation['state'] == 'running')
+
+    def prepare_transfer(self, request):
+        """Capture a transfer on GTK, project on the bridge worker and recheck before committing."""
+        w = self.window
+        args = _object(request['arguments'], {'session_id', 'expected_revision', 'patch'})
+        history = w.history
+        if getattr(w, '_closed', False) or self._busy():
+            raise RuntimeError('GUI is busy or has unfinished edits. Finish the current operation first.')
+        if args['session_id'] != history.session_id:
+            raise ConflictError('GUI project session changed. Inspect again.')
+        history._check_revision(args['expected_revision'])
+        snapshot, current = w._project_from_ui(), history.current
+        sequences, path = tuple(w.sequences), w.project_path
+        def prepare():
+            scope = FileScope(request['read_roots'], request['write_roots'])
+            if path:
+                scope.read(path)
+            scope.project(current)
+            scope.project(snapshot)
+            scope.sequences(sequences)
+            candidate = ProjectSession(snapshot)
+            candidate.sequences = sequences
+            apply_edit(candidate, args['patch'])
+            scope.project(candidate.current)
+            scope.sequences(sequences)
+            def commit():
+                if (getattr(w, '_closed', False) or self._busy() or w.history is not history
+                        or w.project_path != path or len(w.sequences) != len(sequences)
+                        or any(a is not b for a, b in zip(w.sequences, sequences))
+                        or w.history.current is not current or w._project_from_ui() != snapshot):
+                    raise ConflictError('The GUI changed during transfer. Inspect and try again.')
+                self._gui_ranges(candidate.current)
+                w.history.commit(candidate.current, expected_revision=args['expected_revision'])
+                w._apply_project(w.history.current)
+                return self.inspect()
+            return commit
+        return prepare
+
+    def _viewer_area(self, view):
+        w = self.window
+        result = result_viewer(w)
+        if view == 'output':
+            return result
+        if view == 'source':
+            # Timing and some comparisons reuse this widget to show processed output.
+            return w.preview_area if w.preview_area is not result else None
+        raise ValueError('View must be source or output.')
 
     def inspect(self):
         w = self.window
         sequence = w._preview_sequence()
+        views = {}
+        for name in ('source', 'output'):
+            area = self._viewer_area(name)
+            visible = area is not None and area.get_mapped()
+            view = viewport(w, area) if area is not None else w._viewports.get(w.preview_area, Viewport())
+            views[name] = {**asdict(view), 'visible': visible, 'width': area.get_width() if visible else 0,
+                           'height': area.get_height() if visible else 0}
         viewer = {
             'workspace': next((name for name, button in w.tabs.items() if button.get_active()), None),
             'clip_id': w.history.clip_id(w.active_ref) if w.active_ref is not None else None,
             'frame': w._preview_index,
             'frame_space': 'output' if w._preview_timing else 'source',
             'frame_count': w._preview_timing.output_frames if w._preview_timing else sequence.frame_count if sequence else 0,
-            'preview_ready': w.preview_pixbuf is not None and w._still_runner is None,
+            'preview_ready': (w.preview_pixbuf is not None and w._still_runner is None and w._still_pending is None
+                              and not w._still_error and w._preview_path is not None and w._preview_path == w._shown_path),
             'playing': w._playing,
             'preparing_playback': w._playback_building or w._playback_pending is not None or w.timeline_editor._resume is not None,
-            'viewports': {name: {**asdict(w._viewports.get(area, Viewport())),
-                                'width': area.get_width(), 'height': area.get_height()}
-                          for name, area in [('source', w.preview_area), ('output', w.output_area)]},
+            'viewports': views,
+            'quality': w.proof.quality,
+            'final_result': (w.tabs['Export'].get_active() or
+                             w.tabs['Timing'].get_active() and not w._deflicker_visible() or
+                             w.tabs['Framing'].get_active() and w.proof.final),
+            'tool': w.inspector.active,
+            'view_mode': w._view_mode,
+            'comparison': w.tool_settings.mode or ('before' if w._comparing() else None),
         }
         state = {'session_id': w.history.session_id, 'revision': w.history.revision,
                  'project': {**w.history.inspect(), 'path': str(w.project_path) if w.project_path else None},
@@ -88,20 +165,25 @@ class GuiControl:
                   'history': ('session_id', 'expected_revision', 'action'),
                   'viewer': ('session_id', 'expected_revision', 'expected_view_revision', 'patch'),
                   'capture': ('session_id', 'expected_revision', 'expected_view_revision', 'view'),
-                  'file': ('session_id', 'expected_revision', 'action', 'path', 'overwrite', 'discard', 'review', 'choices'),
+                  'file': ('session_id', 'expected_revision', 'action', 'path', 'overwrite', 'discard', 'review', 'choices', 'allow_upgrade'),
                   'playback': ('session_id', 'expected_revision', 'action'),
                   'export': ('session_id', 'expected_revision', 'action', 'overwrite'),
                   'operation': ('operation_id',)}
         if action not in fields:
             raise ValueError('Unknown GUI operation.')
         args = _object(request['arguments'], fields[action])
+        if action == 'file':
+            args = {'allow_upgrade': False, **args}
         if set(args) != set(fields[action]):
             raise ValueError('Missing GUI arguments.')
         scope = FileScope(request['read_roots'], request['write_roots'])
         if action == 'operation':
             return self._operation_status(args['operation_id'], scope)
         self._scope(scope, w.history.current)
-        self._scope(scope, w._project_from_ui())
+        # A half-typed size is not a valid Project. Inspect the committed state
+        # and still allow playback stop or cancellation of the frozen export.
+        if not self._pending_output():
+            self._scope(scope, w._project_from_ui())
         if action == 'inspect':
             return self.inspect()
         if args['session_id'] != w.history.session_id:
@@ -114,18 +196,20 @@ class GuiControl:
             w.play_button.set_active(False)
             return self.inspect()
         if action == 'export' and args['action'] == 'cancel':
-            if not w._rendering:
-                raise ValueError('No GUI export is running.')
+            if type(args['overwrite']) is not bool:
+                raise ValueError('Export overwrite must be a boolean.')
+            project = getattr(w, '_export_snapshot', None)
+            review = getattr(w, '_export_review', None)
+            if not w._rendering or project is None or review is None:
+                raise ValueError('No immediate GUI export is running. Cancel queued jobs through the delivery queue.')
             if not self.operation or self.operation['kind'] != 'export' or self.operation['state'] != 'running':
-                project = w._export_snapshot
                 self._scope(scope, project)
-                w._export_completion = self._begin('export', project)
+                w._export_completion = self._begin('export', project, _export_access(scope, review))
             self._operation_status(self.operation['id'], scope)
             w._cancel()
             return self._operation_status(self.operation['id'], scope)
         allow_playback = action == 'export' and args['action'] == 'start'
-        if self._busy() and not (allow_playback and not (w._scan_busy or w._saving or w._rendering or self._unfinished()
-                or self.operation and self.operation['state'] == 'running')):
+        if self._busy(allow_playback=allow_playback):
             raise RuntimeError('GUI is busy or has unfinished edits; finish or stop the active operation first.')
         if action in {'viewer', 'capture'} and args['expected_view_revision'] != self.inspect()['view_revision']:
             raise ConflictError('GUI viewer changed; inspect again.')
@@ -149,7 +233,10 @@ class GuiControl:
             self._scope(scope, candidate.current)
             self._gui_ranges(candidate.current)
             w.history.commit(candidate.current, expected_revision=args['expected_revision'])
-            w._apply_project(w.history.current)
+            if 'duplicate_edit' in args['patch']:
+                w._apply_duplicated_project(w.history.current)
+            else:
+                w._apply_project(w.history.current)
         elif action == 'history':
             direction = args['action']
             if direction not in {'undo', 'redo'}:
@@ -179,7 +266,7 @@ class GuiControl:
             cancelled = result.get('cancelled', False) or bool(error and 'cancelled' in str(error).lower())
             self.operation['state'] = 'cancelled' if cancelled else 'failed' if error or result.get('success') is False else 'succeeded'
             self.operation['result'] = result
-            if self.operation['state'] == 'succeeded' and kind in {'new', 'open', 'import', 'relink'}:
+            if self.operation['state'] == 'succeeded' and kind in {'new', 'open', 'import', 'add', 'relink'}:
                 self.operation_project = self.window.history.current
         return complete
 
@@ -204,10 +291,12 @@ class GuiControl:
         from .app import _ScanRequest
         w = self.window
         kind = args['action']
-        if kind not in {'new', 'open', 'import', 'save', 'relink_review', 'relink'}:
+        if kind not in {'new', 'open', 'import', 'add', 'save', 'relink_review', 'relink'}:
             raise ValueError('Unknown GUI file action.')
         if type(args['overwrite']) is not bool or type(args['discard']) is not bool:
             raise ValueError('Overwrite/discard must be booleans.')
+        if type(args.get('allow_upgrade', False)) is not bool or args.get('allow_upgrade') and kind != 'save':
+            raise ValueError('allow_upgrade must be a boolean and applies only to save.')
         if args['overwrite'] and kind != 'save' or args['discard'] and kind not in {'new', 'open', 'import'}:
             raise ValueError('Overwrite applies to save; discard applies to new/open/import.')
         if kind not in {'relink', 'relink_review'} and (args['review'] is not None or args['choices'] is not None):
@@ -222,13 +311,18 @@ class GuiControl:
         path = None
         if args['path'] is not None:
             path = (scope.write if kind == 'save' else scope.read)(args['path'])
-        if kind in {'open', 'import', 'relink_review'} and path is None:
+        if kind in {'open', 'import', 'add', 'relink_review'} and path is None:
             raise ValueError('This file action requires an absolute path.')
+        if kind == 'import' and not args['discard'] and requires_replacement(project, path):
+            raise ValueError('Import would replace the current sequences and edits. Explicitly set discard=true.')
         paths = [('write' if kind == 'save' else 'read', path)] if path else []
         if kind == 'save':
             path = path or (scope.write(w.project_path) if w.project_path else None)
             if path is None:
                 raise ValueError('Choose a project path for Save As.')
+            if (w._project_file and path != w._project_file.path
+                    and (args['path'] is None or Path(args['path']).expanduser().absolute() == w._project_file.path)):
+                raise ValueError('The project folder changed. Reopen or save to a new file.')
             from .cli import _preview_replaces_source
             if _preview_replaces_source(project, w.sequences, path):
                 raise ValueError('A project cannot replace a source frame.')
@@ -236,7 +330,8 @@ class GuiControl:
                 if os.path.lexists(path) and not args['overwrite']:
                     raise FileExistsError('Project exists; explicit overwrite is required.')
             complete = self._begin('save', project, [('write', path)])
-            w._write_project(path, overwrite=args['overwrite'], completion=complete, scope=scope)
+            w._write_project(path, overwrite=args['overwrite'], completion=complete, scope=scope,
+                             allow_upgrade=args.get('allow_upgrade', False))
             return self._operation_status(self.operation['id'], scope)
         if kind == 'new':
             complete = self._begin('new', project)
@@ -261,29 +356,33 @@ class GuiControl:
             if self._unfinished(): raise RuntimeError('Finish GUI edits before applying a file operation.')
             self._scope(scope, candidate)
             self._gui_ranges(candidate)
-        request = _ScanRequest(kind.replace('_', '-'), root=str(path) if kind == 'import' else '',
+        request = _ScanRequest(kind.replace('_', '-'), root=str(path) if kind in {'import', 'add'} else '',
             path=path if kind == 'open' else None, project=project, review=review, choices=args['choices'],
+            replace_existing=kind == 'import' and args['discard'],
             revision=w.history.revision, session_id=w.history.session_id, scope=scope,
             completion=complete, validate=validate)
         w._request_scan(request)
         return self._operation_status(self.operation['id'], scope)
 
     def _export(self, args, scope):
-        from .rendering import planned_outputs
+        from .photo_export import review_photo_output
+        from .rendering import review_outputs
+        from .variants import active
         w = self.window
         if args['action'] != 'start' or type(args['overwrite']) is not bool:
             raise ValueError('Export action must be start/cancel with a boolean overwrite.')
         project = w._project_from_ui()
-        outputs = planned_outputs(project, w.sequences, project.output_folder)
-        for path in outputs:
-            scope.write(path)
-            if w.project_path and path.resolve() == w.project_path.resolve():
-                raise ValueError('Export cannot replace the GUI project file.')
+        if active(project).kind == 'photos':
+            review = review_photo_output(project, w.sequences, project.output_folder, project_path=w.project_path)
+        else:
+            review = review_outputs(project, w.sequences, project.output_folder, project_path=w.project_path)
+        paths = _export_access(scope, review)
+        for path in review.paths:
             if os.path.lexists(path) and not args['overwrite']:
                 raise FileExistsError('Export exists; explicit overwrite is required.')
-        complete = self._begin('export', project, [('write', path) for path in outputs])
-        w._render_selected(overwrite=args['overwrite'], completion=complete)
-        if not w._rendering:
+        complete = self._begin('export', project, paths)
+        w._render_selected(overwrite=args['overwrite'], completion=complete, reviewed=review)
+        if not w._rendering and self.operation['state'] == 'running':
             complete(None, 'GUI export was not admitted.')
         return self._operation_status(self.operation['id'], scope)
 
@@ -303,8 +402,8 @@ class GuiControl:
         if len(actions) != 1 or ('view' in patch and not actions <= {'zoom', 'pan'}):
             raise ValueError('Choose exactly one viewer action; view is only used with zoom or pan.')
         if 'workspace' in patch:
-            if patch['workspace'] not in {'Sequences', 'Framing', 'Timing'}:
-                raise ValueError('Workspace must be Sequences, Framing or Timing.')
+            if patch['workspace'] not in {'Sequences', 'Framing', 'Timing', 'Export'}:
+                raise ValueError('Workspace must be Sequences, Framing, Timing or Export.')
             w.tabs[patch['workspace']].set_active(True)
             return
         if 'clip_id' in patch:
@@ -321,18 +420,13 @@ class GuiControl:
                 raise ValueError('Frame is outside the current clip/viewer range.')
             w.preview_slider.set_value(frame)
             return
-        view = patch.get('view', 'source')
-        if view not in {'source', 'output'}:
-            raise ValueError('View must be source or output.')
-        area = w.preview_area if view == 'source' else w.output_area
-        if not w._viewer_enabled() or not area.get_mapped() or w.preview_pixbuf is None:
-            raise ValueError('Open a visible Sequences/Framing viewer with a loaded photo first.')
+        area = self._viewer_area(patch.get('view', 'source'))
+        if area is None or not w._viewer_zoomable() or not area.get_mapped() or w.preview_pixbuf is None:
+            raise ValueError('Open the requested source or output viewer with a loaded photo first.')
         if 'zoom' in patch:
             choices = {'fit': 'fit', 'actual': 'actual', 'in': 2, 'out': .5}
             if not isinstance(patch['zoom'], str) or patch['zoom'] not in choices:
                 raise ValueError('Zoom must be fit, actual, in or out.')
-            if patch['zoom'] == 'actual' and view != 'source':
-                raise ValueError('Actual source pixels are available in the source viewer only.')
             w._viewer_zoom(area, choices[patch['zoom']])
         else:
             pan = patch['pan']
@@ -344,22 +438,25 @@ class GuiControl:
             w._queue_detail()
 
     def _capture(self, view):
-        from gi.repository import Gtk
+        from gi.repository import Graphene, Gtk
         w = self.window
-        if view not in {'source', 'output'}:
-            raise ValueError('View must be source or output.')
-        area = w.preview_area if view == 'source' else w.output_area
-        if not area.get_mapped() or not self.inspect()['viewer']['preview_ready']:
+        area = self._viewer_area(view)
+        if area is None or not area.get_mapped() or not self.inspect()['viewer']['preview_ready']:
             raise RuntimeError('Viewer is hidden or still loading; inspect and retry when ready.')
         width, height = area.get_width(), area.get_height()
         if not 0 < width * height <= 4_000_000:
             raise ValueError('Viewer capture exceeds four million pixels; reduce the window size.')
         capture = Gtk.Snapshot()
-        Gtk.WidgetPaintable.new(area).snapshot(capture, width, height)
+        # GtkWidgetPaintable includes the viewport's CSS border. Asking it to fit
+        # that into the content size resamples every pixel, even at 1:1.
+        paintable = Gtk.WidgetPaintable.new(area)
+        outer_w, outer_h = paintable.get_intrinsic_width(), paintable.get_intrinsic_height()
+        paintable.snapshot(capture, outer_w, outer_h)
         node = capture.to_node()
         if node is None:
             raise RuntimeError('Viewer has not drawn yet; inspect and retry.')
-        texture = w.get_renderer().render_texture(node, None)
+        content = Graphene.Rect().init((outer_w - width) // 2, (outer_h - height) // 2, width, height)
+        texture = w.get_renderer().render_texture(node, content)
         png = texture.save_to_png_bytes().get_data()
         if len(png) > 2 * 1024**2:
             raise ValueError('Viewer PNG exceeds 2 MiB; reduce the window size.')

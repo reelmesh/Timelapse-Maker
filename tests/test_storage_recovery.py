@@ -73,8 +73,11 @@ def test_published_sync_failure_retains_binding_and_allows_explicit_retry(tmp_pa
     if existing:
         session.save(path)
     session.commit(Project(input_folder="edited"))
+    sync_directory = _storage._sync_directory
+
     def fail_sync(parent):
-        assert parent == tmp_path
+        if parent != tmp_path:  # The backup must be durable before the project can be replaced.
+            return sync_directory(parent)
         raise OSError(error, "directory sync failed")
     with monkeypatch.context() as patch:
         patch.setattr(_storage, "_sync_directory", fail_sync)

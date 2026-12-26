@@ -184,7 +184,8 @@ def test_report_is_sanitized(monkeypatch, tmp_path):
     policy = choose(LAPTOP, READY, contained=True)
     report = diagnose_report(LAPTOP, READY, policy, {'cgroup': f'{home}/x owned by alice'})
     assert 'alice' not in report and str(home) not in report
-    assert '~/x owned by <user>' in report and '~/src/app.py' in report
+    assert 'cgroup: <path>' in report and 'File "app.py"' in report
+    assert '~/x' not in report and '~/src/' not in report
     assert 'stalled 3.1 s' in report and 'old' not in report.split('Newest stall dump:')[1]
     assert 'Quadro RTX 3000' in report and 'Tested' in report and 'Timelapse Maker' in report
 

@@ -2,6 +2,14 @@ import pytest
 
 
 @pytest.fixture(autouse=True)
+def private_application_state(tmp_path, monkeypatch):
+    """Keep recovery prompts, recent projects and queue data out of the user's workspace."""
+    # Window construction checks untitled recovery copies before any project is opened.
+    # More specific fixtures can still supply their own state root for a test.
+    monkeypatch.setenv("XDG_STATE_HOME", str(tmp_path / "state"))
+
+
+@pytest.fixture(autouse=True)
 def private_export_lock(tmp_path, monkeypatch):
     """Exports take a machine-wide lock; tests must not contend with a real export running on this machine."""
     from timelapse_maker import rendering

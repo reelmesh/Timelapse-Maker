@@ -10,7 +10,7 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile, TemporaryDirectory
 
 
-def _rename_noreplace(source, destination):
+def _rename_noreplace(source, destination, directory_fd=None):
     if not sys.platform.startswith("linux"):
         return False
     rename = getattr(ctypes.CDLL(None, use_errno=True), "renameat2", None)
@@ -21,7 +21,8 @@ def _rename_noreplace(source, destination):
         raise ValueError("embedded null byte")
     rename.argtypes = [ctypes.c_int, ctypes.c_char_p, ctypes.c_int, ctypes.c_char_p, ctypes.c_uint]
     rename.restype = ctypes.c_int
-    if rename(-100, paths[0], -100, paths[1], 1) == 0:  # AT_FDCWD, RENAME_NOREPLACE
+    directory = -100 if directory_fd is None else directory_fd  # AT_FDCWD
+    if rename(directory, paths[0], directory, paths[1], 1) == 0:  # RENAME_NOREPLACE
         return True
     error = ctypes.get_errno()
     if error in (errno.ENOSYS, errno.EINVAL, errno.EOPNOTSUPP):
@@ -29,16 +30,22 @@ def _rename_noreplace(source, destination):
     raise OSError(error, os.strerror(error), str(destination))
 
 
-def publish_file(temporary, destination, *, overwrite):
-    """Publish a completed same-filesystem file without exposing partial contents."""
+def publish_file(temporary, destination, *, overwrite, directory_fd=None):
+    """Atomically publish a complete file. An optional parent descriptor anchors both relative paths."""
+    relative = {}
+    if directory_fd is not None:
+        for path in (Path(temporary), Path(destination)):
+            if path.is_absolute() or '..' in path.parts:
+                raise ValueError("Anchored publication requires paths relative to the reviewed folder.")
+        relative = dict(src_dir_fd=directory_fd, dst_dir_fd=directory_fd)
     if overwrite:
-        os.replace(temporary, destination)
+        os.replace(temporary, destination, **relative)
     elif os.name == "nt":
-        os.rename(temporary, destination)  # Windows rename refuses an existing target.
-    elif not _rename_noreplace(temporary, destination):
+        os.rename(temporary, destination, **relative)  # Windows rename refuses an existing target.
+    elif not _rename_noreplace(temporary, destination, directory_fd):
         # Older kernels/filesystems may support atomic links but not no-replace rename.
-        os.link(temporary, destination)
-        os.unlink(temporary)
+        os.link(temporary, destination, **relative)
+        os.unlink(temporary, dir_fd=directory_fd)
 
 
 def atomic_write_text(path: Path | str, text: str, *, overwrite: bool = True) -> None:

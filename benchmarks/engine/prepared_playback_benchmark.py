@@ -141,11 +141,11 @@ def main():
         begin = time.monotonic(); original_request(path, play_index=play_index)
         requests[window._still_generation] = begin
         while len(requests) > 4: requests.popitem(last=False)
-    def done(generation, pixbuf, size, error, file_bytes=None):
+    def done(generation, pixbuf, size, error, *details):
         nonlocal last_presented, previous_ready, frame_order_correct
         current = generation == window._still_generation
         requested_index = window._play_requested_index
-        result = original_done(generation, pixbuf, size, error, file_bytes)
+        result = original_done(generation, pixbuf, size, error, *details)
         if current:
             if error: abort.append(error)
             row = {'generation': generation, 'phase': phase,

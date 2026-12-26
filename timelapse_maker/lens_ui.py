@@ -2,6 +2,7 @@
 from dataclasses import replace
 from math import isfinite
 from gi.repository import Gtk
+from .window_lifetime import own_controller
 from .export_ui import Choice
 from .palette import GUIDE, rgba
 from .lens import camera_choices, camera_lenses, lens_choices, select_lens_profile, matched_lens_name, validate_lens
@@ -31,7 +32,7 @@ class LensEditor(Gtk.Box):
         self.focal=Gtk.Entry(width_chars=7,max_width_chars=7)
         self.focal.connect('changed',lambda w:self.typed(w,'focal'))
         self.focal.connect('activate',lambda *_:self.finish_entry())
-        focus=Gtk.EventControllerFocus();focus.connect('leave',lambda *_:self.finish_entry());self.focal.add_controller(focus)
+        focus=Gtk.EventControllerFocus();focus.connect('leave',lambda *_:self.finish_entry());own_controller(self.focal, focus)
         form.attach(_label('Focal length · mm',self.focal),0,2,1,1);form.attach(self.focal,1,2,1,1)
         self.focal.set_halign(Gtk.Align.START)
         self.crop=Gtk.Label(css_classes=['dim-label'],xalign=0,wrap=True);form.attach(self.crop,1,3,1,1)
@@ -66,7 +67,7 @@ class LensEditor(Gtk.Box):
         self.slider.connect('value-changed',lambda w:self.change(lens_manual_amount=w.get_value()))
         self.amount=Gtk.Entry(width_chars=7,max_width_chars=7)
         self.amount.connect('changed',self.typed);self.amount.connect('activate',lambda *_:self.finish_entry())
-        focus=Gtk.EventControllerFocus();focus.connect('leave',lambda *_:self.finish_entry());self.amount.add_controller(focus)
+        focus=Gtk.EventControllerFocus();focus.connect('leave',lambda *_:self.finish_entry());own_controller(self.amount, focus)
         row=Gtk.Box(spacing=8);row.append(self.slider);row.append(self.amount)
         form.attach(_label('Amount',self.amount),0,10,1,1);form.attach(row,1,10,1,1)
         self.grid=Gtk.CheckButton(label='Grid');self.grid.set_active(True)

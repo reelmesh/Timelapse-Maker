@@ -1,0 +1,236 @@
+{
+  "application": {
+    "app_id": "io.github.reelmesh.TimelapseMaker",
+    "assets": 39,
+    "launcher_sha256": "5b6521fa83dd4b8b741a7fe907f84029f77377440f767539e85566a484b0362e",
+    "modules": 135,
+    "python": "python3.14",
+    "schema_keys": 38
+  },
+  "auxiliary": {
+    "libavdevice.so.62.3.103": "1fdc53e171b5e31bf2a344ebee2feb7f7a98ef9705355559edb6088b17e5b904",
+    "libswresample.so.6.3.103": "b90202d3b97db95f554bab57b24151a42c5faf112d3695de94168c862d9a8243",
+    "libx265.a": "0ac86e79ca8e18156f0c999c6cf1406d70576c54c435d70d86a3c9d93986635f"
+  },
+  "bundled": {
+    "libavcodec.so.62": "beadbd760413d6b9909f4f19982046aed6bc25d1938a70f52ea548908a2bbb43",
+    "libavfilter.so.11": "9e05c2a3bc1fc5040cfcbff977a000c0ef257c969bc2059c88b4ca66fae5bddc",
+    "libavformat.so.62": "f5d7b9b19c6f1eecfba1971598682eb67b0782d0f08aca276bffdd5d050828f5",
+    "libavutil.so.60": "f83561428cbe1e162e17ced2d4b4ce0f8416f2744a5cb0cf1fa4c3c726fe677a",
+    "libswscale.so.9": "774c83ba8ee642e619a6dabb14f568475fe34d670709b2ce5838af9214559f43",
+    "libx264.so.165": "59048175f4776d83f9cba41050d8b321e5a23d99d4176d4ac57fa2fecda001b0",
+    "libx265.so.216": "17b5dde026dcfa455413f59f00f84e609f26c0cd7d53b2193da85f6e9f12bc38"
+  },
+  "development_backups": [],
+  "manifest_sha256": "ee9f92f7327786130999c961b7cf31f384e8b3096bb71ddb23f5417351b5d98a",
+  "optional_gpu_files": {
+    "timelapse-cuda.so": "b28f3d067a5be996e6da7a26de287dfbea95c759c6611dc9e06d932fde6612c2",
+    "timelapse-kernels.ptx": "5b14b648e52acdfd212942954f2455cdae33c15e213e21d902057ba26f9604bb",
+    "timelapse-spatial.ptx": "59263ade2e7761550b296bd271601a25e8b21a449391293ac2aeae0cd946f35b"
+  },
+  "pins": {
+    "ffmpeg": {
+      "archive": "ffmpeg-8.1.3.tar.xz",
+      "notices": {
+        "COPYING.GPLv2": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643",
+        "COPYING.GPLv3": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903",
+        "COPYING.LGPLv2.1": "246041b6ecf9bc32d718a62c57877c78b5eb397b6467e74ed7ae2626ab189c30",
+        "COPYING.LGPLv3": "da7eabb7bafdf7d3ae5e9f223aa5bdc1eece45ac569dc21b3b037520b4464768",
+        "LICENSE.md": "2e1d16c72fd74e12063776371da757322f8b77589386532f4fd8634bde7de1af"
+      },
+      "sha256": "7138d28c96d9d3e3af4ee3d8cad72741f8ffb40da90c1112235dea3ecd3178a3"
+    },
+    "nv-codec-headers": {
+      "archive": "nv-codec-headers-13.0.19.1.tar.gz",
+      "notices": {
+        "README": "cb55c8f0feaf250e8bb9313b71ba7727a093788c14ce736422214d0fc974c3b9",
+        "dynlink_cuda.h": "c970d5817120ea481ba29b9c603bdc9a386985d9fc98a47f6588030dcdba87c1",
+        "dynlink_cuviddec.h": "1244165ea5521d4be865995eb1c49b8910f755d0ca35004e1c4010ef7f612143",
+        "dynlink_loader.h": "dfbee3396c3fa92bff8a47ca600a698dea9f7bbad84a77343762fea362c35dd0",
+        "dynlink_nvcuvid.h": "2141dade75f3178520092dce2c02df9b47c4b19036b56bb9316bd83a07bf16f1",
+        "nvEncodeAPI.h": "4fe4094541ef0f8a13249d97a8692dc5f835a6e9dd42eeadb3e2f7321d54dc7e"
+      },
+      "sha256": "eab9d02d461035a4baded23d4f2e2834e5b17934820b79cea45baaf0c85383eb"
+    },
+    "x264": {
+      "archive": "x264-0480cb05fa188d37ae87e8f4fd8f1aea3711f7ee.tar.gz",
+      "notices": {
+        "COPYING": "32b1062f7da84967e7019d01ab805935caa7ab7321a7ced0e30ebe75e5df1670"
+      },
+      "sha256": "d0967a1348c85dfde363bb52610403be898171493100561efa0dd05d5fd1ae50"
+    },
+    "x265": {
+      "archive": "x265_4.2.tar.gz",
+      "notices": {
+        "COPYING": "d8afb1bcc7a2cfc603683b168d6987ef0a48e59e0da3693bf55c5d33b67e2b49"
+      },
+      "sha256": "40b1ea0453e0309f0eba934e0ddf533f8f6295966679e8894e8f1c1c8d5e1210"
+    }
+  },
+  "platform_manifest_sha256": "2c02a861ede9599a0d4f166a3d1164010706efa763c3997c4a534517af40f488",
+  "release_ready": false,
+  "runtime": {
+    "aom": {
+      "git_in_capture_index": false,
+      "libraries": {
+        "libaom.so.3": "7757d3160acf371af44a5273efc2e99eb4d66b444a925ff0c90d13c157e142a6"
+      },
+      "notice_sha256": "4764a286d8b2faeaf42f4418e7d7a28d58fc8fd4d00a3d0a7f44b0a4099de7f2",
+      "sources": [
+        {
+          "commit": "v3.15.3-0-gb141d9c45db236335351c8a4b2a14b3ade27c937",
+          "type": "git",
+          "url": "https://aomedia.googlesource.com/aom.git",
+          "x-cpe": {
+            "product": "aom",
+            "version": "3.15.3"
+          }
+        },
+        {
+          "path": "patches/aom/disable-aom-static.patch",
+          "type": "patch"
+        }
+      ],
+      "version": "3.15.3"
+    },
+    "dav1d": {
+      "git_in_capture_index": true,
+      "libraries": {
+        "libdav1d.so.7": "8b7959b2e86ea6c93fa062bcbff622b776fe77b90c0013f9c8a91c8920cfc568"
+      },
+      "notice_sha256": "dd92c3c2247c5651606fc23a5e2d6a1ebc5ace9a3e49cbde0e12f05ad1cb1ee5",
+      "sources": [
+        {
+          "commit": "1.5.4-0-g54706fc6bc0cdecab7e9593974a4039cc038fca7",
+          "type": "git",
+          "url": "https://code.videolan.org/videolan/dav1d.git",
+          "x-cpe": {
+            "product": "dav1d",
+            "version": "1.5.4"
+          }
+        }
+      ],
+      "version": "1.5.4"
+    },
+    "lcms": {
+      "git_in_capture_index": true,
+      "libraries": {
+        "liblcms2.so.2": "89a64ae495d4df0fff287f24743e236c6b7b5636cf616acb7784c61dbe25e6be"
+      },
+      "notice_sha256": "6dbd60437f8ef91d8de1f08ad75882547fd4931bfcc3566a0735f28db1484d31",
+      "sources": [
+        {
+          "commit": "lcms2.19.1-0-g21c582a594fe5279f90c0b93437c398f93bf62b0",
+          "type": "git",
+          "url": "https://github.com/mm2/Little-CMS.git",
+          "x-cpe": {
+            "product": "Little-CMS",
+            "version": "2.19.1"
+          }
+        }
+      ],
+      "version": "2.19.1"
+    },
+    "libva": {
+      "git_in_capture_index": true,
+      "libraries": {
+        "libva-drm.so.2": "7aebc8fb6919e24d6a1f4c324402e3de702c5501bb6370b1a4b0cd28ffd08a6a",
+        "libva.so.2": "8d9210f6575e752eb5cfec9f168c058c45ca98adf6005600ae913d2593894487"
+      },
+      "notice_sha256": "c86a782ee845b52472dae9b9d79fb915d333628ac0efe49cdce63644814931de",
+      "sources": [
+        {
+          "commit": "2.24.1-0-g710eb465c6277ee2cac3e6948767b01eebe7e77a",
+          "type": "git",
+          "url": "https://github.com/intel/libva.git",
+          "x-cpe": {
+            "product": "libva",
+            "version": "2.24.1"
+          }
+        }
+      ],
+      "version": "2.24.1"
+    },
+    "libvpx": {
+      "git_in_capture_index": true,
+      "libraries": {
+        "libvpx.so.12": "e63928ff0d943e99c04f057656d5cbf68c6d14760d776a28c0ff8f810928a3f1"
+      },
+      "notice_sha256": "8267348d5af1262c11d1a08de2f5afc77457755f1ac658627dd9acf71011d615",
+      "sources": [
+        {
+          "commit": "v1.17.0-0-g6df3ec34557879fff673706f4a1d9fbd0f3a6f0e",
+          "type": "git",
+          "url": "https://chromium.googlesource.com/webm/libvpx.git",
+          "x-cpe": {
+            "product": "libvpx",
+            "version": "1.17.0"
+          }
+        }
+      ],
+      "version": "1.17.0"
+    },
+    "libwebp": {
+      "git_in_capture_index": true,
+      "libraries": {
+        "libwebp.so.7": "75ce99f35be9bb394deb562244a137ab0449e83f3ec2ffc49c00d75554352268",
+        "libwebpmux.so.3": "7aa7a1acc7a49f5cdfd876491b6d4ea5c41e7c74db0fcaf945b65265de0aeb66"
+      },
+      "notice_sha256": "5aec868f669e384a22372a4e8a1a6cd7d44c64cd451f960ca69cc170d1e13acf",
+      "sources": [
+        {
+          "commit": "v1.6.0-0-g4fa21912338357f89e4fd51cf2368325b59e9bd9",
+          "type": "git",
+          "url": "https://chromium.googlesource.com/webm/libwebp.git",
+          "x-cpe": {
+            "product": "libwebp",
+            "version": "1.6.0"
+          }
+        }
+      ],
+      "version": "1.6.0"
+    },
+    "xz": {
+      "git_in_capture_index": true,
+      "libraries": {
+        "liblzma.so.5": "e36022cd11163e449ee48d20a32ea228fd560355be72e4aeab69fae2dcaa1ca9"
+      },
+      "notice_sha256": "616a3ad264ce29b8f1cb97e53037b139d406899ca8d1f799651e17bfa09830b8",
+      "sources": [
+        {
+          "commit": "v5.8.4-0-gd3e650e63c110e830fd5391e7f8b45df0b91d3da",
+          "type": "git",
+          "url": "https://github.com/tukaani-project/xz.git",
+          "x-cpe": {
+            "product": "xz",
+            "version": "5.8.4"
+          }
+        }
+      ],
+      "version": "5.8.4"
+    },
+    "zlib-ng": {
+      "git_in_capture_index": true,
+      "libraries": {
+        "libz.so.1": "627c5fa735ff7557e14c595871010c09d6b6b7eaa470c9b70b695c5e82adf00c"
+      },
+      "notice_sha256": "6c9f0d975b41afaa34d22f55bb8986ce69e5cb7ad327cb2b28820cd425edf5ee",
+      "sources": [
+        {
+          "commit": "2.3.3-0-g12731092979c6d07f42da27da673a9f6c7b13586",
+          "type": "git",
+          "url": "https://github.com/zlib-ng/zlib-ng.git",
+          "x-cpe": {
+            "product": "zlib-ng",
+            "version": "2.3.3"
+          }
+        }
+      ],
+      "version": "2.3.3"
+    }
+  },
+  "scope": "Static application and native media input checks only",
+  "sdk_manifest_sha256": "d560d08da86a62b15d662504f88c2abbaeaf1992fab079cf1e6c8f75a67f918b",
+  "worker_interpreter": "/lib64/ld-linux-x86-64.so.2",
+  "worker_sha256": "7168100dd46fdfed85fef5380d7a7acf52c821cf333984bd42745fa6d93be69f"
+}

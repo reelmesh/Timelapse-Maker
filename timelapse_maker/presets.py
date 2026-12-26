@@ -9,10 +9,12 @@ from pathlib import Path
 import stat
 
 from ._storage import atomic_write_text
+from .delivery_options import ADVANCED_FIELDS
 from .engine import RenderSettings, render_settings_from_dict
 
 
-EXPORT_FIELDS = ("codec_id", "crf", "scale", "custom_width", "custom_height", "output_fps")
+EXPORT_FIELDS = ("codec_id", "crf", "scale", "custom_width", "custom_height", "scale_policy",
+                 "output_fps", "rate", "timecode", *ADVANCED_FIELDS)
 EXPORT_BUILTINS = {
     "ProRes master": RenderSettings(codec_id="prores_mov"),
     "MP4 for sharing": RenderSettings(crf=20, scale="1080p"),

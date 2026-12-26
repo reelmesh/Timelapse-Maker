@@ -116,6 +116,29 @@ class Timeline:
         raise ValueError("Clip is not included in this timeline.")
 
 
+@dataclass(frozen=True)
+class ReviewRange:
+    """Transient output ticks. A range is half-open, even across a hold or clip boundary."""
+    ticks: range
+    windows: dict[SequenceRef, range]
+
+    @classmethod
+    def select(cls, timeline, position, *, seconds=3, markers=None):
+        if markers is not None:
+            ticks = sorted(set(markers))
+            if len(ticks) < 2:
+                raise ValueError('Set two markers on included frames to loop between them.')
+            i = min(len(ticks) - 1, max(1, bisect_right(ticks, position)))
+            start, end = ticks[i - 1], ticks[i] + 1
+        else:
+            width = min(timeline.output_frames, max(1, round(timeline.output_fps * seconds)))
+            start = min(timeline.output_frames - width, max(0, position - width // 2))
+            end = start + width
+        windows = {s.reference: range(max(0, start - s.start_frame), min(end, s.end_frame) - s.start_frame)
+                   for s in timeline.spans if s.end_frame > start and s.start_frame < end}
+        return cls(range(start, end), windows)
+
+
 def build_timeline(project: Project, sequences, *, clip_id: str | None = None) -> Timeline:
     """Build all checked clips in saved order, or one explicitly checked clip.
 

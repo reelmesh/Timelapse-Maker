@@ -1,6 +1,8 @@
 """Proxy media: viewer-sized decode plans; persistent per-clip JPEG windows built shown-clip-first within a disk budget."""
 import os
 from pathlib import Path
+from queue import Queue
+import threading
 import time
 from types import SimpleNamespace
 
@@ -81,7 +83,8 @@ def test_proxy_frames_round_trip_through_jpeg():
     assert len(decoded) == len(data) and abs(decoded[0] - 100) <= 3 and abs(decoded[-1] - 100) <= 3
 
 
-def _manager(tmp_path, monkeypatch, budget=lambda: 10**9, prepare=None, quality='medium', source=(4592, 2584)):
+def _manager(tmp_path, monkeypatch, budget=lambda: 10**9, prepare=None, quality='medium', source=(4592, 2584),
+             *, roots=None, idle_days=0, disk_allowance=None):
     built = []
     def default(sequence, start, root, runner, progress, indices, exposure, **sizing):
         built.append((sequence.prefix, start, sizing['decode_scale']))
@@ -91,8 +94,9 @@ def _manager(tmp_path, monkeypatch, budget=lambda: 10**9, prepare=None, quality=
     # Raw frames instead of JPEG: GdkPixbuf's glycin loaders cannot run in every sandbox (the CI `flatpak build`).
     monkeypatch.setattr(scrub, '_encode', lambda data, width, height, quality: bytes(data))
     monkeypatch.setattr(scrub, '_decode', _raw_decode)
-    manager = ScrubManager(tmp_path / 'proxies', quality=quality, runner_factory=_Runner,
-                           on_ready=lambda _m: None, disk_budget=budget)
+    manager = ScrubManager(roots or tmp_path / 'proxies', quality=quality, runner_factory=_Runner,
+                           on_ready=lambda _m: None, disk_budget=budget, idle_days=idle_days,
+                           disk_allowance=disk_allowance)
     return manager, built
 
 
@@ -106,6 +110,27 @@ def _grey(hit, value):
     data, width, height, source = hit
     assert (width, height, source, len(data)) == (16, 12, (4592, 2584), 16 * 12 * 3)
     return abs(data[0] - value * 2) <= 3 and abs(data[-1] - value * 2) <= 3  # JPEG is lossy
+
+
+def test_proxy_priority_waits_only_for_useful_buildable_windows():
+    clip = scrub.Clip(SimpleNamespace(frame_count=120))
+    clip.target = 48
+    clip.windows = {24: 1, 48: 1, 72: 1}
+    assert clip.pending_near_target()
+    clip.failed.add(96)
+    assert not clip.pending_near_target()
+    assert clip.pending_near_target(behind=2)
+    clip.failed.clear()
+    clip.used = (46, 90)
+    assert not clip.pending_near_target()
+    clip.used, clip.requested = None, (24, 95)
+    assert not clip.pending_near_target()
+    clip.requested, clip.over_budget = None, True
+    assert not clip.pending_near_target()
+    clip.over_budget, clip.target = False, 0
+    assert clip.pending_near_target()
+    clip.error = True
+    assert not clip.pending_near_target()
 
 
 def test_shown_clip_first_then_priority_order(tmp_path, monkeypatch):
@@ -154,6 +179,85 @@ def test_proxies_persist_until_a_photo_changes(tmp_path, monkeypatch):
         assert len(built) == 2
     finally:
         other.close()
+
+
+def _replace_same_date(path):
+    stat = path.stat()
+    replacement = path.with_suffix('.tmp')
+    replacement.write_bytes(b'y')
+    os.utime(replacement, ns=(stat.st_atime_ns, stat.st_mtime_ns))
+    replacement.replace(path)
+
+
+def test_rescan_rejects_a_same_size_same_date_replacement_and_reuses_verified_windows(tmp_path, monkeypatch):
+    manager, built = _manager(tmp_path, monkeypatch)
+    sequence = _sequence(tmp_path, 'A', 25)
+    try:
+        manager.set_clips([('a', sequence)], 'a')
+        _drain(manager)
+        folder = manager.clip('a').directory
+        signature = manager.clip('a').signature
+        _replace_same_date(sequence.frames[-1])
+        assert proxy_coverage(folder.parent, [sequence], 'medium').missing == 1
+        built.clear()
+        manager.set_clips([('a', _sequence(tmp_path, 'A', 25))], 'a')
+        assert manager.frame('a', 0) is None
+        _drain(manager)
+        assert manager.clip('a').directory == folder
+        assert manager.clip('a').signature != signature and len(built) == 2
+        built.clear()
+        manager.set_clips([('a', _sequence(tmp_path, 'A', 25))], 'a')
+        _drain(manager)
+        assert not built and manager.status('a').state == 'cached'
+    finally:
+        manager.close()
+
+
+def test_old_proxy_without_revision_is_rebuilt_and_live_readers_are_protected(tmp_path, monkeypatch):
+    import json
+    sequence = _sequence(tmp_path, 'A', 10)
+    first, _ = _manager(tmp_path, monkeypatch)
+    first.set_clips([('a', sequence)], 'a')
+    _drain(first)
+    folder = first.clip('a').directory
+    first.close()
+    meta = folder / 'meta.json'
+    legacy = json.loads(meta.read_text())
+    del legacy['source_signature']
+    meta.write_text(json.dumps(legacy))
+    current, built = _manager(tmp_path, monkeypatch)
+    try:
+        current.set_clips([('a', sequence)], 'a')
+        _drain(current)
+        assert len(built) == 1 and json.loads(meta.read_text())['source_signature']
+        _replace_same_date(sequence.frames[0])
+        other, _ = _manager(tmp_path, monkeypatch)
+        try:
+            other.set_clips([('a', sequence)], 'a')
+            _drain(other)
+            assert other.status('a').state == 'failed' and other.frame('a', 0) is None
+            assert (folder / 'w000000.ptmproxy').is_file()
+        finally:
+            other.close()
+    finally:
+        current.close()
+
+
+def test_source_changed_during_decode_never_publishes_a_window(tmp_path, monkeypatch):
+    def prepare(sequence, start, *args, **kwargs):
+        _replace_same_date(sequence.frames[start])
+        return _Chunk(start)
+
+    sequence = _sequence(tmp_path, 'A', 10)
+    manager, _ = _manager(tmp_path, monkeypatch, prepare=prepare)
+    try:
+        manager.set_clips([('a', sequence)], 'a')
+        _drain(manager)
+        assert manager.status('a').state == 'failed'
+        assert not list(manager.root.rglob('*.ptmproxy'))
+        assert not list(manager.root.rglob('meta.json'))
+    finally:
+        manager.close()
 
 
 def test_budget_leaves_the_last_clips_out_but_the_shown_clip_builds(tmp_path, monkeypatch):
@@ -288,7 +392,7 @@ def test_failed_window_skipped_stale_window_dropped_and_outside_output_last(tmp_
     built = []
     def prepare(sequence, start, root, runner, progress, indices, exposure, **sizing):
         built.append((sequence.prefix, start))
-        if (sequence.prefix, start) == ('A', 24) and sizing['decode_scale'] == 1:
+        if (sequence.prefix, start) == ('A', 24) and built.count(('A', 24)) == 1:
             raise ValueError('corrupt frame')
         return _Chunk(start)
     manager, _ = _manager(tmp_path, monkeypatch, prepare=prepare)
@@ -299,7 +403,19 @@ def test_failed_window_skipped_stale_window_dropped_and_outside_output_last(tmp_
         manager.clip('a').decode_scale = 1
         _drain(manager)
         assert manager.clip('a').failed == {24} and list(manager.clip('a').windows) == [0]  # only that window
-        assert manager.status('a').state == 'cached'  # failed only if nothing builds
+        assert manager.status('a')[:3] == ('failed', 24, 48)
+        manager.pause()
+        assert not manager.retry_failed('a')
+        manager.resume()
+        manager.set_range('a', 0, 15)
+        assert manager.status('a').state == 'partial'
+        assert not manager.retry_failed('a')  # the problem is outside the chosen range
+        manager.set_range('a')
+        assert manager.retry_failed('a') and not manager.complete
+        _drain(manager)
+        assert manager.status('a').state == 'cached'
+        assert not manager.retry_failed('a') and not manager.retry_failed('nonexistent')
+        assert built == [('A', 0), ('A', 24), ('A', 24)]
         # A clip replaced while its window is built does not receive the old frames.
         b = _sequence(tmp_path, 'B', 48)
         manager.set_clips([('b', b)], 'b')
@@ -329,6 +445,117 @@ def test_peek_reads_without_moving_the_fill_target(tmp_path, monkeypatch):
         assert manager.peek('missing', 1) is None
     finally:
         manager.close()
+
+
+@pytest.fixture
+def proxy_reads(tmp_path, monkeypatch):
+    """Pump read completions deterministically on the requesting thread, without a display."""
+    events = Queue()
+    monkeypatch.setattr(scrub, 'GLib', SimpleNamespace(idle_add=lambda *event: events.put(event)))
+    manager, _ = _manager(tmp_path, monkeypatch)
+    manager.set_clips([('a', _sequence(tmp_path, 'A', 100))], 'a')
+    _drain(manager)
+
+    def finish():
+        callback, *args = events.get(timeout=5)
+        assert callback(*args) is False
+
+    try:
+        yield manager, finish
+    finally:
+        manager.close()
+
+
+def test_disk_reads_run_off_main_and_only_the_latest_target_in_each_slot_can_publish(proxy_reads, monkeypatch):
+    manager, finish = proxy_reads
+    caller = threading.get_ident()
+    clip = manager.clip('a')
+    read = clip.read
+    reads, shown = [], []
+    blocked, resume = threading.Event(), threading.Event()
+
+    def slow(index):
+        reads.append((index, threading.get_ident()))
+        if index == 0:
+            blocked.set()
+            assert resume.wait(5)
+        return read(index)
+
+    def prepare(hit):
+        assert threading.get_ident() != caller
+        return hit[0][0] // 2
+
+    def submit(index, lane='current'):
+        def display(value):
+            shown.append((value, threading.get_ident()))
+        assert manager.request_frame('a', index, display, lane=lane, prepare=prepare)
+
+    monkeypatch.setattr(clip, 'read', slow)
+    submit(0)
+    try:
+        assert blocked.wait(2)
+        submit(90, 'ahead-0')
+        submit(60, 'trim-0')
+        submit(50, 'play')
+        for index in range(1, 100):
+            submit(index)
+        assert not shown and clip.target == 99 and len(manager._reads) == 4
+    finally:
+        resume.set()
+    for _ in range(5):
+        finish()
+    assert [index for index, _ in reads] == [0, 99, 50, 60, 90]
+    assert all(worker != caller for _, worker in reads)
+    assert shown == [(index, caller) for index in (99, 50, 60, 90)]
+    assert not manager._reads and not manager._reading
+
+
+def test_prefetch_promotes_without_redecoding_and_rescan_rejects_an_old_completion(proxy_reads, monkeypatch, tmp_path):
+    manager, finish = proxy_reads
+    clip = manager.clip('a')
+    read = clip.read
+    reads, shown = [], []
+    monkeypatch.setattr(clip, 'read', lambda index: (reads.append(index), read(index))[1])
+    assert manager.request_frame('a', 13, shown.append, lane='ahead-0')
+    manager.clear_reads('ahead-0')
+    assert manager.request_frame('a', 13, shown.append)
+    finish()
+    assert reads == [13] and len(shown) == 1 and _grey(shown[0], 13)
+    assert manager.request_frame('a', 17, shown.append)
+    manager.set_clips([('a', _sequence(tmp_path, 'A', 100))], 'a')
+    assert manager.clip('a') is not clip
+    finish()
+    assert len(shown) == 1
+    assert not manager.request_frame('a', 17, shown.append)  # replacement has no verified windows yet
+
+
+def test_superseded_decode_failure_cannot_evict_a_current_window_and_visible_damage_rebuilds(proxy_reads, monkeypatch):
+    manager, finish = proxy_reads
+    clip = manager.clip('a')
+    reads, version = [], manager.version
+    read = clip.read
+
+    def damaged(index):
+        if index == 7:
+            raise ValueError('Damaged JPEG')
+        return read(index)
+
+    monkeypatch.setattr(clip, 'read', damaged)
+    assert manager.request_frame('a', 7, reads.append)
+    assert manager.request_frame('a', 8, reads.append)
+    finish()
+    assert not reads and manager.version == version and clip.cached(7)
+    finish()
+    assert len(reads) == 1 and _grey(reads[0], 8)
+    assert manager.request_frame('a', 7, reads.append)
+    finish()
+    assert reads[-1] is None and not clip.cached(7) and not manager.complete
+    _drain(manager)
+    assert clip.cached(7)
+    assert manager.request_frame('a', 9, reads.append)
+    manager.cancel()
+    finish()
+    assert len(reads) == 2  # a closing manager cannot publish
 
 
 def test_evicting_a_folder_that_is_already_gone_counts_as_freed(tmp_path):
@@ -482,3 +709,224 @@ def test_failed_gpu_window_is_rendered_again_through_the_recipe_fallback(tmp_pat
     finally:
         manager.close()
 
+
+def test_manual_range_is_inclusive_and_can_expand_back_to_full_quality(tmp_path, monkeypatch):
+    a = _sequence(tmp_path, 'A', 96)
+    manager, built = _manager(tmp_path, monkeypatch)
+    try:
+        manager.set_clips([('a', a)], 'a', ranges={'a': (47, 48)})
+        _drain(manager)
+        assert [start for _, start, _ in built] == [24, 48]
+        assert manager.ready('a', 47, 48) and not manager.ready('a', 0, 95)
+        assert manager.status('a')[:3] == ('partial', 48, 96)
+        for invalid in [(-1, 0), (3, 2), (95, 96), (True, 1), (None, 2)]:
+            with pytest.raises(ValueError):
+                manager.set_range('a', *invalid)
+        manager.set_range('a')
+        _drain(manager)
+        assert manager.status('a').state == 'cached' and len(built) == 4
+    finally:
+        manager.close()
+
+
+def test_duplicate_instances_share_physical_usage_and_clear_only_after_last_pin(tmp_path, monkeypatch):
+    a = _sequence(tmp_path, 'A', 48)
+    manager, built = _manager(tmp_path, monkeypatch)
+    try:
+        missing = proxy_coverage(manager.root, [a, a], 'medium')
+        assert missing[:3] == (1, 1, 48)
+        manager.set_clips([('left', a), ('right', a)], 'left')
+        _drain(manager)
+        amount = proxy_usage(manager.root)
+        assert len(built) == 2 and manager.disk_usage() == amount > 0
+        assert manager.usage() == (amount, {'left': amount, 'right': amount})
+        assert scrub.project_proxy_usage(manager.root, [a, a], 'medium') == (amount, (amount, amount))
+        complete = proxy_coverage(manager.root, [a, a], 'medium')
+        assert complete[:3] == (0, 1, 0) and complete.ready == (0, 1)
+        manager.set_clips([('right', a)], 'right')
+        assert manager.disk_usage() == amount and not clear_proxies(manager.root)
+        manager.set_clips([], None)
+        assert manager.disk_usage() == amount and clear_proxies(manager.root) == amount
+    finally:
+        manager.close()
+
+
+def test_idle_cleanup_spares_live_pins_recent_and_unrecognized_files(tmp_path, monkeypatch):
+    old, active, recent = (_sequence(tmp_path, name, 12) for name in ('A', 'B', 'C'))
+    first, _ = _manager(tmp_path, monkeypatch)
+    first.set_clips([('old', old), ('recent', recent), ('active', active)], 'active')
+    _drain(first)
+    stale, fresh, pinned = (first.clip(ref).directory for ref in ('old', 'recent', 'active'))
+    first.set_clips([('active', active)], 'active')
+    os.utime(stale / 'meta.json', (1, 1))
+    os.utime(pinned / 'meta.json', (1, 1))
+    unexpected = first.root / ('f' * 32)
+    unexpected.mkdir()
+    (unexpected / '.lock').touch()
+    (unexpected / 'original.jpg').write_bytes(b'photo')
+    second, _ = _manager(tmp_path, monkeypatch, idle_days=1)
+    try:
+        _drain(second)
+        assert not stale.exists() and fresh.exists() and pinned.exists()
+        clear_proxies(first.root)
+        assert pinned.exists() and (unexpected / 'original.jpg').read_bytes() == b'photo'
+    finally:
+        second.close()
+        first.close()
+
+
+def _dedicated(tmp_path):
+    from timelapse_maker.cache_storage import cache_locations
+    if scrub.proxy_budget(tmp_path) < 1024**2:
+        pytest.skip('Cache storage reserve leaves no space for the synthetic cache.')
+    dedicated = tmp_path / 'drive'
+    dedicated.mkdir()
+    gone = tmp_path / 'unavailable'
+    return cache_locations(tmp_path / 'proxies', {'cache-roots': f'{gone}\n{dedicated}\n{dedicated}'})
+
+
+def test_external_cache_unplug_rebuilds_locally_without_recreating_mount_or_touching_photos(tmp_path, monkeypatch):
+    roots = _dedicated(tmp_path)
+    a = _sequence(tmp_path, 'A', 24)
+    manager, built = _manager(tmp_path, monkeypatch, roots=roots)
+    try:
+        manager.set_clips([('a', a)], 'a')
+        _drain(manager)
+        assert len(roots) == 3 and manager.clip('a').directory.parent == roots[1]
+        assert proxy_summary(roots)[1] == 1 and proxy_coverage(roots, [a], 'medium').missing == 0
+        assert not (tmp_path / 'unavailable').exists()
+        detached = tmp_path / 'detached'
+        (tmp_path / 'drive').rename(detached)
+        assert manager.frame('a', 0) is None
+        _drain(manager)
+        assert manager.clip('a').directory.parent == roots[-1] and _grey(manager.frame('a', 0), 0)
+        assert len(built) == 2 and not (tmp_path / 'drive').exists()
+        assert list(detached.rglob('*.ptmproxy')) and a.frames[0].read_bytes() == b'x'
+    finally:
+        manager.close()
+
+
+def test_dedicated_disk_probes_stay_on_builder_and_duplicate_volumes_count_once(tmp_path, monkeypatch):
+    import threading
+    roots = _dedicated(tmp_path)
+    original = scrub._disk_budget
+    threads = []
+    def probe(*args):
+        threads.append(threading.current_thread())
+        return original(*args)
+    monkeypatch.setattr(scrub, '_disk_budget', probe)
+    manager, _ = _manager(tmp_path, monkeypatch, roots=roots, disk_allowance=(1, False),
+                          budget=lambda: pytest.fail('must not probe a dedicated drive from the main thread'))
+    try:
+        manager.set_clips([('a', _sequence(tmp_path, 'A', 24))], 'a')
+        _drain(manager)
+        assert 0 < manager.budget_hint <= 1024**3
+        assert threads and threading.current_thread() not in threads
+        assert original(roots, 0, 0, 0) <= original(tmp_path, 0, 0, 0) + 1024**2
+    finally:
+        manager.close()
+
+
+def test_manual_roots_require_absolute_paths_and_do_not_claim_existing_namespaces(tmp_path, monkeypatch):
+    from timelapse_maker.cache_storage import parse_cache_roots
+    for bad in ['photos', '/photos/../home', '/.timelapse-maker-cache', '\0', 8,
+                '\n'.join(f'/disk{i}' for i in range(9))]:
+        with pytest.raises(ValueError):
+            parse_cache_roots(bad)
+    roots = _dedicated(tmp_path)
+    namespace = roots[1].parent
+    namespace.mkdir()
+    original = namespace / 'original.jpg'
+    original.write_bytes(b'photo')
+    manager, _ = _manager(tmp_path, monkeypatch, roots=roots)
+    try:
+        manager.set_clips([('a', _sequence(tmp_path, 'A', 12))], 'a')
+        _drain(manager)
+        assert manager.clip('a').directory.parent == roots[-1]
+    finally:
+        manager.close()
+    clear_proxies(roots)
+    assert list(namespace.iterdir()) == [original] and original.read_bytes() == b'photo'
+
+
+def test_redirected_cache_ancestor_cannot_claim_clean_or_replace_a_folder(tmp_path):
+    from timelapse_maker.cache_storage import available_locations, cache_locations
+    real = tmp_path / 'real'
+    base = real / 'selected'
+    base.mkdir(parents=True)
+    redirected = tmp_path / 'alias'
+    redirected.symlink_to(real, target_is_directory=True)
+    configured = redirected / 'selected'
+    local = tmp_path / 'local'
+    roots = cache_locations(local, {'cache-roots': str(configured)})
+    assert available_locations(roots, create=True) == (local,)
+    assert not list(base.iterdir())
+    # A formerly approved cache path can also change after the manager's inventory.
+    proxy = base / ('a' * 32)
+    proxy.mkdir()
+    (proxy / '.lock').touch()
+    manifest = proxy / 'meta.json'
+    manifest.write_bytes(b'preserve this file')
+    stale = configured / proxy.name
+    assert not clear_proxies(configured)
+    assert not scrub._remove_unlocked(stale)
+    with pytest.raises(OSError):
+        scrub._write_atomic(stale / 'meta.json', b'changed')
+    assert manifest.read_bytes() == b'preserve this file'
+
+
+def test_active_windows_are_not_trimmed_by_another_manager(tmp_path, monkeypatch):
+    a, b = _sequence(tmp_path, 'A', 24), _sequence(tmp_path, 'B', 24)
+    active, _ = _manager(tmp_path, monkeypatch)
+    active.set_clips([('a', a)], 'a')
+    _drain(active)
+    limit = active.disk_usage() * 3 // 2
+    other, _ = _manager(tmp_path, monkeypatch, budget=lambda: limit, source=(16, 12))
+    try:
+        other.set_clips([('a', a), ('b', b)], 'b')
+        _drain(other)
+        assert _grey(active.frame('a', 0), 0)
+        assert other.status('b').state == 'over_budget'
+    finally:
+        active.close()
+        other.close()
+
+
+def test_pipeline_invalidation_and_changed_resolution_keep_plain_and_processed_separate(tmp_path, monkeypatch):
+    a = _sequence(tmp_path, 'A', 24)
+    manager, built = _manager(tmp_path, monkeypatch)
+    try:
+        manager.set_clips([('a', a)], 'a')
+        _drain(manager)
+        plain = manager.clip('a').directory
+        recipe = scrub.Recipe('adjust', (640, 2), lambda command, start: command)
+        manager.set_clips([('a', a)], 'a', recipes={'a': recipe})
+        _drain(manager)
+        assert manager.clip('a').directory != plain
+        manager.set_clips([('a', a)], 'a', recipes={'a': recipe._replace(plan=(1280, 1))})
+        _drain(manager)
+        assert len(built) == 3
+        monkeypatch.setattr(scrub, 'PIPELINE', scrub.PIPELINE + 1)
+        manager.set_clips([('a', a)], 'a')
+        _drain(manager)
+        assert len(built) == 4 and manager.clip('a').directory == plain
+    finally:
+        manager.close()
+
+
+
+def test_release_decoder_keeps_leased_proxy_and_closes_persistent_worker(tmp_path, monkeypatch):
+    manager, _ = _manager(tmp_path, monkeypatch)
+    try:
+        manager.set_clips([('a', _sequence(tmp_path, 'A', 24))], 'a')
+        _drain(manager)
+        closed = threading.Event()
+        manager._worker = SimpleNamespace(close=closed.set)
+        manager.release_decoder().result(timeout=3)
+        assert closed.is_set() and manager._worker is None and manager.paused
+        assert manager.clip('a').lease is not None
+        _grey(manager.peek('a', 8), 8)
+        manager.resume()
+        assert not manager.fill()
+    finally:
+        manager.close()

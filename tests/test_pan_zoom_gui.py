@@ -240,7 +240,8 @@ def test_real_photo_output_clock_playback_hold_and_three_size_layout(tmp_path, m
         (tmp_path / 'pan-zoom-real-gui.json').write_text(json.dumps(report, indent=2))
 
 
-def test_typed_decimal_zoom_uses_the_locale_separator(tmp_path, monkeypatch):
+@pytest.mark.parametrize("separator", [".", ","])
+def test_typed_decimal_zoom_uses_the_locale_separator(tmp_path, monkeypatch, separator):
     source = image_sequence(tmp_path)
     monkeypatch.setenv('XDG_CONFIG_HOME', str(tmp_path / 'config'))
     window = window_for_test(full=True)
@@ -250,9 +251,11 @@ def test_typed_decimal_zoom_uses_the_locale_separator(tmp_path, monkeypatch):
         editor = window.pan_zoom_editor
         editor.enabled.set_active(True); wait_preview(window)
         editor.ends['end'].set_active(True); wait_preview(window)
-        editor.zoom.set_value(2.5); typed = editor.zoom.get_text()  # GTK's own locale formatting, e.g. 2,50
-        if '.' in typed: pytest.skip('decimal-point locale cannot reproduce the separator mismatch')
+        # The app formats with LC_NUMERIC=C. People also paste decimal commas.
+        editor.zoom.set_value(2.5)
+        typed = editor.zoom.get_text().replace(',', '.').replace('.', separator)
         editor.zoom.set_value(1); editor.zoom.set_text(typed)
+        editor.zoom.update()
         assert editor.finish_entry()
         assert _model(window).pan_zoom_end[2] == 720  # 1800 / 2.5
     finally:

@@ -78,10 +78,32 @@ def test_workflow_selection_navigation_and_layout(tmp_path):
                     if page == 'Sequences':
                         assert window.preview_controls.get_parent() is window.source_controls_row
                     if page == 'Export':
+                        timeline = window.timeline_editor
+                        assert window.brand_label.get_visible()
+                        assert not window.scale_combo.caption.get_layout().is_ellipsized()
+                        assert not timeline.status.get_layout().is_ellipsized()
+                        if label == 'compact':
+                            assert not timeline.caption.get_visible()
+                            assert timeline.status.get_text() == '2/2 · 0.25 s'
+                            assert '2 of 2 sequences included' in timeline.status.get_tooltip_text()
+                            timeline.zoom(2); settle()
+                            assert timeline.status.get_text() == '2/2 · 0.25 s'
+                            timeline.fit(); settle()
+                        else:
+                            assert timeline.caption.get_visible() and not timeline.caption.get_layout().is_ellipsized()
                         before = window.current_progress.get_allocation().y
                         window._append_log('Render log sample\n' * 100); settle()
                         assert window.current_progress.get_allocation().y == before
+                        assert not window.log_details.get_expanded() and not window.log_scroll.get_mapped()
+                        window.log_details.set_expanded(True)
+                        until(lambda: window.log_scroll.get_mapped() and window.log_scroll.get_height() > 0)
                         assert window.log_scroll.get_height() >= 108
+                        expanded = window.current_progress.get_allocation().y
+                        window._append_log('Another update\n' * 100); settle()
+                        assert window.current_progress.get_allocation().y == expanded
+                        snapshot(window, tmp_path / f'{label}-render-log.png')
+                        window.log_details.set_expanded(False); settle()
+                        assert window.current_progress.get_allocation().y == before
                     snapshot(window, tmp_path / f'{label}-{page.lower()}.png')
                 assert window.get_width() <= width, (page, window.get_width())
                 assert window.get_height() <= height, (page, window.get_height())

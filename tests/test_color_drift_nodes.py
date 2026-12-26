@@ -32,7 +32,7 @@ def test_invalid_color_drift_nodes_are_rejected(bad):
 
 
 def test_color_drift_nodes_round_trip_and_format_23_loads_without_them(tmp_path):
-    assert PROJECT_VERSION == 24
+    assert PROJECT_VERSION >= 24
     root = tmp_path / 'a'; root.mkdir()
     frames = tuple(root / f'A{i:03}.png' for i in range(4))
     for frame in frames: frame.touch()

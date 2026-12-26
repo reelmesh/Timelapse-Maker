@@ -166,7 +166,7 @@ def test_actual_warp_pixels_source_bypass_strength_and_seam_free_constant(tmp_pa
         window.framing_tool.set_active_id('warp');settle()
         # Constant texture exposes dark antialias seams across the whole display mesh.
         constant=GdkPixbuf.Pixbuf.new(GdkPixbuf.Colorspace.RGB,False,8,600,400);constant.fill(0xe6a05aff)
-        window._finished_failed=True  # this checks the GTK mesh (drag aid); finished frames would replace it
+        window.proof.select("Interactive")  # Check the display mesh without a processed frame replacing it.
         window.preview_pixbuf=constant;window._redraw_viewers()
         actual=capture_area(window,window.output_area,tmp_path/'constant.png')
         ox,oy,sx,sy=editor.transform()

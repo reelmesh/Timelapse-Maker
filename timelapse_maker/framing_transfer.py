@@ -45,14 +45,17 @@ def transfer_framing(project, source, targets, tools, sequences, *, source_setti
     for tool in tools:
         field, model = FRAMING_TOOLS[tool]
         copied = model.of(source_settings)
-        if tool == 'transform':  # piece overrides belong to the source's own cuts; paste the clip values only
-            copied = replace(copied, transform_pieces=())
+        default = model.of(project.settings)
         values = dict(getattr(project, field))
         for ref in targets:
-            if copied == model.of(project.settings):
+            # The clipboard represents clip framing. Each target's pieces
+            # belong to its own cut list, including any inherited overrides.
+            value = (replace(copied, transform_pieces=values.get(ref, default).transform_pieces)
+                     if model is Transform else copied)
+            if value == default:
                 values.pop(ref, None)
             else:
-                values[ref] = copied
+                values[ref] = value
         changes[field] = tuple(values.items())
     candidate = replace(project, **changes)
     target_sequences = [available[ref] for ref in targets]

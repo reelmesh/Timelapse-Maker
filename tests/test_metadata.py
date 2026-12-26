@@ -16,6 +16,16 @@ def png(*extra, color=2, depth=16):
     return b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', 640, 480, depth, color, 0, 0, 0)) + b''.join(extra) + chunk(b'IEND', b'')
 
 
+def test_header_reads_work_when_the_filesystem_rejects_readahead_hints(tmp_path, monkeypatch):
+    import os
+    def unsupported(fd, offset, length, advice):
+        assert (offset, length, advice) == (0, 0, os.POSIX_FADV_RANDOM)
+        raise OSError('Advice not supported')
+    monkeypatch.setattr(os, 'POSIX_FADV_RANDOM', 1, raising=False)
+    monkeypatch.setattr(os, 'posix_fadvise', unsupported, raising=False)
+    assert inspect_file(write(tmp_path, png()))['width'] == 640
+
+
 def tiff(tags, *, next_page=False, big=False, order='<'):
     marker = b'II' if order == '<' else b'MM'
     start, pointer, record = (16, 8, 20) if big else (8, 4, 12)

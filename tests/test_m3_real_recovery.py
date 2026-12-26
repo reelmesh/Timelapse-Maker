@@ -84,6 +84,8 @@ def test_real_photo_recovery_gui_cli_mcp_preserves_edits_and_pixels(tmp_path, mo
     try:
         window._request_scan(_ScanRequest('open', path=gui_path)); wait_preview(window)
         assert window.history.current == baseline and window.saved_project == baseline
+        assert window.tabs['Import'].get_active() and window.import_selection.get_selection().is_empty()
+        assert not window.review.get_sensitive()
         window._preview_index = 1; window._update_preview(); wait_preview(window)
         gui_pixels = hashlib.sha256(window.preview_pixbuf.get_pixels()).hexdigest()
         assert window._preview_path.name == originals[1].name

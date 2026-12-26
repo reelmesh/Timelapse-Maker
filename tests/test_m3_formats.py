@@ -145,7 +145,10 @@ def test_photo_derived_formats_gui_cli_mcp_metadata_pixels_and_persistence(tmp_p
     try:
         window._drop_folder(None, Gio.File.new_for_path(str(root)), 0, 0)
         wait_io(window)
-        window.tabs['Sequences'].set_active(True)
+        # A scan is still on Import. Review it before asking the visible viewer for original pixels.
+        window._confirm_import()
+        until(lambda: window.workspace.get_visible_child_name() == 'Sequences'
+              and window.preview_area.get_mapped() and window.preview_area.get_width() > 0)
         for index, sequence in enumerate(window.sequences):
             name = sequence.directory.name
             window._pick_clip(index)
@@ -168,7 +171,8 @@ def test_photo_derived_formats_gui_cli_mcp_metadata_pixels_and_persistence(tmp_p
                 gui = tmp_path / (name + '-gui.png'); assert texture.save_to_png(str(gui))
                 record['region'] = list(region)
                 window._viewer_zoom(window.preview_area, 'fit')
-                window.tabs['Framing'].set_active(True)
+                window._open_in_framing()
+                assert window.workspace.get_visible_child_name() == 'Framing'
                 window._set_crop((4, 4, 32, 24)); window._commit_project_from_ui()
                 assert Crop.of(window.history.current.settings_for(clip.reference)) == Crop(True, 4, 4, 32, 24)
                 window.tabs['Sequences'].set_active(True)

@@ -106,7 +106,7 @@ def test_time_cleanup_tools_and_stabilize_area_edit_the_clip(tmp_path, monkeypat
         assert graph.points and graph.points[0][0] == 0 and graph.zoom >= 1
         assert graph.playhead == window._source_preview_index(window._preview_index) - window._trim_start
         assert graph.readout().startswith(f'Frame {graph.first + graph.playhead + 1} · removes X ')
-        assert graph.zoom_text().startswith(('Needs zoom ×', 'Motion too large'))
+        assert graph.zoom_text().startswith(('Needs zoom ×', 'Motion too large', 'Fill limit ×'))
         last = graph.points[-1][0]
         graph._begin(None, graph.get_width() - 1, 40); settle(); wait_preview(window)
         assert graph.playhead == last and not window.play_button.get_active()
@@ -141,7 +141,10 @@ def test_time_cleanup_tools_and_stabilize_area_edit_the_clip(tmp_path, monkeypat
         nodes = clip().stabilize_nodes
         assert nodes[0][2] > 1 and nodes[1][2] == 0, nodes
         wait_offsets(); settle()
-        assert graph.zoom > zoom and graph.readout().endswith(f'node X {nodes[0][2]:+.1f} px') or 'unsure' in graph.readout()
+        assert graph.zoom > zoom or graph.correction_fraction < 1
+        assert f'node X {nodes[0][2]:+.1f} px' in graph.readout()
+        if graph.correction_fraction < 1:
+            assert graph.zoom == clip().stabilize_zoom_limit and '% applied' in graph.readout()
         # Up nudges the selected node by a pixel; Delete removes it; undo brings it back.
         graph._key(None, Gdk.KEY_Up, 0, 0); settle()
         assert clip().stabilize_nodes[0][2] == round(nodes[0][2] + 1, 3)

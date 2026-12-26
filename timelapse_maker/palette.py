@@ -13,6 +13,13 @@ def rgba(colour: tuple[float, float, float], alpha: float) -> tuple[float, float
     return (*colour, alpha)
 
 
+def gdk_rgba(colour, alpha=1.0):
+    from gi.repository import Gdk
+    value = Gdk.RGBA()
+    value.red, value.green, value.blue, value.alpha = *colour, alpha
+    return value
+
+
 APP = _rgb("#111314")
 PANEL = _rgb("#1a1c1e")
 PANEL_2 = _rgb("#212427")

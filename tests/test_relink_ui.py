@@ -130,6 +130,7 @@ def test_relink_review_cancel_choose_and_virtualized_rows():
 
 
 def test_relink_review_layout_normal_compact_maximized(tmp_path):
+    from test_m3_viewer import snapshot
     window = window_for_test(full=True)
     try:
         for label, width, height in [('normal', 1440, 960), ('compact', 1180, 760), ('maximized', 1440, 960)]:
@@ -140,12 +141,7 @@ def test_relink_review_layout_normal_compact_maximized(tmp_path):
             dialog = present_relink_review(window, report(), lambda _: None, lambda: None); settle()
             assert dialog.get_heading() == 'Review folder matches'
             assert dialog.get_response_enabled('apply')
-            snapshot = Gtk.Snapshot()
-            Gtk.WidgetPaintable.new(window).snapshot(snapshot, window.get_width(), window.get_height())
-            node = snapshot.to_node()
-            assert node is not None
-            texture = window.get_renderer().render_texture(node, None)
-            assert texture.save_to_png(str(tmp_path / f'relink-{label}.png'))
+            snapshot(window, tmp_path / f'relink-{label}.png')
             dialog.close(); settle()
     finally:
         window._stop_background_work(); window.destroy(); settle()

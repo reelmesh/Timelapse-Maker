@@ -3,12 +3,91 @@
 Pure functions over /proc and the process's cgroup v2 files; every reader takes its root so tests feed synthetic trees.
 """
 from dataclasses import dataclass
+import os
 from pathlib import Path
 
 GIB = 1024**3
 MIB = 1024**2
 WORKER_FLOOR_MIB = 4096   # today's qualified native-worker budget (TIMELAPSE_MEMORY_MIB)
 PRESSURE_LIMIT = 10.0     # PSI "some avg10" percent above which caches shrink and background work pauses
+MAX_THREADS = 8           # largest admitted native stage (geometry and denoise)
+PROFILE_LABELS = {
+    'auto': 'Automatic',
+    'balanced': 'Balanced',
+    'max': 'Maximum performance',
+    'low-power': 'Low power',
+    'interactive': 'Interactive editing',
+    'rendering': 'Rendering',
+    'custom': 'Custom',
+}
+PROFILE_NOTES = {
+    'auto': 'Balanced on mains power. Low power on battery.',
+    'balanced': 'Keep one CPU thread free when possible and build finished frames while idle.',
+    'max': 'Use all available processing threads within the worker and memory limits.',
+    'low-power': 'Use up to two threads at lower priority, build proxies when viewed and pause background effects.',
+    'interactive': 'Leave CPU capacity for the viewer and keep the full editing cache.',
+    'rendering': 'Prioritize active exports. Pause background effects and reduce the editing cache.',
+    'custom': 'Limit worker resources below the safety ceilings. Device, power and disk choices apply separately.',
+}
+
+
+@dataclass(frozen=True)
+class ResourceProfile:
+    name: str
+    threads: int
+    background: bool
+    lower_priority: bool
+    ram_mib: int = 0
+    vram_mib: int = 0
+
+
+def profile(values=None, *, battery=None, cpus=None) -> ResourceProfile:
+    """Resolve the requested policy for a new worker. Zero custom caps inherit safe automatic limits."""
+    if values is None:
+        from .preferences import runtime_values
+        values = runtime_values()
+    name = values.get('resource-profile', 'balanced')
+    if name == 'auto':
+        name = 'low-power' if (on_battery() if battery is None else battery) else 'balanced'
+    if name not in PROFILE_NOTES:
+        raise ValueError('Unknown resource profile.')
+    if cpus is None:
+        try:
+            cpus = len(os.sched_getaffinity(0))
+        except (AttributeError, OSError):
+            cpus = os.cpu_count() or 1
+    custom = name == 'custom'
+    requested = {
+        'balanced': min(6, cpus - 1),
+        'interactive': min(4, cpus // 2),
+        'low-power': 2,
+        'custom': values.get('worker-threads', 0) or MAX_THREADS,
+    }.get(name, MAX_THREADS)
+    return ResourceProfile(
+        name=name, threads=max(1, min(cpus, MAX_THREADS, requested)),
+        background=name not in ('low-power', 'rendering'),
+        lower_priority=name == 'low-power' or (custom and values.get('worker-priority') == 'low'),
+        ram_mib=values.get('worker-memory-mib', 0) if custom else 0,
+        vram_mib=values.get('worker-vram-mib', 0) if custom else 0,
+    )
+
+
+def worker_threads(active: ResourceProfile) -> int:
+    limit = os.environ.get('TIMELAPSE_THREADS', str(MAX_THREADS))
+    if len(limit) != 1 or limit not in '12345678':
+        raise ValueError('TIMELAPSE_THREADS must be an integer from 1 to 8')
+    return min(active.threads, int(limit))
+
+
+def background_reason(values=None):
+    """Gate speculative frames only. An explicit viewer or export request always takes priority."""
+    if values is None:
+        from .preferences import runtime_values
+        values = runtime_values()
+    battery = on_battery()
+    if battery and not values.get('render-on-battery', False):
+        return 'battery'
+    return None if profile(values, battery=battery).background else 'profile'
 
 
 @dataclass(frozen=True)
@@ -86,7 +165,7 @@ class Budgets:
     contained: bool
 
 
-def budgets(memory: Memory) -> Budgets:
+def budgets(memory: Memory, profile: ResourceProfile | None = None) -> Budgets:
     ram, cap = memory.total, memory.cgroup_max
     ceiling = max(2 * GIB, min(c for c in (cap, ram // 2, ram - 6 * GIB) if c is not None))
     if cap:
@@ -95,12 +174,26 @@ def budgets(memory: Memory) -> Budgets:
     worker_mib = max(WORKER_FLOOR_MIB, (cap if memory.contained else min(ceiling, cap or ceiling)) // MIB)
     # The frame cache lives in the GUI process, which shares a kernel limit with its workers: at most a quarter of it.
     frame_cache = min(ceiling // 2, cap // 4) if cap else ceiling // 2
+    if profile is not None:
+        if profile.ram_mib:
+            worker_mib = min(worker_mib, profile.ram_mib)
+            frame_cache = min(frame_cache, profile.ram_mib * MIB // 4)
+        if profile.name in ('low-power', 'rendering'):
+            frame_cache //= 2
     return Budgets(ceiling=ceiling, reserve=max(3 * GIB, ram // 10), frame_cache=frame_cache,
                    worker_mib=worker_mib, contained=memory.contained)
 
 
 def admit(memory: Memory, estimate: int, budgets: Budgets) -> bool:
     return memory.available - estimate >= budgets.reserve
+
+
+def finished_window_fits(memory: Memory, limits: Budgets, size: tuple[int, int] | None) -> bool:
+    """Reserve the native non-temporal decode allowance, even for reduced viewer output."""
+    width, height = size or (0, 0)
+    estimate = max(512 * MIB, 64 * MIB + width * height * 64)
+    return (estimate <= min(limits.ceiling, limits.worker_mib * MIB)
+            and not under_pressure(memory) and admit(memory, estimate, limits))
 
 
 def under_pressure(memory: Memory) -> bool:

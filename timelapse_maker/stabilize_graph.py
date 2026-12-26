@@ -3,9 +3,9 @@
 ``StabilizeGraph(owner)`` (owner: the window, for its preview slider, timing, Play button and ``_change_cleanup``);
 ``graph.panel`` (axis toggles and node buttons over the graph) goes into the curve panel.
 
-- ``set_data(points, first, zoom, count)``: ``points`` from ``stabilize.graph_points`` (trimmed index In = 0, kept
+- ``set_data(points, first, zoom, count, correction_fraction=1.)``: ``points`` from ``stabilize.graph_points`` (trimmed index In = 0, kept
   path without nodes), ``first`` the source index of In, ``zoom`` the fill zoom (math.inf: too large), ``count`` the
-  analysed frames.
+  analysed frames. The fill limit scales the correction after the requested node offsets.
 - ``set_nodes(nodes)``: the clip's ``stabilize_nodes``, ``(source_frame, axis, delta)``; edits are sent back to the
   window as a ``stabilize_nodes`` patch (one undo step each).
 - ``set_message(text)``: shown instead of curves (``set_data(())`` first), e.g. while analysing.
@@ -22,8 +22,9 @@ import math
 
 from gi.repository import Gdk, Gtk
 
+from .window_lifetime import own_controller
 from .palette import AMBER, CURVE, LINE_STRONG, MUTED, SELECTION, STAGE
-from .retime_ui import GRAB, draw_cuts, draw_playhead, draw_readout, focus_keys, kept_at, kept_before, kept_x, playhead_cursor
+from .retime_ui import GRAB, clip_plot, draw_labels, draw_cuts, draw_playhead, draw_readout, focus_keys, kept_at, kept_x, playhead_cursor
 from .stabilize import axis_nodes, node_delta
 
 LEFT, RIGHT, TOP = 28, 16, 18
@@ -34,18 +35,19 @@ class StabilizeGraph(Gtk.DrawingArea):
     def __init__(self, owner):
         super().__init__(height_request=120, hexpand=True, vexpand=True)
         self.owner, self.points, self.first, self.zoom, self.count = owner, (), 0, 1., 1
+        self.correction_fraction = 1.
         self.playhead, self.message, self._scrub = None, 'Turn on Apply stabilize to analyse the camera motion', None
         self.nodes, self.selected, self._drag, self._lanes, self._lane_bounds, self._scale = (), None, None, {}, {}, 1.
         self.update_property([Gtk.AccessibleProperty.LABEL], ['Stabilize camera motion graph'])
         self.set_draw_func(self._draw)
-        keys = Gtk.EventControllerKey(); keys.connect('key-pressed', self._key); self.add_controller(keys)
+        keys = Gtk.EventControllerKey(); keys.connect('key-pressed', self._key); own_controller(self, keys)
         focus_keys(self, owner)
         drag = Gtk.GestureDrag(); drag.connect('drag-begin', self._begin)
-        drag.connect('drag-update', self._move); drag.connect('drag-end', self._end); self.add_controller(drag)
-        clicks = Gtk.GestureClick(button=0); clicks.connect('pressed', self._clicked); self.add_controller(clicks)
+        drag.connect('drag-update', self._move); drag.connect('drag-end', self._end); own_controller(self, drag)
+        clicks = Gtk.GestureClick(button=0); clicks.connect('pressed', self._clicked); own_controller(self, clicks)
         motion = Gtk.EventControllerMotion()
         motion.connect('motion', lambda _c, x, y: playhead_cursor(self, self._near_playhead(x) and not self._hit(x, y)))
-        motion.connect('leave', lambda *_: playhead_cursor(self, False)); self.add_controller(motion)
+        motion.connect('leave', lambda *_: playhead_cursor(self, False)); own_controller(self, motion)
         # Toolbar: isolate an axis, add or delete nodes.
         bar = Gtk.Box(spacing=4, margin_start=LEFT - 4, margin_top=2)
         self.axis_buttons = []
@@ -66,8 +68,9 @@ class StabilizeGraph(Gtk.DrawingArea):
         self.panel.append(bar); self.panel.append(self)
 
     # Data from the window.
-    def set_data(self, points, first=0, zoom=1., count=None):
+    def set_data(self, points, first=0, zoom=1., count=None, *, correction_fraction=1.):
         self.points, self.first, self.zoom = tuple(points), first, zoom
+        self.correction_fraction = correction_fraction
         self.count = count if count else (self.points[-1][0] + 1 if self.points else 1)
         self._sync_buttons(); self.queue_draw()
 
@@ -134,32 +137,46 @@ class StabilizeGraph(Gtk.DrawingArea):
         timing = self.owner._preview_timing
         if timing is None:
             return LEFT + max(0, min(1, index / max(1, self.count - 1))) * max(1, self.get_width() - LEFT - RIGHT)
-        return kept_x(timing, self.first + index, LEFT, self.get_width() - RIGHT)
+        return kept_x(timing, self.first + index, LEFT, self.get_width() - RIGHT, self.owner)
 
     def _index(self, x):
         timing = self.owner._preview_timing
         if timing is None:
             return round(max(0, min(1, (x - LEFT) / max(1, self.get_width() - LEFT - RIGHT))) * max(1, self.count - 1))
-        return timing.kept_source(kept_at(timing, x, LEFT, self.get_width() - RIGHT)) - self.first
+        return timing.kept_source(kept_at(timing, x, LEFT, self.get_width() - RIGHT, self.owner)) - self.first
 
-    def _auto_kept(self, axis, index):
-        """The automatic kept path at a frame, interpolated between graph samples."""
+    def _kept(self, point, axis, delta):
+        """Only the applied portion of the requested correction can reduce the measured shake."""
+        camera = point[1 + axis]
+        requested = point[3 + axis] + delta
+        return camera + self.correction_fraction * (requested - camera)
+
+    def kept_path(self, points):
+        """Share the node-adjusted, fill-limited path with the correction overview."""
+        trimmed = self._trimmed()
+        anchors = [axis_nodes(trimmed, axis, self.count) for axis in (0, 1)]
+        return [[self._kept(p, a, node_delta(anchors[a], a, p[0], self.count)) for p in points] for a in (0, 1)]
+
+    def _node_kept(self, axis, index, delta):
+        """Interpolate the same limited curve for a node between graph samples."""
         points = self.points
         i = bisect_left(points, index, key=lambda p: p[0])
-        if i == 0 or i == len(points): return points[min(i, len(points) - 1)][axis + 3]
+        if i == 0 or i == len(points):
+            return self._kept(points[min(i, len(points) - 1)], axis, delta)
         a, b = points[i - 1], points[i]
         t = (index - a[0]) / max(1, b[0] - a[0])
-        return a[axis + 3] + t * (b[axis + 3] - a[axis + 3])
+        return (1-t)*self._kept(a, axis, delta) + t*self._kept(b, axis, delta)
 
     def _node_xy(self, frame, axis, delta):
         index = frame - self.first
-        return self._x(index), self._lanes[axis](self._auto_kept(axis, index) + delta)
+        return self._x(index), self._lanes[axis](self._node_kept(axis, index, delta))
 
     def _hit(self, x, y):
         """(source_frame, axis) of the node under (x, y), if any."""
         if not self.points: return None
         for f, a, d in self.nodes:
-            if a in self._lanes and 0 <= f - self.first < self.count:
+            if (a in self._lanes and 0 <= f - self.first < self.count
+                    and (self.owner._preview_timing is None or self.owner._preview_timing.kept_position(f) is not None)):
                 nx, ny = self._node_xy(f, a, d)
                 if abs(nx - x) <= NODE + 1 and abs(ny - y) <= NODE + 1: return f, a
         return None
@@ -226,7 +243,7 @@ class StabilizeGraph(Gtk.DrawingArea):
         index = self._index(x)
         if timing is None or index == self._scrub[1]: return   # same frame: no seek while scrubbing
         self._scrub = (self._scrub[0], index)
-        kept = min(timing.trimmed_count - 1, kept_before(timing, self.first + index))
+        kept = min(timing.trimmed_count - 1, timing.kept_before(self.first + index))
         self.owner.preview_slider.set_value(min(timing.moving_frames - 1, timing.source_tick(kept)))
 
     # Readouts.
@@ -241,14 +258,18 @@ class StabilizeGraph(Gtk.DrawingArea):
         text = f'Frame {self.first + self.playhead + 1}'
         if point is None: return text
         trimmed = self._trimmed()
-        removed = [point[1 + a] - point[3 + a] - self._delta(a, point[0], trimmed) for a in (0, 1)]
+        removed = [point[1 + a] - self._kept(point, a, self._delta(a, point[0], trimmed)) for a in (0, 1)]
         text += ' · removes ' + ' '.join(f'{"XY"[a]} {removed[a]:+.1f}' for a in (0, 1)
                                          if self.axis_buttons[a].get_active()) + ' px'
+        if self.correction_fraction < 1:
+            text += f' · {self.correction_fraction:.0%} applied'
         delta = next((d for f, a, d in self.nodes if (f, a) == self.selected), None)
         if delta is not None: text += f' · node {"XY"[self.selected[1]]} {delta:+.1f} px'
         return text + ('' if point[5] else ' · unsure')
 
     def zoom_text(self):
+        if self.correction_fraction < 1:
+            return f'Fill limit ×{self.zoom:.2f}'
         return 'Motion too large to fill' if not math.isfinite(self.zoom) else f'Needs zoom ×{self.zoom:.2f}'
 
     def _draw(self, _area, ctx, width, height):
@@ -266,18 +287,20 @@ class StabilizeGraph(Gtk.DrawingArea):
             ctx.move_to(max(16, (width - ctx.text_extents(self.message).x_advance) / 2), (top + bottom) / 2 + 4)
             ctx.show_text(self.message)
             return
-        timing, trimmed = self.owner._preview_timing, self._trimmed()
+        timing = self.owner._preview_timing
         points = self.points if timing is None else tuple(
             p for p in self.points if timing.kept_position(self.first + p[0]) is not None) or self.points
-        anchors = [axis_nodes(trimmed, a, self.count) for a in (0, 1)]   # once per draw, not per sample
-        kept = [[p[3 + a] + node_delta(anchors[a], a, p[0], self.count) for p in points] for a in (0, 1)]
+        kept = self.kept_path(points)
         xs = [self._x(p[0]) for p in points]
         # Unsure frames: Amber bands reaching halfway to the neighbouring samples, so runs tile without seams.
         edges = [left] + [(a + b) / 2 for a, b in zip(xs, xs[1:])] + [right]
+        clip_plot(ctx, left, right, height)
         ctx.set_source_rgba(*AMBER, .28)
         for k, p in enumerate(points):
-            if not p[5]: ctx.rectangle(edges[k], top, max(1., edges[k + 1] - edges[k]), bottom - top)
+            if not p[5] and edges[k+1] > left and edges[k] < right:
+                ctx.rectangle(edges[k], top, max(1., edges[k + 1] - edges[k]), bottom - top)
         ctx.fill()
+        ctx.restore()
         # One pixel scale for the shown lanes, each centred on its own range, so X and Y compare honestly.
         ranges = {a: (min(min(p[1 + a] for p in points), min(kept[a])),
                       max(max(p[1 + a] for p in points), max(kept[a]))) for a in axes}
@@ -289,6 +312,7 @@ class StabilizeGraph(Gtk.DrawingArea):
                 lane_top, (low + high) / 2)
             ctx.set_source_rgb(*MUTED); ctx.move_to(8, lane_top + lane_height / 2 + 4); ctx.show_text('XY'[axis])
             # Removed shake: the area between the camera path and the kept path.
+            clip_plot(ctx, left, right, height)
             for j, p in enumerate(points): (ctx.move_to if j == 0 else ctx.line_to)(xs[j], y_of(p[1 + axis]))
             for j in reversed(range(len(points))): ctx.line_to(xs[j], y_of(kept[axis][j]))
             ctx.close_path(); ctx.set_source_rgba(*CURVE, .16); ctx.fill()
@@ -296,26 +320,28 @@ class StabilizeGraph(Gtk.DrawingArea):
                 ctx.set_source_rgb(*colour); ctx.set_line_width(line)
                 for j, v in enumerate(values): (ctx.move_to if j == 0 else ctx.line_to)(xs[j], y_of(v))
                 ctx.stroke()
+            ctx.restore()
             # Nodes: diamonds on the kept path; the selected one in Selection blue.
             for f, a, d in self.nodes:
                 if a != axis or not 0 <= f - self.first < self.count: continue
+                if timing and timing.kept_position(f) is None: continue
                 x, y = self._node_xy(f, a, d)
+                if not left <= x <= right: continue
                 ctx.move_to(x, y - NODE); ctx.line_to(x + NODE, y); ctx.line_to(x, y + NODE); ctx.line_to(x - NODE, y)
                 ctx.close_path(); ctx.set_source_rgb(*(SELECTION if (f, a) == self.selected else CURVE))
                 ctx.fill_preserve(); ctx.set_source_rgb(*STAGE); ctx.set_line_width(1); ctx.stroke()
-        if timing is not None: draw_cuts(ctx, timing, left, right, top, bottom)
+        if timing is not None: draw_cuts(ctx, timing, left, right, top, bottom, self.owner)
         ctx.set_font_size(11); ctx.set_source_rgb(*MUTED)
-        for fraction in (0, .5, 1):
-            label = f'{self.first + 1 + self._index(left + (right - left) * fraction):03}'
-            advance = ctx.text_extents(label).x_advance
-            ctx.move_to(left + (right - left) * fraction - advance * fraction, height - 8); ctx.show_text(label)
+        if timing is not None:
+            draw_labels(ctx, timing, self.owner, left, right, height-8)
         text = f'Lane height {span:.1f} px'
         ctx.move_to(left + (right - left) * .25 - ctx.text_extents(text).x_advance / 2, height - 8); ctx.show_text(text)
         # The zoom the result needs; Amber once it is large enough to cost visible detail.
         text = self.zoom_text()
-        ctx.set_source_rgb(*(AMBER if not math.isfinite(self.zoom) or self.zoom > 1.1 else MUTED))
+        ctx.set_source_rgb(*(AMBER if self.correction_fraction < 1 or not math.isfinite(self.zoom) or self.zoom > 1.1 else MUTED))
         ctx.move_to(left + (right - left) * .75 - ctx.text_extents(text).x_advance / 2, height - 8); ctx.show_text(text)
         if self.playhead is None: return
         x = self._x(self.playhead)
+        if not left <= x <= right: return
         draw_playhead(ctx, x, bottom)
         draw_readout(ctx, x, self.readout(), width)

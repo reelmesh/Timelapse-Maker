@@ -4,7 +4,9 @@ import math
 
 from gi.repository import Gdk, Gtk
 
+from .window_lifetime import own_controller
 from .engine import RETIME_PRESETS, TimingMap
+from .graph_views import viewport
 from .palette import AMBER, CURVE, GUIDE, LINE_STRONG, MUTED, PLAYHEAD, SELECTION
 from .retime import (RetimeNode, MAX_NODES, MIN_SPEED, MAX_SPEED, MIN_LEVEL, MAX_LEVEL,
                      MODES, change_mode, handle, move_handle, replace_node, segments, cubic, speed_at)
@@ -24,9 +26,11 @@ def draw_playhead(ctx, x, bottom, width=1.5):
 
 def draw_readout(ctx, x, text, width):
     """Small label beside the playhead handle, flipped to its left near the right edge."""
-    ctx.set_font_size(11); advance = ctx.text_extents(text).x_advance
+    if x < 0 or x > width:
+        return
+    ctx.set_font_size(12); advance = ctx.text_extents(text).x_advance
     ctx.set_source_rgb(*PLAYHEAD)
-    ctx.move_to(x + 9 if x + 9 + advance <= width - 2 else max(2, x - 9 - advance), 10); ctx.show_text(text)
+    ctx.move_to(x + 9 if x + 9 + advance <= width - 2 else max(2, x - 9 - advance), 14); ctx.show_text(text)
 
 
 def playhead_cursor(widget, near):
@@ -53,32 +57,78 @@ def focus_keys(graph, owner):
     graph.set_focusable(True)
     keys = Gtk.EventControllerKey()
     keys.connect('key-pressed', lambda _c, keyval, _code, state: step_slider(owner, keyval, state))
-    graph.add_controller(keys)
+    own_controller(graph, keys)
 
 
-def kept_before(timing, source):
-    """Kept frames before `source`: its kept index, or the next kept frame's for a cut frame."""
-    return sum(max(0, min(end, source) - start) for start, end in timing.kept_ranges)
-
-
-def kept_x(timing, source, left, right):
+def kept_x(timing, source, left, right, owner=None):
     """x of a source frame on a kept-frame axis: cut frames are skipped, as in output time on the timeline."""
+    if view := viewport(owner):
+        return left + view.fraction(min(view.last, view.before(source))) * (right - left)
     span = max(1, timing.trimmed_count - 1)
-    return left + min(span, kept_before(timing, source)) / span * (right - left)
+    return left + min(span, timing.kept_before(source)) / span * (right - left)
 
 
-def kept_at(timing, x, left, right):
+def kept_at(timing, x, left, right, owner=None):
     """Kept-frame index under x on a kept-frame axis."""
-    return round(max(0, min(1, (x - left) / max(1, right - left))) * max(0, timing.trimmed_count - 1))
+    fraction = max(0, min(1, (x - left) / max(1, right - left)))
+    view = viewport(owner)
+    return round(view.at(fraction) if view else fraction * max(0, timing.trimmed_count - 1))
 
 
-def draw_cuts(ctx, timing, left, right, top, bottom):
+def draw_cuts(ctx, timing, left, right, top, bottom, owner=None):
     """Amber line at each Trim cut on a kept-frame axis, between the kept frames either side, as on the timeline."""
-    span = max(1, timing.trimmed_count - 1)
+    view = viewport(owner)
+    first, span = (view.first, view.span) if view else (0, timing.trimmed_count - 1)
     ctx.set_source_rgb(*AMBER); ctx.set_line_width(1.5)
-    for start, _end in timing.settings.trim_cuts:
-        x = left + (kept_before(timing, start) - .5) / span * (right - left)
-        ctx.move_to(x, top); ctx.line_to(x, bottom); ctx.stroke()
+    boundaries = view.offsets[1:] if view else timing.kept_offsets[1:]
+    for boundary in boundaries:
+        if first < boundary <= first + span:
+            x = left + (boundary - first - .5) / max(1, span) * (right - left)
+            ctx.move_to(x, top); ctx.line_to(x, bottom); ctx.stroke()
+
+
+def frame_labels(timing, owner=None, intervals=2):
+    """Keep cut labels honest and place a single label per visible photo on short clips."""
+    view = viewport(owner)
+    first, span = (view.first, view.span) if view else (0, timing.trimmed_count - 1)
+    steps = min(span, intervals)
+    for i in range(steps+1):
+        kept = round(i*span/max(1, steps))
+        yield kept/max(1, span), timing.kept_source(first+kept)+1
+
+
+def handle_source(timing, position):
+    """Source-frame coordinate of a fractional speed handle, interpolated across gaps."""
+    scaled = position*(timing.trimmed_count-1)
+    i = math.floor(scaled)
+    a = timing.kept_source(i)
+    b = timing.kept_source(min(timing.trimmed_count-1, i+1))
+    return 1+a+(b-a)*(scaled-i)
+
+
+def handle_position(timing, frame):
+    source = frame-1
+    span = timing.trimmed_count-1
+    right = timing.kept_before(math.ceil(source))
+    if right == 0: return 0.
+    if right > span: return 1.
+    a, b = timing.kept_source(right-1), timing.kept_source(right)
+    return (right-1 + (source-a)/(b-a))/span
+
+
+def draw_labels(ctx, timing, owner, left, right, y, intervals=2):
+    ctx.set_source_rgb(*MUTED)
+    ctx.set_font_size(11)
+    for fraction, source in frame_labels(timing, owner, intervals):
+        text = f'{source:,}'
+        ctx.move_to(left+(right-left-ctx.text_extents(text).x_advance)*fraction, y)
+        ctx.show_text(text)
+
+
+def clip_plot(ctx, left, right, height):
+    ctx.save()
+    ctx.rectangle(left, 0, right-left, height)
+    ctx.clip()
 
 
 def preset_nodes(key):
@@ -125,14 +175,14 @@ class RetimeEditor(Gtk.Box):
         self.append(Gtk.Label(label='Presets', xalign=0, css_classes=['form-label'])); self.append(presets)
         self.append(Gtk.Label(label='Double-click to add a node; drag square handles to shape the curve.',
                               wrap=True, xalign=0, max_width_chars=34, css_classes=['dim-label']))
-        self.graph = Gtk.DrawingArea(height_request=150, hexpand=True, vexpand=True)
+        self.graph = Gtk.DrawingArea(height_request=120, hexpand=True, vexpand=True)
         self.graph.set_draw_func(self._draw)
-        click = Gtk.GestureClick(); click.connect('pressed', self._clicked); self.graph.add_controller(click)
+        click = Gtk.GestureClick(); click.connect('pressed', self._clicked); own_controller(self.graph, click)
         drag = Gtk.GestureDrag(); drag.connect('drag-begin', self._begin)
-        drag.connect('drag-update', self._move); drag.connect('drag-end', self._end); self.graph.add_controller(drag)
+        drag.connect('drag-update', self._move); drag.connect('drag-end', self._end); own_controller(self.graph, drag)
         motion = Gtk.EventControllerMotion()
         motion.connect('motion', lambda _c, x, _y: playhead_cursor(self.graph, self._near_playhead(x)))
-        motion.connect('leave', lambda *_: playhead_cursor(self.graph, False)); self.graph.add_controller(motion)
+        motion.connect('leave', lambda *_: playhead_cursor(self.graph, False)); own_controller(self.graph, motion)
         focus_keys(self.graph, owner)
         # Node toolbar over the graph, as Stabilize's: node type, previous/next, frame and speed, add/remove.
         bar = Gtk.Box(spacing=4, margin_start=LEFT - 4, margin_top=2)
@@ -158,12 +208,14 @@ class RetimeEditor(Gtk.Box):
         self.frame.update_property([Gtk.AccessibleProperty.LABEL], ['Selected node source frame'])
         self.speed.update_property([Gtk.AccessibleProperty.LABEL], ['Selected node speed multiplier'])
         bar.append(Gtk.Separator(orientation=Gtk.Orientation.VERTICAL))
-        self.add = Gtk.Button(label='Add node', css_classes=['compact-button'],
+        self.add = Gtk.Button(icon_name='list-add-symbolic', css_classes=['compact-button'],
                               tooltip_text='Add a node on the curve at the playhead (double-click the graph also adds)')
         self.add.connect('clicked', lambda *_: self._add())
-        self.remove = Gtk.Button(label='Delete node', css_classes=['compact-button'],
+        self.remove = Gtk.Button(icon_name='list-remove-symbolic', css_classes=['compact-button'],
                                  tooltip_text='Remove the selected node')
         self.remove.connect('clicked', lambda *_: self._remove())
+        self.add.update_property([Gtk.AccessibleProperty.LABEL], ['Add node'])
+        self.remove.update_property([Gtk.AccessibleProperty.LABEL], ['Delete node'])
         bar.append(self.add); bar.append(self.remove)
         # app.py moves graph_panel (bar + graph) into the curve panel; nothing else depends on its position.
         self.graph_panel = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, vexpand=True)
@@ -228,7 +280,7 @@ class RetimeEditor(Gtk.Box):
         """Playhead as a curve position 0..1 (kept-frame space), or None without one."""
         if self.playhead is None or self.sequence is None: return None
         span = self._timing.trimmed_count - 1
-        return max(0, min(span, kept_before(self._timing, self.playhead))) / max(span, 1)
+        return max(0, min(span, self._timing.kept_before(self.playhead))) / max(span, 1)
 
     def _playhead_x(self):
         position = self._playhead_position()
@@ -257,8 +309,11 @@ class RetimeEditor(Gtk.Box):
             node = self.nodes[self.selected]
             self.modes[node.mode].set_active(True)
             self.speed.set_value(node.speed)
-            first, span = self._bounds() if self.sequence else (1, 0)
-            self.frame.set_range(first, first+max(span,1)); self.frame.set_value(first+span*node.position)
+            span = self._timing.trimmed_count-1 if self.sequence else 0
+            first = self._timing.kept_source(0)+1 if self.sequence else 1
+            last = self._timing.kept_source(span)+1 if self.sequence else 1
+            self.frame.set_range(first, max(first+1, last))
+            self.frame.set_value(self._timing.kept_source(round(span*node.position))+1 if self.sequence else first)
             interior = 0 < self.selected < len(self.nodes)-1
             legacy = self._legacy_active()
             for key, button in self.preset_buttons.items():
@@ -275,7 +330,9 @@ class RetimeEditor(Gtk.Box):
                 point = handle(self.nodes, self.selected, side)
                 frame.set_sensitive(point is not None); speed.set_sensitive(point is not None)
                 if point:
-                    frame.set_range(first, first+max(span,1)); frame.set_value(first+span*point[0]); speed.set_value(2**point[1])
+                    frame.set_range(first, max(first+1, last))
+                    frame.set_value(handle_source(self._timing, point[0]) if self.sequence else first)
+                    speed.set_value(2**point[1])
             text = ''
             if legacy: text = 'Preset timing is preserved. Editing converts this preview to a bounded speed curve; timing may change.'
             elif not self.settings or not self.settings.retime_enabled: text = 'Retime bypassed. Your curve is retained.'
@@ -300,8 +357,16 @@ class RetimeEditor(Gtk.Box):
             self.owner._set_timing_settings(replace(self.settings, retime_enabled=True, retime_nodes=preset_nodes(key), retime_preset=key))
 
     def _select(self, step):
+        self.owner.play_button.set_active(False)
         self.selected = (self.selected + step) % len(self.nodes)
         self._sync(); self.graph.queue_draw(); self._seek()
+        self.graph.grab_focus()
+
+    def _nudge(self, step):
+        if self.sequence:
+            speed = max(MIN_SPEED, min(MAX_SPEED, round(self.nodes[self.selected].speed+step, 3)))
+            if speed != self.nodes[self.selected].speed:
+                self._apply(replace_node(self.nodes, self.selected, speed=speed))
 
     def _mode(self, mode):
         if not self._syncing and self.sequence: self._apply(change_mode(self.nodes, self.selected, mode))
@@ -312,15 +377,40 @@ class RetimeEditor(Gtk.Box):
         if widget is self.speed: self._apply(replace_node(self.nodes, self.selected, speed=self.speed.get_value()))
         else:
             if not 0 < self.selected < len(self.nodes)-1: return
-            first, span = self._bounds()
-            position = (self.frame.get_value()-first)/max(span,1)
+            span = self._timing.trimmed_count-1
+            source = self.frame.get_value_as_int()-1
+            kept = self._timing.kept_position(source)
+            if kept is None:
+                # A spin step from either side skips the omitted stretch in the chosen direction.
+                forward = source > self._timing.kept_source(round(node.position*span))
+                kept = self._timing.kept_before(source) - (0 if forward else 1)
+            position = kept/max(span, 1)
             lo, hi = self.nodes[self.selected-1].position, self.nodes[self.selected+1].position
             self._apply(replace_node(self.nodes, self.selected, position=max(lo+1.01e-9,min(hi-1.01e-9,position))))
 
     def _numeric_handle(self, side):
         if self._syncing or not self.sequence: return
-        first, span = self._bounds(); frame,speed = self.handle_fields[side]
-        self._apply(move_handle(self.nodes,self.selected,side,(frame.get_value()-first)/max(span,1),math.log2(speed.get_value())))
+        frame,speed = self.handle_fields[side]
+        self._apply(move_handle(self.nodes,self.selected,side,handle_position(self._timing, frame.get_value()),
+                                math.log2(speed.get_value())))
+
+    def add_at_playhead(self):
+        """N always acts here. The toolbar also offers an insertion in the longest empty segment."""
+        self.owner.play_button.set_active(False)
+        position = self._playhead_position()
+        if position is None:
+            return
+        for index, node in enumerate(self.nodes):
+            if abs(node.position-position) < 1e-6:
+                self.selected = index
+                self._sync()
+                self.graph.queue_draw()
+                self.owner._toast('Selected the existing speed node at the playhead.')
+                return
+        if len(self.nodes) >= MAX_NODES:
+            self.owner._toast('Remove a speed node before adding another.')
+            return
+        self._add(position, speed_at(self.nodes, position))
 
     def _add(self, position=None, speed=1):
         if not self.sequence or len(self.nodes) >= MAX_NODES: return
@@ -353,11 +443,15 @@ class RetimeEditor(Gtk.Box):
         self.selected = 1; self._apply(nodes,multiplier=1)
 
     def _xy(self, position, level):
-        return 44+position*max(1,self.graph.get_width()-60), 12+(MAX_LEVEL-level)/(MAX_LEVEL-MIN_LEVEL)*max(1,self.graph.get_height()-45)
+        if view := viewport(self.owner):
+            position = view.fraction(position*view.last)
+        return 44+position*max(1,self.graph.get_width()-60), 22+(MAX_LEVEL-level)/(MAX_LEVEL-MIN_LEVEL)*max(1,self.graph.get_height()-54)
 
     def _value(self, x, y):
         position = max(0,min(1,(x-44)/max(1,self.graph.get_width()-60)))
-        level = max(MIN_LEVEL,min(MAX_LEVEL,MAX_LEVEL-(y-12)/max(1,self.graph.get_height()-45)*(MAX_LEVEL-MIN_LEVEL)))
+        if view := viewport(self.owner):
+            position = view.at(position) / max(1, view.last)
+        level = max(MIN_LEVEL,min(MAX_LEVEL,MAX_LEVEL-(y-22)/max(1,self.graph.get_height()-54)*(MAX_LEVEL-MIN_LEVEL)))
         return position,level
 
     def _draw(self, _area, ctx, width, height):
@@ -367,9 +461,8 @@ class RetimeEditor(Gtk.Box):
             ctx.set_source_rgb(*LINE_STRONG); ctx.move_to(44,y);ctx.line_to(width-16,y);ctx.stroke()
             ctx.set_source_rgb(*MUTED);ctx.move_to(2,y+4);ctx.show_text(f'{speed:g}×')
         if not self.sequence: return
-        first,span = self._bounds()
-        for i in range(6):
-            x,_ = self._xy(i/5,0);ctx.move_to(x-9,height-4);ctx.show_text(f'{first+round(span*i/5)}')
+        draw_labels(ctx, self._timing, self.owner, LEFT, width-16, height-8, intervals=5)
+        clip_plot(ctx, LEFT-7, width-9, height)
         ctx.set_source_rgb(*CURVE);ctx.set_line_width(2)
         for segment in segments(self.nodes):
             xs,zs = zip(*segment)
@@ -377,7 +470,7 @@ class RetimeEditor(Gtk.Box):
                 x,y = self._xy(cubic(*xs,j/40),cubic(*zs,j/40))
                 (ctx.move_to if j == 0 else ctx.line_to)(x,y)
             ctx.stroke()
-        draw_cuts(ctx, self._timing, 44, width - 16, 12, height - 28)   # the curve runs over kept frames
+        draw_cuts(ctx, self._timing, 44, width - 16, 20, height - 28, self.owner)
         node = self.nodes[self.selected]
         if node.mode in ('linked','split'):
             nx,ny = self._xy(node.position,math.log2(node.speed))
@@ -392,8 +485,9 @@ class RetimeEditor(Gtk.Box):
             if i==self.selected: ctx.fill()
             else: ctx.stroke()
 
+        ctx.restore()
         x = self._playhead_x()
-        if x is not None:
+        if x is not None and LEFT-.01 <= x <= width-15.99:
             draw_playhead(ctx, x, height - 28, 3 if self._snapped else 1.5)
             draw_readout(ctx, x, self.readout(), width)
 
@@ -402,14 +496,20 @@ class RetimeEditor(Gtk.Box):
             self.playhead = source_index; self.graph.queue_draw()
 
     def _hit(self, x, y):
-        if self.nodes[self.selected].mode in ('linked','split'):
-            for side in ('in','out'):
-                point=handle(self.nodes,self.selected,side)
-                if point and math.dist((x,y),self._xy(*point)) <= 12: return self.selected,side,self._xy(*point)
-        for i,node in enumerate(self.nodes):
-            xy=self._xy(node.position,math.log2(node.speed))
-            if math.dist((x,y),xy) <= 14: return i,None,xy
-        return None
+        # Short segments can put both handles and the node in the same hit area.
+        hits = []
+        if self.nodes[self.selected].mode in ('linked', 'split'):
+            for side in ('in', 'out'):
+                point = handle(self.nodes, self.selected, side)
+                if point:
+                    xy = self._xy(*point)
+                    if math.dist((x, y), xy) <= 12:
+                        hits.append((self.selected, side, xy))
+        for index, node in enumerate(self.nodes):
+            xy = self._xy(node.position, math.log2(node.speed))
+            if math.dist((x, y), xy) <= 14:
+                hits.append((index, None, xy))
+        return min(hits, key=lambda hit: math.dist((x, y), hit[2]), default=None)
 
     def _clicked(self, _gesture, presses, x, y):
         if presses == 2:

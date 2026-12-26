@@ -1,11 +1,14 @@
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass, field, replace
+from functools import cached_property
 import json
 from pathlib import Path
+import re
 from uuid import UUID, uuid4
 
 from .framing import validate_crop_ratio
+from .frame_review import ReviewDecision, decode_decisions, duplicate_decisions, validate_decisions
 from .pan_zoom import normalize_pan_zoom
 from .straighten import normalize_straighten
 from .transform import normalize_transform
@@ -15,7 +18,9 @@ from ._storage import atomic_write_text
 from .engine import RetimeNode, RenderSettings, Sequence, render_settings_from_dict
 
 
-PROJECT_VERSION = 24  # 24: Colour drift nodes (older files load without them)
+PROJECT_VERSION = 26  # 26: clip metadata, named outputs and weighted exposure regions
+# 25: independent edit instances share a source manifest
+# 24: Colour drift nodes (older files load without them)
 # 23: Exposure ramp nodes (older files load without them)
 # 22: Stabilize nodes (older files load without them)
 # 21: clean-up tools in Timing; 20: Transform, Level's manual angle and flips move into it when loaded
@@ -31,10 +36,17 @@ class SequenceRef:
     suffix: str
     first_number: int
     digits: int
+    instance_id: str = field(default="", repr=False)
 
     @classmethod
     def of(cls, sequence: Sequence) -> SequenceRef:
-        return cls(str(sequence.directory), sequence.prefix, sequence.suffix, sequence.first_number, sequence.digits)
+        return cls(str(sequence.directory), sequence.prefix, sequence.suffix, sequence.first_number, sequence.digits,
+                   getattr(sequence, "instance_id", ""))
+
+    @property
+    def source_ref(self) -> SequenceRef:
+        """The original clip keeps its legacy reference. Further edits share its source."""
+        return replace(self, instance_id="") if self.instance_id else self
 
 
 @dataclass(frozen=True)
@@ -72,6 +84,28 @@ class ClipIdentity:
     id: str
     reference: SequenceRef
     source: SourceIdentity | None = None
+
+    def __post_init__(self):
+        if not isinstance(self.id, str):
+            raise ValueError("Invalid clip identity.")
+        try:
+            valid_id = str(UUID(self.id)) == self.id
+        except ValueError:
+            valid_id = False
+        if not valid_id:
+            raise ValueError("Clip identity must be a canonical UUID.")
+        ref = self.reference
+        if not isinstance(ref, SequenceRef):
+            raise ValueError("Invalid clip reference.")
+        _validate_sequence_ref(ref)
+        if ref.instance_id and ref.instance_id != self.id:
+            raise ValueError("Edit instance must match the clip identity.")
+        if self.source is not None:
+            if not isinstance(self.source, SourceIdentity):
+                raise ValueError("Invalid clip source identity.")
+            if not ref.instance_id and any(name != f"{ref.prefix}{ref.first_number + index:0{ref.digits}d}{ref.suffix}"
+                                           for index, (name, _) in enumerate(self.source.frames)):
+                raise ValueError("Source filenames do not match their clip reference.")
 
 
 @dataclass(frozen=True)
@@ -235,6 +269,8 @@ class Timing:
     retime_speed: float = 1.0
     retime_preset: str = "linear"
     retime_nodes: tuple[RetimeNode, ...] = ()
+    temporal_effects: tuple[tuple[str, int, float], ...] = ()
+    gap_repairs: tuple[tuple[int, str, int, int], ...] = ()
     trim_start: int = 0
     trim_end: int | None = None
     trim_cuts: tuple[tuple[int, int], ...] = ()
@@ -263,6 +299,20 @@ class Timing:
     denoise_enabled: bool = False
     denoise_frames: int = 3
     denoise_strength: float = .5
+    deflicker_weight: float = 1.
+    deflicker_regions: tuple[tuple[int, int, int, int, float], ...] = ()
+    deflicker_reject_motion: bool = False
+    deflicker_passes: int = 1
+    color_drift_balance: float = 0.
+    color_drift_tint: float = 0.
+    color_drift_tint_nodes: tuple[tuple[int, float], ...] = ()
+    color_drift_reference: int | None = None
+    stabilize_model: str = 'translation'
+    stabilize_reference: int | None = None
+    stabilize_regions: tuple[tuple[int, int, int, int], ...] = ()
+    stabilize_exclusions: tuple[tuple[int, int, int, int], ...] = ()
+    stabilize_corners: tuple[tuple[float, float], ...] = ()
+    stabilize_zoom_limit: float = 1.05
 
     @classmethod
     def of(cls, settings: RenderSettings) -> Timing:
@@ -270,6 +320,9 @@ class Timing:
 
     def apply(self, settings: RenderSettings) -> RenderSettings:
         return replace(settings, **{name: getattr(self, name) for name in self.__dataclass_fields__})
+
+
+TAG_COLOURS = ('', 'red', 'orange', 'yellow', 'green', 'blue', 'purple', 'grey')
 
 
 @dataclass(frozen=True)
@@ -292,62 +345,78 @@ class Project:
     # Source frame indices, so a marker stays on its picture when the clip is trimmed or cut; not a render setting.
     markers: tuple[tuple[SequenceRef, tuple[int, ...]], ...] = ()
     transforms: tuple[tuple[SequenceRef, Transform], ...] = ()
+    notes: str = ''
+    clip_labels: tuple[tuple[SequenceRef, str, str], ...] = ()
+    variants: tuple = ()
+    active_variant: str = 'master'
+    review_decisions: tuple[ReviewDecision, ...] = ()
 
     def __post_init__(self):
         _validate_markers(self.markers)
+        if (not isinstance(self.notes, str) or len(self.notes) > 16000
+                or any(not c.isprintable() and c not in '\n\r\t' for c in self.notes)):
+            raise ValueError("Project notes require text up to 16,000 characters.")
+        if not isinstance(self.clip_labels, tuple):
+            raise ValueError("Sequence labels must be immutable.")
+        labelled = set()
+        for entry in self.clip_labels:
+            if not isinstance(entry, tuple) or len(entry) != 3:
+                raise ValueError("Invalid sequence label.")
+            ref, label, colour = entry
+            if (not isinstance(ref, SequenceRef) or ref in labelled or not isinstance(label, str)
+                    or len(label) > 100 or any(not c.isprintable() for c in label)
+                    or colour not in TAG_COLOURS or not (label or colour)):
+                raise ValueError("Choose one printable label up to 100 characters and an available colour per edit.")
+            labelled.add(ref)
         if self.sequence_order:
             self._normalise_sequence_order()
         if not isinstance(self.clips, tuple):
             raise ValueError("Clip identities must be an immutable tuple.")
-        ids, refs = set(), set()
+        ids, refs = set(), {}
         for clip in self.clips:
-            if not isinstance(clip, ClipIdentity) or not isinstance(clip.id, str):
+            if not isinstance(clip, ClipIdentity):
                 raise ValueError("Invalid clip identity.")
-            try:
-                valid_id = str(UUID(clip.id)) == clip.id
-            except ValueError:
-                valid_id = False
-            if not valid_id:
-                raise ValueError("Clip identity must be a canonical UUID.")
-            if not isinstance(clip.reference, SequenceRef):
-                raise ValueError("Invalid clip reference.")
-            _sequence_ref_from_dict(asdict(clip.reference))
-            if clip.source is not None:
-                if not isinstance(clip.source, SourceIdentity):
-                    raise ValueError("Invalid clip source identity.")
-                ref = clip.reference
-                if any(name != f"{ref.prefix}{ref.first_number + index:0{ref.digits}d}{ref.suffix}"
-                       for index, (name, _) in enumerate(clip.source.frames)):
-                    raise ValueError("Source filenames do not match their clip reference.")
             if clip.id in ids or clip.reference in refs:
                 raise ValueError("Duplicate clip identity or reference; clips cannot be merged.")
             ids.add(clip.id)
-            refs.add(clip.reference)
+            refs[clip.reference] = clip
+        for ref, clip in refs.items():
+            if ref.instance_id:
+                original = refs.get(ref.source_ref)
+                if original is None or original.source is not clip.source:
+                    raise ValueError("Edit instance must share its original clip's source manifest.")
         additions = []
         for ref in self._referenced_clips():
             if ref not in refs:
-                _sequence_ref_from_dict(asdict(ref))
-                additions.append(ClipIdentity(str(uuid4()), ref))
-                refs.add(ref)
+                clip = ClipIdentity(str(uuid4()), ref)
+                additions.append(clip)
+                refs[ref] = clip
         if additions:
             object.__setattr__(self, "clips", self.clips + tuple(additions))
+        validate_decisions(self.review_decisions, self.clips)
+        if self.variants or self.active_variant != 'master' or not isinstance(self.variants, tuple):
+            from .variants import validate
+            validate(self)
 
     def _normalise_sequence_order(self):
         order = list(self.sequence_order)
         if len(order) > 10000:
             raise ValueError("Sequence order supports at most 10,000 clips.")
-        if len(set(order)) != len(order):
-            raise ValueError("Sequence order must not contain duplicates.")
-        if len(set(self.selected_sequences)) != len(self.selected_sequences):
-            raise ValueError("Selected sequences must not contain duplicates.")
-        for ref in order:
-            if not isinstance(ref, SequenceRef):
-                raise ValueError("Invalid sequence order reference.")
-            _sequence_ref_from_dict(asdict(ref))
         present = set(order)
+        if len(present) != len(order):
+            raise ValueError("Sequence order must not contain duplicates.")
+        selected = set(self.selected_sequences)
+        if len(selected) != len(self.selected_sequences):
+            raise ValueError("Selected sequences must not contain duplicates.")
+        if any(not isinstance(ref, SequenceRef) for ref in order):
+            raise ValueError("Invalid sequence order reference.")
+        if present <= selected and len(selected) <= 10000:
+            # ClipIdentity validates new references once, including additions from this order.
+            object.__setattr__(self, "sequence_order", ())
+            return
         order.extend(ref for ref in self.selected_sequences if ref not in present)
         # Selected order is authoritative for included clips; excluded clips keep their slots.
-        selected, refill = set(self.selected_sequences), iter(self.selected_sequences)
+        refill = iter(self.selected_sequences)
         order = [next(refill) if ref in selected else ref for ref in order]
         if len(order) > 10000:
             raise ValueError("Sequence order supports at most 10,000 clips.")
@@ -368,6 +437,12 @@ class Project:
         selected = set(self.selected_sequences)
         return tuple(ref for ref in self.display_order if ref not in selected)
 
+    def at_selection(self, ref: SequenceRef | None) -> Project:
+        """Keep a transient timeline selection when refreshing this edit's controls."""
+        if ref != self.active_sequence and ref in self.selected_sequences:
+            return replace(self, active_sequence=ref)
+        return self
+
     def with_included(self, ref: SequenceRef, included: bool) -> Project:
         order = list(self.display_order)
         known = ref in order
@@ -384,10 +459,32 @@ class Project:
                 *(ref for ref, _ in self.timings), *(ref for ref, _ in self.pan_zooms), *(ref for ref, _ in self.straightens),
                 *(ref for ref, _ in self.transforms),
                 *(ref for ref, _ in self.warps), *(ref for ref, _ in self.lenses), *(ref for ref, _ in self.markers),
+                *(ref for ref, _, _ in self.clip_labels),
                 *((self.active_sequence,) if self.active_sequence is not None else ()))
 
+    @cached_property
+    def _marker_index(self):
+        return dict(self.markers)
+
     def markers_for(self, ref: SequenceRef) -> tuple[int, ...]:
-        return dict(self.markers).get(ref, ())
+        return self._marker_index.get(ref, ())
+
+    @cached_property
+    def _label_index(self):
+        return {ref: (label, colour) for ref, label, colour in self.clip_labels}
+
+    def label_for(self, ref: SequenceRef) -> tuple[str, str]:
+        return self._label_index.get(ref, ('', ''))
+
+    def with_label(self, ref: SequenceRef, label: str, colour: str) -> Project:
+        if ref not in self.known_refs() or not isinstance(label, str) or colour not in TAG_COLOURS:
+            raise ValueError("Choose a sequence and a valid label and colour.")
+        labels = self._label_index.copy()
+        if label.strip() or colour:
+            labels[ref] = (label.strip(), colour)
+        else:
+            labels.pop(ref, None)
+        return replace(self, clip_labels=tuple((key, *value) for key, value in labels.items()))
 
     def with_markers(self, ref: SequenceRef, frames) -> Project:
         markers = dict(self.markers)
@@ -410,8 +507,38 @@ class Project:
                 known.add(ref)
         return replace(self, clips=self.clips + tuple(additions)) if additions else self
 
+    def duplicate_edit(self, ref: SequenceRef) -> Project:
+        """Insert an independently editable use next to the chosen clip without copying its media."""
+        original = next((clip for clip in self.clips if clip.reference == ref), None)
+        if original is None:
+            raise ValueError("Choose an existing clip to duplicate.")
+        identifier = str(uuid4())
+        duplicate = replace(ref, instance_id=identifier)
+        order = list(self.display_order)
+        order.insert(order.index(ref) + 1, duplicate)
+        selected = set(self.selected_sequences)
+        if ref in selected:
+            selected.add(duplicate)
+        updates = {}
+        for field_name in ("crops", "timings", "pan_zooms", "straightens", "transforms", "warps", "lenses", "markers"):
+            values = getattr(self, field_name)
+            updates[field_name] = values + tuple((duplicate, value) for key, value in values if key == ref)
+        if self.review_decisions:
+            updates['review_decisions'] = duplicate_decisions(self.review_decisions, original.id, identifier)
+        if self.variants:
+            from .variants import duplicate_clip
+            updates['variants'] = duplicate_clip(self, original.id, identifier)
+        if ref in self._label_index:
+            updates['clip_labels'] = self.clip_labels + ((duplicate, *self.label_for(ref)),)
+        return replace(self, clips=self.clips + (ClipIdentity(identifier, duplicate, original.source),),
+                       sequence_order=tuple(order), selected_sequences=tuple(key for key in order if key in selected),
+                       active_sequence=duplicate, **updates)
+
     def ordered_sequences(self, sequences) -> list[Sequence]:
         available = {SequenceRef.of(sequence): sequence for sequence in sequences}
+        for ref in self.selected_sequences:
+            if ref.instance_id and ref not in available and ref.source_ref in available:
+                available[ref] = replace(available[ref.source_ref], instance_id=ref.instance_id)
         missing = [ref for ref in self.selected_sequences if ref not in available]
         if missing:
             raise ValueError(f"Selected sequence is missing: {missing[0].directory}/{missing[0].prefix}. Relink or rescan before exporting.")
@@ -444,13 +571,19 @@ class Project:
         return tuple(map(dict, (self.crops, self.timings, self.pan_zooms,
                                self.straightens, self.transforms, self.warps, self.lenses)))
 
+    @cached_property
+    def _override_index(self):
+        # A timeline or delivery plan looks up every row of the same immutable snapshot.
+        return tuple(values for values in self.override_maps() if values)
+
     def settings_for(self, ref: SequenceRef, *, overrides=None) -> RenderSettings:
-        settings = self.settings
-        for values in self.override_maps() if overrides is None else overrides:
+        # Merge the immutable, disjoint tool fields before validating the complete settings.
+        fields = {}
+        for values in self._override_index if overrides is None else overrides:
             override = values.get(ref)
             if override is not None:
-                settings = override.apply(settings)
-        return settings
+                fields.update(vars(override))
+        return replace(self.settings, **fields) if fields else self.settings
 
 
 def _validate_markers(markers) -> None:
@@ -479,32 +612,66 @@ class ProjectHistory:
         self._redo: list[Project] = []
         self.current = project or Project()
         self._group = None  # None, or whether the open group has already pushed its undo step
+        self._group_start = None
+
+    def history_snapshot(self):
+        """Detached stacks of immutable states, safe to hand to a background saver."""
+        return tuple(self._undo), tuple(self._redo)
+
+    def restore_history(self, history):
+        """Attach validated stacks to a newly opened project without replaying edits."""
+        self.end_group()
+        undo, redo = history
+        self._undo = list(undo[-self.max_history:])
+        self._redo = list(redo[-self.max_history:])
 
     def begin_group(self) -> None:
         """Commits until end_group() form one undo step (a whole drag of a number field)."""
+        self.end_group()
         self._group = False
 
     def end_group(self) -> None:
-        self._group = None
+        if self._group_start is not None and self.current == self._group_start[0]:
+            # A drag that returns to the starting value never consumes undo or discards redo.
+            self._undo, self._redo = self._group_start[1:]
+        self._group = self._group_start = None
+
+    def cancel_group(self) -> Project:
+        """Restore the start of the active interaction, including a full undo stack and pending redo."""
+        if self._group_start is not None:
+            self.current, self._undo, self._redo = self._group_start
+        self._group = self._group_start = None
+        return self.current
 
     def commit(self, project: Project) -> None:
         if project == self.current:
             return
         if not self._group:
+            if self._group is False:
+                # Projects are immutable. Retain the bounded history references once per changed gesture.
+                self._group_start = self.current, self._undo.copy(), self._redo.copy()
+                self._group = True
             self._undo.append(self.current)
             del self._undo[:-self.max_history]
-            if self._group is False: self._group = True
         self.current = project
         self._redo.clear()
 
+    def history_target(self, action: str) -> Project:
+        """Inspect the destination so a caller can check changed media before moving history."""
+        if action not in ("undo", "redo"):
+            raise ValueError("History action must be undo or redo.")
+        stack = self._undo if action == "undo" else self._redo
+        return stack[-1] if stack else self.current
+
     def undo(self) -> Project:
-        self._group = None
+        self.end_group()
         if self._undo:
             self._redo.append(self.current)
             self.current = self._undo.pop()
         return self.current
 
     def redo(self) -> Project:
+        self.end_group()
         if self._redo:
             self._undo.append(self.current)
             self.current = self._redo.pop()
@@ -519,7 +686,18 @@ class ProjectHistory:
         return bool(self._redo)
 
 
+def clip_records(project: Project):
+    """Keep the original registry format and write its photo manifest only once per source."""
+    ids = {clip.reference: clip.id for clip in project.clips if not clip.reference.instance_id}
+    return [dict(id=clip.id, reference=asdict(clip.reference), source_id=ids[clip.reference.source_ref])
+            if clip.reference.instance_id else asdict(clip) for clip in project.clips]
+
+
 def serialized_project_text(project: Project) -> str:
+    return json.dumps(project_payload(project), indent=2)
+
+
+def project_payload(project: Project, *, include_clips=True) -> dict:
     if type(project.combine_sequences) is not bool:
         raise ValueError("Combined output mode must be true or false.")
     settings = asdict(project.settings)
@@ -540,7 +718,7 @@ def serialized_project_text(project: Project) -> str:
         render_settings_from_dict(asdict(warp))
     payload = {
         "version": PROJECT_VERSION,
-        "clips": [asdict(clip) for clip in project.clips],
+        "clips": clip_records(project) if include_clips else [clip.id for clip in project.clips],
         "combine_sequences": project.combine_sequences,
         "active_sequence": asdict(project.active_sequence) if project.active_sequence else None,
         "crops": [{"sequence": asdict(ref), "crop": asdict(crop)} for ref, crop in project.crops],
@@ -555,19 +733,54 @@ def serialized_project_text(project: Project) -> str:
         "settings": settings,
         "selected_sequences": [asdict(ref) for ref in project.selected_sequences],
     }
+    if project.review_decisions:
+        payload["review_decisions"] = [asdict(item) for item in project.review_decisions]
+    if project.variants:
+        from .variants import payload as output_payload
+        payload.update(variants=output_payload(project), active_variant=project.active_variant)
     if project.markers:
         payload["markers"] = [{"sequence": asdict(ref), "frames": list(frames)} for ref, frames in project.markers]
+    if project.notes:
+        payload["notes"] = project.notes
+    if project.clip_labels:
+        payload["clip_labels"] = [{"sequence": asdict(ref), "label": label, "colour": colour}
+                                  for ref, label, colour in project.clip_labels]
     if project.sequence_order:
         payload["sequence_order"] = [asdict(ref) for ref in project.sequence_order]
-    return json.dumps(payload, indent=2)
+    return payload
 
 
 def save_project(project: Project, path: Path | str, *, overwrite: bool = True) -> None:
     atomic_write_text(path, serialized_project_text(project), overwrite=overwrite)
 
 
+def _backup_base(path):
+    return path.stem.encode('utf-8')[:200].decode('utf-8', 'ignore')
+
+
+def migration_backup(path, version, digest):
+    return path.with_name(f"{_backup_base(path)}.v{version}-{digest[:12]}.tlmaker")
+
+
+def migration_backups(path):
+    """Protected pre-upgrade copies for this project, including after a later reopen."""
+    pattern = re.compile(re.escape(_backup_base(path)) + r"\.v[0-9]+-[0-9a-f]{12}\.tlmaker")
+    try:
+        return tuple(candidate for candidate in path.parent.iterdir() if pattern.fullmatch(candidate.name))
+    except FileNotFoundError:
+        return ()
+
+
 def load_project(path: Path | str) -> Project:
     payload = json.loads(Path(path).read_text(encoding="utf-8"))
+    if isinstance(payload, dict) and 'portable_version' in payload:
+        from .package import load_portable
+        return load_portable(path, payload)
+    return project_from_payload(payload)
+
+
+def project_from_payload(payload, *, registry=None) -> Project:
+    """Validate a project or a history entry bound to a previously validated clip registry."""
     if not isinstance(payload, dict):
         raise ValueError("Project must contain a JSON object.")
     version = payload.get("version", PROJECT_VERSION)
@@ -582,6 +795,9 @@ def load_project(path: Path | str) -> Project:
     if not isinstance(settings_data, dict):
         raise ValueError("Project settings must be a JSON object.")
     settings_data = dict(settings_data)
+    if version < 26 and settings_data.get('stabilize_enabled'):
+        # Preserve every previously renderable translation, up to the native fill ceiling.
+        settings_data.setdefault('stabilize_zoom_limit', 2.)
     if version < 15:
         settings_data.pop("hold_saved_seconds", None)
     if version < 18:
@@ -645,6 +861,8 @@ def load_project(path: Path | str) -> Project:
         if ref in timings:
             raise ValueError("Duplicate sequence timing settings.")
         timing_data = dict(item["timing"])
+        if version < 26 and timing_data.get('stabilize_enabled'):
+            timing_data.setdefault('stabilize_zoom_limit', 2.)
         if version < 15:
             timing_data.pop("hold_saved_seconds", None)
         if version < 18:
@@ -721,6 +939,14 @@ def load_project(path: Path | str) -> Project:
         if not isinstance(item, dict) or set(item) != {"sequence", "frames"} or not isinstance(item["frames"], list):
             raise ValueError("Invalid sequence markers.")
         markers.append((_sequence_ref_from_dict(item["sequence"]), tuple(item["frames"])))
+    labels = []
+    entries = payload.get("clip_labels", []) if version >= 26 else []
+    if not isinstance(entries, list):
+        raise ValueError("Sequence labels must be an array.")
+    for item in entries:
+        if not isinstance(item, dict) or set(item) != {"sequence", "label", "colour"}:
+            raise ValueError("Invalid sequence label.")
+        labels.append((_sequence_ref_from_dict(item["sequence"]), item["label"], item["colour"]))
     combined = payload.get("combine_sequences", False) if version >= 7 else False
     if type(combined) is not bool:
         raise ValueError("Combined output mode must be true or false.")
@@ -728,12 +954,25 @@ def load_project(path: Path | str) -> Project:
         raise ValueError("Selected sequences must not contain duplicates.")
     active_ref = _sequence_ref_from_dict(active) if active is not None else None
     clips = ()
-    if version >= 8:
+    if registry is not None:
+        identifiers = payload.get("clips")
+        if (version != PROJECT_VERSION or not isinstance(identifiers, list)
+                or any(not isinstance(ident, str) or ident not in registry for ident in identifiers)):
+            raise ValueError("Saved history references a different source.")
+        clips = tuple(registry[ident] for ident in identifiers)
+    elif version >= 8:
         entries = payload.get("clips")
         if not isinstance(entries, list):
             raise ValueError("Clip identities must be an array.")
-        identities = []
+        identities, originals, instances = [], {}, []
         for item in entries:
+            if version >= 25 and isinstance(item, dict) and set(item) == {"id", "reference", "source_id"}:
+                ref = _sequence_ref_from_dict(item["reference"])
+                if not ref.instance_id or not isinstance(item["source_id"], str):
+                    raise ValueError("Invalid shared clip source reference.")
+                instances.append((len(identities), item["id"], ref, item["source_id"]))
+                identities.append(None)
+                continue
             required_fields = {"id", "reference", "source"} if version >= 9 else {"id", "reference"}
             if not isinstance(item, dict) or set(item) != required_fields:
                 raise ValueError("Invalid clip identity entry.")
@@ -744,16 +983,36 @@ def load_project(path: Path | str) -> Project:
                         or any(not isinstance(entry, list) for entry in source["frames"] + source["samples"])):
                     raise ValueError("Invalid source identity entry.")
                 source = SourceIdentity(tuple(map(tuple, source["frames"])), tuple(map(tuple, source["samples"])))
-            identities.append(ClipIdentity(item["id"], _sequence_ref_from_dict(item["reference"]), source))
+            ref = _sequence_ref_from_dict(item["reference"])
+            if ref.instance_id:
+                raise ValueError("A duplicate clip must point to its shared source.")
+            identity = ClipIdentity(item["id"], ref, source)
+            identities.append(identity)
+            originals[identity.id] = identity
+        for index, identifier, ref, source_id in instances:
+            original = originals.get(source_id)
+            if original is None or original.reference != ref.source_ref:
+                raise ValueError("Missing or incorrect source identity for edit instance.")
+            identities[index] = ClipIdentity(identifier, ref, original.source)
         clips = tuple(identities)
+    if version >= 8:
         registered = {clip.reference for clip in clips}
         required = {*refs, *sequence_order, *crops, *timings, *pan_zooms, *straightens, *transforms, *warps, *lenses,
-                    *(ref for ref, _ in markers)}
+                    *(ref for ref, _ in markers), *(ref for ref, _, _ in labels)}
         if active_ref is not None:
             required.add(active_ref)
         if not required <= registered:
             raise ValueError("Clip identities are missing project references.")
+    variants = ()
+    if "variants" in payload or "active_variant" in payload:
+        if version < 26 or "active_variant" not in payload:
+            raise ValueError("Named outputs require format 26 and an active output.")
+        from .variants import restore
+        variants = restore(payload.get("variants"))
     return Project(
+        variants=variants,
+        active_variant=payload.get("active_variant", "master"),
+        review_decisions=decode_decisions(payload.get("review_decisions", []), clips) if version >= 26 else (),
         clips=clips,
         combine_sequences=combined,
         active_sequence=active_ref,
@@ -770,6 +1029,8 @@ def load_project(path: Path | str) -> Project:
         selected_sequences=refs,
         sequence_order=sequence_order,
         markers=tuple(markers),
+        notes=payload.get("notes", "") if version >= 26 else "",
+        clip_labels=tuple(labels),
     )
 
 
@@ -780,8 +1041,21 @@ def _sequence_ref_from_dict(item: object) -> SequenceRef:
         ref = SequenceRef(**item)
     except TypeError as error:
         raise ValueError(f"Invalid selected sequence: {error}") from error
+    _validate_sequence_ref(ref)
+    return ref
+
+
+def _validate_sequence_ref(ref):
     if not all(isinstance(value, str) for value in (ref.directory, ref.prefix, ref.suffix)):
         raise ValueError("Sequence directory, prefix, and suffix must be text.")
+    if not isinstance(ref.instance_id, str):
+        raise ValueError("Sequence edit instance must be text.")
+    if ref.instance_id:
+        try:
+            if str(UUID(ref.instance_id)) != ref.instance_id:
+                raise ValueError()
+        except ValueError:
+            raise ValueError("Sequence edit instance must be a canonical UUID.") from None
     if any(type(value) is not int for value in (ref.first_number, ref.digits)) or not 1 <= ref.digits <= 255:
         raise ValueError("Sequence numbers must be integers and digits must be between 1 and 255.")
     if any(char in value for value in (ref.prefix, ref.suffix) for char in ("/", "\\", "\0")):
@@ -789,4 +1063,3 @@ def _sequence_ref_from_dict(item: object) -> SequenceRef:
     filename_bytes = len(ref.prefix.encode("utf-8")) + len(ref.suffix.encode("utf-8"))
     if filename_bytes + max(ref.digits, len(str(ref.first_number))) > 255:
         raise ValueError("Sequence filenames exceed the 255-byte filename limit.")
-    return ref

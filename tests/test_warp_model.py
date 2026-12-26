@@ -195,7 +195,9 @@ def test_relink_registry_import_and_source_preflight(tmp_path):
     assert restored.warps==((newref,MESH),) and restored.clips[0].id==project.clips[0].id
     editor=ProjectSession(restored);apply_edit(editor, {"clip": editor.clip_id(newref), "warp": asdict(Warp())});editor.select(())
     assert editor.current.known_refs()==(newref,)
-    other=tmp_path/'other';other.mkdir();imported,_=import_folder(restored,other)
+    other = tmp_path / 'other'; other.mkdir()
+    (other / 'B001.png').touch()
+    imported, _ = import_folder(restored, other, replace_existing=True)
     assert imported.warps==()
     invalid=replace(project,warps=((ref,Warp(True,warp_influence=1,warp_points=((.5,.5,.5,0),))),))
     with pytest.raises(ValueError,match='no-fold'):

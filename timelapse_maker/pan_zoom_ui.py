@@ -4,6 +4,7 @@ from math import gcd, isfinite
 
 from gi.repository import Gtk
 
+from .window_lifetime import own_controller
 from .engine import TimingMap
 from .export_ui import Choice
 from .framing import drag_rect, fit_ratio, hit_test, resize_rect
@@ -67,6 +68,7 @@ class PanZoomEditor(Gtk.Box):
                 self.fields[axis] = widget
             form.attach(_label(title), 0, row, 1, 1); form.attach(box, 1, row, 1, 1)
         self.zoom = Gtk.SpinButton.new_with_range(1, 16384, .05); self.zoom.set_digits(2); self.zoom.set_width_chars(6)
+        self.zoom.set_numeric(False)  # Let a pasted decimal comma reach the normalizer.
         self.zoom.set_halign(Gtk.Align.START)
         self.zoom.connect('value-changed', self._zoom)
         form.attach(_label('Zoom ×', self.zoom), 0, 6, 1, 1); form.attach(self.zoom, 1, 6, 1, 1)
@@ -82,13 +84,16 @@ class PanZoomEditor(Gtk.Box):
             widget.connect('changed', lambda w, a=axis: self._typed(a, w))
             focus = Gtk.EventControllerFocus()
             focus.connect('leave', lambda *_: self.finish_entry())
-            widget.add_controller(focus)
+            own_controller(widget, focus)
         self.notice = Gtk.Label(label='Select a box or its Start/End label. Drag inside to pan, or drag a handle to zoom.',
                                 wrap=True, xalign=0, max_width_chars=34)
         self.append(self.notice)
 
     def _typed(self, axis, widget):
         if self._syncing: return
+        if axis == 'zoom' and ',' in widget.get_text():
+            widget.set_text(widget.get_text().replace(',', '.'))
+            return
         self.pending[axis] = widget.get_text()
         self.owner._refresh_document_state()
 
@@ -97,8 +102,7 @@ class PanZoomEditor(Gtk.Box):
         entries, self.pending = self.pending, {}
         try:
             for axis, text in entries.items():
-                # GTK shows decimals in the user's locale (e.g. 2,50); accept either separator.
-                value = float(text.strip().replace(',', '.')) if axis == 'zoom' else int(text)
+                value = float(text) if axis == 'zoom' else int(text)
                 widget = self.zoom if axis == 'zoom' else self.fields[axis]
                 limits = widget.get_adjustment()
                 if not isfinite(value) or not limits.get_lower() <= value <= limits.get_upper():
@@ -201,7 +205,7 @@ class PanZoomEditor(Gtk.Box):
         if not self.finish_entry(): return
         self.owner.play_button.set_active(False)
         self.owner.history.swap_pan_zoom(self.owner.active_ref)
-        self.owner._apply_project(self.owner.history.current)
+        self.owner._apply_project(self.owner.history.current.at_selection(self.owner.active_ref))
         self.select(self.selected)
 
     def select(self, name):

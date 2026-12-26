@@ -8,6 +8,7 @@ import shutil
 import pytest
 
 from timelapse_maker.engine import find_sequences
+from timelapse_maker.operations import missing_source_paths, scan_project
 from timelapse_maker.project import Crop, Project, ProjectHistory, SequenceRef, SourceIdentity, Timing, load_project, save_project
 from timelapse_maker.relink import apply_relink, capture_sources, review_relink
 import timelapse_maker.relink as relink
@@ -73,6 +74,41 @@ def test_verified_move_preserves_edits_ids_order_history_and_output(recorded, tm
     assert {p.name:p.read_bytes() for p in new.iterdir()} == before
 
 
+@pytest.mark.parametrize("partial", [False, True], ids=["single", "partial"])
+def test_relink_keeps_markers_on_the_same_clip_after_undo_and_reopen(recorded, tmp_path, partial):
+    project, old = recorded
+    b, a = project.selected_sequences
+    project = project.with_markers(b, (0, 4))
+    if partial:
+        project = project.with_markers(a, (1, 3))
+    else:
+        # A single recorded clip should still be a single clip after the move.
+        project = Project(str(old), selected_sequences=(b,), active_sequence=b,
+                          clips=tuple(clip for clip in project.clips if clip.reference == b),
+                          markers=project.markers)
+    new = tmp_path / "moved"
+    old.rename(new)
+    report = review_relink(project, str(old), str(new))
+    moved_id = next(clip.id for clip in project.clips if clip.reference == b)
+    recovered = apply_relink(project, report, {moved_id: str(new)})
+
+    history = ProjectHistory(project)
+    history.commit(recovered)
+    assert history.undo() == project
+    assert history.redo() == recovered
+    path = tmp_path / "marked.tlmaker"
+    save_project(history.current, path)
+    reopened = load_project(path)
+    moved = replace(b, directory=str(new))
+    assert reopened.selected_sequences == ((moved, a) if partial else (moved,))
+    expected = {moved: (0, 4)}
+    if partial:
+        expected[a] = (1, 3)
+    assert dict(reopened.markers) == expected
+    assert [clip.id for clip in reopened.clips] == [clip.id for clip in project.clips]
+    assert missing_source_paths(reopened, scan_project(reopened)) == ([str(old)] if partial else [])
+
+
 def test_partial_review_can_restore_only_complete_clips(recorded, tmp_path):
     project, old = recorded
     new, _ = moved_copy(project, old, tmp_path)
@@ -134,11 +170,16 @@ def test_apply_rejects_stale_review_before_mutation(recorded,tmp_path,change):
         apply_relink(project,report,{clip.id:str(new) for clip in project.clips})
 
 
-def test_apply_refuses_unknown_choices_and_clip_merges(recorded,tmp_path):
+@pytest.mark.parametrize('alias', [False, True])
+def test_apply_refuses_unknown_choices_and_clip_merges(recorded,tmp_path,alias):
     project,old=recorded
     new,_=moved_copy(project,old,tmp_path)
     original=project.clips[0]
-    existing=replace(original,id='00000000-0000-0000-0000-000000000001',reference=replace(original.reference,directory=str(new)))
+    folder = new
+    if alias:
+        folder = tmp_path / 'already-present'
+        folder.symlink_to(new, target_is_directory=True)
+    existing=replace(original,id='00000000-0000-0000-0000-000000000001',reference=replace(original.reference,directory=str(folder)))
     project=replace(project,clips=project.clips+(existing,))
     report=review_relink(project,str(old),str(new))
     with pytest.raises(ValueError,match='merge'):

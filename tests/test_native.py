@@ -804,7 +804,7 @@ def test_managed_color_delivery_metadata(native_binary, tmp_path, codec_id):
     stream = json.loads(subprocess.check_output(['ffprobe', '-v', 'error', '-show_streams', '-of', 'json', str(output)]))['streams'][0]
     assert stream['color_transfer'] == 'iec61966-2-1'
     assert stream['color_primaries'] == 'bt709'
-    assert stream['color_space'] == ('gbr' if codec_id == 'ffv1_mkv' else 'bt709')
+    assert stream['color_space'] == ('gbr' if codec_id in ('ffv1_mkv', 'ffvhuff_mkv', 'raw_rgb_mov') else 'bt709')
     actual = pixels(output, 256, 144).astype('int32')
     expected = round((1.055 * (16000 / 65535) ** (1 / 2.4) - .055) * 65535)
     assert abs(float(actual.mean()) - expected) < 512

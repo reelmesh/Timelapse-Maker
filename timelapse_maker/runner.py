@@ -14,11 +14,21 @@ import atexit
 
 
 from ._scratch import scratch_directory, scratch_fds
+from .resources import profile, worker_threads
 
 
 ProgressCallback = Callable[[int, int | None], None]
 LogCallback = Callable[[str], None]
 STDERR_TAIL_LINES = 200
+
+
+def _worker_environment(command, active):
+    """Apply stage limits in the spawned worker only, preserving stricter qualification caps."""
+    if '--ptm-native=1' not in command:
+        return None
+    from .hardware import validate_worker_backend
+    validate_worker_backend(command)
+    return {**os.environ, 'TIMELAPSE_THREADS': str(worker_threads(active))}
 
 
 def parse_progress_line(line: str) -> tuple[str, str] | None:
@@ -35,8 +45,14 @@ class FFmpegRunner:
     def __init__(self) -> None:
         self.process: subprocess.Popen[str] | None = None
         self._cancelled = threading.Event()
+        self._output_color_space: str | None = None
         self._watchdog_process: subprocess.Popen[str] | None = None
         self._watchdog_lock = threading.Lock()
+
+    @property
+    def output_color_space(self) -> str | None:
+        """Matrix negotiated before encoding by the last successful native render."""
+        return None if self._cancelled.is_set() else self._output_color_space
 
     def cancel(self) -> None:
         self._cancelled.set()
@@ -61,6 +77,7 @@ class FFmpegRunner:
         on_progress: ProgressCallback | None = None,
         on_log: LogCallback | None = None,
     ) -> int:
+        self._output_color_space = None
         if self._cancelled.is_set():
             return -15
         scratch = ExitStack()
@@ -90,38 +107,86 @@ class FFmpegRunner:
                     self.process.wait()
             scratch.close()
 
-    def _run(self, command, total_frames, on_progress, on_log) -> int:
-        if self._cancelled.is_set():
-            return -15
+    def _start(self, command):
+        active = profile()
+        delivery = getattr(self, 'delivery', None)
+        if delivery is not None:
+            delivery.check_worker(command, self._cancelled.is_set)
+            active = delivery.budget(active)
         command = _with_progress(command)
-        if self.background:
+        if self.background or active.lower_priority:
             command = _with_low_priority(command)
         command = _with_memory_scope(command)
         creation_flags = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
-        self.process = subprocess.Popen(
-            command,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            text=True,
-            errors="replace",
-            pass_fds=scratch_fds(),
-            bufsize=1,
-            creationflags=creation_flags,
-        )
+        environment, descriptors = _worker_environment(command, active), scratch_fds()
+        with ExitStack() as stack:
+            if environment is not None:
+                environment.pop('TIMELAPSE_YIELD_FD', None)
+                fd = delivery.duplicate() if delivery else None
+                if fd is not None:
+                    stack.callback(os.close, fd)
+                    environment['TIMELAPSE_YIELD_FD'] = str(fd)
+                    descriptors = (*descriptors, fd)
+            self.process = subprocess.Popen(
+                command,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+                errors="replace",
+                pass_fds=descriptors,
+                env=environment,
+                bufsize=1,
+                creationflags=creation_flags,
+            )
         if self._cancelled.is_set():
             self.cancel()
 
+    def inspect(self, command, *, timeout):
+        """One read-only, bounded native report. Keep the queue's cancellation handle and leases."""
+        if self.persistent or command[1:2] != ['--inspect-video'] or '--ptm-native=1' not in command:
+            raise ValueError('Video inspection requires a one-shot native worker.')
+        if self._cancelled.is_set():
+            raise ValueError('Video inspection cancelled.')
+        self._start(command)
+        try:
+            report, errors = self.process.communicate(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            raise ValueError('Video inspection timed out.') from None
+        finally:
+            if self.process.poll() is None:
+                self.process.kill()
+                self.process.communicate()
+        if self._cancelled.is_set():
+            raise ValueError('Video inspection cancelled.')
+        if self.process.returncode:
+            raise ValueError(errors.strip()[-1024:] or 'Video inspection failed.')
+        if len(report) > 128 * 1024:
+            raise ValueError('Video inspection report exceeds 128 KiB.')
+        return report
+
+    def _run(self, command, total_frames, on_progress, on_log) -> int:
+        if self._cancelled.is_set():
+            return -15
+        self._start(command)
         assert self.process.stdout is not None
         stderr_lines: deque[str] = deque(maxlen=STDERR_TAIL_LINES)
         stderr_thread = threading.Thread(target=_drain, args=(self.process.stderr, stderr_lines), daemon=True)
         stderr_thread.start()
+        native = (tuple(command[1:3]) in (('--ptm-native=1', '--input'), ('--ptm-native=1', '--convert-video'))
+                  or len(command) > 3 and command[1] == '--combined' and command[3] == '--ptm-native=1')
+        capture_matrix = native and '--encoder' in command and '--preflight' not in command
+        matrix = None
 
         for line in self.process.stdout:
             parsed = parse_progress_line(line)
             if parsed is None:
                 continue
             key, value = parsed
-            if key == "frame" and value.isdigit() and on_progress:
+            if key == "output_color_space" and capture_matrix:
+                if not value or len(value) > 32 or matrix is not None and matrix != value:
+                    raise ValueError("Invalid or conflicting native colour matrix report.")
+                matrix = value
+            elif key == "frame" and value.isdigit() and on_progress:
                 on_progress(int(value), total_frames)
             elif key == "sequence" and value.isdigit() and on_log:
                 on_log(f"Processing sequence {value}")
@@ -142,6 +207,8 @@ class FFmpegRunner:
         if stderr.strip() and (return_code != 0 or on_log):
             if on_log:
                 on_log(stderr.strip())
+        if return_code == 0:
+            self._output_color_space = matrix
         return return_code
 
 
@@ -155,6 +222,7 @@ class PreviewWorkerRunner(FFmpegRunner):
             raise ValueError('Preview worker requires an explicit CPU/CUDA/HIP backend')
         self.backend = backend
         self._configuration = None
+        self._profile = None
         self._stderr_lines = deque(maxlen=STDERR_TAIL_LINES)
         self._stderr_thread = None
         self._log_end = threading.Event()
@@ -190,7 +258,11 @@ class PreviewWorkerRunner(FFmpegRunner):
         self._log_end.clear()
         if self.process is None:
             startup = [configuration[0], '--preview-worker', '--ptm-native=1', *configuration[1:]]
+            self._profile = profile()
+            if self._profile.lower_priority:
+                startup = _with_low_priority(startup)
             self.process = subprocess.Popen(_with_memory_scope(startup), stdin=subprocess.PIPE,
+                                            env=_worker_environment(startup, self._profile),
                                             stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, errors="replace", bufsize=1)
             self._configuration = configuration
             self._stderr_thread = threading.Thread(target=_drain_worker, args=(self.process.stderr, self._stderr_lines, self._log_end),
@@ -246,7 +318,7 @@ def _worker_configuration(command):
 STILL_WORKER_IDLE_SECONDS = 20.0
 # The native worker refuses these in still requests; such stills render one-shot.
 _ONE_SHOT_STILL_FLAGS = frozenset({
-    '--pan-start', '--pan-end', '--pan-motion', '--pan-moving', '--pan-frame', '--geometry-inverse',
+    '--output-region', '--pan-start', '--pan-end', '--pan-motion', '--pan-moving', '--pan-frame', '--geometry-inverse',
     '--geometry-source', '--geometry-border', '--geometry-pieces', '--warp-grid', '--warp-points',
     '--lens-stages', '--denoise-frames', '--stabilize-file'})
 _still_lock = threading.Lock()
@@ -294,7 +366,7 @@ def _run_still(request, command, total_frames, on_progress, on_log):
         configuration = _worker_configuration(command)
         configuration[2] = 'cpu'  # PreviewWorkerRunner('cpu') rewrites --backend.
         if worker is not None and (worker._cancelled.is_set() or worker.process is None or worker.process.poll() is not None
-                                   or worker._configuration != configuration):
+                                   or worker._configuration != configuration or worker._profile != profile()):
             _discard_still_worker()
             worker = None
         if worker is None:
@@ -439,21 +511,34 @@ def _kill_after_timeout(process: subprocess.Popen[str]) -> None:
         process.kill()
 
 
+_PLAN_FIELDS = {
+    '--filter': 1 << 20, '--gpu-filter': 1 << 20, '-vf': 1 << 20,
+    '--denoise-breaks': 1 << 20, '--replace-frames': 80 << 10, '--shutter': 100000,
+    '--geometry-pieces': 120000, '--spots': 65536,
+}
+
+
 @contextmanager
-def _filter_files(command):
-    """Keep bounded, detailed timing graphs below operating-system argument limits."""
-    flags = {'--filter': '--filter-file', '--gpu-filter': '--gpu-filter-file', '-vf': '-filter_script:v'}
-    indices = [i for i, value in enumerate(command[:-1]) if value in flags and len(command[i+1]) > 16000]
+def _filter_files(command, *, root=None):
+    """Keep graphs and per-photo data within the argv and 64 KiB clip transport bounds."""
+    limit = 4096 if sum(len(os.fsencode(arg)) + 1 for arg in command[1:]) > 65536 else 16000
+    indices = [i for i, key in enumerate(command[:-1])
+               if key in _PLAN_FIELDS and len(os.fsencode(command[i+1])) > limit]
     if not indices:
         yield command
         return
-    with tempfile.TemporaryDirectory(prefix='ptm-filters-') as directory:
+    with tempfile.TemporaryDirectory(prefix='ptm-filters-', dir=root) as directory:
         prepared = list(command)
         for i in indices:
-            graph = command[i+1]
-            if len(graph.encode('utf-8')) > 1024 * 1024:
-                raise ValueError('Processing graph exceeds the 1 MiB limit.')
+            key = command[i]
+            data = os.fsencode(command[i+1])
+            if len(data) > _PLAN_FIELDS[key]:
+                if key in ('--filter', '--gpu-filter', '-vf'):
+                    raise ValueError('Processing graph exceeds the 1 MiB limit.')
+                raise ValueError(f'{key} exceeds the {_PLAN_FIELDS[key]:,}-byte processing limit.')
+            if b'\0' in data:
+                raise ValueError(f'{key} contains an invalid null byte.')
             path = Path(directory) / f'{i}.txt'
-            path.write_text(graph, encoding='utf-8')
-            prepared[i:i+2] = flags[command[i]], str(path)
+            path.write_bytes(data)
+            prepared[i:i+2] = '-filter_script:v' if key == '-vf' else key + '-file', str(path)
         yield prepared

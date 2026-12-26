@@ -100,6 +100,19 @@ def test_retime_grabbing_the_playhead_does_not_jump(gtk):
     assert o.preview_slider.get_value() == tick(o, 50)
 
 
+def test_nearest_speed_handle_and_node_win_when_hit_areas_overlap(gtk):
+    from timelapse_maker.retime import RetimeNode, handle
+    nodes = (RetimeNode(0), RetimeNode(.48), RetimeNode(.5, 1, 'linked'), RetimeNode(.52), RetimeNode(1))
+    editor, _ = retime(gtk, nodes)
+    editor.selected = 2
+    for side in ('in', 'out'):
+        point = editor._xy(*handle(nodes, 2, side))
+        assert editor._hit(*point)[:2] == (2, side)
+    for index in (1, 2, 3):
+        centre = editor._xy(nodes[index].position, 0)
+        assert editor._hit(*centre)[:2] == (index, None)
+
+
 def test_retime_node_drag_snaps_to_playhead(gtk):
     from timelapse_maker.retime import RetimeNode
     editor, o = retime(gtk, (RetimeNode(0), RetimeNode(.2), RetimeNode(1)))

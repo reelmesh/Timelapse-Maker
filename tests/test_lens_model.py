@@ -181,7 +181,10 @@ def test_relink_and_header_preflight_check_every_consumed_frame(tmp_path):
     assert restored.lenses==((newref,lens),) and restored.clips[0].id==project.clips[0].id
     editor=ProjectSession(restored);apply_edit(editor, {"clip": editor.clip_id(newref), "lens": asdict(Lens())});editor.select(())
     assert editor.current.known_refs()==(newref,)
-    other=tmp_path/'other';other.mkdir();imported,_=import_folder(restored,other);assert imported.lenses==()
+    other = tmp_path / 'other'; other.mkdir()
+    (other / 'B001.png').touch()
+    imported, _ = import_folder(restored, other, replace_existing=True)
+    assert imported.lenses == ()
     with pytest.raises(ValueError,match='native'):ffmpeg_command(sequence,tmp_path,project.settings_for(ref))
 
 

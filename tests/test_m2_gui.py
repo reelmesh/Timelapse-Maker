@@ -37,6 +37,8 @@ def test_crop_drag_commits_once_after_all_widget_signals(tmp_path):
     window._pending_crop_axis = lambda: None
     window._draw_crop = False
     window.tabs = {'Framing': Widget(True)}
+    window.framing_tool = Widget('crop')
+    window.sequences = [sequence]
     window.preview_pixbuf = object()
     window._preview_size = (40, 24)
     window._viewer_geometry = lambda area, width, height, iw, ih: (0, 0, 1)

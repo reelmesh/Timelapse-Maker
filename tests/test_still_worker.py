@@ -137,10 +137,21 @@ def test_configuration_change_restarts_worker(renderer, tmp_path):
     assert second[0] == 0 and second[2] == 'worker' and second[1] != first[1]
 
 
-def test_refused_flags_render_one_shot(renderer, tmp_path):
-    code, _, kind, logs = render(still(renderer, tmp_path, 'a', '--pan-frame', '0'))
+@pytest.mark.parametrize('flag,value', [('--pan-frame', '0'), ('--output-region', '0,0,8,8')])
+def test_refused_flags_render_one_shot(renderer, tmp_path, flag, value):
+    code, _, kind, logs = render(still(renderer, tmp_path, 'a', flag, value))
     assert (code, kind) == (0, 'oneshot') and 'source_size=10x10' in logs
     assert runner._still_worker is None
+
+
+def test_resource_profile_change_restarts_still_worker(renderer, tmp_path, monkeypatch):
+    from timelapse_maker.resources import profile
+    values = {'resource-profile': 'balanced'}
+    monkeypatch.setattr(runner, 'profile', lambda: profile(values, cpus=8))
+    first = render(still(renderer, tmp_path, 'a'))
+    values['resource-profile'] = 'low-power'
+    second = render(still(renderer, tmp_path, 'b'))
+    assert second[0] == 0 and second[2] == 'worker' and second[1] != first[1]
 
 
 def test_worker_start_failure_falls_back(renderer, tmp_path, monkeypatch):

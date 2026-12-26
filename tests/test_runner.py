@@ -36,6 +36,31 @@ def test_runner_reports_progress_and_end(monkeypatch) -> None:
     assert updates == [(5, 10), (10, 10)]
 
 
+@pytest.mark.parametrize('arguments', [
+    ['--ptm-native=1', '--input', 'camera'], ['--combined', 'manifest', '--ptm-native=1'],
+    ['--ptm-native=1', '--convert-video', 'source']])
+def test_native_matrix_belongs_only_to_the_successful_render(tmp_path, monkeypatch, arguments):
+    runner = FFmpegRunner()
+    command = ['worker', *arguments, '--encoder', 'prores_ks', '--output', str(tmp_path / 'draft.mov'),
+               '--temporary', str(tmp_path / '.ptm-job-test' / 'draft.mov')]
+    report = 'output_color_space=bt470bg\n'
+    processes = iter([FakeProcess(report), FakeProcess(''), FakeProcess(report, returncode=1),
+                      FakeProcess(report), FakeProcess(report), FakeProcess(report + 'output_color_space=bt709\n'),
+                      FakeProcess(report)])
+    monkeypatch.setattr(runner, '_start', lambda _: setattr(runner, 'process', next(processes)))
+    assert runner.run(command) == 0 and runner.output_color_space == 'bt470bg'
+    assert runner.run(command) == 0 and runner.output_color_space is None
+    assert runner.run(command) == 1 and runner.output_color_space is None
+    assert runner.run([*command, '--preflight', '1']) == 0 and runner.output_color_space is None
+    assert runner.run(['ffmpeg', '-i', 'source']) == 0 and runner.output_color_space is None
+    with pytest.raises(ValueError, match='matrix'):
+        runner.run(command)
+    assert runner.output_color_space is None
+    assert runner.run(tuple(command)) == 0 and runner.output_color_space == 'bt470bg'
+    runner.cancel()
+    assert runner.output_color_space is None
+
+
 def test_runner_reports_non_zero_stderr(monkeypatch) -> None:
     monkeypatch.setattr(subprocess, "Popen", lambda *args, **kwargs: FakeProcess("", stderr="bad codec\n", returncode=1))
     logs = []

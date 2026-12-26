@@ -53,14 +53,28 @@ def test_in_out_drag_over_cut_normalizes(tmp_path, which, value):
     editor = editor_with(RenderSettings(trim_cuts=((11, 19),), trim_splits=(25,)), tmp_path)
     editor.timeline.get_width = lambda: COUNT * 10
     x = value * 10 if which == 'in' else (value + 1) * 10
-    editor._drag = which, x
-    editor._move(None, 0, 0)
+    start = 0 if which == 'in' else COUNT * 10
+    editor._begin(None, start, 0)
+    editor._move(None, x - start, 0)
     settings = editor.settings
     timing = TimingMap(settings, COUNT)  # must still validate
     assert (settings.trim_start == value) if which == 'in' else (timing.last_source == value)
     for start, end in settings.trim_cuts:
         assert settings.trim_start <= start < end <= timing.last_source + 1
     assert settings == cut_ops.normalize(settings, COUNT)
+
+
+def test_dragging_back_before_release_restores_splits_and_framing(tmp_path):
+    settings = RenderSettings(trim_cuts=((10, 12),), trim_splits=(25,), transform_enabled=True,
+                              transform_pieces=((2, .5, 0., 1., 1., 0., False, False, False),))
+    editor = editor_with(settings, tmp_path)
+    editor.timeline.get_width = lambda: COUNT * 10
+    editor._begin(None, 0, 0)
+    editor._move(None, 300, 0)
+    assert not editor.settings.trim_cuts and not editor.settings.trim_splits
+    editor._end(None, 0, 0)
+    assert editor.settings == settings
+    assert editor.owner.commits.count(True) == 1
 
 
 def test_reset_trim_clears_cuts(tmp_path):

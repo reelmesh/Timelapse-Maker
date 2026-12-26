@@ -34,7 +34,7 @@ def test_scan_import_and_reopen_keep_offline_and_external_edits(tmp_path):
     assert unchanged == project
     assert sequences == [a, b]
     assert scan_project(project) == sequences
-    imported, sequences = import_folder(project, b.directory)
+    imported, sequences = import_folder(project, b.directory, replace_existing=True)
     assert imported.crops == () and imported.timings == () and imported.active_sequence is None
     assert imported.selected_sequences == (SequenceRef.of(b),)
 
@@ -455,7 +455,7 @@ def test_import_new_folder_resets_registry_but_preserves_undo_identity(tmp_path)
     session = ProjectSession(original)
     session.set_catalog(sequences)
     identifier = session.clip_id(SequenceRef.of(old))
-    imported, sequences = import_folder(session.current, new.directory)
+    imported, sequences = import_folder(session.current, new.directory, replace_existing=True)
     session.commit(imported)
     session.set_catalog(sequences)
     assert session.current.known_refs() == (SequenceRef.of(new),)

@@ -1,5 +1,6 @@
 """Application preferences shared by GUI and headless adapters; never project edits."""
 from contextvars import ContextVar
+from contextlib import contextmanager
 from functools import wraps
 import hashlib
 import json
@@ -19,6 +20,18 @@ DEFAULTS = {
     "render-cache-gib": 0,
     "proxy-quality": "medium",
     "proxy-on-open": "ask",
+    "cache-roots": "",
+    "cache-idle-days": 0,
+    "autosave-minutes": 3,
+    "backup-count": 10,
+    "backup-mib": 256,
+    "history-count": 20,
+    "resource-profile": "balanced",
+    "delivery-mode": "exclusive",
+    "worker-threads": 0,
+    "worker-memory-mib": 0,
+    "worker-vram-mib": 0,
+    "worker-priority": "normal",
     "processing-backend": "auto",
     "render-on-battery": False,
     "export-name-template": "{prefix} – {sequence}",
@@ -26,6 +39,9 @@ DEFAULTS = {
     "guide-safe-area": False,
     "open-folder-after-export": False,
     "lens-auto-apply": True,
+    "review-policy": "suggest",
+    "review-automatic-rules": "",
+    "review-exclude-duplicates": False,
     "interface-scale": 1.0,
     "icon-style": "color",
 }
@@ -73,8 +89,40 @@ def _validate(patch):
             raise ValueError("Render cache budget must be 0 (Automatic) or between 1 and 2000 GiB.")
         if key == "proxy-quality" and value not in {"low", "medium", "high"}:
             raise ValueError("Proxy quality must be low, medium or high.")
+        if key == "review-policy" and value not in {"suggest", "report", "automatic"}:
+            raise ValueError("Choose report, suggest or automatic for photo review.")
+        if key == "review-automatic-rules" and value:
+            from .frame_review import RULES
+            rules = value.split(',')
+            if len(set(rules)) != len(rules) or any(rule not in RULES for rule in rules):
+                raise ValueError("Choose each known automatic photo review rule once.")
         if key == "proxy-on-open" and value not in {"ask", "build", "viewed"}:
             raise ValueError("Missing proxy handling must be ask, build or viewed.")
+        if key == "cache-roots" and value:
+            from .cache_storage import parse_cache_roots
+            parse_cache_roots(value)
+        if key == "cache-idle-days" and not 0 <= value <= 3650:
+            raise ValueError("Cache expiry must be 0 (off) or between 1 and 3650 days.")
+        if key == "autosave-minutes" and not 0 <= value <= 120:
+            raise ValueError("Autosave must be 0 (off) or between 1 and 120 minutes.")
+        if key in {"backup-count", "history-count"} and not 0 <= value <= 100:
+            raise ValueError("Set the number of saved backups or history steps between 0 and 100.")
+        if key == "backup-mib" and not 16 <= value <= 4096:
+            raise ValueError("Version storage must be between 16 and 4096 MiB.")
+        if key == "delivery-mode" and value not in ("exclusive", "background", "adaptive"):
+            raise ValueError("Choose Exclusive, Background or Adaptive delivery.")
+        if key == "resource-profile":
+            from .resources import PROFILE_LABELS
+            if value not in PROFILE_LABELS:
+                raise ValueError("Unknown resource profile.")
+        if key == "worker-threads" and not 0 <= value <= 8:
+            raise ValueError("Worker threads must be 0 (Automatic) or between 1 and 8.")
+        if key == "worker-memory-mib" and value and not 4096 <= value <= 1048576:
+            raise ValueError("Worker memory must be 0 (Automatic) or between 4096 and 1048576 MiB.")
+        if key == "worker-vram-mib" and not 0 <= value <= 1048576:
+            raise ValueError("Video memory must be 0 (Automatic) or between 1 and 1048576 MiB.")
+        if key == "worker-priority" and value not in {"normal", "low"}:
+            raise ValueError("Worker priority must be normal or low.")
         if key == "processing-backend" and value not in {"cpu", "auto", "cuda", "hip"}:
             raise ValueError("Processing backend must be cpu, auto, cuda or hip.")
         if key == "interface-scale" and not 0.5 <= value <= 2.0:
@@ -166,6 +214,18 @@ def reset_preferences(settings=None, expected_revision=None):
 def runtime_values():
     bound = _RUNTIME_VALUES.get()
     return read_preferences()["values"] if bound is None else bound
+
+
+@contextmanager
+def use_runtime_preferences(values):
+    """Run one frozen delivery without updating the user's live settings or recalling paths."""
+    values = dict(values)
+    _validate(values)
+    token = _RUNTIME_VALUES.set({**DEFAULTS, **values})
+    try:
+        yield
+    finally:
+        _RUNTIME_VALUES.reset(token)
 
 
 def freeze_runtime_preferences(function):

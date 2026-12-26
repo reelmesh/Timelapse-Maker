@@ -38,6 +38,9 @@ class FileScope:
             self.read(project.input_folder)
         if project.output_folder:
             self.write(project.output_folder)
+        for variant in project.variants:
+            if variant.state and variant.state.output_folder:
+                self.write(variant.state.output_folder)
         refs = project.known_refs()
         for ref in refs:
             self.read(ref.directory)

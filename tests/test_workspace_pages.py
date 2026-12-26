@@ -117,6 +117,7 @@ def test_media_and_deliver_layout(tmp_path, monkeypatch):
         # The shared timeline follows Deliver (under the output preview) and comes back to Edit.
         window._page_buttons['Deliver'].set_active(True); settle()
         assert window.timeline_editor.get_parent() is window.deliver_timeline_slot
+        assert window.timeline_editor.get_mapped() and window.timeline_editor.get_width() > 0
         window._page_buttons['Edit'].set_active(True); settle(); wait_preview(window)
         assert window.timeline_editor.get_parent() is window.edit_split
         window._page_buttons['Media'].set_active(True); settle(); wait_preview(window)

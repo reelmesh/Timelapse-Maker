@@ -158,6 +158,13 @@ def test_strict_request_arguments(action, arguments):
         bridge.validate_arguments(action, arguments)
 
 
+def test_bridge_accepts_deliver_workspace():
+    arguments = dict(session_id='gui', expected_revision=0, expected_view_revision='v')
+    bridge.validate_arguments('viewer', dict(arguments, patch={'workspace': 'Export'}))
+    with pytest.raises(ValueError, match='workspace'):
+        bridge.validate_arguments('viewer', dict(arguments, patch={'workspace': 'Unknown'}))
+
+
 def test_conflict_type_preserved(private):
     from timelapse_maker.operations import ConflictError
 
@@ -229,6 +236,44 @@ def test_cli_capture_atomic_destination_and_source_protection(private, monkeypat
     assert calls.count("capture") == count
 
 
+@pytest.mark.parametrize('change', ['new', 'edited', 'cache', 'source_link', 'hardlink'])
+def test_cli_capture_rechecks_destination_and_source_aliases(private, monkeypatch, capsys, change):
+    from timelapse_maker.cli import main
+
+    source = private / 'source'
+    source.mkdir()
+    monkeypatch.setenv('XDG_CACHE_HOME', str(private / 'cache'))
+    folder = private / 'cache/timelapse-maker/previews' if change == 'cache' else private
+    folder.mkdir(parents=True, exist_ok=True)
+    output = folder / 'captured.png'
+    frame = source / 'A001.png'
+    if change != 'new':
+        output.write_bytes(b'previous')
+    if change == 'hardlink':
+        frame.hardlink_to(output)
+    else:
+        frame.write_bytes(b'original')
+    clip = {'reference': {'directory': str(source)}, 'source': {'frames': [[frame.name, 8]]}}
+    snapshot = {'project': {'project': {'input_folder': str(source), 'clips': [clip]}, 'clips': [clip]}}
+    def request(path, action, arguments, scope):
+        if action == 'inspect':
+            return snapshot
+        if change in ('cache', 'hardlink'):
+            pytest.fail('A protected destination reached the viewer.')
+        if change == 'source_link':
+            frame.rename(frame.with_suffix('.original'))
+            frame.symlink_to(output)
+        else:
+            output.write_bytes(b'another application')
+        return {'png_base64': PNG, 'mime_type': 'image/png', 'width': 1, 'height': 1}
+    monkeypatch.setattr(bridge, 'gui_request', request)
+    assert main(['gui-capture', '--socket', str(private / 'socket'), '--write-root', str(private),
+                 '--session', 'gui', '--expected-revision', '0', '--expected-view-revision', 'v', '--view', 'output',
+                 '--destination', str(output), '--overwrite', '--json']) == 1
+    assert 'error' in json.loads(capsys.readouterr().out)
+    assert output.read_bytes() == (b'another application' if change in ('new', 'edited') else b'previous')
+
+
 def test_mcp_viewer_schema_and_capture_image(private):
     pytest.importorskip("mcp.server.lowlevel")
     import anyio
@@ -238,7 +283,8 @@ def test_mcp_viewer_schema_and_capture_image(private):
     model = argument_models()[0]["gui_viewer"]
     arguments = {"session_id": "gui", "expected_revision": 0, "expected_view_revision": "v", "patch": {"zoom": "fit"}}
     assert model.model_validate(arguments).patch.model_dump(exclude_unset=True) == {"zoom": "fit"}
-    for patch in ({"unknown": 1}, {"frame": True}, {"pan": [0]}, {"workspace": "Export"}):
+    assert model.model_validate({**arguments, "patch": {"workspace": "Export"}}).patch.workspace == "Export"
+    for patch in ({"unknown": 1}, {"frame": True}, {"pan": [0]}, {"workspace": "Unknown"}):
         with pytest.raises(ValueError):
             model.model_validate({**arguments, "patch": patch})
 

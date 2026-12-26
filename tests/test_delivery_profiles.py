@@ -20,6 +20,13 @@ PROFILES = [
     ("prores_lt_mov", "prores_ks", "yuv422p10le", "1", ".mov"),
     ("prores_proxy_mov", "prores_ks", "yuv422p10le", "0", ".mov"),
     ("dnxhr_hqx_mov", "dnxhd", "yuv422p10le", "dnxhr_hqx", ".mov"),
+    ("prores_4444_mov", "prores_ks", "yuv444p10le", "4", ".mov"),
+    ("prores_4444_xq_mov", "prores_ks", "yuv444p10le", "5", ".mov"),
+    ("dnxhr_lb_mov", "dnxhd", "yuv422p", "dnxhr_lb", ".mov"),
+    ("dnxhr_sq_mov", "dnxhd", "yuv422p", "dnxhr_sq", ".mov"),
+    ("dnxhr_444_mov", "dnxhd", "yuv444p10le", "dnxhr_444", ".mov"),
+    ("h264_lossless_mp4", "libx264", "yuv444p10le", "high444", ".mp4"),
+    ("h265_lossless_mp4", "libx265", "yuv444p10le", "main444-10", ".mp4"),
 ]
 
 
@@ -44,6 +51,37 @@ def test_profile_commands_match_native_and_ffmpeg(tmp_path, monkeypatch, codec_i
         assert "-crf" not in fallback and "crf" not in options
     if encoder == "libvpx-vp9":
         assert options == {"crf": "17", "deadline": "good", "b": "0", "cpu-used": "1", "profile": "2"}
+    if codec_id.startswith("prores_4444"):
+        assert options == {"profile": profile, "alpha_bits": "0"}
+        assert fallback[fallback.index("-alpha_bits") + 1] == "0"
+        assert "no alpha" in CODEC_PROFILES[codec_id]
+    if "lossless" in codec_id:
+        control = {"qp": "0"} if encoder == "libx264" else {"x265-params": "lossless=1:pools=none"}
+        assert options == {"preset": "medium", "profile": profile, "tune": "zerolatency", **control}
+        assert all(fallback[fallback.index("-" + k) + 1] == v for k, v in control.items())
+        assert "10-bit YUV 4:4:4" in CODEC_PROFILES[codec_id]
+
+
+@pytest.mark.parametrize("codec_id", ["h264_mp4", "h265_mp4", "h265_10bit_mp4"])
+def test_legacy_out_of_range_software_quality_can_be_edited_but_never_encoded(tmp_path, codec_id):
+    settings = render_settings_from_dict({"codec_id": codec_id, "crf": 52})
+    sequence = Sequence(tmp_path, "frame", ".tif", 1, 4, (tmp_path / "frame0001.tif",))
+    with pytest.raises(ValueError, match="CRF must be an integer from 0 to 51"):
+        ffmpeg_command(sequence, tmp_path, settings)
+    with pytest.raises(ValueError, match="CRF must be an integer from 0 to 51"):
+        native.native_command(sequence, settings, tmp_path / "test.mp4", [])
+    for selected, quality in ((codec_id, 51), ("vp9_webm", 63)):
+        command, _ = ffmpeg_command(sequence, tmp_path, replace(settings, codec_id=selected, crf=quality))
+        assert command[command.index("-crf") + 1] == str(quality)
+
+
+def test_unknown_explicit_encoder_never_falls_back_to_h264(tmp_path):
+    sequence = Sequence(tmp_path, "frame", ".tif", 1, 4, (tmp_path / "frame0001.tif",))
+    settings = RenderSettings(codec_id="no_such_delivery_mode")
+    with pytest.raises(ValueError, match="Unknown codec"):
+        ffmpeg_command(sequence, tmp_path, settings)
+    with pytest.raises(ValueError, match="Unknown codec"):
+        native.native_command(sequence, settings, tmp_path / "test.mp4", [])
 
 
 @pytest.mark.parametrize("codec_id", CODECS)

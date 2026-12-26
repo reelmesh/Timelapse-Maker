@@ -39,6 +39,79 @@ def open_two_clips(window, tmp_path, deflicker=False):
     return source
 
 
+@pytest.mark.parametrize('deflicker', [False, True])
+def test_review_range_prioritises_cut_hold_and_wraps_without_an_edit(tmp_path, monkeypatch, deflicker):
+    monkeypatch.setenv('XDG_CONFIG_HOME', str(tmp_path / 'config'))
+    window = window_for_test(full=True)
+    monkeypatch.setattr(window, '_preview_cache_root', lambda: tmp_path / 'cache')
+    try:
+        open_two_clips(window, tmp_path, deflicker)
+        editor = window.timeline_editor
+        editor.seek(0)
+        ready_preview(window)
+        window._set_timing_settings(replace(window._settings(), trim_cuts=((1, 2),)))
+        ready_preview(window)
+        first, second = editor.timeline.spans
+        assert first.end_frame == 11
+        for position in (4, second.start_frame + 4):
+            editor.seek(position)
+            ready_preview(window)
+            window._toggle_marker()
+        editor.seek(first.end_frame - 1)
+        ready_preview(window)
+        project, revision = window.history.current, window.history.revision
+        duration = editor.timeline.duration
+        window.activate_action('win.loop-markers', None)
+        assert editor.review.ticks == range(4, second.start_frame + 5)
+        priority = window._scrub_used([(s.reference, s.sequence) for s in editor.timeline.spans])
+        assert priority == {first.reference: (2, 2), second.reference: (0, 1)}
+        visited = []
+        def wrapped():
+            assert editor.review is not None
+            if editor._resume is None and window._playing and window.preview_pixbuf is not None:
+                tick = editor.position
+                assert tick in editor.review.ticks
+                expected = editor.timeline.locate(tick)
+                if window._preview_path == expected.span.sequence.frames[expected.source_index]:
+                    if not visited or visited[-1] != tick:
+                        visited.append(tick)
+            return bool(visited) and visited[-1] == 4 and second.start_frame in visited
+        until(wrapped, seconds=15)
+        assert any(first.timing.moving_frames <= tick < first.end_frame for tick in visited)
+        assert second.start_frame + 4 in visited
+        window.play_button.set_active(False)
+        editor.cancel_resume()
+        ready_preview(window)
+        window._step_preview(-1)
+        ready_preview(window)
+        assert editor.position == second.start_frame + 4
+        window._step_preview(1)
+        ready_preview(window)
+        assert editor.position == 4
+        if not deflicker:
+            snapshot(window, tmp_path / 'review-loop.png')
+        window.activate_action('win.loop-clear', None)
+        settle()
+        assert editor.review is None and not window._playing and editor._resume is None
+        assert window.history.current == project and window.history.revision == revision
+        assert editor.timeline.duration == duration
+        editor.loop_duration.set_value(1)
+        editor.seek(second.end_frame - 1)
+        ready_preview(window)
+        window.activate_action('win.loop-around', None)
+        ticks = editor.review.ticks
+        assert ticks == range(second.end_frame - 12, second.end_frame)
+        until(lambda: window._playing and editor.position >= ticks.stop - 2)
+        until(lambda: window._playing and editor.position == ticks.start)
+        editor.seek(0)
+        ready_preview(window)
+        assert editor.review is None and not window._playing
+    finally:
+        window._stop_background_work()
+        window.destroy()
+        settle()
+
+
 def test_timeline_seek_reorder_modes_history_reopen_and_three_size_layout(tmp_path, monkeypatch):
     monkeypatch.setenv('XDG_CONFIG_HOME', str(tmp_path / 'config'))
     window = window_for_test(full=True)

@@ -150,13 +150,13 @@ def main():
     report['display'] = type(window.get_display()).__name__
     original_request, original_done = window._request_still_preview, window._still_preview_done
     original_scan_done = window._scan_done
-    def request(path):
+    def request(path, play_index=None):
         begin = time.monotonic()
-        original_request(path)
+        original_request(path, play_index=play_index)
         requests[window._still_generation] = (begin, path.name, phase)
-    def done(generation, pixbuf, size, error, file_bytes=None):
+    def done(generation, pixbuf, size, error, *details):
         current = generation == window._still_generation
-        result = original_done(generation, pixbuf, size, error, file_bytes)
+        result = original_done(generation, pixbuf, size, error, *details)
         if current:
             begin, name, requested_phase = requests[generation]
             row = {'generation': generation, 'file': name, 'phase': requested_phase,

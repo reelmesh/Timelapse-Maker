@@ -44,6 +44,28 @@ inline void validate_color(const AVFrame *frame) {
         throw std::runtime_error("deflicker requires sRGB/linear-sRGB or ICC-managed input");
 }
 
+// Optional diagnostics for each weighted reference. A 4x4 grid of relative stops
+// identifies spatial changes independently of a uniform change in exposure.
+struct Reference {
+    std::array<double, 16> sums{};
+    std::array<int, 16> counts{};
+    int clipped = 0, sampled = 0;
+    double peak = 0;
+    static constexpr uint32_t stride = 7 * 8 + 16;
+    std::array<uint8_t, stride> record(const std::array<double, 5> &measurement) const {
+        std::array<uint8_t, stride> result{};
+        for (int i = 0; i < 5; ++i) put_double(result.data() + 8*i, measurement[i]);
+        put_double(result.data() + 40, double(clipped) / sampled);
+        put_double(result.data() + 48, peak);
+        for (int i = 0; i < 16; ++i) {
+            double delta = counts[i] ? sums[i] / counts[i] - measurement[0] : 0.;
+            // 1/32 stop per code, 0 means the cell contained no usable pixels.
+            result[56 + i] = counts[i] ? uint8_t(128 + std::clamp(std::lround(32 * delta), -127L, 127L)) : 0;
+        }
+        return result;
+    }
+};
+
 // Fixed-size tables; untagged SDR is interpreted as sRGB, like ordinary photo viewers.
 class Pixels {
     std::array<double, 65536> linear_{};
@@ -68,7 +90,8 @@ class Pixels {
         }
     }
     // log2 mean luminance, confidence, then log2 of the linear R, G, B means over the same samples.
-    std::array<double, 5> measure(const AVFrame *frame, int x, int y, int width, int height) const {
+    std::array<double, 5> measure(const AVFrame *frame, int x, int y, int width, int height,
+                                  Reference *detail = nullptr) const {
         if (frame->format != AV_PIX_FMT_RGB48BE || x < 0 || y < 0 || width < 2 || height < 2 ||
             x + width > frame->width || y + height > frame->height)
             throw std::runtime_error("invalid deflicker reference area");
@@ -86,8 +109,19 @@ class Pixels {
                     rgb[c] = frame->color_trc == AVCOL_TRC_LINEAR ? double(v) / 65535 : linear_[v];
                 }
                 double luminance = .2126 * rgb[0] + .7152 * rgb[1] + .0722 * rgb[2];
+                if (detail) {
+                    ++detail->sampled;
+                    detail->clipped += clipped;
+                    detail->peak = std::max({detail->peak, rgb[0], rgb[1], rgb[2]});
+                }
                 if (!clipped && luminance >= .00001) {
-                    total += std::log2(luminance); ++usable;
+                    const double stops = std::log2(luminance);
+                    total += stops; ++usable;
+                    if (detail) {
+                        int cell = (iy * 4 / ny) * 4 + ix * 4 / nx;
+                        detail->sums[cell] += stops;
+                        ++detail->counts[cell];
+                    }
                     for (int c = 0; c < 3; ++c) channels[c] += rgb[c];
                 }
             }

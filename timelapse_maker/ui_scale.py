@@ -43,12 +43,17 @@ def current_scale():
 
 
 class InterfaceScale:
+    # GTK applies both the provider and text DPI to a display. The newest
+    # window's stylesheet wins while other windows remain open.
+    _active = {}
+
     def __init__(self, display, css_path):
         self.display = display
         self.css_path = Path(css_path)
         self._provider = None
         self._base_dpi = None
         self._scale = None
+        self._closed = False
 
     @property
     def scale(self):
@@ -56,21 +61,47 @@ class InterfaceScale:
 
     def apply(self, scale):
         global _current
-        if scale == self._scale:
+        if self._closed or scale == self._scale:
             return
         from gi.repository import Gtk
         text = scale_css(self.css_path.read_text(encoding='utf-8'), scale)
+        settings = Gtk.Settings.get_for_display(self.display)
+        active = self._active.setdefault(self.display, [])
         if self._provider is None:
             self._provider = Gtk.CssProvider()
             Gtk.StyleContext.add_provider_for_display(self.display, self._provider,
                                                       Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+            self._base_dpi = active[0]._base_dpi if active else settings.props.gtk_xft_dpi
+            active.append(self)
         if hasattr(self._provider, 'load_from_string'):  # GTK >= 4.12
             self._provider.load_from_string(text)
         else:
             self._provider.load_from_data(text, -1)
-        settings = Gtk.Settings.get_for_display(self.display)
-        if self._base_dpi is None:
-            # shortcut: the system DPI (incl. Large Text) is captured once; a later system change needs a restart.
-            self._base_dpi = settings.props.gtk_xft_dpi if settings.props.gtk_xft_dpi > 0 else 96 * 1024
-        settings.props.gtk_xft_dpi = round(self._base_dpi * scale)
-        self._scale = _current = scale
+        self._scale = scale
+        if active[-1] is self:
+            settings.props.gtk_xft_dpi = self._dpi()
+            _current = scale
+
+    def _dpi(self):
+        return round((self._base_dpi if self._base_dpi > 0 else 96 * 1024) * self.scale)
+
+    def close(self):
+        """Release only this window's stylesheet, preserving the original DPI sentinel."""
+        global _current
+        self._closed = True
+        if self._provider is None:
+            return
+        from gi.repository import Gtk
+        active = self._active[self.display]
+        current = active[-1] is self
+        active.remove(self)
+        if not active:
+            del self._active[self.display]
+        if current:
+            _current = active[-1].scale if active else 1.
+        if not self.display.is_closed():
+            Gtk.StyleContext.remove_provider_for_display(self.display, self._provider)
+            settings = Gtk.Settings.get_for_display(self.display)
+            if current and settings.props.gtk_xft_dpi == self._dpi():
+                settings.props.gtk_xft_dpi = active[-1]._dpi() if active else self._base_dpi
+        self._provider = None

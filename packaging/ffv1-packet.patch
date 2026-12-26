@@ -1,0 +1,23 @@
+Timelapse Maker, 2026-12-25. FFmpeg 8.1.3, same license as libavcodec/ffv1enc.c.
+
+Use the reference-counted packet directly. FFV1 v3 reserves a worst-case
+packet of over a gigabyte for 4K RGB16. Clearing that entire scratch buffer
+before encoding can stall a memory-bounded export. Keep the upstream size
+bound and zero the required padding at the actual end of the packet.
+
+--- a/libavcodec/ffv1enc.c
++++ b/libavcodec/ffv1enc.c
+@@ -1776,5 +1776,5 @@
+     }
+
+-    if ((ret = ff_alloc_packet(avctx, pkt, maxsize)) < 0)
++    if ((ret = ff_get_encode_buffer(avctx, pkt, maxsize, 0)) < 0)
+         return ret;
+
+@@ -1842,5 +1842,5 @@
+
+     f->picture_number++;
+-    pkt->size   = buf_p - pkt->data;
++    av_shrink_packet(pkt, buf_p - pkt->data);
+     pkt->flags |= AV_PKT_FLAG_KEY * f->key_frame;
+     *got_packet = 1;

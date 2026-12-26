@@ -373,6 +373,7 @@ def _interval(coefficients, lo, hi):
     return low, high
 
 
+@lru_cache(maxsize=256)  # Independent of the selected crop, tick and display scale.
 def _stage_bound(stage, radius):
     """Conservative interval bounds of tangential/radial eigenvalues everywhere."""
     coefficients = stage[3:]

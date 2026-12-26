@@ -45,7 +45,12 @@ def test_large_timeline_does_not_materialize_frame_map():
     timing = TimingMap(RenderSettings(retime_enabled=True, retime_speed=.1), 100_000_000)
     assert timing.output_frames == 1_000_000_000
     assert timing.source_index(999_999_999) == 99_999_999
-    assert set(vars(timing)) == {'settings', 'source_count'}
+    # Cached counts are scalars. No index may scale with those billion output ticks.
+    assert all(type(value) is int for key, value in vars(timing).items() if key != 'settings')
+    cut = TimingMap(replace(timing.settings, trim_cuts=((10, 90_000_000),)), timing.source_count)
+    assert cut.kept_source(10) == 90_000_000
+    assert cut.kept_offsets == (0, 10)
+    assert cut.kept_before(20_000_000) == 10 and cut.kept_position(20_000_000) is None
 
 
 @pytest.mark.parametrize('start,end,speed,hold,expected', [

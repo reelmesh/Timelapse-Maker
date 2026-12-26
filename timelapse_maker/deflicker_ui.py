@@ -5,11 +5,14 @@ import math
 
 from gi.repository import GLib, Gtk
 
+from .window_lifetime import own_controller
 from .deflicker import ExposureSession, curve_key
 from .engine import TimingMap
+from .exposure_controls import ReferenceControls
 from .framing import drag_rect, hit_test
-from .palette import CURVE, GUIDE, LINE_STRONG, MUTED
-from .retime_ui import GRAB, draw_cuts, draw_playhead, draw_readout, focus_keys, kept_at, kept_x, playhead_cursor
+from .palette import CURVE, LINE_STRONG, MUTED
+from .reference_exposure import UNRELIABLE
+from .retime_ui import GRAB, clip_plot, draw_labels, draw_cuts, draw_playhead, draw_readout, focus_keys, kept_at, kept_x, playhead_cursor
 from .runner import FFmpegRunner
 
 
@@ -30,44 +33,40 @@ class DeflickerEditor(Gtk.Box):
         self._pending = self._runner = self._drag = self._error = None
         self._generation = 0; self._syncing = False
         self.playhead = self._timing = self._scrub = None
-        pair = Gtk.Box(spacing=16, vexpand=True)
-        self.left = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10, hexpand=True)
         self.hint = Gtk.Label(label='Drag a stable reference area, or analyze the full frame.', xalign=0, wrap=True,
-                              css_classes=['dim-label'])
-        pair.append(self.left)
-        # app.py moves `graph` to the curve panel and `controls` to the Inspector; `side` is only their default home.
-        side = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, vexpand=True)
-        self.graph = Gtk.DrawingArea(height_request=150, hexpand=True, vexpand=True)
-        self.graph.set_draw_func(self._draw_graph); side.append(self.graph)
+                              max_width_chars=34, css_classes=['dim-label'])
+        # The Edit workspace takes the graph and controls into its shared panes.
+        self.graph = Gtk.DrawingArea(height_request=120, hexpand=True, vexpand=True)
+        self.graph.set_draw_func(self._draw_graph); self.append(self.graph)
         graph_drag = Gtk.GestureDrag(); graph_drag.connect('drag-begin', self._graph_begin)
         graph_drag.connect('drag-update', self._graph_move); graph_drag.connect('drag-end', self._graph_end)
-        self.graph.add_controller(graph_drag)
+        own_controller(self.graph, graph_drag)
         motion = Gtk.EventControllerMotion()
         motion.connect('motion', lambda _c, x, _y: playhead_cursor(self.graph, self._near_playhead(x)))
-        motion.connect('leave', lambda *_: playhead_cursor(self.graph, False)); self.graph.add_controller(motion)
+        motion.connect('leave', lambda *_: playhead_cursor(self.graph, False)); own_controller(self.graph, motion)
         focus_keys(self.graph, owner)
         panel = self.controls = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, css_classes=['inspector-form'])
         self.caption = Gtk.Label(xalign=0, wrap=True, max_width_chars=34, css_classes=['dim-label']); panel.append(self.caption)
         panel.append(Gtk.Label(label='<span foreground="#a6aeb1">━ Source brightness</span>\n<span foreground="#84c8d1">━ Correction preview</span>', use_markup=True, xalign=0))
         panel.append(Gtk.Separator(margin_top=4, margin_bottom=4))
-        under_image = Gtk.Box(spacing=16)
         buttons = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8, halign=Gtk.Align.START)
         self.enabled = Gtk.CheckButton(label='Apply deflicker', css_classes=['tool-enable'])
         self.enabled.connect('toggled', lambda *_: self._change(deflicker_enabled=self.enabled.get_active()))
         buttons.append(self.enabled)
         full = Gtk.Button(label='Use full frame')
-        full.connect('clicked', lambda *_: self._change(deflicker_region=None)); buttons.append(full)
-        under_image.append(buttons)
-        self.coordinates = Gtk.Grid(row_spacing=8, column_spacing=8, hexpand=True, halign=Gtk.Align.END)
+        self.references = ReferenceControls(self)
+        full.connect('clicked', lambda *_: self.references.update_region(None)); buttons.append(full)
+        self.coordinates = Gtk.Grid(row_spacing=6, column_spacing=6, hexpand=True)
         self.fields = []
         for i, label in enumerate(('X', 'Y', 'Width', 'Height')):
             field = Gtk.SpinButton.new_with_range(0 if i<2 else 2, 32768, 1); field.set_width_chars(5)
+            field.add_css_class('compact-spin')
+            field.set_hexpand(True)
             field.update_property([Gtk.AccessibleProperty.LABEL], [f'Reference area {label.lower()} in source pixels'])
             field.connect('value-changed', self._numeric_region)
-            self.coordinates.attach(Gtk.Label(label=label, mnemonic_widget=field), (i%2)*2, i//2, 1, 1)
-            self.coordinates.attach(field, (i%2)*2+1, i//2, 1, 1); self.fields.append(field)
-        under_image.append(self.coordinates)
-        self.left.append(under_image); self.left.append(self.hint)
+            self.coordinates.attach(Gtk.Label(label=label, xalign=0, mnemonic_widget=field), i % 2, 2 * (i // 2), 1, 1)
+            self.coordinates.attach(field, i % 2, 2 * (i // 2) + 1, 1, 1)
+            self.fields.append(field)
         form = Gtk.Grid(row_spacing=6, column_spacing=8)
         self.strength = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 0, 100, 1)
         self.strength.set_draw_value(False); self.strength.set_hexpand(True)
@@ -90,11 +89,14 @@ class DeflickerEditor(Gtk.Box):
         self.compare = Gtk.CheckButton(label='Show correction')
         self.compare.connect('toggled', self._compare_changed); actions.append(self.compare)
         self.status = Gtk.Label(xalign=0, wrap=True, max_width_chars=34, css_classes=['dim-label']); panel.append(self.status)
-        side.append(panel)
-        pair.append(side)
-        self.append(pair)
-        self.footer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
-        self.append(self.footer)
+        panel.append(self.references.next)
+        panel.append(Gtk.Separator())
+        panel.append(Gtk.Label(label='Reference area · source pixels', xalign=0, css_classes=['heading']))
+        panel.append(self.references)
+        panel.append(self.hint)
+        panel.append(self.coordinates)
+        panel.append(buttons)
+        self.append(panel)
 
     @property
     def ready(self):
@@ -102,6 +104,7 @@ class DeflickerEditor(Gtk.Box):
 
     def set_context(self, sequence, settings):
         context = (sequence, settings)
+        new_sequence = sequence is not self.sequence
         self.sequence, self.settings = sequence, settings
         self.set_sensitive(sequence is not None)
         if context != self._context:
@@ -111,9 +114,11 @@ class DeflickerEditor(Gtk.Box):
                 self.strength.set_value(settings.deflicker_strength*100)
                 self.percent.set_label(f'{settings.deflicker_strength*100:.0f}%')
                 self.window.set_value(settings.deflicker_window)
+                self.references.sync(settings, new_sequence)
             finally: self._syncing = False
             self.sync_region()
-        if self.owner._deflicker_visible():
+        visible = self.owner._deflicker_visible()
+        if visible:
             self.owner.source_heading.set_label("Correction preview" if self.compare.get_active() else "Reference area")
             self.hint.set_label('Turn off Show correction to edit the reference area.' if self.compare.get_active() else
                                 'Drag a stable reference area, or analyze the full frame.')
@@ -125,16 +130,24 @@ class DeflickerEditor(Gtk.Box):
             self.caption.set_label(f'Reference brightness across {count:,} source frames'
                                    + (f' · {cut:,} cut frames are not corrected' if cut else ''))
         else: self.caption.set_label('Choose a sequence')
-        # Source brightness is analyzed while the tool is visible, even bypassed; elsewhere only when enabled.
+        # Both halves of Edit draw the corrected result. Switching to a framing tool must
+        # neither discard a ready curve nor interrupt its analysis.
         from .native import exposure_correcting
-        visible = self.owner._deflicker_visible()
-        needed = sequence is not None and self.owner.tabs['Timing'].get_active() and (
-            settings.deflicker_enabled or exposure_correcting(settings) or visible)
-        # The brightness graph needs the pixel pass even when only the metadata-driven Exposure ramp is on.
-        self._pixels = True if visible or settings.deflicker_enabled or settings.color_drift_enabled else None
-        wanted = (ExposureSession.analysis_key(sequence, settings), *curve_key(settings), self._pixels) if needed else None
+        editing = any(self.owner.tabs[name].get_active() for name in ('Timing', 'Framing') if name in self.owner.tabs)
+        wanted = None
+        if (sequence is not None and editing and not getattr(self.owner, '_rendering', False)
+                and (visible or exposure_correcting(settings))):
+            # A rescan can supply the same filenames with different pixels. Have the worker recheck
+            # the source signature, keeping this in-memory generation out of persistent identities.
+            request = (id(sequence), ExposureSession.analysis_key(sequence, settings), curve_key(settings))
+            # An enabled ramp alone needs only metadata. Once the graph has requested luminance,
+            # the more complete pass is also valid when the graph is hidden.
+            measured = self._wanted is not None and self._wanted[:-1] == request and self._wanted[-1]
+            pixels = True if visible or settings.deflicker_enabled or settings.color_drift_enabled or measured else None
+            wanted = (*request, pixels)
         if wanted != self._wanted:
             self.graph_points = ()
+            self.references.show_marks(())
             self._generation += 1; self._wanted = wanted; self._pending = None; self._failed_key = self._error = None
             if self._runner: self._runner.cancel()
         if wanted is None:
@@ -150,6 +163,7 @@ class DeflickerEditor(Gtk.Box):
         if self._wanted is None: return
         if force:
             self._generation += 1; self._result_key = self._failed_key = self._error = None
+            self.references.show_marks(())
             if self._runner: self._runner.cancel()
         force = force or bool(self._pending and self._pending[0] == self._generation and self._pending[3])
         self._pending = (self._generation, self.sequence, self.settings, force)
@@ -163,16 +177,20 @@ class DeflickerEditor(Gtk.Box):
         self._result_key = None
         self.owner._clear_playback(); self.owner._cancel_still_preview()
         runner = self._runner = FFmpegRunner()
-        try: self.owner._submit_image_work(self._worker, generation, sequence, settings, force, runner, self.session)
+        try: self.owner._submit_image_work(self._worker, generation, sequence, settings, force, runner, self.session,
+                                           self._wanted[-1])
         except RuntimeError as error: self._done(generation, str(error))
 
-    def _worker(self, generation, sequence, settings, force, runner, session):
+    def _worker(self, generation, sequence, settings, force, runner, session, pixels):
         error = None
         try:
             if force: session.close()
-            session.prepare(sequence, settings, self.owner._preview_cache_root()/'deflicker', runner,
+            root = self.owner._preview_cache_root()
+            runner.analysis_cache = root / 'analyses'
+            runner.refresh_analysis = force
+            session.prepare(sequence, settings, root / 'deflicker', runner,
                             lambda n,total: GLib.idle_add(self._progress, generation, n, total),
-                            pixels=getattr(self, '_pixels', None))
+                            pixels=pixels)
             if runner._cancelled.is_set(): raise ValueError('Analysis cancelled')
         except Exception as failure: error = str(failure)
         GLib.idle_add(self._done, generation, error)
@@ -196,6 +214,10 @@ class DeflickerEditor(Gtk.Box):
                 self.status.set_label(f'Analysis unavailable: {error}')
             else:
                 self._result_key = self._wanted; self.graph_points = self.session.graph
+                marks = self.session.marks or tuple(
+                    (row, UNRELIABLE) for row, _, _, confidence in self.graph_points if not confidence
+                    and self._timing.kept_position(self.settings.trim_start + row) is not None)
+                self.references.show_marks(marks)
                 self._ready_status()
             self.graph.queue_draw()
             self.owner._cancel_still_preview(); self.owner._update_preview(); self._colour_progress()
@@ -206,13 +228,22 @@ class DeflickerEditor(Gtk.Box):
         if not self.settings.deflicker_enabled:
             self.status.set_label('Deflicker is bypassed.'); return
         s = self.session.summary
-        self.status.set_label(f"Ready · {s.get('unreliable_frames', 0):,} unreliable frames · {s.get('limited_frames', 0):,} corrections limited to 1 EV")
+        status = f"Ready · {s.get('unreliable_frames', 0):,} unreliable frames · {s.get('limited_frames', 0):,} corrections limited to 1 EV"
+        if 'passes_applied' in s:
+            status += (f"\n{s['passes_applied']} of {self.settings.deflicker_passes} passes"
+                       f" · Residual {s['residual_before_ev']:.3f} → {s['residual_after_ev']:.3f} EV")
+        if s.get('flagged_frames'):
+            status += f"\n{s['motion_frames']:,} with movement · {s['clipping_frames']:,} with possible clipping"
+            if s['flagged_frames'] > len(self.references.marks):
+                status += f" · First {len(self.references.marks):,} marked"
+        self.status.set_label(status)
 
     def set_compare(self, active: bool):
         """Drive the before/after comparison from outside (replaces the checkbox)."""
         self.compare.set_active(active)
 
     def cancel(self, clear=False):
+        self.references.show_marks(())
         self._generation += 1; self._pending = self._wanted = self._result_key = self._failed_key = self._error = None
         if self._runner: self._runner.cancel()
         if clear:
@@ -239,7 +270,7 @@ class DeflickerEditor(Gtk.Box):
 
     def sync_region(self):
         bounds = self.owner._preview_size
-        region = self.settings.deflicker_region if self.settings else None
+        region = self.references.region
         if bounds is None: return
         self._syncing = True
         try:
@@ -251,7 +282,7 @@ class DeflickerEditor(Gtk.Box):
         x,y,w,h = (f.get_value_as_int() for f in self.fields)
         sw,sh = self.owner._preview_size
         x,y = min(x,sw-2),min(y,sh-2); w,h = min(w,sw-x),min(h,sh-y)
-        self._change(deflicker_region=(x,y,w,h))
+        self.references.update_region((x,y,w,h))
         self.sync_region()
 
     def _begin(self, _gesture, x, y):
@@ -261,7 +292,7 @@ class DeflickerEditor(Gtk.Box):
         ox,oy,scale = self.owner._viewer_geometry(area,area.get_width(),area.get_height(),*bounds)
         point = (round((x-ox)/scale),round((y-oy)/scale))
         if not (0<=point[0]<bounds[0] and 0<=point[1]<bounds[1]): return
-        region=self.settings.deflicker_region
+        region=self.references.region
         self.owner.play_button.set_active(False)
         self._drag=(x,y,point,region,hit_test(region,*point,6/scale),bounds,scale)
         self._draft=region
@@ -276,19 +307,13 @@ class DeflickerEditor(Gtk.Box):
     def _end(self, gesture, dx, dy):
         if not self._drag: return
         self._move(gesture,dx,dy); region=self._draft; self._drag=None
-        self._change(deflicker_region=region)
+        self.references.update_region(region)
 
     def draw_region(self, ctx, width, height):
         if not self.settings or not self.owner._preview_size or self.compare.get_active(): return
-        region=self._draft if self._drag else self.settings.deflicker_region
-        if region:
-            ox,oy,scale=self.owner._viewer_geometry(self.owner.preview_area,width,height,*self.owner._preview_size)
-            x,y,w,h=region
-            ctx.set_source_rgb(*GUIDE);ctx.set_line_width(1.5)
-            ctx.rectangle(ox+x*scale,oy+y*scale,w*scale,h*scale);ctx.stroke()
-            for px in (x,x+w):
-                for py in (y,y+h): ctx.rectangle(ox+px*scale-3,oy+py*scale-3,6,6)
-            ctx.fill()
+        region=self._draft if self._drag else self.references.region
+        ox,oy,scale=self.owner._viewer_geometry(self.owner.preview_area,width,height,*self.owner._preview_size)
+        self.references.draw(ctx, ox, oy, scale, region)
 
     def update_playhead(self, source_index):
         """Source frame shown in the viewer; called on every preview frame, so it only queues a draw."""
@@ -297,7 +322,7 @@ class DeflickerEditor(Gtk.Box):
 
     def _source_x(self, source):
         """x of a source frame on the kept-frame axis (cut frames are skipped, as on the timeline)."""
-        return kept_x(self._timing, source, 16, self.graph.get_width()-16)
+        return kept_x(self._timing, source, 16, self.graph.get_width()-16, self.owner)
 
     def _near_playhead(self, x):
         return self.playhead is not None and self.sequence is not None and abs(x-self._source_x(self.playhead)) <= GRAB
@@ -318,7 +343,7 @@ class DeflickerEditor(Gtk.Box):
     def _graph_clicked(self, _gesture, _n, x, _y):
         if not self.sequence: return
         timing=self._timing
-        kept=kept_at(timing, x, 16, self.graph.get_width()-16)
+        kept=kept_at(timing, x, 16, self.graph.get_width()-16, self.owner)
         if self._scrub:
             if self._scrub[1] == kept: return  # same frame: no seek while scrubbing
             self._scrub = (self._scrub[0], kept)
@@ -326,6 +351,9 @@ class DeflickerEditor(Gtk.Box):
 
     def readout(self):
         """Playhead source frame (1-based) with the nearest reliable graph point's brightness and correction."""
+        if self.playhead is not None and self.settings:
+            if warning := self.references.warning(self.playhead - self.settings.trim_start):
+                return f'Frame {self.playhead + 1} · {warning}'
         point = self._playhead_point([p for p in self.graph_points if p[3]])
         if point is None: return f'Frame {self.playhead+1}' if self.playhead is not None and self.sequence else ''
         text = f'Frame {self.playhead+1} · {point[1]:.2f} EV'
@@ -338,20 +366,29 @@ class DeflickerEditor(Gtk.Box):
         return min(points[max(0, i-1):i+1], key=lambda p: abs(p[0]-target))
 
     def _draw_graph(self, _area, ctx, width, height):
-        left,right,top,bottom=16,width-16,16,height-30
+        left,right,top,bottom=16,width-16,20,height-30
         ctx.set_line_width(1);ctx.set_source_rgb(*LINE_STRONG)
         for i in range(4):
             y=top+(bottom-top)*i/3;ctx.move_to(left,y);ctx.line_to(right,y);ctx.stroke()
         timing,first=self._timing,self.settings.trim_start
         points=[p for p in self.graph_points if p[3] and timing is not None and timing.kept_position(first+p[0]) is not None]
         playhead=self._source_x(self.playhead) if self.playhead is not None and self.sequence else None
+        if playhead is not None and not left <= playhead <= right:
+            playhead = None
         if not points:
             self._draw_empty(ctx,width,(top+bottom)/2)
+            clip_plot(ctx, left, right, height)
+            self.references.draw_marks(ctx, top)
+            ctx.restore()
+            if timing:
+                draw_cuts(ctx, timing, left, right, top, bottom, self.owner)
+                draw_labels(ctx, timing, self.owner, left, right, height-8)
             if playhead is not None: draw_playhead(ctx,playhead,bottom); draw_readout(ctx,playhead,self.readout(),width)
             return
         columns=((1,MUTED),(2,CURVE)) if self.settings.deflicker_enabled else ((1,MUTED),)
         low=min(p[c] for p in points for c,_ in columns);high=max(p[c] for p in points for c,_ in columns)
         pad=max(.05,(high-low)*.1);low-=pad;high+=pad
+        clip_plot(ctx, left, right, height)
         for column,color in columns:
             ctx.set_source_rgb(*color);ctx.set_line_width(1.5)
             for j,p in enumerate(points):
@@ -359,12 +396,10 @@ class DeflickerEditor(Gtk.Box):
                 x=self._source_x(first+p[0]);y=bottom-(value-low)/(high-low)*(bottom-top)
                 (ctx.move_to if j==0 else ctx.line_to)(x,y)
             ctx.stroke()
-        draw_cuts(ctx,timing,left,right,top,bottom)
-        ctx.set_source_rgb(*MUTED);ctx.set_font_size(11)
-        span=timing.trimmed_count-1
-        for fraction in (0,.5,1):
-            label=f'{timing.kept_source(round(span*fraction))+1:03}'
-            ctx.move_to(left+(right-left)*fraction-(len(label)*6 if fraction==1 else 0),height-8);ctx.show_text(label)
+        draw_cuts(ctx,timing,left,right,top,bottom,self.owner)
+        self.references.draw_marks(ctx, top)
+        ctx.restore()
+        draw_labels(ctx, timing, self.owner, left, right, height-8)
         if playhead is None: return
         draw_playhead(ctx,playhead,bottom)
         point=self._playhead_point(points)

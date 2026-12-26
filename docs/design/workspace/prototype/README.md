@@ -1,4 +1,10 @@
-# Media · Edit · Deliver: workspace study (4 December 2026)
+# Media · Edit · Deliver workspace study
+
+## Preview walkthrough · 22 December 2026
+
+Open [proof.html](proof.html) locally to try the approved Edit walkthrough. Adjust Exposure ramp, choose Colour drift, change Crop and return to the ramp. Hold B, release it, undo once and open Deliver. The frame, framing, graph position and control values should stay together. The status menu distinguishes Interactive, Accurate, Auto and 1:1. This interaction study uses one illustrative frame, simulated status changes and browser filters. Use the actual Wayland build for pixel or timing comparisons.
+
+## Original study · 4 December 2026
 
 This is an interactive HTML prototype that revises the Figcraft "Professional workspace" study. Open `index.html` in a browser. It loads its images from `../assets`. It covers design only: no application code changed, and every number in it is demo data.
 

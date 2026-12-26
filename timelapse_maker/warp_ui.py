@@ -2,6 +2,7 @@
 from dataclasses import replace
 from math import hypot
 from gi.repository import Gdk, Gtk
+from .window_lifetime import own_controller
 from .project import Warp
 from .palette import APP, GUIDE, SELECTION, rgba
 from .warp import validate_warp
@@ -25,7 +26,7 @@ class WarpEditor(Gtk.Box):
             entry=Gtk.Entry(width_chars=3,max_width_chars=3,valign=Gtk.Align.CENTER,halign=Gtk.Align.START)
             entry.connect('changed',lambda w,a=axis:self.typed(a,w))
             entry.connect('activate',lambda *_:self.finish_entry())
-            focus=Gtk.EventControllerFocus(); focus.connect('leave',lambda *_:self.finish_entry()); entry.add_controller(focus)
+            focus=Gtk.EventControllerFocus(); focus.connect('leave',lambda *_:self.finish_entry()); own_controller(entry, focus)
             form.attach(_label(label,entry),0,row,1,1); form.attach(entry,1,row,1,1); self.counts[axis]=entry
         form.attach(Gtk.Label(label='2–16 cells each',xalign=0,css_classes=['dim-label']),1,2,1,1)
         self.sliders={}

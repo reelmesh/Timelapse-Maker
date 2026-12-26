@@ -29,13 +29,17 @@ class Project:
 @pytest.fixture
 def clip(tmp_path, native_binary):  # noqa: F811
     np = pytest.importorskip('numpy')
-    y, x = np.mgrid[:H, :W]
+    # Broadcast the two ramps into a single byte image. Full-frame int64 grids exceeded the GTK test budget.
+    x, y = np.arange(W), np.arange(H)[:, None]
+    image = np.empty((H, W, 3), dtype='u1')
+    image[:, :, 1] = y * 255 / (H - 1)
+    image[:, :, 2] = ((x // 120 % 2).astype('u1') ^ (y // 120 % 2).astype('u1')) * 200 + 20
     folder = tmp_path / 'clip'; folder.mkdir()
     for n in range(6):
-        image = np.stack([(x + 40 * n) % 256, y * 255 / (H - 1), ((x // 120 + y // 120) % 2) * 200 + 20], axis=-1)
+        image[:, :, 0] = (x + 40 * n) % 256
         subprocess.run(['ffmpeg', '-v', 'error', '-nostdin', '-f', 'rawvideo', '-pixel_format', 'rgb24',
                         '-video_size', f'{W}x{H}', '-i', 'pipe:0', '-frames:v', '1', '-c:v', 'mjpeg', '-q:v', '2',
-                        str(folder / f'F{n + 1:04d}.jpg')], input=image.astype('u1').tobytes(), capture_output=True, check=True)
+                        str(folder / f'F{n + 1:04d}.jpg')], input=image.tobytes(), capture_output=True, check=True)
     return find_sequences(folder)[0]
 
 
@@ -117,7 +121,12 @@ def test_output_viewer_draws_finished_frames_and_follows_edits(clip, tmp_path, m
         first = finished()
         from timelapse_maker.app import _FINISHED_RAM, GdkPixbuf
         # Pixels only: a retained texture keeps its GPU copy, and hundreds of them stalled GTK's renderer for seconds.
-        assert _FINISHED_RAM.frames and all(isinstance(p, GdkPixbuf.Pixbuf) for p in _FINISHED_RAM.frames.values())
+        from timelapse_maker.proof import ProofPixels
+        assert any(isinstance(p, GdkPixbuf.Pixbuf) for p in _FINISHED_RAM.frames.values())
+        for slot, pixels in _FINISHED_RAM.frames.items():
+            assert isinstance(pixels, ProofPixels if slot[0] == 'proof' else GdkPixbuf.Pixbuf)
+            if isinstance(pixels, ProofPixels):
+                assert all(isinstance(png, bytes) for _, _, png in pixels.tiles)
         ref = window.active_ref
         states = window._render_states(ref)
         assert states.state(window._source_preview_index(window._preview_index)) == 2   # the shown frame is ready
@@ -148,3 +157,80 @@ def test_recipe_falls_back_to_cpu_after_a_gpu_failure(clip, tmp_path, monkeypatc
     assert backend() == 'cuda'
     assert hook.fallback() and backend() == 'cpu'      # the failed window and later ones render on the CPU
     assert not hook.fallback()                         # nothing safer left: the window is marked failed
+
+
+def test_exposure_pixels_survive_warp_then_follow_a_redeveloped_photo(tmp_path, monkeypatch, native_binary):
+    """Use the real analysis, GTK Output texture and a fresh full-decode still at the same tick."""
+    Image = pytest.importorskip('PIL.Image')
+    from test_m3_viewer import until
+    from test_relink_ui import settle, window_for_test
+    from test_workspace import wait_preview
+    from timelapse_maker.app import Gdk, Gio, Gtk
+    from timelapse_maker.preview import frame_preview
+
+    monkeypatch.setenv('XDG_CONFIG_HOME', str(tmp_path / 'config'))
+    monkeypatch.setenv('TIMELAPSE_PREVIEW_BACKEND', 'cpu')
+    folder = tmp_path / 'copy'
+    folder.mkdir()
+    tick = 4
+    for i in range(9):
+        grey = 150 if i % 2 else 65
+        Image.new('RGB', (160, 96), (grey,) * 3).save(folder / f'F{i:04d}.png')
+    clip = find_sequences(folder)[0]
+    window = window_for_test(full=True)
+    monkeypatch.setattr(window, '_preview_cache_root', lambda: tmp_path / 'cache')
+
+    def finished(previous=None):
+        def shown():
+            window.output_area.do_snapshot(Gtk.Snapshot())
+            cached = getattr(window, '_finished_shown', None)
+            memo = getattr(window, '_finished_memo', None)
+            return (cached and memo and memo[2] is not None and memo[0][0].deflicker_enabled
+                    and cached[0] == (memo[2].key, tick) and cached[0] != previous)
+
+        until(shown, seconds=60)
+        key, texture, _ = window._finished_shown
+        assert window._preview_index == tick
+        return key, tuple(Gdk.pixbuf_get_from_texture(texture).get_pixels()[:3])
+
+    try:
+        window._drop_folder(None, Gio.File.new_for_path(str(folder)), 0, 0)
+        wait_preview(window)
+        window._confirm_import()
+        window._open_in_framing()
+        window._select_edit_tool('deflicker')
+        editor = window.deflicker_editor
+        editor.enabled.set_active(True)
+        editor.strength.set_value(100)
+        editor.compare.set_active(True)
+        window.preview_slider.set_value(tick)
+        settle()
+        until(lambda: editor.ready, seconds=60)
+        wait_preview(window)
+        analysis = editor.session.analysis
+        corrected = tuple(window.preview_pixbuf.get_pixels()[:3])
+        assert corrected[0] > 70
+        window._select_edit_tool('warp')
+        settle()
+        before, pixel = finished()
+        assert editor.ready and editor.session.analysis is analysis
+        assert pixel == pytest.approx(corrected, abs=5)
+
+        # Only the synthetic test copy is replaced. A fresh pass must not find the previous
+        # snapshot under the same filename or the previous texture under the same crop.
+        replacement = tmp_path / 'revised.png'
+        Image.new('RGB', (160, 96), (36, 148, 48)).save(replacement)
+        replacement.replace(clip.frames[tick])
+        editor._schedule(force=True)
+        until(lambda: editor.ready, seconds=60)
+        assert editor.session.analysis.source_signature != analysis.source_signature
+        _, revised = finished(before)
+        assert revised[1] > revised[0] + 30
+        settings = window._settings()
+    finally:
+        window._stop_background_work()
+        window.destroy()
+        settle()
+
+    _, png = frame_preview(Project(settings), clip, tmp_path / 'fresh', FFmpegRunner(), output_frame=tick)
+    assert revised == pytest.approx(Image.open(io.BytesIO(png)).convert('RGB').getpixel((0, 0)), abs=5)

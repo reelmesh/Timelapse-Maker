@@ -64,11 +64,11 @@ def test_entire_real_catalog_browsing_and_stale_requests(tmp_path, monkeypatch):
         return shown
     monkeypatch.setattr(window, '_show_scrub_frame', scrub_frame)
     window.preview_area._snapshot_func = painted
-    def done(generation, pixbuf, size, error, file_bytes=None, metadata=None):
+    def done(generation, pixbuf, size, error, *details):
         nonlocal stale
         obsolete = generation != window._still_generation
         previous = (window.preview_pixbuf, window._preview_size, window._preview_metadata)
-        result = original_done(generation, pixbuf, size, error, file_bytes, metadata)
+        result = original_done(generation, pixbuf, size, error, *details)
         if obsolete:
             stale += 1
             if (window.preview_pixbuf, window._preview_size, window._preview_metadata) != previous:
@@ -99,7 +99,7 @@ def test_entire_real_catalog_browsing_and_stale_requests(tmp_path, monkeypatch):
         commands.append(time.monotonic() - begin); requests += 1
     def displayed(sequence, index):
         path = sequence.frames[index]
-        return (window._preview_path == path and window.preview_pixbuf is not None
+        return (window._preview_path == window._shown_path == path and window.preview_pixbuf is not None
                 and window._still_pending is None and window._still_runner is None)
     started = time.monotonic()
     try:
@@ -123,7 +123,8 @@ def test_entire_real_catalog_browsing_and_stale_requests(tmp_path, monkeypatch):
             window._pick_clip(number)
             window.sequence_list.scroll_to(number, Gtk.ListScrollFlags.NONE, None)
             for index in sorted({0, sequence.frame_count // 2, sequence.frame_count - 1}):
-                frame(index); wait(lambda: displayed(sequence, index) and sequence.frames[index] in painted_paths)
+                frame(index); wait(lambda: displayed(sequence, index) and sequence.frames[index] in painted_paths
+                                   and window._preview_file_bytes is not None)
                 assert window._preview_size == (4592, 2584)
                 assert window._preview_file_bytes == sequence.frames[index].stat().st_size
                 assert window._preview_metadata and window._preview_metadata['width'] == 4592
@@ -147,7 +148,12 @@ def test_entire_real_catalog_browsing_and_stale_requests(tmp_path, monkeypatch):
             window.set_default_size(width, height)
             if label == 'maximized': window.maximize()
             for tab, filename in [('Sequences', 'inspector'), ('Framing', 'framing')]:
-                window.tabs[tab].set_active(True); settle()
+                if tab == 'Framing':
+                    window._open_in_framing()
+                else:
+                    window.tabs[tab].set_active(True)
+                settle()
+                assert window.workspace.get_visible_child_name() == tab
                 if tab == 'Framing' and label == 'normal': window._preset_crop(16, 9); settle()
                 if label != 'maximized': assert window.get_height() <= height
                 snapshot(window, tmp_path / f'real-{filename}-{label}.png')

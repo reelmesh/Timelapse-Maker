@@ -72,6 +72,19 @@ def test_v1_project_migrates_retime_into_settings(tmp_path: Path) -> None:
     assert project.settings.retime_speed == 2.0  # midpoint of the v1 ramp
 
 
+def test_old_active_stabilize_preserves_previous_fill_ceiling(tmp_path):
+    path = tmp_path / "v24.tlmaker"
+    ref = {"directory": str(tmp_path), "prefix": "IMG_", "suffix": ".jpg", "first_number": 1, "digits": 4}
+    payload = {"version": 24, "settings": {"stabilize_enabled": True},
+               "clips": [{"id": "32aaeefa-fbd5-454d-b18f-c2cda8521365", "reference": ref, "source": None}],
+               "timings": [{"sequence": ref, "timing": {"stabilize_enabled": True}}]}
+    path.write_text(json.dumps(payload))
+    project = load_project(path)
+    assert project.settings.stabilize_zoom_limit == 2.
+    assert project.timings[0][1].stabilize_zoom_limit == 2.
+    assert RenderSettings().stabilize_zoom_limit == 1.05
+
+
 def test_missing_source_paths_reports_stale_references(tmp_path: Path) -> None:
     existing = tmp_path / "existing"
     existing.mkdir()

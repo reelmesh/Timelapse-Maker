@@ -11,12 +11,12 @@ pytestmark = pytest.mark.skipif(not os.environ.get('PTM_INSTALLED_CHECK'),
                                reason='installed qualification only')
 
 
-def test_installed_preferences_gui_cli_mcp_roundtrip(tmp_path, monkeypatch):
+def test_installed_preferences_gui_cli_mcp_roundtrip(tmp_path, monkeypatch, request):
     import anyio
     import mcp
     from mcp import Client, StdioServerParameters
     import timelapse_maker.app as app
-    from timelapse_maker.preferences import read_preferences
+    from timelapse_maker.preferences import FOLDER_KEYS, read_preferences, update_preferences
     from test_relink_ui import settle, window_for_test
 
     assert Path(app.__file__).is_relative_to('/app/')
@@ -36,6 +36,10 @@ def test_installed_preferences_gui_cli_mcp_roundtrip(tmp_path, monkeypatch):
         assert result.returncode == 0, result.stdout + result.stderr
         return json.loads(result.stdout)
 
+    # Earlier GUI tests can remember their own fixtures outside this test's limited MCP roots.
+    saved = read_preferences()['values']
+    request.addfinalizer(lambda: update_preferences(saved))
+    update_preferences({key: '' for key in (*FOLDER_KEYS, 'cache-roots')})
     before = cli()
     window = window_for_test(full=True)
     try:

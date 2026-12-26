@@ -106,6 +106,7 @@ def test_new_clears_external_catalog_even_when_input_root_is_empty(tmp_path):
         project_path=tmp_path / 'project.tlmaker', _project_file=object(),
         _missing_paths=['missing'], sequences=[object()], active_ref=ref,
         input_entry=Widget(), output_entry=Widget(), tabs={'Import': Widget(False)}, crop_preset_editor=Widget(),
+        source_changes=SimpleNamespace(changed=lambda: None), versions=SimpleNamespace(open=lambda: None),
         _cancel_scan=lambda: None, _apply_render_settings=lambda _: None,
         _update_preview=lambda: None, _refresh_control_sensitivity=lambda: None,
         _refresh_document_state=lambda: None, _request_scan=requests.append, _toast=lambda _: None,

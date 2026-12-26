@@ -8,6 +8,7 @@ import pytest
 from timelapse_maker.app import Gdk, GdkPixbuf, Gio
 from test_relink_ui import settle, window_for_test
 from test_workspace import wait_preview
+from test_source_change_ui import studio
 
 
 def _until(predicate, seconds=30):
@@ -36,6 +37,52 @@ def _open(window, folder, tmp_path, monkeypatch):
     window._page_buttons['Media'].set_active(True); settle(); wait_preview(window)
 
 
+def test_policy_change_retires_preview_workers_without_losing_a_pending_seek(tmp_path, monkeypatch):
+    from timelapse_maker import app
+    if Gdk.Display.get_default() is None: pytest.skip('requires guarded Wayland')
+    folder = tmp_path / 'photos'
+    folder.mkdir()
+    image = GdkPixbuf.Pixbuf.new(GdkPixbuf.Colorspace.RGB, False, 8, 320, 200)
+    for index in range(4):
+        image.fill((40 + 50 * index) << 24 | 0x4080ff)
+        image.savev(str(folder / f'S{index:03}.png'), 'png', [], [])
+    window = window_for_test(full=True)
+    try:
+        _open(window, folder, tmp_path, monkeypatch)
+        assert _until(lambda: window._scrub_cache and window._scrub_cache.ready(window.active_ref, 0, 3))
+        manager, original = window._scrub_cache, window.history.current
+        late = []
+        window._prefetched.clear()
+        def defer(ref, index, done, **kwargs):
+            late.append(done)
+            return True
+        monkeypatch.setattr(manager, 'request_frame', defer)
+        window.preview_slider.set_value(3)
+        target = folder / 'S003.png'
+        assert late and window._scrub_waiting == target
+
+        values = {**window._runtime, 'resource-profile': 'custom', 'worker-threads': 1}
+        monkeypatch.setattr(app, 'read_preferences', lambda settings: {'values': dict(values)})
+        window._refresh_preferences()
+        assert window._scrub_cache is not manager and not window.play_button.get_active()
+        late[0](None)
+        assert _until(lambda: window._shown_path == target and window.preview_pixbuf is not None
+                      and not window._scrub_waiting and not window._still_runner)
+        assert abs(window.preview_pixbuf.get_pixels()[0] - 190) <= 3
+        assert window._preview_index == 3 and window.history.current == original
+        for key, value in (('worker-priority', 'low'), ('worker-memory-mib', 4096), ('worker-vram-mib', 64),
+                           ('processing-backend', 'cpu')):
+            assert _until(lambda: window._scrub_cache is not None)
+            old = window._scrub_cache
+            values[key] = value
+            window._refresh_preferences()
+            assert window._scrub_cache is not old and window.history.current == original
+    finally:
+        window._stop_background_work()
+        window.destroy()
+        settle()
+
+
 def test_scrubbing_reads_the_background_cache(tmp_path, monkeypatch):
     if Gdk.Display.get_default() is None: pytest.skip('requires guarded Wayland')
     folder = tmp_path / 'photos'; folder.mkdir()
@@ -54,7 +101,7 @@ def test_scrubbing_reads_the_background_cache(tmp_path, monkeypatch):
         assert any(p.is_dir() and not p.name.startswith('scrub-') for p in (tmp_path / 'proxies').iterdir())
         summaries = []
         original = window._refresh_edit_summaries
-        monkeypatch.setattr(window, '_refresh_edit_summaries', lambda: (summaries.append(1), original())[1])
+        monkeypatch.setattr(window, '_refresh_edit_summaries', lambda settings=None: (summaries.append(1), original(settings))[1])
         times = _scrub_all(window, 30)
         assert max(times) < 0.25 and sorted(times)[len(times) // 2] < 0.05, times
         # Scrub steps take the light path: the full update (Inspector summaries etc.) runs once afterwards.
@@ -174,9 +221,9 @@ def test_play_falls_back_when_proxies_cannot_be_built_and_clear_removes_them(tmp
         image.fill(0x203040ff); image.savev(str(folder / f'S{index:03}.png'), 'png', [], [])
     window = window_for_test(full=True)
     try:
-        _open(window, folder, tmp_path, monkeypatch)
-        # A 1-byte budget: the shown clip is over budget, so Play uses the playback cache rather than wait forever.
+        # Review can finish the entire proxy pass during _open. Install the one-byte budget first.
         monkeypatch.setattr(window, '_proxy_settings', lambda: ('medium', 1))
+        _open(window, folder, tmp_path, monkeypatch)
         def over():
             window._start_still_preview()
             cache = window._scrub_cache
@@ -259,7 +306,8 @@ def test_review_page_builds_on_its_own_without_any_other_action(tmp_path, monkey
         window._stop_background_work(); window.destroy(); settle()
 
 
-def test_large_export_rolls_through_a_bounded_window(tmp_path, monkeypatch):
+@pytest.mark.parametrize("fail_one", [False, True])
+def test_large_export_rolls_through_a_bounded_window(tmp_path, monkeypatch, fail_one):
     """More exported sequences than the window: the builder tracks at most a window's worth, and all finish."""
     if Gdk.Display.get_default() is None: pytest.skip('requires guarded Wayland')
     folder = tmp_path / 'photos'; folder.mkdir()
@@ -269,6 +317,14 @@ def test_large_export_rolls_through_a_bounded_window(tmp_path, monkeypatch):
         for index in range(2): image.savev(str(folder / f'Q{n:02}_{index:03}.png'), 'png', [], [])
     window = window_for_test(full=True)
     monkeypatch.setattr(window, 'PROXY_WINDOW', 4)
+    if fail_one:
+        from timelapse_maker import scrub_cache
+        prepare = scrub_cache._prepare_chunk
+        def fail_one_take(sequence, *args, **kwargs):
+            if sequence.prefix == 'Q02_':
+                raise ValueError('Simulated proxy failure')
+            return prepare(sequence, *args, **kwargs)
+        monkeypatch.setattr(scrub_cache, '_prepare_chunk', fail_one_take)
     sizes = []
     try:
         monkeypatch.setattr(window, '_preview_cache_root', lambda: tmp_path / 'cache')
@@ -279,13 +335,16 @@ def test_large_export_rolls_through_a_bounded_window(tmp_path, monkeypatch):
         def all_done():
             manager = window._scrub_cache
             if manager is not None: sizes.append(len(manager.clips))
-            return manager is not None and len(window._proxy_export()[2] | {r for r in manager.clips
-                                                                          if manager.status(r).state == 'cached'}) == 12
+            return manager is not None and len(window._proxy_export()[2].keys() | {
+                r for r in manager.clips if manager.status(r).state == 'cached'}) == 12
         assert _until(all_done, 60), repr((window._proxy_cursor, window._scrub_cache.complete, window._scrub_cache.paused,
                                       window._scrub_cache.busy, window._still_pending, getattr(window, '_fill_retry', None),
                                       [(r.prefix, window._scrub_cache.status(r), window._scrub_cache.clips[r].error, window._scrub_cache.clips[r].failed) for r in window._scrub_cache.clips], window._scrub_cache.order, window._scrub_cache.active))
         assert max(sizes) <= 5  # the window plus the shown clip
         assert window._proxy_badge(exported[0][0])[3] == 'cached'
+        flagged = next(ref for ref, seq in exported if seq.prefix == 'Q02_')
+        assert window._scrub_cache.clip(flagged) is None
+        assert window._proxy_badge(flagged)[3] == ('failed' if fail_one else 'cached')
     finally:
         window._stop_background_work(); window.destroy(); settle()
 
@@ -336,6 +395,7 @@ def test_opening_a_project_without_proxies_asks_and_builds_when_viewed(tmp_path,
         assert not window._proxy_on_demand and not window.proxy_build_all.get_visible()
         # Remove unused keeps this project's proxies.
         stray = tmp_path / 'proxies' / ('f' * 32); stray.mkdir(); (stray / 'meta.json').write_text('{}')
+        (stray / '.lock').touch()  # only cache-owned directories with a lease file can be evicted
         window.remove_unused_proxy_media(); assert _until(lambda: not window._clearing_proxies, 20)
         assert not stray.exists() and len(proxies()) == 2
         # A remembered choice skips the dialog.
@@ -351,3 +411,67 @@ def test_opening_a_project_without_proxies_asks_and_builds_when_viewed(tmp_path,
             update_preferences({'proxy-on-open': 'ask'}, settings=window.settings_store)
     finally:
         window._stop_background_work(); window.destroy(); settle()
+
+
+def test_cache_worker_start_failure_releases_busy_flags_and_held_preview(tmp_path, monkeypatch):
+    from unittest.mock import Mock
+    from timelapse_maker import app
+    if Gdk.Display.get_default() is None:
+        pytest.skip('requires guarded Wayland')
+    window = window_for_test(full=True)
+    try:
+        settle()
+        monkeypatch.setattr(window, '_proxy_roots', lambda: (tmp_path / 'proxies',))
+        monkeypatch.setattr(window, '_render_roots', lambda: (tmp_path / 'effects',))
+        monkeypatch.setattr(window, '_proxy_export', lambda: ([(None, object())], {None: 0}, set()))
+        monkeypatch.setattr(window, '_finished_executor', None, raising=False)
+        manager = Mock()
+        window._scrub_cache = manager
+        window._proxy_hold = True
+        monkeypatch.setattr(window, '_resume_proxies', Mock(return_value=False))
+        start = app.threading.Thread.start
+
+        def failed(worker):
+            if worker.name in ('proxy-clear', 'proxy-check', 'proxy-remove', 'render-cache-clear'):
+                raise RuntimeError('No thread available')
+            return start(worker)
+
+        monkeypatch.setattr(app.threading.Thread, 'start', failed)
+        for action in (window.remove_unused_proxy_media, window.clear_proxy_media, window.clear_render_cache):
+            with pytest.raises(RuntimeError, match='No thread'):
+                action()
+            assert not getattr(window, '_clearing_proxies', False)
+            assert not getattr(window, '_clearing_renders', False)
+        assert _until(lambda: manager.close.called)
+        window._check_proxies_on_open()
+        assert window._proxy_check is None and not window._proxy_hold
+        assert _until(lambda: window._resume_proxies.called)
+    finally:
+        window._stop_background_work()
+        window.destroy()
+        settle()
+
+
+def test_low_power_limits_automatic_proxies_but_honours_build_all_and_manual_ranges(studio, monkeypatch):
+    from timelapse_maker import resources
+    window, _, _ = studio
+    assert len(window._scrub_clips()[0]) == 2
+    monkeypatch.setitem(window._runtime, 'resource-profile', 'low-power')
+    window._update_proxy_power()
+    clips, active = window._scrub_clips()
+    assert [ref for ref, seq in clips] == [active]
+    other = next(ref for ref in window._sequence_indices if ref != active)
+    window._manual_proxy = other
+    assert [ref for ref, seq in window._scrub_clips()[0]] == [active, other]
+    window._manual_proxy = None
+    monkeypatch.setitem(window._runtime, 'resource-profile', 'auto')
+    monkeypatch.setattr(resources, 'on_battery', lambda: False)
+    window._update_proxy_power()
+    assert not window._proxy_on_demand
+    monkeypatch.setattr(resources, 'on_battery', lambda: True)
+    window._update_proxy_power()
+    window._refresh_cache_views()
+    assert window._proxy_on_demand and window.proxy_build_all.get_visible()
+    window.proxy_build_all.emit('clicked')
+    window._update_proxy_power()
+    assert not window._proxy_on_demand and len(window._scrub_clips()[0]) == 2

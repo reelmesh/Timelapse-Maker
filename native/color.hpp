@@ -33,6 +33,31 @@ class ManagedColor {
     }
 
   public:
+    void verify_opaque(const AVFrame *source, const char *error) {
+        const auto *description = av_pix_fmt_desc_get(static_cast<AVPixelFormat>(source->format));
+        if (!(description->flags & AV_PIX_FMT_FLAG_ALPHA)) return;
+        bool palette = description->flags & AV_PIX_FMT_FLAG_PAL;
+        int component = palette ? 0 : description->nb_components - 1;
+        int depth = palette ? 8 : description->comp[component].depth;
+        if (depth < 1 || depth > 16)
+            throw std::runtime_error("unsupported alpha layout");
+        uint16_t opaque = (1U << depth) - 1;
+        alpha_row_.resize(source->width);
+        const uint8_t *planes[4] = {source->data[0], source->data[1], source->data[2], source->data[3]};
+        for (int y = 0; y < source->height; ++y) {
+            av_read_image_line(alpha_row_.data(), planes, source->linesize, description, 0, y, component,
+                               source->width, 0);
+            for (auto sample : alpha_row_) {
+                if (palette) {
+                    uint32_t entry;
+                    std::memcpy(&entry, source->data[1] + sample * 4, sizeof(entry));
+                    sample = entry >> 24;
+                }
+                if (sample != opaque) throw std::runtime_error(error);
+            }
+        }
+    }
+
     ~ManagedColor() {
         if (transform_)
             cmsDeleteTransform(transform_);
@@ -44,9 +69,8 @@ class ManagedColor {
         av_frame_free(&packed_);
         av_frame_free(&result_);
     }
-    AVFrame *apply(AVFrame *source) {
+    AVFrame *apply(AVFrame *source, int threads = 2) {
         auto description = av_pix_fmt_desc_get(static_cast<AVPixelFormat>(source->format));
-        bool alpha = description->flags & AV_PIX_FMT_FLAG_ALPHA;
         auto side = av_frame_get_side_data(source, AV_FRAME_DATA_ICC_PROFILE);
         size_t size = side ? side->size : 0;
         if (size > 16 * 1024 * 1024)
@@ -109,29 +133,7 @@ class ManagedColor {
         }
         if (!packed_ || !result_)
             throw std::bad_alloc();
-        if (alpha) {
-            bool palette = description->flags & AV_PIX_FMT_FLAG_PAL;
-            int component = palette ? 0 : description->nb_components - 1;
-            int depth = palette ? 8 : description->comp[component].depth;
-            if (depth < 1 || depth > 16)
-                throw std::runtime_error("unsupported ICC alpha layout");
-            uint16_t opaque = (1U << depth) - 1;
-            alpha_row_.resize(source->width);
-            const uint8_t *planes[4] = {source->data[0], source->data[1], source->data[2], source->data[3]};
-            for (int y = 0; y < source->height; ++y) {
-                av_read_image_line(alpha_row_.data(), planes, source->linesize, description, 0, y, component,
-                                   source->width, 0);
-                for (auto sample : alpha_row_) {
-                    if (palette) {
-                        uint32_t entry;
-                        std::memcpy(&entry, source->data[1] + sample * 4, sizeof(entry));
-                        sample = entry >> 24;
-                    }
-                    if (sample != opaque)
-                        throw std::runtime_error("ICC input with transparency is not yet qualified");
-                }
-            }
-        }
+        verify_opaque(source, "ICC input with transparency is not yet qualified");
         auto packed_format = gray_ ? AV_PIX_FMT_GRAY16 : AV_PIX_FMT_RGB48;
         buffer(packed_, packed_format, source->width, source->height);
         buffer(result_, AV_PIX_FMT_RGB48, source->width, source->height);
@@ -174,7 +176,7 @@ class ManagedColor {
                                      result_->data[0] + size_t(first) * result_->linesize[0], source->width, count,
                                      packed_->linesize[0], result_->linesize[0], 0, 0);
         };
-        if (uint64_t(source->width) * source->height >= 262144) {
+        if (threads > 1 && uint64_t(source->width) * source->height >= 262144) {
             // LittleCMS keeps its pixel cache per call; disjoint rows share the immutable transform.
             int half = source->height / 2;
             std::thread worker([&] { rows(0, half); });

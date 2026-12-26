@@ -10,6 +10,7 @@ import time
 import pytest
 
 from test_gui_session_integration import live, args_for
+from test_native import native_binary
 from test_relink_ui import settle
 from test_workspace import wait_preview
 
@@ -63,7 +64,10 @@ def test_gui_files_save_new_open_import_and_conflicts(live, tmp_path):
     assert window.history.current == before and window.project_path == path
     alternate = tmp_path / 'other-photos'; alternate.mkdir()
     for photo in (tmp_path / 'photos').glob('*.png'): shutil.copyfile(photo, alternate / photo.name)
-    imported = finished(call, call('file', file_args(call(), 'import', alternate)))
+    with pytest.raises(ValueError, match='discard=true'):
+        call('file', file_args(call(), 'import', alternate))
+    assert window.history.current == before and window.project_path == path
+    imported = finished(call, call('file', file_args(call(), 'import', alternate, discard=True)))
     assert imported['state'] == 'succeeded', imported
     assert window.history.current.input_folder == str(alternate)
     assert window.project_path == path and call()['dirty']
@@ -103,6 +107,25 @@ def test_gui_verified_relink_and_stale_file_completion(live, tmp_path, monkeypat
     release.set()
     operation = finished(call, operation)
     assert operation['state'] == 'failed' and window.history.current == changed
+
+
+@pytest.mark.parametrize('format,mode', [('tiff', 'retained'), ('apng', 'ticks')])
+def test_live_export_uses_active_photo_output_and_never_merges(native_binary, live, tmp_path, format, mode):
+    window, _, call, _ = live
+    target = tmp_path / 'Pictures'
+    call('edit', {**args_for(call()), 'patch': {'output_folder': str(target)}})
+    call('edit', {**args_for(call()), 'patch': {
+        'variant': dict(action='configure', kind='photos', format=format, mode=mode)}})
+    wait_preview(window)
+    result = finished(call, call('export', {**args_for(call()), 'action': 'start', 'overwrite': False}))
+    assert result['state'] == 'succeeded', result
+    assert list(map(Path, result['result']['completed'])) == [target]
+    manifest = json.loads((target / 'manifest.json').read_text())
+    assert (manifest['format'], manifest['mode'], manifest['count']) == (format, mode, 4)
+    assert manifest['files'] == (2 if format == 'apng' else 4)
+    assert not window._playing
+    with pytest.raises(ValueError, match='new folder'):
+        call('export', {**args_for(call()), 'action': 'start', 'overwrite': True})
 
 
 def test_gui_playback_export_cancel_and_native_outputs(live, tmp_path):

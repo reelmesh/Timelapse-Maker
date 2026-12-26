@@ -1,4 +1,5 @@
 """Explicit EXIF sRGB is metadata, not a reason to alter decoded samples."""
+from dataclasses import replace
 import io
 import json
 import os
@@ -10,6 +11,7 @@ import pytest
 from timelapse_maker.combined import combined_path, render_combined
 from timelapse_maker.engine import RenderSettings, ffmpeg_command, find_sequences
 from timelapse_maker.project import Project, SequenceRef, Timing
+from timelapse_maker.rendering import render_project
 from timelapse_maker.runner import FFmpegRunner
 from test_native import CODEC_IDS, _matrix_icc, native_binary, pixels, render
 
@@ -133,6 +135,24 @@ def combined_fixture(folder, declarations=(1, 1), deflicker=False):
     return sequences, project
 
 
+@pytest.mark.parametrize('codec_id,correction', [
+    ('prores_mov', 'direct'), ('prores_proxy_mov', 'direct'), ('prores_mov', 'deflicker'),
+    ('prores_mov', 'sharpen'), ('dnxhr_hqx_mov', 'direct'), ('dnxhr_lb_mov', 'direct')])
+def test_verified_exif_handoff_preserves_negotiated_matrix(native_binary, tmp_path, codec_id, correction):
+    sequences, project = combined_fixture(tmp_path / 'photos', deflicker=correction == 'deflicker')
+    settings = replace(project.settings, codec_id=codec_id, timecode='01:00:00:00',
+                       sharpen=10 if correction == 'sharpen' else 0)
+    project = replace(project, settings=settings)
+    runner, logs = FFmpegRunner(), []
+    result = render_project(project, sequences, tmp_path, runner, tmp_path / 'cache', full_verification=True,
+                            log=logs.append)
+    assert result.success, (result.message, logs[-4:])
+    movie, = result.completed
+    metadata = stream(movie)
+    assert metadata['color_space'] == runner.output_color_space == ('bt470bg' if correction == 'direct' else 'bt709')
+    assert metadata['color_primaries'] == 'bt709' and metadata['color_transfer'] == 'iec61966-2-1'
+
+
 @pytest.mark.parametrize('backend', ['cpu', 'cuda'])
 @pytest.mark.parametrize('deflicker', [False, True])
 def test_combined_exif_color_with_deflicker(native_binary, tmp_path, monkeypatch, backend, deflicker):
@@ -143,7 +163,9 @@ def test_combined_exif_color_with_deflicker(native_binary, tmp_path, monkeypatch
     cache = tmp_path / 'cache'
     logs = []
     assert render_combined(project, sequences, tmp_path, FFmpegRunner(), cache, log=logs.append) == 0, logs
-    assert_srgb(combined_path(project, tmp_path))
+    metadata = stream(combined_path(project, tmp_path))
+    assert metadata['color_primaries'] == 'bt709' and metadata['color_transfer'] == 'iec61966-2-1'
+    assert metadata['color_space'] == ('bt709' if deflicker or backend == 'cuda' else 'bt470bg')
     assert not list(cache.iterdir()) and not list(tmp_path.glob('.ptm-job-*'))
 
 

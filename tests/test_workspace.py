@@ -117,6 +117,8 @@ def test_native_import_crop_and_reopen(tmp_path: Path):
         assert window._included_indices() == [0, 1]  # Not committed before Review sequences.
         confirm_import(window)
         assert window._included_indices() == [1]
+        assert window._checked_catalog.get_n_items() == 1
+        assert window._checked_catalog.get_item(0).ref == window.active_ref
         assert window.active_ref == SequenceRef.of(window.sequences[1])
         assert window._catalog.get_item(1).ref == SequenceRef.of(window.sequences[1])
         window._preset_crop(1, 1)
@@ -290,6 +292,7 @@ def test_thumbnail_grid_loads_after_scrolling(tmp_path):
 
 @pytest.mark.skipif(Gdk.Display.get_default() is None, reason='requires a GTK display')
 def test_scan_coalesces_cancels_and_keeps_the_document_on_failure(tmp_path, monkeypatch):
+    from dataclasses import replace
     import threading
     from timelapse_maker import app as module
     folders = [tmp_path / name for name in ('old', 'blocked', 'superseded', 'latest')]
@@ -301,6 +304,8 @@ def test_scan_coalesces_cancels_and_keeps_the_document_on_failure(tmp_path, monk
     application = Adw.Application(application_id='org.example.TimelapseScanTest', flags=Gio.ApplicationFlags.NON_UNIQUE)
     application.register(None)
     window = MainWindow(application)
+    monkeypatch.setattr(window, '_confirm_source_change',
+                        lambda request: window._request_scan(replace(request, replace_existing=True)))
     release, started = threading.Event(), threading.Event()
     scanned = []
     from timelapse_maker import operations
@@ -699,7 +704,11 @@ def test_retime_nodes_handles_history_and_project(tmp_path, monkeypatch):
         window._drop_folder(None, Gio.File.new_for_path(str(source)), 0, 0); wait_preview(window); confirm_import(window)
         window.tabs['Timing'].set_active(True); window.retime_tool.set_active(True); wait_preview(window)
         editor = window.retime_editor
-        assert window.viewer.get_parent() is window.retime_workspace
+        from test_relink_ui import settle
+        settle()
+        assert window.viewer.get_parent() is window.stage and window.viewer.get_mapped()
+        assert window.preview_area.get_parent() is window.source_column
+        assert editor.graph.get_mapped() and editor.graph.get_width() > 60
         editor._example(); wait_preview(window)
         assert len(editor.nodes) == 4 and editor.selected == 1
         editor.modes['linked'].set_active(True)
@@ -783,7 +792,8 @@ def test_deflicker_reference_graph_preview_playback_and_project(tmp_path, monkey
     try:
         window._drop_folder(None,Gio.File.new_for_path(str(source)),0,0);wait_preview(window); confirm_import(window)
         window.tabs['Timing'].set_active(True);window.deflicker_tool.set_active(True);wait_preview(window)
-        assert window.viewer.get_parent() is editor.left and window.filmstrip.get_parent() is editor.footer
+        assert window.viewer.get_parent() is window.stage and window.viewer.get_mapped()
+        assert window.filmstrip.get_parent() is window.viewer and not window.filmstrip.get_visible()
         # Every tool turns on with the same left-most "Apply <tool>" check button.
         for toggle,label in ((editor.enabled,'Apply deflicker'),(window.retime_enabled,'Apply retime'),
                              (window.pan_zoom_editor.enabled,'Apply camera move'),(window.warp_editor.enabled,'Apply warp'),
@@ -800,6 +810,7 @@ def test_deflicker_reference_graph_preview_playback_and_project(tmp_path, monkey
         source_pixel=window.preview_pixbuf.get_pixels()[0]
         editor.compare.set_active(True);ready()
         assert window.preview_pixbuf.get_pixels()[0]>source_pixel
+        until(lambda: window.proof.status == 'Correction preview · Exposure')
         editor.strength.set_value(35);editor.window.set_value(5);ready()
         assert editor.session.analysis.samples==samples
         assert editor.session.curve_key[:3]==(.35,5,())
@@ -807,6 +818,7 @@ def test_deflicker_reference_graph_preview_playback_and_project(tmp_path, monkey
         assert editor.session.analysis.samples!=samples
         samples=editor.session.analysis.samples
         editor.compare.set_active(False);ready()
+        until(lambda: window.proof.status == 'Source · Tool input')
         ox,oy,scale=fit_image(window.preview_area.get_width(),window.preview_area.get_height(),64,48)
         editor._begin(None,ox+10*scale,oy+8*scale);editor._move(None,20*scale,16*scale)
         assert window._settings().deflicker_region is None
@@ -1024,6 +1036,8 @@ def test_delivery_render_success_cancel_failure_and_bounded_logs(tmp_path, monke
                 return text.get_first_child().get_label()==stem(ref) and not up.get_sensitive()
             until(lambda: shows_first(refs[1]))
             window._move_sequence(refs[1],1)
+            assert window.history.current.selected_sequences == refs
+            assert window.order_model.get_item(0).ref == refs[0]
             until(lambda: shows_first(refs[0]))
             assert window.order_model.get_item(0).ref==refs[0]
             window._move_sequence(refs[1],-1)
@@ -1062,7 +1076,7 @@ def test_delivery_render_success_cancel_failure_and_bounded_logs(tmp_path, monke
         window._render_selected(overwrite=True);until(lambda:not window._rendering)
         assert 'failed' in window.progress.get_text().lower()
         log=window.log.get_buffer()
-        assert window.log_scroll.get_visible()  # The render log is always shown now, not in an expander.
+        assert window.log_details.get_expanded() and window.log_scroll.get_visible()
         assert window.progress.get_text() in log.get_text(log.get_start_iter(),log.get_end_iter(),False)
         assert [p.read_bytes() for p in paths]==before
         window._append_log('line\n'*3000)

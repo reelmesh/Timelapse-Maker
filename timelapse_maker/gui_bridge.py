@@ -103,6 +103,8 @@ def validate_arguments(action, arguments):
     }
     if not isinstance(action, str) or action not in fields:
         raise ValueError("Unknown GUI action.")
+    if action == "file" and isinstance(arguments, dict) and "allow_upgrade" in arguments:
+        fields["file"].add("allow_upgrade")
     if not isinstance(arguments, dict) or set(arguments) != fields[action]:
         raise ValueError(f"GUI {action} requires exactly: {', '.join(sorted(fields[action])) or 'no arguments'}.")
     if "session_id" in arguments and (not isinstance(arguments["session_id"], str) or not arguments["session_id"]):
@@ -117,11 +119,11 @@ def validate_arguments(action, arguments):
         raise ValueError("GUI patch must be an object.")
     if action == "operation" and (not isinstance(arguments["operation_id"], str) or not arguments["operation_id"]):
         raise ValueError("GUI operation ID must be a non-empty string.")
-    for key in ("overwrite", "discard"):
+    for key in ("overwrite", "discard", "allow_upgrade"):
         if key in arguments and type(arguments[key]) is not bool:
             raise ValueError(f"GUI {key} must be a boolean.")
     if action in {"file", "playback", "export"}:
-        choices = {"file": ("new", "open", "import", "save", "relink_review", "relink"),
+        choices = {"file": ("new", "open", "import", "add", "save", "relink_review", "relink"),
                    "playback": ("start", "stop"), "export": ("start", "cancel")}
         if arguments["action"] not in choices[action]:
             raise ValueError(f"Invalid GUI {action} action.")
@@ -142,7 +144,7 @@ def validate_arguments(action, arguments):
         patch = arguments["patch"]
         if set(patch) - {"workspace", "clip_id", "frame", "view", "zoom", "pan"}:
             raise ValueError("Unknown GUI viewer patch field.")
-        for key, choices in (("workspace", ("Sequences", "Framing", "Timing")),
+        for key, choices in (("workspace", ("Sequences", "Framing", "Timing", "Export")),
                              ("view", ("source", "output")), ("zoom", ("fit", "actual", "in", "out"))):
             if key in patch and patch[key] not in choices:
                 raise ValueError(f"Invalid viewer {key}.")
@@ -241,6 +243,10 @@ class GuiServer:
         lock = threading.Lock()
         state = {"cancelled": False}
         deadline = time.monotonic() + REQUEST_TIMEOUT
+        patch = envelope['arguments'].get('patch') if envelope['action'] == 'edit' else None
+        prepare = getattr(self.handler, 'prepare_transfer', None)
+        transfer = prepare is not None and isinstance(patch, dict) and bool({'framing_transfer', 'tool_transfer'} & patch.keys())
+        callback = (lambda: prepare(envelope)) if transfer else (lambda: self.handler(envelope))
 
         def invoke():
             with lock:
@@ -266,7 +272,7 @@ class GuiServer:
                     return False
                 state["running"] = True
             try:
-                result = self.handler(envelope)
+                result = callback()
                 if envelope["action"] == "capture":
                     capture_png(result)
                 state["response"] = {"result": result}
@@ -276,17 +282,25 @@ class GuiServer:
                 ready.set()
             return False
 
-        self.schedule(invoke)
-        while not ready.wait(min(0.05, max(0, deadline - time.monotonic()))):
-            if self._closed.is_set() or time.monotonic() >= deadline:
-                with lock:
-                    state["cancelled"] = True
-                    running = state.get("running", False)
-                raise TimeoutError("GUI request timed out or bridge closed; execution started, inspect before retrying."
-                                   if running else "GUI request timed out or bridge closed; queued action cancelled.")
-        if state["cancelled"]:
-            raise TimeoutError("GUI request expired before dispatch.")
-        return state["response"]
+        while True:
+            ready.clear()
+            self.schedule(invoke)
+            while not ready.wait(min(0.05, max(0, deadline - time.monotonic()))):
+                if self._closed.is_set() or time.monotonic() >= deadline:
+                    with lock:
+                        state["cancelled"] = True
+                        running = state.get("running", False)
+                    raise TimeoutError("GUI request timed out or bridge closed; execution started, inspect before retrying."
+                                       if running else "GUI request timed out or bridge closed; queued action cancelled.")
+            if state["cancelled"]:
+                raise TimeoutError("GUI request expired before dispatch.")
+            if not transfer or "error" in state["response"]:
+                return state["response"]
+            # The frozen input and final commit each get the same disconnect and deadline guard.
+            # All path checks and source metadata probes run here on the bridge worker.
+            callback = state["response"]["result"]()
+            transfer = False
+            state["running"] = False
 
     def _serve(self):
         while not self._closed.is_set():

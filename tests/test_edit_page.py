@@ -26,12 +26,20 @@ def test_edit_page_rail_inspector_modes_and_curves(tmp_path, monkeypatch):
         assert window.edit_paned._placed
         assert abs(window.inspector.get_width() - 352) <= 2
         assert window.workspace.get_visible_child_name() == 'Framing'
-        assert _ancestor(window.edit_body, window.framing_page) and _ancestor(window.viewer, window.stage)
-        # Transport under the viewers; full-width timeline opening at 208 px under everything.
-        assert _ancestor(window.timeline_editor.transport_header, window.edit_vpaned)
+        edit_parent = window.edit_split.get_parent()
+        assert _ancestor(window.edit_body, edit_parent) and _ancestor(window.viewer, window.stage)
+        assert window.edit_split.get_mapped()
+        # Opening a graph must leave transport and the full-width timeline in place.
+        from test_installed_ui_polish import _bounds
+        transport = window.timeline_editor.transport_header
+        assert transport.get_prev_sibling() is window.edit_vpaned
+        initial = _bounds(transport, window), _bounds(window.timeline_editor, window)
         assert window.timeline_editor.get_parent() is window.edit_split and window.edit_split._placed
         assert abs(window.timeline_editor.get_height() - 208) <= 2
         assert rail.active == inspector.active == 'crop'
+        for row in inspector.rows.values():
+            if not row.expanded:
+                assert row.revealer.get_height() == 0
         assert _ancestor(window.crop_panel, inspector) and _ancestor(window.lens_editor, inspector)
         # Dragging on the ruler or clip body scrubs the playhead; release keeps the last frame.
         timeline = window.timeline_editor; width = timeline.area.get_width()
@@ -41,18 +49,47 @@ def test_edit_page_rail_inspector_modes_and_curves(tmp_path, monkeypatch):
         assert timeline.position == timeline.timeline.output_frames - 1 > 0
         timeline.seek(0); settle(); wait_preview(window)
         # Rail clicks drive the existing tool switches and follow refusals.
-        rail.buttons['straighten'].set_active(True); settle()
+        rail.buttons['straighten'].set_active(True)
+        assert inspector.rows['straighten'].revealer.get_child_revealed()
+        settle()
         assert window.framing_tool.get_active_id() == 'straighten' and inspector.active == 'straighten'
+        unmapped = []
+        handler = window.preview_area.connect('unmap', lambda *_: unmapped.append(True))
         rail.buttons['retime'].set_active(True); settle(); wait_preview(window)
         assert window.workspace.get_visible_child_name() == 'Timing' and window.retime_tool.get_active()
-        assert _ancestor(window.edit_body, window.timing_page) and inspector.active == 'retime'
+        assert _ancestor(window.edit_body, edit_parent) and inspector.active == 'retime'
+        assert window.edit_split.get_parent() is edit_parent and window.edit_split.get_mapped()
         assert window.curve_panel.get_visible() and window.curve_stack.get_visible_child_name() == 'retime'
         assert window.edit_vpaned._placed and abs(window.curve_panel.get_height() - 250) <= 2
+        assert (_bounds(transport, window), _bounds(window.timeline_editor, window)) == initial
         assert not window.view_mode_box.get_visible()
+        assert window.retime_editor.sequence_controls.get_mapped()
+        rail.buttons['color_drift'].set_active(True)
+        settle()
+        assert inspector.active == 'color_drift'
+        active = inspector.rows['color_drift'].header
+        _bounds(active, inspector._scroller)
+        # When analysis changes an earlier row's height, follow the heading until the user scrolls.
+        previous = inspector.rows['retime']
+        previous.set_expanded(False)
+        settle()
+        _bounds(active, inspector._scroller)
+        adjustment = inspector._scroller.get_vadjustment()
+        adjustment.set_value(10)
+        previous.set_expanded(True)
+        settle()
+        assert adjustment.get_value() == 10
+        assert not window.retime_editor.sequence_controls.get_mapped()
+        rail.buttons['retime'].set_active(True)
+        settle()
+        assert window.retime_editor.sequence_controls.get_mapped()
         window.deflicker_tool.set_active(True); settle(); wait_preview(window)
         assert rail.active == 'deflicker' and window.curve_stack.get_visible_child_name() == 'deflicker'
+        window.preview_area.disconnect(handler)
+        assert not unmapped and window.preview_area.get_mapped()
         window.trim_tool.set_active(True); settle()
         assert rail.active == 'trim' and not window.curve_panel.get_visible()
+        assert (_bounds(transport, window), _bounds(window.timeline_editor, window)) == initial
         # Inspector row headers select tools too.
         inspector.rows['warp'].header.emit('clicked'); settle(); wait_preview(window)
         assert window.workspace.get_visible_child_name() == 'Framing' and window.framing_tool.get_active_id() == 'warp'
@@ -120,12 +157,12 @@ def test_inspector_rows_toggle_rail_arms_tools_and_blade_cuts(tmp_path, monkeypa
         window._confirm_import(); settle(); wait_preview(window)
         window._page_buttons['Edit'].set_active(True); settle(); wait_preview(window)
         rail, inspector, timeline = window.tool_rail, window.inspector, window.timeline_editor
-        # The rail holds pointer tools: Lens (nothing to do on the image) is Inspector-only; Blade is new.
-        assert 'lens' not in rail.buttons and 'blade' not in rail.buttons and 'lens' in inspector.rows
+        # Both surfaces browse corrections in the same order. Blade is a timeline operation.
+        assert list(rail.buttons) == list(inspector.rows) and 'blade' not in rail.buttons
         # Rows open and close from their headers, several at once; their editors stay live.
         assert inspector.expanded == ('crop',)
         inspector.rows['warp'].header.emit('clicked'); settle()
-        assert inspector.expanded == ('crop', 'warp') and inspector.active == 'warp'
+        assert inspector.expanded == ('warp', 'crop') and inspector.active == 'warp'
         assert window.crop_panel.get_visible() and window.warp_editor.get_visible()
         inspector.rows['crop'].header.emit('clicked'); settle()
         assert inspector.expanded == ('warp',)
@@ -135,10 +172,12 @@ def test_inspector_rows_toggle_rail_arms_tools_and_blade_cuts(tmp_path, monkeypa
         # Crop on the rail opens its row and arms drawing with a crosshair on Source.
         rail.buttons['crop'].set_active(True); settle()
         assert inspector.expanded == ('crop',) and window._draw_crop
+        assert window.source_heading.get_text() == 'Source · Drag to crop'
         from timelapse_maker.cursors import cursor
         assert window.preview_area.get_cursor() is cursor('crop')
         rail.buttons['straighten'].set_active(True); settle()
         assert window.preview_area.get_cursor() is cursor('level') and 'straighten' in inspector.expanded
+        assert window.source_heading.get_text() == 'Source' and not window._draw_crop
         rail.buttons['pan_zoom'].set_active(True); settle()
         assert window.preview_area.get_cursor().get_name() == 'move'
         rail.buttons['warp'].set_active(True); settle()

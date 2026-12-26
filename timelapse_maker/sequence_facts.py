@@ -59,10 +59,16 @@ def format_count(count: int) -> str:
 
 
 def format_size(size: int) -> str:
+    if size < 1000:
+        return f"{size} B"
+    if size < 1e6:
+        return f"{size / 1000:.1f} kB"
     return f"{size / 1e9:.1f} GB" if size >= 1e9 else f"{size / 1e6:.1f} MB"
 
 
 def format_duration(seconds: float) -> str:
+    if 0 < seconds < 1:
+        return f"{seconds * 1000:.0f} ms" if seconds >= .001 else "<1 ms"
     seconds = round(seconds)
     if seconds < 60:
         return f"{seconds} s"
@@ -72,14 +78,19 @@ def format_duration(seconds: float) -> str:
 
 
 def format_interval(seconds: float) -> str:
+    if 0 < seconds < 1:
+        return "every " + format_duration(seconds)
     return f"every {seconds:.1f}".removesuffix('.0') + " s"
 
 
 _MONTHS = ('Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec')  # the UI is English; %b follows the locale
 
 def format_span(start: datetime, end: datetime) -> str:
+    if start == end:
+        return f"{start.day} {_MONTHS[start.month - 1]} {start:%H:%M:%S}"
     if start.date() == end.date():
-        return f"{start.day} {_MONTHS[start.month - 1]} {start:%H:%M}–{end:%H:%M}"
+        clock = '%H:%M:%S' if (end - start).total_seconds() < 60 else '%H:%M'
+        return f"{start.day} {_MONTHS[start.month - 1]} {start:{clock}}–{end:{clock}}"
     return f"{start.day} {_MONTHS[start.month - 1]} {start:%H:%M} – {end.day} {_MONTHS[end.month - 1]} {end:%H:%M}"
 
 

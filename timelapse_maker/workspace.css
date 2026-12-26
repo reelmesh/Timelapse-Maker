@@ -123,7 +123,7 @@ gridview > child { padding: 0; border-radius: 4px; }
 .app-brand .lime { color: @lime; }
 .numeric { font-feature-settings: "tnum"; }
 .monospace { font-feature-settings: "tnum"; font-size: 11px; color: @muted; }
-.badge { font-size: 10px; font-weight: 600; padding: 0 5px; border-radius: 3px; background: @selection_bg; color: @selection; }
+.badge { font-size: 11px; font-weight: 600; padding: 0 5px; border-radius: 3px; background: @selection_bg; color: @selection; }
 .error { color: @error; }
 
 /* Header (40px) */
@@ -231,7 +231,10 @@ gridview > child { padding: 0; border-radius: 4px; }
 .compact-spin button { min-height: 20px; min-width: 16px; padding: 0 2px; }
 .compact-spin text { min-width: 0; padding: 0 2px; }
 .compact-button { min-height: 24px; padding: 0 4px; }
-.compact-button.selected { background: @selection; color: @selection_ink; }
+.compact-button.selected, .timeline-bar menubutton.reviewing > button {
+  background: @selection;
+  color: @selection_ink;
+}
 .crop-panel { border: none; padding: 8px 0; }
 .framing-settings { border-top: 1px solid @line; padding-top: 12px; }
 .hold-card { background: @panel_2; color: @amber; padding: 12px; border-radius: 4px; }
@@ -268,7 +271,15 @@ switch.deflicker-switch:checked slider { background: @selection_ink; }
 .edit-stage { padding: 6px; background: @panel; }
 .curve-panel { background: @panel; border-top: 1px solid @line; }
 .curve-panel .panel-header, .inspector .panel-header { padding: 8px 12px; border-bottom: 1px solid @line; font-weight: 600; }
+.curve-panel .panel-header { padding: 2px 12px; }
+.curve-panel .panel-header button { min-height: 26px; min-width: 26px; padding: 0; }
 .curve-panel .panel-header .dim-label { font-weight: normal; }
+.curve-panel drawingarea:focus-visible,
+.timeline-panel drawingarea:focus-visible,
+.viewport:focus-visible {
+  outline: 2px solid @selection;
+  outline-offset: -2px;
+}
 .edit-body paned > separator { min-width: 1px; min-height: 1px; background: @line; }
 .timeline-panel { background: @panel; border-top: 1px solid @line; }
 .inspector-form { margin: 0; }
@@ -276,10 +287,17 @@ switch.deflicker-switch:checked slider { background: @selection_ink; }
 .framing-settings { margin: 0; }
 
 /* Edit page: tool rail */
+.rail-scroll { background: @panel; }
 .tool-rail { background: @panel; border-right: 1px solid @line; padding: 8px 0; min-width: 56px; }
 .tool-rail > separator { min-height: 1px; margin: 6px 14px; background: @line; }
-button.rail-tool { min-width: 44px; min-height: 44px; padding: 0; margin: 1px 6px; border-radius: 4px; background: transparent; color: @muted; font-size: 10px; }
+button.rail-tool { min-width: 44px; min-height: 44px; padding: 0; margin: 1px 6px; border-radius: 4px; background: transparent; color: @muted; font-size: 11px; }
 button.rail-tool image { -gtk-icon-size: 18px; margin-bottom: 3px; }
+.compact-rail button.rail-tool { min-height: 28px; }
+.compact-rail button.rail-tool image { margin-bottom: 0; }
+.compact-rail > separator { margin: 3px 14px; }
+.compact-layout button.inspector-row-header { min-height: 28px; }
+.compact-layout .inspector-clip { padding: 6px 12px; }
+.compact-layout .inspector-body { padding: 4px 10px 8px; }
 button.rail-tool:hover { background: @panel_2; color: @ink; }
 button.rail-tool:checked { background: @selection_bg; color: @ink; box-shadow: inset 0 0 0 1px @selection_line; }
 .rail-dot { min-width: 5px; min-height: 5px; border-radius: 3px; background: @selection; margin: 5px 6px 0 0; }
@@ -290,17 +308,19 @@ button.rail-tool:checked { background: @selection_bg; color: @ink; box-shadow: i
 .inspector-clip picture { border-radius: 3px; }
 .inspector-clip .heading { font-size: 13px; font-weight: 600; }
 .inspector-clip .dim-label { color: @dim; font-size: 11px; }
+.inspector-group { background: @panel_2; color: @muted; padding: 6px 12px; font-size: 12px; font-weight: 600; border-bottom: 1px solid @line; }
+.inspector-row.active .inspector-row-top { box-shadow: inset 2px 0 @selection; }
 .inspector-row { border-bottom: 1px solid @line; }
 button.inspector-row-header { min-height: 34px; padding: 0 8px 0 6px; border-radius: 0; background: transparent; color: @ink; }
 button.inspector-row-header:hover { background: @panel_2; }
 button.inspector-row-header .heading { font-weight: 600; }
 .inspector-row.off button.inspector-row-header .heading { color: @muted; }
-.inspector-row.expanded button.inspector-row-header { background: @selection_bg; }
+.inspector-row.active button.inspector-row-header { background: @selection_bg; }
 .inspector-row.expanded button.inspector-row-header .heading { color: @ink; }
 .inspector-row-header image { -gtk-icon-size: 16px; }
 .inspector-row-header .rail-dot { margin: 0; }
 .inspector-summary { color: @dim; font-size: 11px; font-feature-settings: "tnum"; }
-.inspector-row.expanded .inspector-summary { color: @muted; }  /* 4.5:1 on the selection background */
+.inspector-row.expanded .inspector-summary, .inspector-row.active .inspector-summary { color: @muted; }
 .inspector-body { padding: 6px 12px 12px 12px; }
 .inspector-footer { border-top: 1px solid @line; padding: 8px 12px; color: @dim; font-size: 11px; }
 
@@ -339,11 +359,12 @@ paned.edit-split > separator, .edit-split > separator { min-height: 1px; backgro
 .folder-tree listview > row:hover .folder-row { background: @panel_2; color: @ink; }
 .folder-row.current { background: @selection_bg; color: @ink; }
 .folder-count { color: @dim; font-size: 11px; }
+.folder-row.current .folder-count, .folder-row.current image { color: @muted; }
 .folder-tree-footer { border-top: 1px solid @line; padding: 10px; }
 .folder-tree-footer > label { font-size: 11px; }
 
 .inspector-row-top { padding-right: 8px; }
-.inspector-row.expanded .inspector-row-top { background: @selection_bg; }
+.inspector-row.active .inspector-row-top { background: @selection_bg; }
 /* Row switch and Reset sit at the far right, both 20% under the standard switch and 30 x 28 icon button. */
 switch.inspector-switch { margin-left: 6px; padding: 2px; }
 switch.inspector-switch slider { min-width: 16px; min-height: 16px; }

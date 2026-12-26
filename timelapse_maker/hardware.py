@@ -16,7 +16,10 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 from typing import Callable
+
+from .resources import MIB, budgets, profile, read_memory, vram_usable, worker_threads
 
 _VENDORS = {'0x10de': 'nvidia', '0x8086': 'intel', '0x1002': 'amd'}
 _LABELS = {'nvidia': 'NVIDIA', 'intel': 'Intel', 'amd': 'AMD', 'other': 'Other'}
@@ -229,6 +232,9 @@ def choose(gpus, cuda: Probe, *, contained: bool, allow_uncontained: bool = Fals
     if preference == 'cpu':
         compute = 'cpu'
         reasons.append('CPU processing selected in Preferences')
+    elif preference == 'hip':
+        compute = 'cpu'
+        reasons.append('The viewer uses CPU. AMD HIP export is untested and requires a separate module.')
     elif nvidia is None:
         compute = 'cpu'
         reasons.append('No NVIDIA GPU found → using CPU')
@@ -292,6 +298,13 @@ def diagnose_report(gpus, cuda: Probe, policy: Policy, extra: dict | None = None
              f"RAM: {_size(meminfo.get('MemTotal'))} total, {_size(meminfo.get('MemAvailable'))} available"]
     if extra:
         lines += ['', 'Memory limits and budgets:'] + [f'  {key}: {value}' for key, value in extra.items()]
+    try:
+        active = profile()
+        memory = read_memory()
+        details = profile_summary(memory, budgets(memory, active), gpus, policy)
+        lines += ['', 'Resource profile:'] + [f'  {key}: {value}' for key, value in details.items()]
+    except (OSError, ValueError, RuntimeError):
+        lines += ['', 'Resource profile unavailable']
     lines += ['', 'GPUs:']
     for g in gpus or ():
         lines.append(f'  {g.name} [{g.vendor}] at {g.pci}: driver {g.driver or "unknown"}, '
@@ -316,7 +329,12 @@ def _sanitize(text: str) -> str:
         user = getpass.getuser()
     except Exception:  # no passwd entry and no USER/LOGNAME in some containers
         user = ''
-    return re.sub(rf'\b{re.escape(user)}\b', '<user>', text) if user else text
+    if user:
+        text = re.sub(rf'\b{re.escape(user)}\b', '<user>', text)
+    # Keep diagnostic device nodes and Python module names, never a camera filename,
+    # removable-disk label or custom cache directory from a worker error or stack dump.
+    text = re.sub(r'File "(?:~?/)[^"\n]*/([^/"\n]+\.py)"', r'File "\1"', text)
+    return re.sub(r'(?<![\w/])~?/(?!dev/dri/renderD\d+\b)[^\n"\']+', '<path>', text)
 
 
 def gpu_contained(memory) -> bool:
@@ -325,22 +343,38 @@ def gpu_contained(memory) -> bool:
     return memory.contained or (not os.path.exists('/.flatpak-info') and bool(shutil.which('systemd-run')))
 
 
-def current(preference: str = 'auto'):
+def current(preference: str = 'auto', *, active=None):
     """(memory, budgets, gpus, probe, policy) for this machine now; probes once per process (seconds at most)."""
-    from .resources import budgets, read_memory
     memory = read_memory()
+    active = profile() if active is None else active
+    limits = budgets(memory, active)
     gpus, probe = detect_gpus(), cuda_probe()
-    policy = choose(gpus, probe, contained=gpu_contained(memory),
-                    preference=preference if preference in {'cpu', 'cuda'} else 'auto')
-    return memory, budgets(memory), gpus, probe, policy
+    contained = gpu_contained(memory)
+    # A Flatpak GPU job must admit the enclosing kernel cap. A lower custom cap
+    # never silently grows to permit GPU work.
+    worker_mib = int(worker_limits(active=active, state=memory, gpus=gpus)[0])
+    blocked = (memory.contained and os.path.exists('/.flatpak-info')
+               and memory.cgroup_max > worker_mib * MIB)
+    policy = choose(gpus, probe, contained=contained and not blocked, preference=preference)
+    if blocked:
+        policy = Policy(policy.compute, policy.present,
+                        ('The worker RAM cap is below the GPU memory containment limit.', *policy.reasons),
+                        policy.support)
+    return memory, limits, gpus, probe, policy
 
 
-@functools.lru_cache(maxsize=4)
 def gpu_allowed(preference: str = 'auto') -> bool:
     """CUDA may be used for ``preference``: an NVIDIA card passed the probe and GPU work is memory-contained.
     Cached per process; a newly installed limit takes effect at the next start, as it does in the kernel."""
+    if preference in {'cpu', 'hip'}:
+        return False
+    return _gpu_allowed(preference, profile())
+
+
+@functools.lru_cache(maxsize=16)
+def _gpu_allowed(preference, active):
     try:
-        return current(preference)[4].compute == 'cuda'
+        return current(preference, active=active)[4].compute == 'cuda'
     except OSError:
         return False
 
@@ -376,16 +410,84 @@ def decode_device(preference: str = 'auto') -> str | None:
     return None
 
 
-def worker_limits() -> tuple[str, str]:
+def worker_limits(*, active=None, state=None, gpus=None) -> tuple[str, str]:
     """--memory-mib and --vram-mib for a native worker: environment overrides (qualification), else this machine's
     computed ceilings (plan §3.4). VRAM is what is free now less max(512 MiB, 10 %), as other apps share the card."""
-    from .resources import MIB, budgets, read_memory, vram_usable
+    active = profile() if active is None else active
     memory = os.environ.get('TIMELAPSE_MEMORY_MIB')
     if memory is None:
-        try: memory = str(budgets(read_memory()).worker_mib)
+        try: memory = str(budgets(state or read_memory(), active).worker_mib)
         except OSError: memory = '4096'
+    if active.ram_mib:
+        memory = str(min(int(memory), active.ram_mib))
     vram = os.environ.get('TIMELAPSE_VRAM_MIB')
     if vram is None:
-        nvidia = next((g for g in detect_gpus() if g.vendor == 'nvidia' and g.vram_free and g.vram_total), None)
+        gpus = detect_gpus() if gpus is None else gpus
+        nvidia = next((g for g in gpus if g.vendor == 'nvidia' and g.vram_free is not None and g.vram_total), None)
         vram = str(max(1, vram_usable(nvidia.vram_free, nvidia.vram_total) // MIB)) if nvidia else '1024'
+    if active.vram_mib:
+        vram = str(min(int(vram), active.vram_mib))
     return memory, vram
+
+
+def validate_worker_backend(command):
+    """Reject explicit incompatible acceleration before a native worker touches any media."""
+    if '--ptm-native=1' not in command or '--backend' not in command:
+        return
+    backend = command[command.index('--backend') + 1]
+    if backend == 'cuda' and not gpu_allowed('cuda'):
+        raise ValueError('NVIDIA CUDA is unavailable under the current driver or memory limits. '
+                         'Choose Automatic or CPU in Preferences.')
+    if backend == 'hip':
+        path = Path(command[command.index('--gpu-dir') + 1]) if '--gpu-dir' in command else None
+        if not path or not (path / 'timelapse-hip.so').is_file() or not any(g.vendor == 'amd' for g in detect_gpus()):
+            raise ValueError('AMD HIP requires an AMD device and the HIP module. Choose Automatic or CPU.')
+
+
+def profile_summary(memory, limits, gpus, policy):
+    """Hardware roles remain independent. Driver presence is not a successful encode."""
+    from .preferences import runtime_values
+    from .resources import PROFILE_LABELS
+    values = runtime_values()
+    active = profile(values)
+    ram, vram = worker_limits(active=active, state=memory, gpus=gpus)
+    preference = os.environ.get('TIMELAPSE_BACKEND', values.get('processing-backend', 'auto'))
+    decode = decode_device(preference)
+    encoder = 'Software'
+    if any(g.vendor == 'nvidia' for g in gpus):
+        try:
+            ctypes.CDLL('libnvidia-encode.so.1', mode=ctypes.RTLD_LOCAL)
+            encoder = 'NVENC driver found. Each hardware export requires its own preflight.'
+        except OSError:
+            encoder = 'Software. NVENC driver unavailable.'
+    return {
+        'Profile': PROFILE_LABELS[active.name],
+        'Threads per stage': worker_threads(active),
+        'Worker RAM': f'{ram} MiB',
+        'Worker VRAM': f'{vram} MiB' if any(g.vram_total for g in gpus) else 'Dedicated VRAM unavailable',
+        'Frame cache': _size(limits.frame_cache),
+        'Priority': ('Lower' if shutil.which('nice') else 'Lower priority unavailable') if active.lower_priority else 'Normal',
+        'Background effects': 'Idle only' if active.background else 'Paused by profile',
+        'Preview decode': 'Intel VA-API candidate, CPU fallback' if decode else 'CPU',
+        'Effects': policy.compute.upper(),
+        'Display': policy.present or 'Unknown',
+        'Encoding': encoder,
+    }
+
+
+def frame_copy_benchmark():
+    """Time a bounded synthetic 1080p RGB copy. It measures neither decoding nor display latency."""
+    from .resources import admit, under_pressure
+    size = 1920 * 1080 * 3
+    memory = read_memory()
+    if under_pressure(memory) or not admit(memory, 2 * size, budgets(memory, profile())):
+        raise ValueError('Memory is busy. Try again when more memory is available.')
+    source, target = b'\x53' * size, memoryview(bytearray(size))
+    target[:] = source
+    samples = []
+    for _ in range(21):
+        start = time.perf_counter_ns()
+        target[:] = source
+        samples.append(time.perf_counter_ns() - start)
+    samples.sort()
+    return {'median_ms': samples[10] / 1e6, 'p95_ms': samples[19] / 1e6}

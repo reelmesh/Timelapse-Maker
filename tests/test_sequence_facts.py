@@ -73,9 +73,9 @@ def test_card_details_lines(tmp_path):
     total = sum(p.stat().st_size for p in frames)
     line1, line2 = sequence_facts.card_details(_seq(*frames), fps=24)
     assert line1 == '3 frames · JPEG · 16×9'
-    assert line2 == f'0 s at 24 fps · every 5 s · 12 Mar 14:02–14:02 · {sequence_facts.format_size(total)} · DMC-G7'
+    assert line2 == f'125 ms at 24 fps · every 5 s · 12 Mar 14:02:00–14:02:10 · {sequence_facts.format_size(total)} · DMC-G7'
     # fps None omits the duration.
-    assert not sequence_facts.card_details(_seq(*frames))[1].startswith('0 s')
+    assert 'fps' not in sequence_facts.card_details(_seq(*frames))[1]
 
 
 def test_card_details_mixed_formats_and_missing_exif(tmp_path):
@@ -94,7 +94,7 @@ def test_card_details_unreadable_does_not_raise(tmp_path):
     bad = tmp_path / 'B0001.jpg'
     bad.write_bytes(b'not an image')
     assert sequence_facts.card_details(_seq(bad, tmp_path / 'gone.jpg'), fps=24) == (
-        '2 frames · JPEG', '0 s at 24 fps · 0.0 MB')
+        '2 frames · JPEG', '83 ms at 24 fps · 12 B')
     assert sequence_facts.card_details(_seq(), fps=24) == ('0 frames', '')
     assert sequence_facts.card_details(object()) == ('', '')
 
@@ -116,6 +116,8 @@ def test_formatters():
     assert sequence_facts.format_duration(30) == '30 s'
     assert sequence_facts.format_duration(125) == '2 min 05 s'
     assert sequence_facts.format_duration(3720) == '1 h 02 min'
+    assert sequence_facts.format_interval(.25) == 'every 250 ms'
+    assert sequence_facts.format_size(1700) == '1.7 kB'
     assert sequence_facts.format_interval(5) == 'every 5 s'
     assert sequence_facts.format_interval(1.5) == 'every 1.5 s'
     assert sequence_facts.format_span(datetime(2026, 3, 12, 14, 2), datetime(2026, 3, 12, 15, 2)) == '12 Mar 14:02–15:02'

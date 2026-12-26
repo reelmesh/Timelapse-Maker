@@ -13,6 +13,19 @@
       <default>true</default>
       <summary>Restore last folders on startup</summary>
     </key>
+    <key name="review-policy" type="s">
+      <choices><choice value="suggest"/><choice value="report"/><choice value="automatic"/></choices>
+      <default>'suggest'</default>
+      <summary>Review findings with approval, only report them, or apply selected automatic rules</summary>
+    </key>
+    <key name="review-automatic-rules" type="s">
+      <default>''</default>
+      <summary>Explicitly selected automatic photo review rules</summary>
+    </key>
+    <key name="review-exclude-duplicates" type="b">
+      <default>false</default>
+      <summary>Exclude later byte-identical duplicates during an automatic review</summary>
+    </key>
     <key name="show-hardware-meters" type="b">
       <default>true</default>
       <summary>Show hardware resource meters</summary>
@@ -57,6 +70,71 @@
       <default>'ask'</default>
       <summary>What to do when an opened project's proxies are missing</summary>
       <description>"ask" asks each time, "build" rebuilds them right away, "viewed" rebuilds each sequence when it is next viewed.</description>
+    </key>
+    <key name="cache-roots" type="s">
+      <default>''</default>
+      <summary>Cache folders in priority order, one absolute path per line</summary>
+    </key>
+    <key name="cache-idle-days" type="i">
+      <range min="0" max="3650"/>
+      <default>0</default>
+      <summary>Expire unused cache entries after these days, or zero to keep them</summary>
+    </key>
+    <key name="autosave-minutes" type="i">
+      <range min="0" max="120"/>
+      <default>3</default>
+      <summary>Minutes between recovery copies, or zero to turn them off</summary>
+    </key>
+    <key name="backup-count" type="i">
+      <range min="0" max="100"/>
+      <default>10</default>
+      <summary>Number of previous manual saves to keep</summary>
+    </key>
+    <key name="backup-mib" type="i">
+      <range min="16" max="4096"/>
+      <default>256</default>
+      <summary>Storage per project for backups, snapshots and recovery copies</summary>
+    </key>
+    <key name="history-count" type="i">
+      <range min="0" max="100"/>
+      <default>20</default>
+      <summary>Undo and redo steps to keep on disk, or zero to retain only during the session</summary>
+    </key>
+    <key name="delivery-mode" type="s">
+      <choices>
+        <choice value="exclusive"/><choice value="background"/><choice value="adaptive"/>
+      </choices>
+      <default>'exclusive'</default>
+      <summary>Responsiveness during desktop delivery</summary>
+    </key>
+    <key name="resource-profile" type="s">
+      <choices>
+        <choice value="auto"/><choice value="balanced"/><choice value="max"/>
+        <choice value="low-power"/><choice value="interactive"/><choice value="rendering"/>
+        <choice value="custom"/>
+      </choices>
+      <default>'balanced'</default>
+      <summary>Resource profile for new processing work</summary>
+    </key>
+    <key name="worker-threads" type="i">
+      <range min="0" max="8"/>
+      <default>0</default>
+      <summary>Custom thread limit per native stage, or zero for automatic</summary>
+    </key>
+    <key name="worker-memory-mib" type="i">
+      <range min="0" max="1048576"/>
+      <default>0</default>
+      <summary>Custom worker memory limit in MiB, or zero for automatic</summary>
+    </key>
+    <key name="worker-vram-mib" type="i">
+      <range min="0" max="1048576"/>
+      <default>0</default>
+      <summary>Custom worker video memory limit in MiB, or zero for automatic</summary>
+    </key>
+    <key name="worker-priority" type="s">
+      <choices><choice value="normal"/><choice value="low"/></choices>
+      <default>'normal'</default>
+      <summary>Custom foreground worker priority</summary>
     </key>
     <key name="processing-backend" type="s">
       <choices><choice value="cpu"/><choice value="auto"/><choice value="cuda"/><choice value="hip"/></choices>

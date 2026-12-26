@@ -12,7 +12,7 @@ import struct
 import tempfile
 
 from .deflicker import HEADER, MAX_FRAMES, Analysis, ExposureSession, _header, _signature, run_analysis
-from .engine import trimmed_sequence, validate_cleanup
+from .engine import RenderSettings, TimingMap, trimmed_sequence, validate_cleanup
 from .native import still_preview_command
 
 MOTION = struct.Struct('<ddd')
@@ -22,11 +22,21 @@ GRAPH_POINTS = 2048   # sub-timeline samples: about one per pixel of a wide pane
 
 
 def analysis_key(sequence, settings):
-    return (sequence, settings.trim_start, settings.trim_end, settings.stabilize_region)
+    key = (sequence, settings.trim_start, settings.trim_end, settings.stabilize_region)
+    if settings.stabilize_model == 'translation':
+        return key
+    from .subject_tracking import reference_frame
+    return (*key, settings.stabilize_model, reference_frame(settings),
+            settings.stabilize_regions, settings.stabilize_exclusions)
 
 
 def offsets_key(settings):
-    return (settings.stabilize_smoothing, settings.stabilize_nodes)
+    key = (settings.stabilize_smoothing, settings.stabilize_nodes, settings.trim_cuts)
+    if settings.stabilize_model == 'translation':
+        return (*key, settings.stabilize_zoom_limit if settings.stabilize_fill else None)
+    return (*key, settings.stabilize_model, settings.stabilize_corners, settings.stabilize_fill,
+            settings.stabilize_zoom_limit, settings.crop_enabled, settings.crop_x, settings.crop_y,
+            settings.crop_width, settings.crop_height)
 
 
 def trimmed_nodes(settings, count):
@@ -112,71 +122,97 @@ def _motion(handle):
     return (dx, dy, confidence) if confidence >= .25 else (0., 0., 0.)
 
 
-def write_offsets(motion, destination, size, *, smoothing=0, nodes=(), cancelled=lambda: False):
+def write_offsets(motion, destination, size, *, smoothing=0, nodes=(), cuts=(), zoom_limit=None, cancelled=lambda: False):
     """PTMSTAB1 d_i = path_i − (kept_i + delta_i) from PTMMOTN1; Lock (0) keeps frame 0's position, Smooth the
     moving average, and ``nodes`` (trimmed ``(index, axis, delta)``, see ``node_delta``) pin that kept path.
     ``summary['graph']`` keeps the automatic kept path, without the node deltas.
 
-    Offsets are recentred by the middle of each axis's range (a constant shift of the whole clip), so the fill
-    ``zoom`` only has to cover half the spread of positions: the smallest uniform zoom about the centre that
-    never shows an edge (math.inf when the motion is too large). ``max_shift`` is that half-spread per axis.
+    Tracking and offsets span In..Out, including ``cuts`` (half-open ranges relative to In). Only frames
+    kept for output contribute to smoothing, centre and fill. Recentre on the middle of each axis's kept range
+    so ``zoom`` only needs to cover its half-spread, ``max_shift`` (math.inf zoom if motion is too large).
+    If a fill limit is supplied, keep the same fraction of each axis's correction on every frame.
     shortcut: holds the two cumulative paths in RAM (160 MB at ten million frames); stream if needed.
     """
     from .ramp import moving_average
     if type(smoothing) is not int or not (smoothing == 0 or (3 <= smoothing <= 301 and smoothing % 2)):
         raise ValueError('Stabilize smoothing must be 0 (Lock) or an odd frame count from 3 to 301')
     destination = Path(destination)
-    xs, ys, unreliable, flags = array('d'), array('d'), 0, bytearray()
+    xs, ys, flags = array('d'), array('d'), bytearray()
     with open(motion, 'rb') as handle:
         count = _header(handle, b'PTMMOTN1', MOTION.size)
+        kept = TimingMap(RenderSettings(trim_cuts=cuts), count).kept_ranges
         x = y = 0.
         for i in range(count):
             if i % 4096 == 0 and cancelled(): raise ValueError('Stabilize analysis cancelled')
             dx, dy, confidence = _motion(handle)
             if i:
-                x += dx; y += dy; unreliable += not confidence
+                x += dx; y += dy
             xs.append(x); ys.append(y); flags.append(bool(i) and not confidence)
-    smooth = (moving_average(xs, smoothing), moving_average(ys, smoothing)) if smoothing else None
-    graph = graph_points(xs, ys, smooth, flags)
+    unreliable = sum(flags.count(1, start, end) for start, end in kept)
+    smooth = (tuple(moving_average(axis, smoothing, kept=kept, cancelled=cancelled) for axis in (xs, ys))
+              if smoothing else None)
+    graph = graph_points(xs, ys, smooth, flags, ranges=kept)
     if smooth is not None:
         for i in range(count):
             xs[i] -= smooth[0][i]; ys[i] -= smooth[1][i]
     _validate_nodes(nodes, count)
     _subtract_nodes(xs, axis_nodes(nodes, 0, count)); _subtract_nodes(ys, axis_nodes(nodes, 1, count))
-    # Recentre: a constant shift by the middle of each axis's range, so a one-way drift needs half the fill zoom.
-    centre_x, centre_y = (max(xs) + min(xs)) / 2, (max(ys) + min(ys)) / 2
-    limit_x, limit_y = (max(xs) - min(xs)) / 2, (max(ys) - min(ys)) / 2
+    def extent(axis):
+        samples = memoryview(axis)   # slices over a long kept run need no second copy
+        low = min(min(samples[start:end]) for start, end in kept)
+        high = max(max(samples[start:end]) for start, end in kept)
+        return (high + low) / 2, (high - low) / 2
+
+    centre_x, limit_x = extent(xs)
+    centre_y, limit_y = extent(ys)
+    width, height = size
+    room = min(width - 2 * limit_x, height - 2 * limit_y)
+    required = max(width / (width - 2 * limit_x), height / (height - 2 * limit_y)) if room > 0 else math.inf
+    fraction, zoom = 1., required
+    if zoom_limit is not None:
+        if type(zoom_limit) not in (int, float) or not 1 <= zoom_limit <= MAX_ZOOM:
+            raise ValueError('Stabilize fill limit must be between 1 and 2')
+        if required > zoom_limit:
+            zoom = zoom_limit
+            fraction = (1 - 1 / zoom) / max(2 * limit_x / width, 2 * limit_y / height)
     temporary = None
     try:
         with tempfile.NamedTemporaryFile('wb', dir=destination.parent, prefix='.stabilize-', delete=False) as output:
             temporary = Path(output.name)
             output.write(HEADER.pack(b'PTMSTAB1', count, OFFSET.size))
             for i in range(count):
-                output.write(OFFSET.pack(xs[i] - centre_x, ys[i] - centre_y))
+                if i % 4096 == 0 and cancelled(): raise ValueError('Stabilize analysis cancelled')
+                output.write(OFFSET.pack((xs[i] - centre_x) * fraction, (ys[i] - centre_y) * fraction))
             output.flush(); os.fsync(output.fileno())
         if cancelled(): raise ValueError('Stabilize analysis cancelled')
         os.replace(temporary, destination)
     finally:
         if temporary is not None: temporary.unlink(missing_ok=True)
-    width, height = size
-    room = min(width - 2 * limit_x, height - 2 * limit_y)
-    zoom = max(width / (width - 2 * limit_x), height / (height - 2 * limit_y)) if room > 0 else math.inf
-    return {'frames': count, 'unreliable_frames': unreliable, 'max_shift': (limit_x, limit_y), 'zoom': zoom,
-            'graph': graph}
+    return {'frames': count, 'unreliable_frames': unreliable, 'max_shift': (limit_x * fraction, limit_y * fraction),
+            'zoom': zoom, 'required_zoom': required if math.isfinite(required) else None,
+            'correction_fraction': fraction, 'graph': graph}
 
 
-def graph_points(xs, ys, smooth, flags, limit=GRAPH_POINTS):
+def graph_points(xs, ys, smooth, flags, limit=GRAPH_POINTS, *, ranges=None):
     """Sub-timeline samples ``(index, path_x, path_y, kept_x, kept_y, reliable)``: the cumulative camera path and
     the part Smooth keeps (Lock keeps frame 0's position), at most ``limit`` of them. Each sample stands for a run of
     frames: it is the frame with the largest correction (so a shake spike survives) and is unreliable if any is."""
-    count, step = len(xs), max(1, -(-len(xs) // limit))
+    ranges = ((0, len(xs)),) if ranges is None else ranges
+    count = sum(end - start for start, end in ranges)
+    step = max(1, -(-count // limit))
     kept = (lambda i: (smooth[0][i], smooth[1][i])) if smooth else (lambda i: (xs[0], ys[0]))
-    removed = lambda i: (xs[i] - kept(i)[0]) ** 2 + (ys[i] - kept(i)[1]) ** 2
     points = []
-    for start in range(0, count, step):
-        end = min(count, start + step)
-        j = max(range(start, end), key=removed)
-        points.append((j, xs[j], ys[j], *kept(j), not any(flags[start:end])))
+    # Exclude cuts before decimation so a discarded bump cannot hide an adjacent retained sample.
+    for i, index in enumerate(j for start, end in ranges for j in range(start, end)):
+        if i % step == 0:
+            largest, uncertain = -1., False
+        x, y = kept(index)
+        removed = (xs[index] - x)**2 + (ys[index] - y)**2
+        if removed > largest:
+            candidate, largest = (index, xs[index], ys[index], x, y), removed
+        uncertain |= bool(flags[index])
+        if (i + 1) % step == 0 or i + 1 == count:
+            points.append((*candidate, not uncertain))
     return tuple(points)
 
 
@@ -242,23 +278,40 @@ class StabilizeSession:
             self.close()
         if self.analysis is None:
             region = settings.stabilize_region or default_region(source.frames[0])
-            context = analyze_motion(sequence, settings, root, runner, region=region, progress=progress)
+            if settings.stabilize_model == 'translation':
+                context = analyze_motion(sequence, settings, root, runner, region=region, progress=progress)
+            else:
+                from .subject_tracking import analyze_subject
+                context = analyze_subject(sequence, settings, root, runner, region, progress)
             self.analysis = context.__enter__()
             self._context, self.key = context, key
         wanted = offsets_key(settings)
         if self.offsets_key != wanted:
+            # The previous generation is no longer safe to snapshot while its file changes.
+            self.offsets_key = None
             from .metadata import inspect_file
             metadata = inspect_file(source.frames[0])
             path = self.analysis.directory / 'offsets.ptm'
-            self.summary = write_offsets(self.analysis.samples, path, (metadata['width'], metadata['height']),
-                                         smoothing=settings.stabilize_smoothing,
-                                         nodes=trimmed_nodes(settings, source.frame_count),
-                                         cancelled=runner._cancelled.is_set)
+            size = metadata['width'], metadata['height']
+            if settings.stabilize_model == 'translation':
+                self.summary = write_offsets(self.analysis.samples, path, size,
+                                             smoothing=settings.stabilize_smoothing,
+                                             zoom_limit=settings.stabilize_zoom_limit if settings.stabilize_fill else None,
+                                             nodes=trimmed_nodes(settings, source.frame_count),
+                                             cuts=tuple((a - settings.trim_start, b - settings.trim_start)
+                                                        for a, b in settings.trim_cuts),
+                                             cancelled=runner._cancelled.is_set)
+            else:
+                from .subject_tracking import write_transforms
+                self.summary = write_transforms(self.analysis, path, size, settings, runner._cancelled.is_set)
             self.path, self.zoom, self.offsets_key = path, self.summary['zoom'], wanted
         return self
 
     def offset(self, index):
-        """(dx, dy) of a decode index (In = 0), for ``--stabilize-offset`` in a single-frame preview."""
+        """Translation or sampling matrix of a decode index (In = 0), for ``--stabilize-offset``."""
+        if self.summary.get('model'):
+            from .subject_tracking import read_transform
+            return read_transform(self.path, index)
         return read_offset(self.path, index)
 
     def plan(self, destination):
@@ -279,8 +332,7 @@ def stabilize_offset_arguments(session, path):
     index = session.index_of(path)
     if index is None:
         raise ValueError('Preview frame is outside its motion analysis.')
-    dx, dy = session.offset(index)
-    return ['--stabilize-offset', f'{dx!r},{dy!r}']
+    return ['--stabilize-offset', ','.join(map(repr, session.offset(index)))]
 
 
 def stabilize_arguments(session):

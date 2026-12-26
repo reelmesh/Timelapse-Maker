@@ -53,12 +53,38 @@ def test_publish_moves_complete_inode_without_copying(tmp_path, monkeypatch, fal
     assert target.read_bytes() == b'new complete data'
 
 
+@pytest.mark.parametrize("mode", ["replace", "new", "fallback"])
+def test_anchored_publication_stays_in_the_opened_directory(tmp_path, monkeypatch, mode):
+    if mode == "fallback":
+        monkeypatch.setattr(_storage, "_rename_noreplace", lambda *args: False)
+    parent, original = tmp_path / "output", tmp_path / "original"
+    (parent / "private").mkdir(parents=True)
+    (parent / "private" / "complete").write_bytes(b"finished")
+    if mode == "replace":
+        (parent / "export").write_bytes(b"old")
+    descriptor = os.open(parent, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        parent.rename(original)
+        parent.mkdir()
+        (parent / "export").write_bytes(b"unrelated")
+        _storage.publish_file(Path("private") / "complete", "export",
+                              overwrite=mode == "replace", directory_fd=descriptor)
+        assert (original / "export").read_bytes() == b"finished"
+        assert not (original / "private" / "complete").exists()
+        assert (parent / "export").read_bytes() == b"unrelated"
+        for unsafe in ("../outside", tmp_path / "outside"):
+            with pytest.raises(ValueError, match="relative"):
+                _storage.publish_file("export", unsafe, overwrite=True, directory_fd=descriptor)
+    finally:
+        os.close(descriptor)
+
+
 def test_atomic_save_collision_keeps_existing_bytes(tmp_path, monkeypatch):
     path = tmp_path / 'project.tlmaker'
     original = _storage._rename_noreplace
-    def race(source, target):
+    def race(source, target, directory_fd=None):
         Path(target).write_bytes(b'other writer')
-        return original(source, target)
+        return original(source, target, directory_fd)
     monkeypatch.setattr(_storage, '_rename_noreplace', race)
     with pytest.raises(FileExistsError):
         _storage.atomic_write_text(path, 'new project', overwrite=False)

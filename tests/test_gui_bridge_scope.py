@@ -81,6 +81,132 @@ def test_environment_read_roots_required_and_startup_scope_is_fixed(roots, monke
     assert scope.read_roots == scope.write_roots == (roots / 'write',)
 
 
+@pytest.mark.parametrize('job', ['queue', 'other', 'outside', 'photo_staging', 'immediate'])
+def test_gui_cancel_targets_only_a_reviewed_immediate_export_with_write_access(roots, job):
+    from timelapse_maker.gui_control import GuiControl
+    from timelapse_maker.operations import ProjectSession
+    session = ProjectSession()
+    calls = []
+    progress = SimpleNamespace(get_fraction=lambda: 0, get_text=lambda: '')
+    review = SimpleNamespace(paths=(roots / ('outside' if job == 'outside' else 'write') / 'movie.mov',))
+    if job == 'photo_staging':
+        review.location = SimpleNamespace(directory=roots / 'outside')
+    window = SimpleNamespace(history=session, sequences=(), project_path=None, _rendering=True,
+                             _project_from_ui=lambda: session.current,
+                             _export_snapshot=None if job == 'other' else session.current,
+                             _export_review=None if job in {'queue', 'other'} else review,
+                             _cancel=lambda: calls.append('cancel'), progress=progress, current_progress=progress)
+    control = GuiControl(window)
+    request = dict(action='export', read_roots=[], write_roots=[roots / 'write'],
+                   arguments=dict(action='cancel', overwrite=False, session_id=session.session_id,
+                                  expected_revision=session.revision))
+    if job in {'queue', 'other'}:
+        with pytest.raises(ValueError, match='immediate GUI export'):
+            control(request)
+    elif job == 'immediate':
+        assert control(request)['state'] == 'running'
+        assert calls == ['cancel'] and control.operation_paths == [('write', review.paths[0])]
+        return
+    else:
+        with pytest.raises(PermissionError):
+            control(request)
+    assert not calls and control.operation is None and not hasattr(window, '_export_completion')
+
+
+def test_gui_photo_operation_keeps_staging_scope_for_poll_and_cancel(roots, monkeypatch):
+    from timelapse_maker.gui_control import GuiControl
+    from timelapse_maker.operations import ProjectSession
+
+    session = ProjectSession()
+    parent = roots / 'write'
+    target = parent / 'photos'
+    review = SimpleNamespace(paths=(target,), location=SimpleNamespace(directory=parent))
+    monkeypatch.setattr('timelapse_maker.variants.active', lambda _: SimpleNamespace(kind='photos'))
+    monkeypatch.setattr('timelapse_maker.photo_export.review_photo_output', lambda *args, **kwargs: review)
+    calls = []
+    progress = SimpleNamespace(get_fraction=lambda: 0, get_text=lambda: '')
+    window = SimpleNamespace(history=session, sequences=(), project_path=None, _rendering=True,
+                             _project_from_ui=lambda: session.current,
+                             _export_snapshot=session.current, _export_review=review,
+                             _render_selected=lambda **kwargs: calls.append('start'),
+                             _cancel=lambda: calls.append('cancel'), progress=progress, current_progress=progress)
+    control = GuiControl(window)
+    status = control._export(dict(action='start', overwrite=False), FileScope([], [parent]))
+    target.mkdir()  # Publication can precede the GUI receiving completion.
+    cancel = dict(action='export', arguments=dict(action='cancel', overwrite=False,
+                  session_id=session.session_id, expected_revision=session.revision))
+    poll = dict(action='operation', arguments=dict(operation_id=status['id']))
+    for request in (poll, cancel):
+        with pytest.raises(PermissionError, match='operation is outside'):
+            control(dict(request, read_roots=[], write_roots=[target]))
+    assert calls == ['start']
+    assert control(dict(cancel, read_roots=[], write_roots=[parent]))['id'] == status['id']
+    assert calls == ['start', 'cancel']
+
+
+def test_gui_export_can_stop_playback_but_cannot_interrupt_a_pending_transfer():
+    from timelapse_maker.gui_control import GuiControl
+
+    window = SimpleNamespace(_scan_busy=False, _saving=False, _rendering=False, _playing=True,
+                             _playback_building=False, _drag=None, _pending_crop_axis=lambda: None)
+    control = GuiControl(window)
+    assert control._busy() and not control._busy(allow_playback=True)
+    window._framing_transfer_busy = True
+    assert control._busy(allow_playback=True)
+
+
+@pytest.mark.parametrize('gesture', ['number', 'transform', 'cleanup'])
+def test_gui_edits_wait_until_pending_interactions_end(gesture):
+    from timelapse_maker.gui_control import GuiControl
+    from timelapse_maker.operations import ProjectSession
+
+    window = SimpleNamespace(history=ProjectSession(), _drag=None, _pending_crop_axis=lambda: None)
+    control = GuiControl(window)
+    assert not control._unfinished()
+    if gesture == 'number':
+        window.history.begin_group()
+    elif gesture == 'transform':
+        window.transform_editor = SimpleNamespace(_drag=object())
+    else:
+        window._cleanup_drag = object()
+    assert control._unfinished()
+
+
+@pytest.mark.parametrize('entry', ['size', 'timecode'])
+def test_pending_delivery_values_leave_inspect_and_cancel_but_block_mutations(roots, entry):
+    from timelapse_maker.gui_control import GuiControl
+    from timelapse_maker.operations import ProjectSession
+    session = ProjectSession()
+    calls = []
+    progress = SimpleNamespace(get_fraction=lambda: 0, get_text=lambda: '')
+    window = SimpleNamespace(history=session, sequences=(), project_path=None,
+                             _project_from_ui=lambda: pytest.fail('A pending pair cannot form a project'),
+                             _scan_busy=False, _saving=False, _rendering=False, _playing=False,
+                             _playback_building=False, timeline_editor=SimpleNamespace(_resume=None),
+                             outputs=object(), progress=progress, current_progress=progress,
+                             _cancel=lambda: calls.append('cancel'))
+    if entry == 'size':
+        window.scale_combo = SimpleNamespace(get_active_id=lambda: 'custom')
+        window.custom_width = SimpleNamespace(get_text=lambda: '480')
+        window.custom_height = SimpleNamespace(get_text=lambda: '')
+    else:
+        window.delivery_clock = SimpleNamespace(code=SimpleNamespace(get_text=lambda: '01:00'), value='')
+    control = GuiControl(window)
+    control.inspect = lambda: {'busy': control._busy()}
+    def request(operation, **arguments):
+        if operation != 'inspect':
+            arguments.update(session_id=session.session_id, expected_revision=session.revision)
+        return control(dict(action=operation, arguments=arguments, read_roots=[], write_roots=[roots / 'write']))
+    assert request('inspect')['busy']
+    with pytest.raises(RuntimeError, match='unfinished edits'):
+        request('edit', patch={'variant': {'action': 'duplicate', 'name': 'Portrait'}})
+    window._rendering = True
+    window._export_snapshot = session.current
+    window._export_review = SimpleNamespace(paths=(roots / 'write' / 'output.mov',))
+    assert request('export', action='cancel', overwrite=False)['state'] == 'running'
+    assert calls == ['cancel']
+
+
 @pytest.mark.parametrize('failure', ['missing_roots', 'malformed_roots', 'stale', 'live', 'permissions'])
 def test_window_survives_bridge_startup_failure(roots, monkeypatch, failure):
     from timelapse_maker.app import MainWindow

@@ -15,7 +15,10 @@ class FakeJobs:
         self.calls = []
         self.closed = False
 
-    def start_render(self, project, sequences, directory, *, overwrite=False, validate_only=False, name_template=None):
+    def start_render(self, project, sequences, directory, *, overwrite=False, validate_only=False, name_template=None,
+                     review=None):
+        assert review is not None and review.template == name_template
+        self.review = review
         kind = 'validation' if validate_only else 'render'
         self.calls.append((kind, project, tuple(sequences), directory, overwrite))
         return {'id': kind + '-job', 'state': 'running'}
@@ -81,6 +84,20 @@ def test_allowed_create_scan_edit_save_reopen_and_revision_checks(environment):
     assert reopened['clips'][0]['id'] == clip_id
     assert service.sessions[reopened['session_id']].current == expected
     assert not service.jobs.calls
+
+
+@pytest.mark.parametrize('explicit', [False, True])
+def test_saving_an_open_document_refuses_redirection_inside_write_scope(environment, explicit):
+    service, _, write, _ = environment
+    target, unexpected = write / 'job.tlmaker', write / 'unexpected.tlmaker'
+    created = service.project_create()
+    saved = service.project_save(created['session_id'], created['revision'], str(target))
+    original = target.rename(write / 'original.tlmaker')
+    target.symlink_to(unexpected)
+    with pytest.raises(ValueError, match='folder changed'):
+        service.project_save(saved['session_id'], saved['revision'], str(target) if explicit else None, overwrite=True)
+    assert not unexpected.exists()
+    assert load_project(original) == service.sessions[saved['session_id']].current
 
 
 @pytest.mark.parametrize('kind', ['no_write', 'relative', 'missing', 'cache_outside'])
@@ -189,6 +206,34 @@ def test_render_forwards_immutable_snapshot_and_explicit_overwrite(environment, 
     assert snapshot.selected_sequences == (SequenceRef.of(sequence),)
 
 
+def test_render_carries_the_exact_scoped_destinations_and_existing_files(environment):
+    service, read, write, _ = environment
+    sequence = images(read / 'photos')
+    created = service.project_create(str(sequence.directory), str(write))
+    template = "shoot-{sequence}"
+    service.render_start(created['session_id'], created['revision'], overwrite=True, name_template=template)
+    review = service.jobs.review
+    destination, = review.paths
+    assert review.template == template and destination.parent == write
+    assert review.existing == ()
+    destination.write_bytes(b'created after submission')
+    with pytest.raises(ValueError, match="changed after review"):
+        review.check(0)
+
+
+def test_render_cannot_overwrite_a_project_opened_under_an_output_name(environment):
+    service, read, write, _ = environment
+    sequence = images(read / 'photos')
+    project = Project(str(sequence.directory), str(write), selected_sequences=(SequenceRef.of(sequence),))
+    path, = automation.review_outputs(project, [sequence], write).paths
+    save_project(project, path)
+    opened = service.project_open(str(path))
+    with pytest.raises(ValueError, match="project file"):
+        service.render_start(opened['session_id'], opened['revision'], overwrite=True)
+    assert not service.jobs.calls
+    assert load_project(path) == project
+
+
 def test_preview_offline_rejection_and_status_cancel_routing(environment):
     service, read, write, _ = environment
     offline_ref = SequenceRef(str(read / 'missing'), 'A', '.png', 0, 3)
@@ -221,7 +266,7 @@ def test_failed_relink_preserves_project_catalog_ids_and_revision(environment, m
     target = outside if failure == 'outside' else b.directory if failure == 'collision' else read / 'new'
     if failure == 'scan_error':
         images(target)
-        monkeypatch.setattr(automation, 'scan_project', lambda *_: (_ for _ in ()).throw(OSError('scan failed')))
+        monkeypatch.setattr(automation, 'scan_project', lambda *args, **kwargs: (_ for _ in ()).throw(OSError('scan failed')))
     args = {'session_id': opened['session_id'], 'expected_revision': opened['revision']}
     with pytest.raises((PermissionError, ValueError, OSError)):
         report = service.call('project_relink_review', {**args, 'old_path': str(a.directory), 'new_path': str(target)})
@@ -307,6 +352,62 @@ def test_scan_discovery_is_one_revision_and_undo_survives_noop_edit(environment)
     saved = service.call('project_save', {'session_id': identifier, 'expected_revision': redone['revision'], 'path': str(write / 'registry.tlmaker')})
     reopened = service.call('project_open', {'path': saved['path']})
     assert [clip['id'] for clip in reopened['clips']] == [clip['id'] for clip in redone['clips']]
+
+
+def test_replacement_is_explicit_atomic_and_restores_the_catalog_on_undo(environment, monkeypatch):
+    service, read, write, _ = environment
+    first, second = images(read / 'first'), images(read / 'second', 'B')
+    empty = read / 'empty'
+    empty.mkdir()
+    initial = service.project_create(str(first.directory))
+    sid = initial['session_id']
+    saved = service.project_save(sid, initial['revision'], str(write / 'saved.tlmaker'))
+    args = {'session_id': sid, 'expected_revision': saved['revision'], 'input_folder': str(second.directory)}
+    with pytest.raises(ValueError, match='Confirm replacement'):
+        service.call('project_scan', args)
+    with pytest.raises(ValueError, match='true or false'):
+        service.call('project_scan', {**args, 'replace_existing': 1})
+    with pytest.raises(ValueError, match='No image sequences'):
+        service.call('project_scan', {**args, 'replace_existing': True, 'input_folder': str(empty)})
+    assert service.project_inspect(sid) == saved
+    assert service.sessions[sid].sequences == (first,)
+
+    replaced = service.call('project_scan', {**args, 'replace_existing': True})
+    assert replaced['revision'] == saved['revision'] + 1
+    assert service.sessions[sid].sequences == (second,)
+    assert replaced['path'] == saved['path']
+    with monkeypatch.context() as patch:
+        def unavailable(*args, **kwargs):
+            raise OSError('media unavailable')
+        patch.setattr(automation, 'scan_project', unavailable)
+        with pytest.raises(OSError, match='media unavailable'):
+            service.project_history(sid, replaced['revision'], 'undo')
+        patch.setattr(automation, 'scan_project', lambda *args, **kwargs: [first, first])
+        with pytest.raises(ValueError, match="duplicates"):
+            service.project_history(sid, replaced['revision'], 'undo')
+    assert service.project_inspect(sid) == replaced
+    undone = service.project_history(sid, replaced['revision'], 'undo')
+    assert undone['clips'] == saved['clips']
+    assert service.sessions[sid].sequences == (first,)
+    redone = service.project_history(sid, undone['revision'], 'redo')
+    assert redone['clips'] == replaced['clips']
+    assert service.sessions[sid].sequences == (second,)
+    assert load_project(saved['path']).selected_sequences == (SequenceRef.of(first),)
+
+
+def test_create_never_leaves_an_unsnapshotted_shoot_in_undo_history(environment):
+    service, read, _, _ = environment
+    first = images(read / 'photos')
+    opened = service.project_create(str(first.directory))
+    sid = opened['session_id']
+    (first.directory / 'A004.png').write_bytes(b"appended")
+    undone = service.project_history(sid, opened['revision'], 'undo')
+    assert not undone['clips']
+    assert not service.sessions[sid].sequences
+    redone = service.project_history(sid, undone['revision'], 'redo')
+    assert redone['clips'] == opened['clips']
+    assert service.sessions[sid].sequences == (first,)
+    assert service.project_scan(sid, redone['revision']) == redone
 
 
 def test_registry_only_offline_clip_counts_toward_limit(environment, monkeypatch):

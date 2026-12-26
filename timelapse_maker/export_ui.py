@@ -3,14 +3,15 @@ from collections import OrderedDict
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from gi.repository import GObject, Gtk, GLib, GdkPixbuf, Gio
+from gi.repository import GObject, Gtk, GLib, Gdk, GdkPixbuf, Gio
 
-from .engine import CODECS, CODEC_FAMILIES, CODEC_PROFILES, TimingMap, output_path, scale_filter, crop_filter
+from .window_lifetime import own_controller
+from .engine import CODECS, CODEC_FAMILIES, CODEC_PROFILES, TimingMap, output_path
 from .project import SequenceRef
 from .combined import combined_path
-from .editor_check import check_outputs, describe
+from .editor_check import check_outputs, check_summary, describe, rate_label
 from .rendering import planned_outputs
-from .size_estimate import estimate_bytes, format_estimate
+from .size_estimate import dpx_bytes, estimate_bytes, format_estimate, uncompressed_demand
 
 
 def format_duration(seconds):
@@ -48,6 +49,12 @@ class Choice(Gtk.MenuButton):
         self.set_child(face)
         self.menu = Gtk.Popover()
         self.set_popover(self.menu)
+        self.buttons = {}
+        self.menu.connect("map", self._focus_current)
+        keys = Gtk.EventControllerKey()
+        keys.set_propagation_phase(Gtk.PropagationPhase.CAPTURE)
+        keys.connect('key-pressed', self._navigate)
+        own_controller(self.menu, keys)
         self.set_choices(choices)
 
     def set_choices(self, choices):
@@ -55,11 +62,44 @@ class Choice(Gtk.MenuButton):
             return
         self.choices = dict(choices)
         rows = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+        self.buttons = {}
         for key, label in self.choices.items():
-            button = Gtk.Button(label=label, css_classes=['flat'])
-            button.connect('clicked', lambda _, k=key: (self.set_active_id(k), self.menu.popdown()))
+            button = self.buttons[key] = Gtk.Button(label=label, css_classes=['flat'])
+            button.connect('clicked', self._select, key)
             rows.append(button)
-        self.menu.set_child(rows)
+        if len(self.buttons) > 7:
+            height = rows.get_first_child().measure(Gtk.Orientation.VERTICAL, -1)[1]
+            scroll = Gtk.ScrolledWindow(propagate_natural_height=True, propagate_natural_width=True,
+                hscrollbar_policy=Gtk.PolicyType.NEVER, max_content_height=7 * height + 6 * rows.get_spacing())
+            scroll.set_child(rows)
+            self.menu.set_child(scroll)
+        else:
+            self.menu.set_child(rows)
+
+    def _select(self, _button, key):
+        self.menu.popdown()
+        self.grab_focus()
+        self.set_active_id(key)
+
+    def _focus_current(self, _menu):
+        if self.value in self.buttons:
+            self.buttons[self.value].grab_focus()
+
+    def _navigate(self, _controller, key, _code, state):
+        if state & (Gdk.ModifierType.ALT_MASK | Gdk.ModifierType.CONTROL_MASK | Gdk.ModifierType.SUPER_MASK):
+            return False
+        if key == Gdk.KEY_Escape:
+            self.menu.popdown()
+            self.grab_focus()
+            return True
+        if key not in (Gdk.KEY_Up, Gdk.KEY_Down, Gdk.KEY_Home, Gdk.KEY_End) or not self.buttons:
+            return False
+        buttons = tuple(self.buttons.values())
+        index = next((i for i, button in enumerate(buttons) if button.has_focus()), 0)
+        target = {Gdk.KEY_Home: 0, Gdk.KEY_End: len(buttons) - 1,
+                  Gdk.KEY_Up: max(0, index - 1), Gdk.KEY_Down: min(len(buttons) - 1, index + 1)}
+        buttons[target[key]].grab_focus()
+        return True
 
     def get_active_id(self):
         return self.value
@@ -101,29 +141,37 @@ class ChoiceButtons(Gtk.Box):
 
 def delivery_values(sequence, settings):
     """Read one header, not a full frame; preflight remains authoritative."""
-    scale_filter(settings); crop_filter(settings)
+    from .preview import output_size
     info, width, height = GdkPixbuf.Pixbuf.get_file_info(str(sequence.frames[0]))
     if info is None or width < 2 or height < 2:
         raise ValueError('Source dimensions unavailable; check the image folder.')
-    if settings.crop_enabled:
-        if settings.crop_x + settings.crop_width > width or settings.crop_y + settings.crop_height > height:
-            raise ValueError('Crop extends beyond the source image.')
-        width, height = settings.crop_width, settings.crop_height
-    target = {'6k': 6016, '4k': 3840, '1080p': 1920, '720p': 1280}.get(settings.scale)
-    if target:
-        # FFmpeg scale=-2 rounds the aspect-preserving height to the nearest even integer.
-        height = 2 * ((height * target + width) // (2 * width))
-        width = target
-    elif settings.scale == 'custom' and settings.custom_width is not None:
-        width, height = settings.custom_width, settings.custom_height
+    width, height = output_size(settings, (width, height))
     timing = TimingMap(settings, sequence.frame_count)
     frames = timing.output_frames
     return width, height, settings.output_fps, frames
 
 
-def describe_delivery(width, height, fps, frames):
+def describe_delivery(width, height, fps, frames, *, rate='', timecode=''):
     unit = 'frame' if frames == 1 else 'frames'
-    return f'{width} × {height} · {fps:g} fps · {frames} {unit} · {frames / fps:.2f} s'
+    clock = f' · MOV start {timecode}' if timecode else ''
+    return f'{width} × {height} · {rate_label(fps, rate)} · {frames} {unit} · {frames / fps:.2f} s{clock}'
+
+
+def photo_details(clip, format, mode):
+    """Read the visible clip's header off the GTK thread, just like a movie."""
+    from .native import ANIMATION_FORMATS
+    width, height, fps, _ = delivery_values(clip.sequence, clip.settings)
+    target = ('1 looping animation' if format in ANIMATION_FORMATS else
+              '1 file' if clip.count == 1 else f'{clip.count:,} files')
+    geometry = f'{width} × {height}'
+    if mode == 'ticks':
+        geometry += f' · {rate_label(fps, clip.settings.rate)} · {clip.count / fps:.2f} s'
+    size = ('Estimated size ' + format_estimate(dpx_bytes(width, height, clip.count)) if format == 'dpx'
+            else 'Size varies with content')
+    photos = 'photo' if clip.retained == 1 else 'photos'
+    ticks = 'tick' if clip.ticks == 1 else 'ticks'
+    return (f'{geometry} · {target}\n{clip.retained:,} retained {photos} · '
+            f'{clip.ticks:,} output {ticks}\n{size}')
 
 
 def delivery_details(sequence, settings):
@@ -134,7 +182,7 @@ def delivery_details(sequence, settings):
         ('deflicker_enabled', 'Deflicker')) if getattr(settings, key, False)]
     if settings.lens_profile is not None and 'Lens' not in effects: effects.append('Lens profile')
     codec = CODECS[settings.codec_id]
-    return (describe_delivery(*delivery_values(sequence, settings)) +
+    return (describe_delivery(*delivery_values(sequence, settings), rate=settings.rate, timecode=settings.timecode) +
             f'\n{codec.extension[1:].upper()} · {CODEC_PROFILES[settings.codec_id]}' +
             (' · ' + ', '.join(effects) if effects else ''))
 
@@ -171,21 +219,34 @@ class EditorCheck(Gtk.Box):
         self.checks = []
 
     def set_busy(self):
+        self._clear()
         self.status.set_label('Checking outputs…')
 
-    def show(self, checks, errors=(), skipped=0):
-        """``checks`` from editor_check.check_outputs; ``errors`` (name, message) for outputs that could not be read."""
-        self.checks = checks
+    def _clear(self):
+        self.checks = []
         while (child := self.rows.get_first_child()) is not None:
             self.rows.remove(child)
+
+    def show(self, checks, errors=(), skipped=0, *, destination=True):
+        """``checks`` from editor_check.check_outputs; ``errors`` (name, message) for outputs that could not be read."""
+        self._clear()
+        self.checks = checks
         for check in checks:
             box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, css_classes=['editor-check-output'])
             box.append(Gtk.Label(label=check['name'], xalign=0, ellipsize=3, css_classes=['heading']))
-            grid = Gtk.Grid(row_spacing=2, column_spacing=12)
-            for row, (label, value) in enumerate(describe(check)):
-                grid.attach(Gtk.Label(label=label, xalign=0, css_classes=['form-label']), 0, row, 1, 1)
-                grid.attach(Gtk.Label(label=value, xalign=0, selectable=True, css_classes=['numeric']), 1, row, 1, 1)
-            box.append(grid)
+            # Gtk.Grid measures wrapped values at their narrowest width for its
+            # overall minimum height, overestimating it in the review scroller.
+            fields = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+            keys = Gtk.SizeGroup(mode=Gtk.SizeGroupMode.HORIZONTAL)
+            for label, value in describe(check):
+                row = Gtk.Box(spacing=12)
+                key = Gtk.Label(label=label, xalign=0, css_classes=['form-label'])
+                keys.add_widget(key)
+                row.append(key)
+                row.append(Gtk.Label(label=value, xalign=0, wrap=True, selectable=True, hexpand=True,
+                                     css_classes=['numeric']))
+                fields.append(row)
+            box.append(fields)
             for warning in check['warnings']:
                 box.append(Gtk.Label(label=f'⚠ {warning}', xalign=0, wrap=True, css_classes=['editor-check-warning']))
             self.rows.append(box)
@@ -194,13 +255,7 @@ class EditorCheck(Gtk.Box):
             box.append(Gtk.Label(label=name, xalign=0, ellipsize=3, css_classes=['heading']))
             box.append(Gtk.Label(label=f'Cannot check: {message}', xalign=0, wrap=True, css_classes=['editor-check-warning']))
             self.rows.append(box)
-        warned = sum(bool(c['warnings']) for c in checks)
-        text = (f'{len(checks)} output{"" if len(checks) == 1 else "s"} checked'
-                + (f' · {warned} with warnings' if warned else ' · ready for an editor') if checks else
-                'No planned files.' if not errors else '')
-        if skipped:
-            text += f' · {skipped:,} more not checked'
-        self.status.set_label(text)
+        self.status.set_label(check_summary(checks, errors, skipped, destination=destination))
 
 
 class _File(GObject.Object):
@@ -223,22 +278,51 @@ class PlannedFiles(Gtk.ScrolledWindow):
         self.bound = set()
         self.pending = OrderedDict()
         self.cache = OrderedDict()
+        self.photo_rows = {}
         self.revision = 0
         self.active = False
         self.closed = False
         self.executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix='delivery-metadata')
         self.check = EditorCheck()  # the window places this widget on the Deliver page
 
+    def photos(self, project, review):
+        from .native import PHOTO_OUTPUTS
+        self.revision += 1
+        self.pending.clear()
+        self.cache.clear()
+        self.photo_rows.clear()
+        self.project = project
+        self.paths = {}
+        self.check._clear()
+        items = []
+        if review:
+            codec = PHOTO_OUTPUTS[review.format]
+            for clip in review.clips:
+                self.paths[clip.sequence] = review.paths[0] / clip.pattern(review.format)
+                token = self.revision, SequenceRef.of(clip.sequence)
+                self.photo_rows[token] = (clip, review.format, review.mode)
+                items.append(_File(clip.sequence))
+            noun = 'file' if review.files == 1 else 'files'
+            self.check.status.set_label(f"{review.files:,} {noun} · {codec.label}. A new folder will be published after verification.")
+        else:
+            self.check.status.set_label("Choose a new folder name for the output.")
+        self.model.splice(0, self.model.get_n_items(), items)
+
     def refresh(self, project, sequences, catalog=None):
         self.revision += 1
-        self.pending.clear(); self.cache.clear()
+        self.pending.clear(); self.cache.clear(); self.photo_rows.clear()
         self.project = project
         entries = [tuple(sequences)] if project.combine_sequences and sequences else sequences
         try:  # The same disambiguated names the render will write.
-            planned = planned_outputs(project, sequences if catalog is None else catalog, project.output_folder)
+            folder = project.output_folder if project.output_folder.strip() else '.'
+            planned = planned_outputs(project, sequences if catalog is None else catalog, folder)
             self.paths = dict(zip(entries if project.combine_sequences else project.ordered_sequences(sequences), planned))
-        except (ValueError, OSError):
+        except (ValueError, OSError) as error:
             self.paths = {}
+            if project.selected_sequences and entries:
+                self.model.remove_all()
+                self.check.show([], [('Outputs', str(error))])
+                return
         self.model.splice(0, self.model.get_n_items(), [_File(seq) for seq in entries])
         self._check(entries)
 
@@ -274,7 +358,7 @@ class PlannedFiles(Gtk.ScrolledWindow):
 
     def _checked(self, revision, checks, errors, skipped):
         if not self.closed and revision == self.revision:
-            self.check.show(checks, errors, skipped)
+            self.check.show(checks, errors, skipped, destination=bool(self.project.output_folder.strip()))
         return False
 
     def _setup(self, _factory, item):
@@ -291,8 +375,10 @@ class PlannedFiles(Gtk.ScrolledWindow):
         ref = None if combined else SequenceRef.of(seq)
         settings = self.project if combined else self.project.settings_for(ref)
         path = self._path(seq)
-        item.filename.set_label(path.name)
-        item.filename.set_tooltip_text(str(path))
+        folder = Path(self.project.output_folder or '.').expanduser().absolute()
+        item.filename.set_label(str(path.absolute().relative_to(folder)) if path.absolute().is_relative_to(folder)
+                                else path.name)
+        item.filename.set_tooltip_text(str(path) if self.project.output_folder.strip() else 'Choose an output folder')
         item.token = (self.revision, ref)
         if item.token in self.cache:
             item.details.set_label(self.cache[item.token])
@@ -310,19 +396,29 @@ class PlannedFiles(Gtk.ScrolledWindow):
             return
         token, (sequence, settings) = self.pending.popitem(last=False)
         self.active = True
+        photo = self.photo_rows.get(token)
         def work():
             try:
+                if photo is not None:
+                    GLib.idle_add(self._done, token, photo_details(*photo))
+                    return
                 if isinstance(sequence, tuple):
                     first, width, height, fps, frames = output_values(
                         sequence, settings, lambda: self.closed or token[0] != self.revision)
-                    text = describe_delivery(width, height, fps, frames) + f' · {len(sequence)} sequences in saved order'
+                    text = describe_delivery(width, height, fps, frames, rate=first.rate, timecode=first.timecode)
+                    text += f' · {len(sequence)} sequences in saved order'
                     estimate = estimate_bytes(first, width, height, frames, fps)
                 else:
+                    first = settings
                     text = delivery_details(sequence, settings)
                     width, height, fps, frames = delivery_values(sequence, settings)
                     estimate = estimate_bytes(settings, width, height, frames, fps)
-                if estimate:
+                if demand := uncompressed_demand(first, width, height, frames):
+                    text += f'\n{format_estimate(demand[0])} · {demand[1] / 1e6:.1f} MB/s for real-time playback'
+                elif estimate:
                     text += f'\nEstimated size {format_estimate(estimate)}'
+                else:
+                    text += '\nSize varies with content'
             except Exception as error:
                 text = f'Check source/settings: {error}'
             GLib.idle_add(self._done, token, text)
@@ -347,13 +443,14 @@ class PlannedFiles(Gtk.ScrolledWindow):
 
     def close(self):
         self.closed = True
-        self.pending.clear(); self.cache.clear()
+        self.pending.clear(); self.cache.clear(); self.photo_rows.clear()
         self.executor.shutdown(wait=False, cancel_futures=True)
 
 
 FORMATS = {'mp4': 'MP4', 'mov': 'QuickTime MOV', 'webm': 'WebM', 'mkv': 'Matroska MKV'}
 FAMILY_NAMES = {'h264_mp4': 'H.264', 'h265_mp4': 'H.265 / HEVC', 'vp9_webm': 'VP9',
-                'prores_mov': 'Apple ProRes', 'dnxhr_mov': 'DNxHR', 'ffv1_mkv': 'FFV1 lossless'}
+                'prores_mov': 'Apple ProRes', 'dnxhr_mov': 'DNxHR', 'ffv1_mkv': 'FFV1 lossless',
+                'av1_webm': 'AV1', 'raw_rgb_mov': 'Uncompressed', 'huffyuv_mkv': 'HuffYUV'}
 CODEC_NAMES = {key: FAMILY_NAMES[family] for key, family in CODEC_FAMILIES.items()}
 PROFILES = CODEC_PROFILES
 

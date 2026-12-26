@@ -37,10 +37,12 @@ def labels(widget):
         child = child.get_next_sibling()
 
 
-def snapshot(window, path):
+def snapshot(window, path, *, scale=1):
     deadline = time.monotonic() + 2
     while True:
         capture = Gtk.Snapshot()
+        if scale != 1:
+            capture.scale(scale, scale)
         Gtk.WidgetPaintable.new(window).snapshot(capture, window.get_width(), window.get_height())
         node = capture.to_node()
         if node is not None: break
@@ -49,9 +51,12 @@ def snapshot(window, path):
         window.queue_draw(); settle()
     texture = window.get_renderer().render_texture(node, None)
     assert texture.save_to_png(str(path))
+    return texture.get_width(), texture.get_height()
 
 
 def test_inspector_and_viewer_layout_normal_compact_maximized(tmp_path, monkeypatch):
+    from timelapse_maker import app
+    monkeypatch.setenv('XDG_CONFIG_HOME', str(tmp_path / 'preferences'))
     source = image_sequence(tmp_path)
     window = window_for_test(full=True)
     monkeypatch.setattr(window, '_preview_cache_root', lambda: tmp_path / 'cache')
@@ -73,16 +78,23 @@ def test_inspector_and_viewer_layout_normal_compact_maximized(tmp_path, monkeypa
         metadata = dict(window._preview_metadata, camera='Studio camera', lens='50 mm lens',
                         captured_at='2026:11:28 09:30:00', exposure_time='0.008 s', aperture='5.6',
                         iso=100, focal_length='50 mm', icc_profile='sRGB', orientation=1)
+        # Feed the optional fields through both still and proxy metadata readers.
+        # A late proxy read can legitimately replace a manually filled grid.
+        monkeypatch.setattr(app, 'inspect_file', lambda *_args, **_kwargs: dict(metadata))
+        window._request_still_preview(window._preview_path)
         for name, width, height in [('normal', 1440, 960), ('compact', 1180, 760), ('maximized', 1440, 960)]:
             window.set_default_size(width, height)
             if name == 'maximized': window.maximize()
             window.tabs['Sequences'].set_active(True); wait_preview(window)
-            window._show_metadata(metadata); settle()
+            until(lambda: window._preview_metadata == metadata and window._preview_file_bytes is not None
+                  and window._shown_path == window._preview_path)
+            settle()
             if name != 'maximized':
                 assert window.get_height() <= height, (name, window.get_height())
             assert {'Camera', 'Lens', 'Captured', 'ICC profile'} <= set(labels(window.metadata_grid))
             # Display-only formatting; the raw metadata stays unchanged for CLI/MCP.
             assert {'2026-11-28 09:30:00', '1/125 s', 'f/5.6'} <= set(labels(window.metadata_grid))
+            assert window._preview_metadata == metadata
             assert window.source_view_controls.get_mapped()
             valid, bounds = window.source_view_controls.compute_bounds(window)
             assert valid and bounds.get_y() >= 0 and bounds.get_y() + bounds.get_height() <= window.get_height()
@@ -107,6 +119,7 @@ def test_inspector_and_viewer_layout_normal_compact_maximized(tmp_path, monkeypa
 
 
 def test_source_actual_pixels_pan_and_fit_preserve_crop_and_history(tmp_path, monkeypatch):
+    monkeypatch.setenv('XDG_CONFIG_HOME', str(tmp_path / 'preferences'))
     source = image_sequence(tmp_path)
     window = window_for_test(full=True)
     monkeypatch.setattr(window, '_preview_cache_root', lambda: tmp_path / 'cache')

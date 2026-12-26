@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import os
 from collections import OrderedDict
+from contextlib import contextmanager
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 import threading
@@ -40,6 +41,21 @@ class _DecodeLock:
         finally:
             with self._count:
                 self.waiting -= 1
+
+    @contextmanager
+    def cancellable(self, runner, message='Preview cancelled.'):
+        """Release an obsolete request even while a long analysis owns the decoder."""
+        while not runner._cancelled.is_set():
+            if self.acquire(timeout=.1):
+                break
+        else:
+            raise ValueError(message)
+        try:
+            if runner._cancelled.is_set():
+                raise ValueError(message)
+            yield
+        finally:
+            self.release()
 
     def acquire_background(self, runner):
         """Non-blocking; refused while anyone waits, since the builder retakes the lock between windows."""

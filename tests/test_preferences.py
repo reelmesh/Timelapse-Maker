@@ -197,8 +197,8 @@ def test_render_cache_rows_budget_and_clear_call_owner(monkeypatch, tmp_path):
 
     def summary():
         measured.append(1)
-        cap = preferences.read_preferences()['values']['render-cache-gib']
-        return 6 * 2**30 // 5, (cap or 38.4) * 2**30
+        # The owner measures the automatic allowance. Preferences applies the manual cap.
+        return 6 * 2**30 // 5, 38.4 * 2**30
     monkeypatch.setattr(window, 'render_cache_summary', summary, raising=False)
     monkeypatch.setattr(window, 'render_cache_folder', lambda: tmp_path, raising=False)
     monkeypatch.setattr(window, 'clear_render_cache', lambda: calls.append('clear'), raising=False)
@@ -217,9 +217,12 @@ def test_render_cache_rows_budget_and_clear_call_owner(monkeypatch, tmp_path):
         auto.set_active(False); settle()
         assert preferences.read_preferences()['values']['render-cache-gib'] == 38
         assert spin.get_sensitive() and dialog.render_budget_label.get_label() == ''
+        assert dialog.render_usage.get_label() == '1.2 of 38 GB'
+        assert dialog.render_level.get_value() == pytest.approx(1.2 / 38)
         spin.set_value(50); settle()
         assert preferences.read_preferences()['values']['render-cache-gib'] == 50
-        assert dialog.render_usage.get_label() == '1.2 of 50 GB'  # cap applies without re-measuring
+        assert dialog.render_usage.get_label() == '1.2 of 38.4 GB'
+        assert dialog.render_budget_label.get_label() == 'Available after reserves · 38.4 GB'
         auto.set_active(True); settle()
         assert preferences.read_preferences()['values']['render-cache-gib'] == 0 and not spin.get_sensitive()
         assert dialog.render_budget_label.get_label() == 'Automatic · currently 38.4 GB'
@@ -279,6 +282,98 @@ PERFORMANCE = {
     'budgets': {'ceiling': 15 * 2**30, 'reserve': 3.2 * 2**30, 'frame_cache': 7.5 * 2**30,
                 'worker_mib': 4096, 'contained': True},
 }
+
+
+def test_profile_cache_controls_and_opt_in_copy_measurement(tmp_path, monkeypatch):
+    from timelapse_maker import hardware
+    from timelapse_maker.app import Gdk
+    from test_relink_ui import window_for_test, settle
+    if Gdk.Display.get_default() is None:
+        pytest.skip('requires guarded Wayland')
+    preferences.update_preferences(preferences.DEFAULTS)
+    window = window_for_test(full=True)
+    calls = []
+    def measure():
+        calls.append(True)
+        return {'median_ms': 0.6, 'p95_ms': 1.1}
+    monkeypatch.setattr(hardware, 'frame_copy_benchmark', measure)
+    monkeypatch.setattr(window, 'performance_summary', lambda: dict(PERFORMANCE, profile={'Profile': 'Custom'}))
+    try:
+        original = window.history.current
+        window._show_preferences()
+        settle()
+        dialog = window._preferences_window
+        profile = dialog.controls['resource-profile']
+        assert profile.get_active_id() == 'balanced' and not dialog.custom_profile.get_visible()
+        profile.set_active_id('custom')
+        assert dialog.custom_profile.get_visible()
+        dialog._auto['worker-threads'].set_active(False)
+        dialog.controls['worker-threads'].set_value(3)
+        dialog.controls['worker-priority'].set_active_id('low')
+        dialog.controls['cache-idle-days'].set_value(14)
+        folders = (str(tmp_path / 'one'), str(tmp_path / 'two'))
+        dialog.change('cache-roots', '\n'.join(folders))
+        dialog._change_cache_folder(1, -1)
+        assert dialog._cache_paths == folders[::-1]
+        dialog._change_cache_folder(0, 0)
+        values = preferences.read_preferences()['values']
+        assert values['cache-roots'] == folders[0] and values['cache-idle-days'] == 14
+        assert values['worker-threads'] == 3 and values['worker-priority'] == 'low'
+        assert values['resource-profile'] == 'custom'
+        assert not calls
+        dialog.benchmark.emit('clicked')
+        settle()
+        assert calls == [True] and '0.60 ms' in dialog.benchmark_status.get_label()
+        assert window.history.current == original
+        dialog.close()
+        settle()
+    finally:
+        window._stop_background_work()
+        window.destroy()
+        settle()
+        preferences.update_preferences(preferences.DEFAULTS)
+
+
+def test_preferences_recovers_when_probe_workers_cannot_start(monkeypatch):
+    from timelapse_maker import hardware, preferences_ui
+    from timelapse_maker.app import Gdk
+    from test_relink_ui import window_for_test, settle
+    if Gdk.Display.get_default() is None:
+        pytest.skip('requires guarded Wayland')
+    window = window_for_test(full=True)
+    original = preferences_ui.threading
+
+    def unavailable():
+        raise RuntimeError('No worker available')
+
+    monkeypatch.setattr(preferences_ui, 'threading', SimpleNamespace(
+        Thread=lambda **kwargs: SimpleNamespace(start=unavailable)))
+    try:
+        window._show_preferences()
+        settle()
+        dialog = window._preferences_window
+        assert 'Could not measure' in dialog.cache_usage.get_label()
+        assert 'Could not measure' in dialog.proxy_usage.get_label() and dialog.proxy_level.get_value() == 0
+        assert 'Could not measure' in dialog.render_usage.get_label() and dialog.render_level.get_value() == 0
+        assert all(button.get_sensitive() for button in (dialog.clear_cache, dialog.clear_proxies, dialog.clear_renders))
+        assert 'No worker available' in dialog.device_status.get_label()
+        assert not dialog.performance_rows.get_visible()
+        dialog.benchmark.emit('clicked')
+        dialog.copy_report.emit('clicked')
+        assert dialog.benchmark.get_sensitive() and 'No worker available' in dialog.benchmark_status.get_label()
+        assert dialog.copy_report.get_sensitive() and 'No worker available' in dialog.report_status.get_label()
+
+        monkeypatch.setattr(preferences_ui, 'threading', original)
+        monkeypatch.setattr(hardware, 'frame_copy_benchmark', lambda: {'median_ms': 1.2, 'p95_ms': 2.4})
+        dialog.benchmark.emit('clicked')
+        settle()
+        assert dialog.benchmark.get_sensitive() and '1.20 ms' in dialog.benchmark_status.get_label()
+    finally:
+        if window._preferences_window is not None:
+            window._preferences_window.close()
+        window._stop_background_work()
+        window.destroy()
+        settle()
 
 
 def test_performance_section_shows_devices_budgets_and_copies_report(monkeypatch):
@@ -402,7 +497,8 @@ def test_proxy_media_rows_and_clear_call_owner(monkeypatch, tmp_path):
         dialog.controls['proxy-disk-gib'].set_value(50); settle()
         values = preferences.read_preferences()['values']
         assert values['proxy-quality'] == 'high' and values['proxy-disk-gib'] == 50 and values['proxy-on-open'] == 'viewed'
-        assert dialog.proxy_usage.get_label() == '1.5 of 50 GB · 41 sequences'  # budget applies without re-measuring
+        assert dialog.proxy_usage.get_label() == '1.5 of 20 GB · 41 sequences'
+        assert dialog.proxy_budget_label.get_label() == 'Available after reserves · 20 GB'
 
         dialog.open_proxies.emit('clicked'); settle()
         assert opened == [(dialog, tmp_path)] and not dialog.error.get_text()
@@ -412,7 +508,7 @@ def test_proxy_media_rows_and_clear_call_owner(monkeypatch, tmp_path):
         assert not any(button.get_sensitive() for button in buttons)
         dialog._refresh_proxy_usage(); settle()  # the owner's completion callback
         assert all(button.get_sensitive() for button in buttons)
-        assert dialog.proxy_usage.get_label() == '1.5 of 50 GB · 41 sequences'
+        assert dialog.proxy_usage.get_label() == '1.5 of 20 GB · 41 sequences'
 
         dialog.clear_proxies.emit('clicked'); settle()
         alert = dialog._clear_dialog
@@ -472,10 +568,13 @@ def test_proxy_budget_without_owner_support_reads_automatic(monkeypatch, tmp_pat
 class FakeWidget:
     def __init__(self, active=True, value=20):
         self.label, self.level, self.active, self.value = '', None, active, value
+        self.sensitive = True
 
     def set_label(self, text): self.label = text
     def get_label(self): return self.label
     def set_visible(self, visible): self.visible = visible
+    def set_sensitive(self, sensitive): self.sensitive = sensitive
+    def get_sensitive(self): return self.sensitive
     def set_value(self, value): self.value = self.level = value
     def get_value_as_int(self): return round(self.value)
     def get_active(self): return self.active
@@ -486,14 +585,90 @@ def fake_dialog(**fields):
     from types import MethodType
     from timelapse_maker.preferences_ui import PreferencesWindow
     dialog = SimpleNamespace(_syncing=False, **fields)
-    for name in ('_show_budget', '_effective_budget', '_show_proxy_usage', '_gpu_limit_response'):
+    for name in ('_show_budget', '_effective_budget', '_show_proxy_usage', '_gpu_limit_response',
+                 '_probe', '_benchmark', '_copy_report', '_refresh_usage'):
         setattr(dialog, name, MethodType(getattr(PreferencesWindow, name), dialog))
     return dialog
+
+
+@pytest.fixture
+def deferred_probes(monkeypatch):
+    from timelapse_maker import preferences_ui
+    work, results = [], []
+    monkeypatch.setattr(preferences_ui, 'threading', SimpleNamespace(
+        Thread=lambda target, **kwargs: SimpleNamespace(start=lambda: work.append(target))))
+    monkeypatch.setattr(preferences_ui, 'GLib', SimpleNamespace(
+        idle_add=lambda *items: results.append(items), SOURCE_REMOVE=False))
+    return work, results
+
+
+@pytest.mark.parametrize('closed_before_work', [False, True])
+def test_closed_preferences_ignore_pending_benchmark_and_clipboard(monkeypatch, deferred_probes, closed_before_work):
+    from timelapse_maker import hardware
+    work, results = deferred_probes
+    called = []
+
+    def benchmark():
+        called.append(True)
+        return {'median_ms': 1.2, 'p95_ms': 2.4}
+
+    monkeypatch.setattr(hardware, 'frame_copy_benchmark', benchmark)
+    dialog = fake_dialog(owner=SimpleNamespace(diagnose_report=lambda: 'private report'), _open=True,
+                         benchmark=FakeWidget(), benchmark_status=FakeWidget(), copy_report=FakeWidget(),
+                         report_status=FakeWidget(), get_clipboard=lambda: pytest.fail('copied after close'))
+    dialog._benchmark()
+    dialog._benchmark()
+    dialog._copy_report()
+    assert len(work) == 2 and not dialog.benchmark.sensitive and not dialog.copy_report.sensitive
+    if closed_before_work:
+        dialog._open = False
+    for measure in work:
+        measure()
+    assert len(results) == 2
+    assert called == ([] if closed_before_work else [True])
+    dialog._open = False
+    for done, *args in results:
+        done(*args)
+    assert not dialog.benchmark.sensitive and not dialog.copy_report.sensitive
+    assert dialog.benchmark_status.label == 'Measuring…' and dialog.report_status.label == 'Preparing report…'
+
+
+@pytest.mark.parametrize('reason', ['closed', 'playing', 'rendering'])
+def test_benchmark_does_not_start_when_unavailable(reason, deferred_probes):
+    work, _ = deferred_probes
+    owner = SimpleNamespace(_playing=reason == 'playing', _rendering=reason == 'rendering')
+    dialog = fake_dialog(owner=owner, _open=reason != 'closed', benchmark=FakeWidget(), benchmark_status=FakeWidget())
+    dialog._benchmark()
+    assert not work and dialog.benchmark.sensitive
+    expected = '' if reason == 'closed' else 'Stop playback or wait for the export to finish.'
+    assert dialog.benchmark_status.label == expected
+
+
+def test_old_preview_cache_measurement_cannot_replace_newer_failure(monkeypatch, tmp_path, deferred_probes):
+    from timelapse_maker import preferences_ui
+    work, results = deferred_probes
+    dialog = fake_dialog(owner=SimpleNamespace(_preview_cache_root=lambda: tmp_path), _open=True,
+                         _usage_generation=0, cache_usage=FakeWidget())
+    dialog._refresh_usage()
+    work[0]()
+
+    def fail(_root):
+        raise OSError('Drive unavailable')
+
+    monkeypatch.setattr(preferences_ui, 'cache_usage', fail)
+    dialog._refresh_usage()
+    work[1]()
+    assert len(results) == 2
+    for done, *args in reversed(results):
+        done(*args)
+    assert dialog.cache_usage.label == 'Could not measure preview cache'
 
 
 @pytest.mark.parametrize('automatic, budget, label, usage, level', [
     (True, 20 * 2**30, 'Automatic · currently 20 GB', '129 MB of 20 GB · 2 sequences', 129 / 20 / 1024),
     (True, None, 'Automatic', '129 MB · 2 sequences', 0),
+    (True, 0, 'Automatic · currently 0 GB', '129 MB of 0 GB · 2 sequences', 0),
+    (False, 0, 'Available after reserves · 0 GB', '129 MB of 0 GB · 2 sequences', 0),
     (False, 64 * 2**30, '', '129 MB of 30 GB · 2 sequences', 129 / 30 / 1024),
 ])
 def test_proxy_usage_uses_the_effective_budget(automatic, budget, label, usage, level):
@@ -504,7 +679,8 @@ def test_proxy_usage_uses_the_effective_budget(automatic, budget, label, usage, 
     dialog._show_proxy_usage()
     assert dialog.proxy_budget_label.label == label and dialog.proxy_usage.label == usage
     assert dialog.proxy_level.level == pytest.approx(level)
-    assert spin.value == (20 if automatic and budget else 30)  # Automatic seeds the manual cap
+    expected = 30 if not automatic or budget is None else max(1, round(budget / 2**30))
+    assert spin.value == expected  # Automatic seeds the manual cap
 
 
 @pytest.mark.parametrize('response, outcome, message', [

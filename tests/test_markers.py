@@ -56,7 +56,8 @@ def test_markers_survive_editor_reorder_and_inclusion():
 
 def test_import_folder_resets_markers(tmp_path):
     base = Project(input_folder=str(tmp_path / "old"), selected_sequences=(A,)).with_markers(A, (1,))
-    project, _ = import_folder(base, tmp_path)
+    (tmp_path / "B001.png").touch()
+    project, _ = import_folder(base, tmp_path, replace_existing=True)
     assert project.markers == ()
 
 

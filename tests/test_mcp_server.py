@@ -39,6 +39,16 @@ class Service:
         self.closed = True
 
 
+def test_proxy_package_accepts_one_cache_or_an_ordered_read_list():
+    model = ARGUMENTS['project_package']
+    args = dict(session_id='one', expected_revision=0, destination='/tmp/transfer')
+    for roots in (None, '/tmp/cache', ['/mnt/proxies', '/tmp/cache']):
+        assert model.model_validate(dict(args, proxy_root=roots)).proxy_root == roots
+    for invalid in ([], ['/tmp/cache', 3], ['/tmp/cache'] * 10):
+        with pytest.raises(ValueError):
+            model.model_validate(dict(args, proxy_root=invalid))
+
+
 def test_sdk_discovery_strict_validation_and_tool_errors():
     service = Service()
 

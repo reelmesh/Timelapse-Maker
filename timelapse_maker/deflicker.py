@@ -132,7 +132,8 @@ def ev_anchors(nodes, trim_start, count):
 
 
 def write_curve(destination, rows_total, *, samples=None, channels=None, ramp=None, deflicker=None,
-                color=None, cuts=(), cancelled=lambda: False, ramp_nodes=(), color_nodes=()):
+                color=None, cuts=(), cancelled=lambda: False, ramp_nodes=(), color_nodes=(), passes=1,
+                balance=0., tint=0., tint_nodes=(), reference=None, areas=None):
     """Compose ramp + deflicker + colour drift into one decode-domain curve, atomically.
 
     ``ramp`` is a per-row stops sequence (cut rows 0) or None; ``deflicker`` and ``color`` are
@@ -142,13 +143,21 @@ def write_curve(destination, rows_total, *, samples=None, channels=None, ramp=No
     ``ramp_nodes`` is an ``ev_anchors`` list (passed only while the ramp applies); its delta is added to each
     kept row's total after the Deflicker fit. ``color_nodes`` (an ``ev_anchors`` list of red/blue balance deltas,
     used only with ``color``) shift each kept row's balance after the Colour drift fit: half to red, minus half to blue.
+    ``balance`` is a constant offset on that axis. ``tint`` and ``tint_nodes`` move red and blue together relative
+    to green. ``reference`` (a row relative to In) replaces the rolling fit with a per-area colour match.
     """
+    if type(passes) is not int or not 1 <= passes <= 4:
+        raise ValueError('Use one to four Deflicker passes')
     if deflicker is not None:
         _check_fit_options(*deflicker, 'Deflicker')
         if samples is None: raise ValueError('Deflicker needs a brightness analysis')
     if color is not None:
         _check_fit_options(*color, 'Colour drift')
         if channels is None: raise ValueError('Colour drift needs a colour analysis')
+        if (type(balance) not in (int, float) or not -2 <= balance <= 2 or
+                type(tint) not in (int, float) or not -1 <= tint <= 1 or
+                reference is not None and type(reference) is not int):
+            raise ValueError('Invalid colour balance, tint or reference frame')
     if type(rows_total) is not int or not 1 <= rows_total <= MAX_FRAMES:
         raise ValueError('Exposure curve frame count is out of range')
     if ramp is not None and len(ramp) != rows_total:
@@ -172,16 +181,39 @@ def write_curve(destination, rows_total, *, samples=None, channels=None, ramp=No
     balance_at = (lambda row: 0.) if not color_nodes or color is None else (
         lambda row: node_delta(color_nodes, 0, row, rows_total) / 2)
     zero = iter(lambda: 0., None)
-    brightness = zero if deflicker is None else _fit(
-        ((value + ramp_at(row), weight) for row, (value, weight) in
-         zip(_kept_rows(rows_total, cuts), _rows(samples, b'PTMLUMA1', SAMPLE, _sample, _kept_rows(rows_total, cuts)))),
-        count, deflicker[0], deflicker[1], cancelled, stats)
+    def measured():
+        return ((value + ramp_at(row), weight) for row, (value, weight) in
+                zip(_kept_rows(rows_total, cuts), _rows(samples, b'PTMLUMA1', SAMPLE, _sample, _kept_rows(rows_total, cuts))))
     def ratio(a, b):
         return ((sample[a] - sample[b], sample[3]) for sample in
                 _rows(channels, b'PTMRGB01', CHANNELS, _channels, _kept_rows(rows_total, cuts)))
-    red, blue = (zero, zero) if color is None else (
-        _fit(ratio(0, 1), count, color[0], color[1], cancelled, colour_stats),
-        _fit(ratio(2, 1), count, color[0], color[1], cancelled, colour_stats))
+    if color is None:
+        gains = zip(zero, zero)
+    elif reference is not None:
+        from .reference_exposure import match_frames
+        gains = match_frames(channels, rows_total, cuts, reference, color[1], colour_stats, cancelled, areas)
+    else:
+        gains = zip(_fit(ratio(0, 1), count, color[0], color[1], cancelled, colour_stats),
+                    _fit(ratio(2, 1), count, color[0], color[1], cancelled, colour_stats))
+    if passes > 1 and deflicker is not None:
+        from .reference_exposure import residual_fit
+
+        def developed():
+            # Estimate the change in brightness from the colour correction using the same
+            # linear RGB means. Manual creative nodes still overlay the automatic fits.
+            rgb = None if color is None else _rows(channels, b'PTMRGB01', CHANNELS, _channels,
+                                                    _kept_rows(rows_total, cuts))
+            for (value, weight), (r, b) in zip(measured(), gains):
+                if rgb is not None:
+                    cr, cg, cb, _ = next(rgb)
+                    y_r, y_g, y_b = .2126 * 2.**cr, .7152 * 2.**cg, .0722 * 2.**cb
+                    value += math.log2((y_r * 2.**r + y_g + y_b * 2.**b) / (y_r + y_g + y_b))
+                yield value, weight, r, b
+
+        corrections = residual_fit(developed(), count, *deflicker, passes, destination.parent, cancelled, stats)
+    else:
+        brightness = zero if deflicker is None else _fit(measured(), count, *deflicker, cancelled, stats)
+        corrections = ((level, r, b) for level, (r, b) in zip(brightness, gains))
     magic, record = (b'PTMEXPO1', GAIN) if color is None else (b'PTMEXPO3', GAIN3)
     neutral = record.pack(*(0.,) * (record.size // 8))
     limited = 0
@@ -195,19 +227,24 @@ def write_curve(destination, rows_total, *, samples=None, channels=None, ramp=No
             temporary = Path(output.name)
             output.write(HEADER.pack(magic, rows_total, record.size))
             written = 0
-            for row, d, r, b in zip(_kept_rows(rows_total, cuts), brightness, red, blue):
+            for row, (d, r, b) in zip(_kept_rows(rows_total, cuts), corrections):
                 total = ramp_at(row) + node_at(row) + d
-                shift = balance_at(row)
-                values = (total,) if color is None else (total + r + shift, total, total + b - shift)
+                values = (total,)
+                if color is not None:
+                    shift = balance_at(row) + balance / 2
+                    cast = tint + (node_delta(tint_nodes, 0, row, rows_total) if tint_nodes else 0.)
+                    values = (total + r + shift + cast, total, total + b - shift + cast)
                 output.write(neutral * (row - written) + record.pack(*map(capped, values)))
                 written = row + 1
             output.write(neutral * (rows_total - written))
             output.flush(); os.fsync(output.fileno())
         if cancelled(): raise ValueError('Deflicker analysis cancelled')
         os.replace(temporary, destination)
-        return {'frames': count, 'cut_frames': rows_total - count, 'unreliable_frames': stats['skipped'],
-                'limited_frames': stats['limited'], 'colour_unreliable_frames': colour_stats['skipped'] // 2,
-                'curve_limited_frames': limited}
+        if 'colour_reference_available' in colour_stats:
+            stats['colour_reference_available'] = colour_stats['colour_reference_available']
+        return {'frames': count, 'cut_frames': rows_total - count, 'unreliable_frames': stats.pop('skipped'),
+                'limited_frames': stats.pop('limited'), 'colour_unreliable_frames': colour_stats['skipped'] // 2,
+                'curve_limited_frames': limited, **stats}
     finally:
         if temporary is not None: temporary.unlink(missing_ok=True)
 
@@ -266,13 +303,17 @@ def with_exposure(command, curve, *, start=0):
     return [*command, '--exposure-file', str(curve), '--exposure-start', str(start)]
 
 
+def _source_record(path, info):
+    """Same revision evidence for measurement, finished frames and plain proxies."""
+    return (str(path).encode('utf-8', 'surrogateescape') +
+            repr((info.st_size, info.st_mtime_ns, info.st_ctime_ns, info.st_dev, info.st_ino)).encode())
+
+
 def _signature(sequence, cancelled):
     digest = hashlib.sha256()
     for path in sequence.frames:
         if cancelled(): raise ValueError('Deflicker analysis cancelled')
-        info = path.stat()
-        digest.update(str(path).encode('utf-8', 'surrogateescape'))
-        digest.update(repr((info.st_size, info.st_mtime_ns, info.st_ctime_ns, info.st_dev, info.st_ino)).encode())
+        digest.update(_source_record(path, path.stat()))
     return digest.hexdigest()
 
 
@@ -285,27 +326,48 @@ class Analysis:
     region: tuple | None
     channels: Path | None = None
     directory: Path | None = None
+    references: Path | None = None
 
 
-def run_analysis(sequence, settings, runner, command, outputs, progress=None):
+def run_analysis(sequence, settings, runner, command, outputs, progress=None, *, expected_signature=None):
     """Run one native analysis pass under the decode lock and guard the sources; returns the signature.
 
     ``outputs`` is ((path, magic, stride), ...) whose frame counts must match the trim.
     """
+    from . import analysis_cache
     from .playback import DECODE_LOCK
     source = trimmed_sequence(sequence, settings)
     before = _signature(source, runner._cancelled.is_set)
-    logs = []
-    with DECODE_LOCK:
-        code = runner.run(command, source.frame_count, on_progress=progress, on_log=logs.append)
-    if code or runner._cancelled.is_set():
-        raise ValueError('\n'.join(logs)[-500:] or 'Analysis cancelled')
-    if before != _signature(source, runner._cancelled.is_set):
-        raise ValueError('Source files changed during analysis; rescan the folder')
-    for path, magic, stride in outputs:
-        with Path(path).open('rb') as handle:
-            if _header(handle, magic, stride) != source.frame_count:
-                raise ValueError('Analysis frame count does not match the trim')
+    if expected_signature is not None and before != expected_signature:
+        raise ValueError('The photos changed after reading the reference. Rescan the sequence.')
+    cache = analysis_cache.analysis_path(getattr(runner, 'analysis_cache', None), before, command, outputs)
+
+    def restored():
+        return not getattr(runner, 'refresh_analysis', False) and analysis_cache.restore(
+            cache, outputs, source.frame_count, HEADER)
+
+    def verify():
+        if before != _signature(source, runner._cancelled.is_set):
+            raise ValueError('Source files changed during analysis; rescan the folder')
+        for path, magic, stride in outputs:
+            with Path(path).open('rb') as handle:
+                if _header(handle, magic, stride) != source.frame_count:
+                    raise ValueError('Analysis frame count does not match the trim')
+
+    if restored():
+        verify()
+        return before
+    # Another viewer may be measuring this same trim. Publish before releasing its decoder.
+    with DECODE_LOCK.cancellable(runner, 'Analysis cancelled'):
+        reused = restored()
+        if not reused:
+            logs = []
+            code = runner.run(command, source.frame_count, on_progress=progress, on_log=logs.append)
+            if code or runner._cancelled.is_set():
+                raise ValueError('\n'.join(logs)[-500:] or 'Analysis cancelled')
+        verify()
+        if not reused:
+            analysis_cache.store(cache, outputs)
     return before
 
 
@@ -339,7 +401,10 @@ def curve_key(settings):
     return (settings.deflicker_strength, settings.deflicker_window, tuple(getattr(settings, 'trim_cuts', ())),
             deflicker_active(settings), ramp_active(settings), settings.ramp_window,
             color_drift_active(settings), settings.color_drift_strength, settings.color_drift_window,
-            settings.ramp_nodes, settings.color_drift_nodes)
+            settings.ramp_nodes, settings.color_drift_nodes, settings.deflicker_weight,
+            tuple(item[4] for item in settings.deflicker_regions), settings.deflicker_reject_motion,
+            settings.deflicker_passes, settings.color_drift_balance, settings.color_drift_tint,
+            settings.color_drift_tint_nodes, settings.color_drift_reference)
 
 
 class ExposureSession:
@@ -350,13 +415,14 @@ class ExposureSession:
     def __init__(self):
         self._context = self.key = self.analysis = None
         self.curve = None
-        self.graph = self.color_graph = ()
+        self.graph = self.color_graph = self.marks = ()
         self.summary = {}
         self.curve_key = None
 
     @staticmethod
     def analysis_key(sequence, settings):
-        return (sequence, settings.trim_start, settings.trim_end, settings.deflicker_region)
+        return (sequence, settings.trim_start, settings.trim_end, settings.deflicker_region,
+                tuple(item[:4] for item in settings.deflicker_regions))
 
     def prepare(self, sequence, settings, root, runner, progress=None, *, pixels=None):
         """Analyze (when needed) and write the composed curve.
@@ -364,42 +430,64 @@ class ExposureSession:
         ``pixels`` forces (True) or skips (False) the brightness pass; by default it runs unless
         Exposure ramp is the only correction (Deflicker's graph still wants it while bypassed).
         """
+        from . import reference_exposure
         validate_deflicker(settings)
         validate_cleanup(settings)
         channels = color_drift_active(settings)
         if pixels is None:
             pixels = deflicker_active(settings) or channels or not ramp_active(settings)
         pixels = pixels or channels
+        references = pixels and reference_exposure.detailed(settings)
         key = self.analysis_key(sequence, settings)
         source = trimmed_sequence(sequence, settings)
         if self.key != key or (self.analysis is not None and (
                 (pixels and self.analysis.samples is None) or (channels and self.analysis.channels is None)
+                or (references and self.analysis.references is None)
                 or self.analysis.source_signature != _signature(source, runner._cancelled.is_set))):
             self.close()
         if self.analysis is None:
-            context = (analyze_sequence(sequence, settings, root, runner, region=settings.deflicker_region,
-                                        progress=progress, channels=channels) if pixels
-                       else _metadata_only(sequence, settings, root, runner))
+            if references:
+                context = reference_exposure.measure(sequence, settings, root, runner, progress)
+            elif pixels:
+                context = analyze_sequence(sequence, settings, root, runner, region=settings.deflicker_region,
+                                           progress=progress, channels=channels)
+            else:
+                context = _metadata_only(sequence, settings, root, runner)
             self.analysis = context.__enter__()
             self._context, self.key = context, key
         wanted = curve_key(settings)
         if self.curve_key != wanted:
+            # A finished-frame worker can still be snapshotting the old curve.
+            # Mark it unavailable before replacing the file, including on failure.
+            self.curve_key = None
             self.curve = self.analysis.directory / 'curve.ptm'
             # The analysis spans the contiguous In..Out decode domain; cuts only change the fit.
             cuts = tuple((a - settings.trim_start, b - settings.trim_start) for a, b in wanted[2])
+            self.marks = ()
+            if self.analysis.references is not None:
+                reference_exposure.combine(self.analysis, settings, cuts, runner._cancelled.is_set)
             ramp, report = None, {}
             if ramp_active(settings):
                 from .ramp import ramp_corrections
                 ramp, report = ramp_corrections(sequence, settings, runner._cancelled.is_set, cuts)
             self.summary = {**write_curve(
                 self.curve, self.analysis.frame_count, samples=self.analysis.samples, channels=self.analysis.channels,
-                ramp=ramp, cuts=cuts, cancelled=runner._cancelled.is_set,
+                ramp=ramp, cuts=cuts, cancelled=runner._cancelled.is_set, passes=settings.deflicker_passes,
                 deflicker=(settings.deflicker_window, settings.deflicker_strength) if deflicker_active(settings) else None,
                 color=(settings.color_drift_window, settings.color_drift_strength) if channels else None,
+                balance=settings.color_drift_balance, tint=settings.color_drift_tint,
+                tint_nodes=ev_anchors(settings.color_drift_tint_nodes, settings.trim_start, self.analysis.frame_count),
+                reference=(None if settings.color_drift_reference is None
+                           else settings.color_drift_reference - settings.trim_start),
+                areas=(self.analysis, settings) if self.analysis.references is not None else None,
                 ramp_nodes=ev_anchors(settings.ramp_nodes, settings.trim_start, self.analysis.frame_count)
                 if ramp is not None else (),   # no metadata: no ramp, and no hidden node offsets
                 color_nodes=ev_anchors(settings.color_drift_nodes, settings.trim_start, self.analysis.frame_count)
                 if channels else ()), **report}
+            if self.analysis.references is not None:
+                self.marks, diagnostics = reference_exposure.review_marks(
+                    self.analysis, self.curve, cuts, runner._cancelled.is_set)
+                self.summary.update(diagnostics)
             self.graph = read_graph(self.analysis.samples, self.curve) if self.analysis.samples else ()
             self.color_graph = read_color_graph(
                 self.analysis.channels, self.curve,
@@ -432,7 +520,7 @@ class ExposureSession:
         if self._context is not None:
             self._context.__exit__(None, None, None)
         self._context = self.key = self.analysis = self.curve = self.curve_key = None
-        self.graph = self.color_graph = (); self.summary = {}
+        self.graph = self.color_graph = self.marks = (); self.summary = {}
 
 
 def read_graph(samples, curve, limit=1024):

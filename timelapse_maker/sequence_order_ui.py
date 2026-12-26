@@ -7,6 +7,7 @@ gi.require_version('Gdk', '4.0')
 gi.require_version('Graphene', '1.0')
 from gi.repository import Gdk, GLib, Graphene, Gtk
 from .ui_scale import current_scale, scale_css
+from .window_lifetime import own_controller, release_controllers
 
 
 def _row_gap() -> int:
@@ -100,13 +101,26 @@ class SequenceOrderDrag:
         drag.connect('prepare', lambda source, x, y: self._prepare(source, row, x, y))
         drag.connect('drag-begin', lambda *_: self._begin(row))
         drag.connect('drag-end', lambda *_: self._end())
-        row.add_controller(drag)
+        own_controller(row, drag)
         drop = Gtk.DropTarget.new(str, Gdk.DragAction.MOVE)
         drop.connect('enter', lambda *_: self._hover(row))
         drop.connect('motion', lambda *_: self._hover(row))
         drop.connect('leave', lambda *_: row.remove_css_class('drop-target'))
         drop.connect('drop', lambda _, value, _x, _y: self._drop(value, row))
-        row.add_controller(drop)
+        own_controller(row, drop)
+
+    def detach(self, row):
+        """A recycled row keeps its drag state until the list factory tears it down."""
+        self.rows.discard(row)
+        if self.source is row:
+            self._end()
+        if self.target is row:
+            self.target = None
+        if row._tick:
+            row.remove_tick_callback(row._tick)
+            row._tick = 0
+        release_controllers(row)
+        row.item = None
 
     def bind(self, row, item):
         row.item = item
@@ -129,7 +143,7 @@ class SequenceOrderDrag:
             return None
         # Freeze before fading the original so the full card follows the pointer.
         source.set_icon(Gtk.WidgetPaintable.new(row).get_current_image(), round(x), round(y))
-        return Gdk.ContentProvider.new_for_value(str(item.sequence.frames[0]))
+        return Gdk.ContentProvider.new_for_value(item.clip_id)
 
     def _begin(self, row):
         if self._clear_source:

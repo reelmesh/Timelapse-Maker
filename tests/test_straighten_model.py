@@ -200,7 +200,9 @@ def test_relink_registry_import_and_source_preflight(tmp_path):
     assert restored.straightens==((newref,model),) and restored.clips[0].id==base.clips[0].id
     editor=ProjectSession(restored);apply_edit(editor, {"clip": editor.clip_id(newref), "straighten": asdict(Straighten())});editor.select(())
     assert editor.current.known_refs()==(newref,)
-    other=tmp_path/'other';other.mkdir();imported,_=import_folder(restored,other)
+    other = tmp_path / 'other'; other.mkdir()
+    (other / 'B001.png').touch()
+    imported, _ = import_folder(restored, other, replace_existing=True)
     assert imported.straightens==()
     out_of_bounds=replace(base,straightens=((ref,Straighten(True,'perspective',straighten_edge_a=(0,0,0,500))),))
     with pytest.raises(ValueError,match='beyond'):
